@@ -1229,7 +1229,7 @@ func _run_offensive_exchange(defender: Unit, attacker_move: Move,
 	# passives (Big Gut) answer only a landed hit.
 	var landed_a_hit: bool = await _execute_volley(defender, attacker_move, true, presenter)
 	if defender.is_defeated():
-		await defender._handle_defeat(presenter)
+		await _defender_fell(defender, attacker_move, presenter)
 		return false
 
 	# === Counter 1: Defender ===
@@ -1265,7 +1265,7 @@ func _run_offensive_exchange(defender: Unit, attacker_move: Move,
 		landed_a_hit = landed_a_hit or bonus_landed
 
 	if defender.is_defeated():
-		await defender._handle_defeat(presenter)
+		await _defender_fell(defender, attacker_move, presenter)
 
 	# === Bonus defender counters (2nd through Nth) ===
 	if defender_counter_eligible:
@@ -1289,10 +1289,28 @@ func _run_offensive_exchange(defender: Unit, attacker_move: Move,
 
 	if is_defeated():
 		await _handle_defeat(presenter)
-	elif landed_a_hit and not defender.is_defeated():
+	elif not defender.is_defeated():
 		# After the counters, so a bounce (Big Gut) never denies the defender's own.
-		await PassiveEffectsSystem.notify_attacked(defender, self, attacker_move, presenter)
+		if landed_a_hit:
+			await PassiveEffectsSystem.notify_attacked(defender, self, attacker_move, presenter)
+		# The attacker's own answer (Moonwalk) comes last, hit or miss. The bounce
+		# is a displacement, so re-check that both still stand.
+		if not is_defeated() and not defender.is_defeated():
+			var defender_cell := Vector2i(defender.current_tile.grid_x, defender.current_tile.grid_y)
+			await PassiveEffectsSystem.notify_attacking(self, defender, defender_cell,
+					attacker_move, presenter)
 	return true
+
+
+## The defender fell to this exchange: its death plays, then the attacker's
+## own answer, from the cell it fell on (Moonwalk steps back from a kill too).
+func _defender_fell(defender: Unit, attacker_move: Move, presenter: CombatPresenter) -> void:
+	var fell_on: Tile = defender.current_tile
+	await defender._handle_defeat(presenter)
+	if fell_on != null and not is_defeated():
+		await PassiveEffectsSystem.notify_attacking(self, defender,
+				Vector2i(fell_on.grid_x, fell_on.grid_y), attacker_move, presenter)
+
 
 ## After combat, record what move `combatant` just used and (if they have a
 ## move-randomizer passive, i.e. Capricious) re-pick assigned_move from their

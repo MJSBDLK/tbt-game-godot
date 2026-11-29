@@ -221,7 +221,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Switcheroo — [shipped — Gravity/Physical p1 r1, displace 1 self] // Tap and trade — the universe briefly loses track of who was where. For testing.
 
 ### Gravity/Special
-+ Anchor
++ Anchor — [shipped — Gravity/Special p3 r2 acc90, Rooted 100%] // Pins the target in place for a turn: the basic gravity hold. The shoves (Mass Drive, Slingshot, Grav Hook) are the stronger gravity control.
 + Gravitate
 + Gravity Well — [shipped — Gravity/Special p5 r2, Gravity 50%] // Low damage, crowd control
 + Lash — p7
@@ -305,6 +305,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Tummy Bounce → shipped as Bounce Out (p2 displace 1 in the stub; the belly body-check for large bois with a large gut — RQD wanted a better name than "tummy").
 + Hook Swipe — [shipped — Simple/Physical p3 r1, Rooted 40%] // A raking hook that can snag the target in place.
 + Colossus Punch — [shipped — Simple/Physical p11 r1, Shocked 100%] // A massive wind-up haymaker. Often misses — but on impact, the blow rattles the target senseless.
++ Haymaker — [shipped — Simple/Physical p11 r1 acc50, Shocked 100%] // A wild wind-up swing. Often misses, but a hit leaves the target rattled. Colossus Punch's numbers under a name a smaller fighter can carry.
 + Bounce Out — [shipped — Simple/Physical p4 r1, displace 2] // A belly-first body check that bounces the target away — into a wall, if one obliges. Stout foes stand their ground.
 + Megaton Punch — [shipped — Simple/Physical p50 r1] // A devastating blow. For testing only.
 + Pound — [shipped — Simple/Physical p6 r1 acc85, 2 hits, crit 10% each hit] // The anvil hammer, twice. Any hammer unit.
@@ -369,12 +370,12 @@ Each needs parser + combat support before the moves that want it can ship.
 
 Anti-Gravity, Bellows, Big Gut, Bravery, Capricious, Close Ranks, Competitive,
 Dead Weight, Extendo, Flippant, Ghost, Glib, Gloat, Grateful, Grudge, Hardy,
-Impetuous, Impulsive, Jury Rig, Loner, Low Profile, On Duty, Outburst, Panic,
-Pathfinder, Press On, Protector, Regenerator, Reliable, Shaken, Stellar, Still
-Standing, Stonewall, Tag Along, Temper, Thick Skin, Wary, Waste Not. Maximum
-is a stat-calc rule, not a handler, and an endgame ability with very narrow
-distribution: keep it off early schedules. Descriptions live in
-data/passives.json.
+Impetuous, Impulsive, Jury Rig, Loner, Low Profile, Moonwalk, On Duty,
+Outburst, Panic, Pathfinder, Press On, Protector, Regenerator, Reliable,
+Shaken, Stellar, Still Standing, Stonewall, Tag Along, Temper, Thick Skin,
+Wary, Waste Not. Maximum is a stat-calc rule, not a handler, and an endgame
+ability with very narrow distribution: keep it off early schedules.
+Descriptions live in data/passives.json.
 
 + Close Ranks — +2 defense while next to an ally (stat aura).
 + Temper — after a miss, the next swing +20% damage and -15 accuracy
@@ -422,6 +423,11 @@ data/passives.json.
   of reach, the owner steps into the tile it left. Committed walks only (not
   shoves, not an undone move); not when Rooted or Frozen or the tile is taken.
   Watch it in playtest: it may read as confusing.
++ Moonwalk — after the owner attacks a foe, hit or miss, kill or not, it
+  backs 1 tile straight away from it, or from where it fell (after the
+  counters and Big Gut; not when the tile behind is taken). Adds to a move's
+  own recoil: Compressed Air plus Moonwalk is 2 tiles back. Kiting: Anchor a
+  foe, swing, back off.
 + Capricious — can't use the same move twice in a row. Wanted, not built: Void
   can't lock its moves, the obscure upside of a flaw (it was going to switch
   anyway).
