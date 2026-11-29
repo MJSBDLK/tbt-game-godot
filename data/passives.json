@@ -162,5 +162,9 @@
 	"Tag Along": {
 		"abbrevName": "Tag Along",
 		"description": "When a foe next to this unit walks away, this unit steps into the tile it left"
+	},
+	"Moonwalk": {
+		"abbrevName": "Moonwalk",
+		"description": "After attacking a foe, hit, miss or kill, this unit backs a tile away from it"
 	}
 }

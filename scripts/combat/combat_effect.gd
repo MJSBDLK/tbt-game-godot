@@ -37,7 +37,10 @@
 ##                 (Dead Weight.)
 ##   Exchange    — after_attacked, from PassiveEffectsSystem.notify_attacked, once
 ##                 per exchange after the counters, when the attacker landed a hit
-##                 and both still stand. Awaitable. (Big Gut.)
+##                 and both still stand. Awaitable. (Big Gut.) after_attacking,
+##                 from notify_attacking right after it, on the ATTACKER's
+##                 passives: hit or miss, kill or not, the attacker still
+##                 standing. (Moonwalk.)
 ##   Hit count   — prevents_bonus_hits, from DamageCalculator.calculate_attack_count
 ##                 on the defender's passives. (Thick Skin.) extra_volley_hits,
 ##                 from DamageCalculator.volley_hits on the attacker's, for a
@@ -180,6 +183,16 @@ func on_defeated(_unit: Unit) -> void:
 ## owner) with `move`, the counters are done, and both still stand. May be a
 ## coroutine; the dispatcher awaits it. (Big Gut.)
 func after_attacked(_unit: Unit, _attacker: Unit, _move: Move, _presenter: CombatPresenter) -> void:
+	pass
+
+
+## Exchange over: `unit` (this passive's owner) attacked `target` with `move`,
+## hit or miss, the counters and any after_attacked answer are done, and the
+## owner still stands. The target may have fallen: `target_cell` is where it
+## stands, or where it fell (its tile is gone by then). May be a coroutine; the
+## dispatcher awaits it. (Moonwalk.)
+func after_attacking(_unit: Unit, _target: Unit, _target_cell: Vector2i, _move: Move,
+		_presenter: CombatPresenter) -> void:
 	pass
 
 

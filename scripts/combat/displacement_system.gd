@@ -17,12 +17,14 @@
 ##   target          the struck unit (default).
 ##   self            the caster (recoil, charges). Skips the contest — you don't
 ##                   resist your own momentum. Self-moves must use the
-##                   away/toward_target vectors (away_from_attacker is a zero
-##                   vector when you ARE the attacker).
+##                   away/toward_target or away/toward_point vectors
+##                   (away_from_attacker is a zero vector when you ARE the
+##                   attacker).
 ##   others_in_shape every non-defeated unit standing on a shape cell around the
 ##                   EPICENTER, excluding the caster. The epicenter is the
-##                   primary target's tile — when true AoE point-targeting lands,
-##                   it becomes the targeted cell (one line in resolve()).
+##                   primary target's tile, or the `point` resolve() is handed
+##                   instead (the cell a fallen target stood on: Moonwalk).
+##                   True AoE point-targeting will pass the targeted cell.
 ##
 ## SHAPES (others_in_shape only; sizes parse from "row(3)"-style strings):
 ##   single   the epicenter cell only.
@@ -132,10 +134,11 @@ class DisplacePlan:
 ## Resolve any on-hit displacement on `move`: plan, commit occupancy, hand
 ## the slide to the presenter, collide. Awaitable — returns when the
 ## presenter's displace beat (and any collateral defeat) finishes. A null
-## presenter means the map presentation (direct calls, tests).
+## presenter means the map presentation (direct calls, tests). A `point`
+## (Vector2i) is the epicenter in place of the target's tile.
 static func resolve(caster: Node2D, target: Node2D, move: Move,
-		presenter: CombatPresenter = null) -> void:
-	var plan := build_plan(caster, target, move)
+		presenter: CombatPresenter = null, point: Variant = null) -> void:
+	var plan := build_plan(caster, target, move, point)
 	if plan == null:
 		return
 	if presenter == null:
@@ -155,16 +158,23 @@ static func resolve(caster: Node2D, target: Node2D, move: Move,
 # PLAN BUILDING (pure — no board mutation, no animation)
 # =============================================================================
 
-static func build_plan(caster: Node2D, target: Node2D, move: Move) -> DisplacePlan:
+static func build_plan(caster: Node2D, target: Node2D, move: Move,
+		point: Variant = null) -> DisplacePlan:
 	if move == null or caster == null or target == null:
 		return null
 	if move.displace_distance <= 0:
 		return null
-	var caster_tile: Tile = caster.get("current_tile") as Tile
-	var target_tile: Tile = target.get("current_tile") as Tile
-	if caster_tile == null or target_tile == null:
+	assert(point == null or point is Vector2i, "DisplacementSystem: a point is a Vector2i cell")
+	if (caster.get("current_tile") as Tile) == null:
 		return null
-	var epicenter := Vector2i(target_tile.grid_x, target_tile.grid_y)
+	var epicenter: Vector2i
+	if point != null:
+		epicenter = point
+	else:
+		var target_tile: Tile = target.get("current_tile") as Tile
+		if target_tile == null:
+			return null
+		epicenter = Vector2i(target_tile.grid_x, target_tile.grid_y)
 
 	var plan := DisplacePlan.new()
 	var subjects := _gather_subjects(caster, target, move, epicenter)

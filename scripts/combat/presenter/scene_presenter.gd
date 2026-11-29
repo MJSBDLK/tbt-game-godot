@@ -193,6 +193,10 @@ func displace(plan: DisplacementSystem.DisplacePlan) -> void:
 	_deferred_plans.append(plan)
 	if scene == null or attacker == null or defender == null:
 		return
+	# A fallen combatant has left the stage (Moonwalk off a kill): the slide
+	# after close() carries the step alone.
+	if attacker.get("current_tile") == null or defender.get("current_tile") == null:
+		return
 	var mover: Node2D = null
 	var combatants_moved := 0
 	for entry: Dictionary in plan.movers:

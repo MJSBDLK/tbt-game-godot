@@ -11,6 +11,10 @@ schedule (`data/classes/README.md`; rules: §9 of
 `data/design/class-and-promotion.md`). Characters are keyed by their JSON file
 name in `data/characters/`. Several names = one session that compares kits.
 
+The job is fit: a kit RQD reads and says "that's him". A shipped, well-specced
+move the character would never use is a miss, however legal. Steps 3 and 4 are
+where that's won.
+
 ## 0. No character named
 
 List `tools/art_dashboard/notes/briefs/<id>.md` in `tools/art_dashboard/ranking.js`
@@ -19,7 +23,10 @@ order: filled, thin (sections empty), or none, and whether its base class has a
 
 ## 1. Read
 
-- The brief (missing or thin: step 2).
+- The brief (missing or thin: step 2). It's RQD's newest word on them.
+- Their sheet, if one exists, in `../tbt-game-unity/Assets/Docs/Characters/`
+  (names drift: `ma'am.js`, `ogreSquire.js`). Older and longer than the
+  brief; where the two disagree, the brief wins.
 - `data/characters/<id>.json`: stats, growths, types, `currentClass`, `animations`.
 - `data/classes/trees/<id>.json` and each of its classes in `data/classes/pool/`.
 - §9, and the header, Rules and "Mechanics no move can use yet" of
@@ -38,22 +45,62 @@ or hinder"): ask that question in chat, one or two at a time. Save his answers
 into `briefs/<id>.md` in the template's shape, in his words. Skip what he left
 blank on purpose.
 
-## 3. Propose
+## 3. Read the character, before the catalog
 
-Open with two or three lines on who the character is, in the brief's terms.
-Then one table: the kit, then the lists dealt onto levels by the tier-1 rhythm
-in §9 (tiers 2-3: list order only, their rhythm isn't laid out).
+Before opening the move bank or another class's schedule, write five lines
+from the brief and sheet alone. They open the proposal, so RQD can correct the
+read as well as the picks.
+
+- **Is:** the handful of words the brief uses for them.
+- **Isn't:** traits a stock soldier or hero kit would hand them that the brief
+  rules out. "Honest" rules out tricks; "simple-minded" rules out schemes.
+  "What would they never do?", the reactions and "How do they move?" are
+  where these hide.
+- **Body:** size, build, strength. Some moves need a body: tiny Napdawg can't
+  shove anyone.
+- **Job:** which of the brief's jobs they do (hit hard, take hits, set up,
+  wreck plans, patch up), and which they don't.
+- **Not yet:** what the tree saves for later. Tier 1 is them at the start of
+  the game, so no types or powers that only arrive with a promotion (Squash's
+  Plant typing waits for tier 3), and none of the growth the sheet places
+  later in the story.
+
+## 4. Propose
+
+The five lines, then one table: the kit, then the lists dealt onto levels by
+the tier-1 rhythm in §9 (tiers 2-3: list order only, their rhythm isn't laid
+out).
 
 | Lv | Move / passive | Spec | From the brief |
 
+Find candidates from the read, not the catalog: for each brief answer, ask
+what they'd do in a fight, then find the move or passive that does it, or
+name a new one. Every row passes all five checks, or it's cut:
+
+1. **Quote.** "From the brief" is their own words, copied from the brief (or
+   the sheet), and it's the reason for the pick. A quote that has to be
+   stretched to fit, or a paraphrase dressed as a quote, means the pick is
+   wrong.
+2. **Name.** A passive named for a trait (Bravery, Petulant, Loner) tells the
+   player who this is. Use it only when the trait is in **Is**, never when
+   it's in **Isn't**. One line deep in the sheet doesn't make a headline trait.
+3. **Body.** Read the move's description, not just its name. Does it need a
+   body or a power they don't have?
+4. **Not yet.** Nothing from the **Not yet** line.
+5. **Job.** It does a job they do. A support move on a fighter needs a brief
+   answer that says they help that way.
+
+- An `(open)` row beats filler. When nothing passes for a slot, leave it open
+  with what it wants ("a goofy self-reposition") and ask. RQD would rather fill
+  three gaps than cut eight rows.
+- Reuse before inventing, when the move fits. Say whether a new move should
+  spread wide (Shank: most bladed enemies) or stay narrow. Borrowing from
+  another class's schedule: say whose. Most rows from one or two other kits
+  means you've rebuilt that character, not this one.
 - Spec: `Element/Kind pN rN accN, secondary` for moves; trigger then effect
   for passives. Mark `(needs X)` for a mechanic the engine lacks.
-- From the brief: the answer it grew from ("misses, gets salty"). Nothing
-  backs it: cut it or say why it stays.
 - The north star (Rules): name the choice each passive and secondary creates.
   A kit that's mostly number changes is the wrong shape; rework before showing it.
-- Reuse before inventing. Say whether a new move should spread wide (Shank:
-  most bladed enemies) or stay narrow.
 - Enemies field a random 4 of what they've learned (§9), so each move has to
   work without the others.
 - The clip each move plays: melee (reach 1), ranged (2+), cast (Support), as
@@ -64,12 +111,17 @@ in §9 (tiers 2-3: list order only, their rhythm isn't laid out).
   Skill scales a secondary's chance by (1 + skill/100). Uses come from power
   (`Move.calculate_max_uses_from_power`).
 
-## 4. Iterate
+## 5. Iterate
 
 He answers in loose notes. Keep what he approved, rework the rest, never bring
 back a cut idea. Each round is one updated table, not a new essay.
 
-## 5. Land it, only when he says so
+A cut with a reason about the character ("he doesn't do that") corrects the
+read: add it to **Isn't**, flag any kept row it also catches, and save his
+words into the brief under the section it corrects, so the next session
+starts with it.
+
+## 6. Land it, only when he says so
 
 - The class file's `schedule`: kit, then moves and passives in learning order.
 - Each new move or passive: a row in `moves-and-passives.md` under its

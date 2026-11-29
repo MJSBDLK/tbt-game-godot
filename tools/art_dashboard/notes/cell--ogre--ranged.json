@@ -1,0 +1,16 @@
+{
+	"target": {
+		"kind": "cell",
+		"character": "ogre",
+		"column": "ranged"
+	},
+	"text": "",
+	"updated": "2026-11-29T20:17:00.000Z",
+	"replies": [
+		{
+			"author": "Claude",
+			"text": "Fixed on our side, so nothing to do: the ranged frames sat 16 px up and 16 px left of where idle0 and melee stand, so the ogre jumped when he threw. I moved every character and head cel in the ranged tag 16 px right and down in ogre.aseprite (nothing else in the file changed) and re-exported. It's in the game now, with the hit on your screen_shake frame. If you open ogre.aseprite again, start from this version so the two copies don't clash.",
+			"date": "2026-11-29T20:17:00.000Z"
+		}
+	]
+}

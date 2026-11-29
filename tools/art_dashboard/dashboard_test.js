@@ -362,6 +362,13 @@ test("a frame too big for its box shows its middle, never its corner", () => {
 	assert.deepEqual(summary.position, [-30, -30], "the middle 36 px of a 96 px frame");
 });
 
+test("the full view shows a clip's whole canvas at the biggest whole-device-pixel scale", () => {
+	const full = board.spriteGeometry(exists(512, 64), 0, null, 2, 1000);
+	assert.deepEqual([full.width, full.height], [992, 992], "31 device px per pixel at 200% (2000 / 64, floored)");
+	assert.deepEqual(full.position, [-0, -0], "frame 0, uncropped");
+	assert.equal(full.frameStep, 992, "playback steps a whole canvas per frame");
+});
+
 test("a clip that lands a hit asks for Lawrence's hit tag until it has one", () => {
 	const melee = { id: "melee", contact: true };
 	const own = candidate("sprites/hero/melee.png", false, true, null, "melee");

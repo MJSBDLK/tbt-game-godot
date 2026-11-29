@@ -10,7 +10,7 @@
 		"portrait": "res://art/lineart_fullres/robot_portrait.tres"
 	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/robot/idle.png",
+		"sheetPath": "res://art/sprites/characters/robot/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
 	},

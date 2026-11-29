@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://dreldiiw5wb2k"]
+
+[ext_resource type="Texture2D" uid="uid://bmdvnraxne77b" path="res://art/lineart_fullres/healer_plant.png" id="1_fvfsy"]
+
+[resource]
+atlas = ExtResource("1_fvfsy")
+region = Rect2(808, 526, 1300, 1300)

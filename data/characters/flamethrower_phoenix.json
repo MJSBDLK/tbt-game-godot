@@ -10,9 +10,17 @@
 		"portrait": "res://art/lineart_fullres/flamethrower_phoenix_portrait.tres"
 	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/flamethrower_phoenix/idle.png",
+		"sheetPath": "res://art/sprites/characters/flamethrower_phoenix/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
+	},
+	"animations": {
+		"ranged": {
+			"path": "res://art/sprites/characters/flamethrower_phoenix/ranged.png",
+			"frames": 10,
+			"fps": 10,
+			"hit_frame": 5
+		}
 	},
 	"baseStats": {
 		"maxHP": 13,

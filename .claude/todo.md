@@ -151,6 +151,9 @@ Observations with nothing to do go in "Claude FYI" below.
 	hits land on the clip's markers in one swing (exporter writes every `hit`,
 	ClipPlayer plays to contact N). Until then each hit replays the whole
 	swing, about 1.5 s to contact, so a 3-hit Maul or Pummel runs ~5 s.
+	Maam's and Pierre's ranged clips fire twice too (damage on the first
+	shot for now). RQD is weighing multi-hit moves for them; board notes
+	ask Lawrence for single-shot versions alongside.
 - [ ] Desert Prince and Mystic: their drawn shadows are left out
 	Both .aseprite files have a `shadow` layer. The exporter treated them as
 	props (cropped, non-square frames, a separate idle0_shadow.png), which
@@ -158,6 +161,9 @@ Observations with nothing to do go in "Claude FYI" below.
 	and UnitShadow casts the usual one at runtime. If Lawrence drew those
 	shadows on purpose (a hover gap?), the game needs a "use my drawn
 	shadow" path for units; until then his shadow layer does nothing.
+	Mystic's idle0 (wired 2026-11-29) answers it for him: he floats
+	cross-legged and bobs 6-10 px below center, against everyone's 13-16, so
+	the gap is drawn and the runtime shadow follows the bob, not the ground.
 - [ ] Tag exporter: `sound:` tags export as clips
 	Thumps' `sound:hammer` came out as sound_hammer.png (deleted). Treat
 	colon tags as events, not clips, as discussed with the sound-tag answer.
@@ -377,6 +383,18 @@ up to # Claude.
   it fight the tile cursor or the selection highlight?
 
 # Combat scene — follow-ups
+- [ ] **Cast clips never play.** Heals nudge, other support moves have no
+  approach at all, self-casts pulse; only damaging hits resolve a clip. So
+  the wired casts (bugler bugle, squash, grunt, healer_goblin, healer_plant)
+  sit unused, and healer_plant's `cast_fx` (tendrils that rise on the
+  TARGET during his cast) has no path either. RQD's rule for casts
+  (2026-11-29): when contact lands under 2 s, hand control back at contact
+  and let the tail keep running. Squash's cast (4.9 s, contact 1.6 s) stays
+  long on purpose: it's funny.
+- [ ] **Attacks over 2 s: feel them in-game, probably speed up.** The skip
+  button covers it meanwhile. maam ranged 3.0, pyro melee 2.95 (contact
+  2.35), desert_sniper ranged 2.95 (contact 2.1), ogre_squire melee 2.6,
+  ogre ranged 2.6, ogre melee 2.4, thumps melee 2.1.
 - [ ] **Lawrence: reaction clips** — `dodge`, `hurt`, `death` (side view,
   left-facing, tag names from the vocabulary); then `cast`; crit variants
   last. Procedural stand-ins (hop, flash, fade) play until then.

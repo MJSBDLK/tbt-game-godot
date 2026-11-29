@@ -81,7 +81,7 @@ enum StatusEffectType {
 	GRAVITY,          # -% agility
 	POISON,           # DoT, damage over time
 	ROOTED,           # Stops movement
-	SHOCKED,          # -% skill, chance to skip turn
+	SHOCKED,          # -% skill
 	SUBVERSION,       # -% defense
 	VOID,             # Locks a random move per stack
 	VULNERABLE,       # -% resistance

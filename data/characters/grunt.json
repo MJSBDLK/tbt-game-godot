@@ -19,6 +19,18 @@
 			"frames": 7,
 			"fps": 10,
 			"hit_frame": 3
+		},
+		"ranged": {
+			"path": "res://art/sprites/characters/grunt/ranged.png",
+			"frames": 14,
+			"fps": 10,
+			"hit_frame": 9
+		},
+		"cast": {
+			"path": "res://art/sprites/characters/grunt/cast.png",
+			"frames": 7,
+			"fps": 10,
+			"hit_frame": 4
 		}
 	},
 	"baseStats": {

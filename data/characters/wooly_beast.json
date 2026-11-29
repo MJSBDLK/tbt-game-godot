@@ -10,7 +10,7 @@
 		"portrait": "res://art/lineart_fullres/wooly_beast_portrait.tres"
 	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/placeholder_unit.png",
+		"sheetPath": "res://art/sprites/characters/wooly_beast/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
 	},

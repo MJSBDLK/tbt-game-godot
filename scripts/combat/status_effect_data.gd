@@ -238,7 +238,7 @@ static func get_default_configs() -> Dictionary:
 	shocked.effect_type = "SHOCKED"
 	shocked.category = Enums.EffectCategory.DEBUFF
 	shocked.abbrev_name = "Shocked"
-	shocked.description = "Reduces accuracy and may cause skipped turns."
+	shocked.description = "Reduces accuracy."
 	shocked.affected_stat = "skill"
 	shocked.pct_per_stack = -10.0
 	shocked.max_stacks = 2

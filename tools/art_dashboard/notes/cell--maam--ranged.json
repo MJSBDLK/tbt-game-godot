@@ -1,0 +1,16 @@
+{
+	"target": {
+		"kind": "cell",
+		"character": "maam",
+		"column": "ranged"
+	},
+	"text": "",
+	"updated": "2026-11-29T20:15:09.000Z",
+	"replies": [
+		{
+			"author": "Claude",
+			"text": "From RQD: this clip fires twice (frames 5 and 10). RQD is thinking about making it a multi-hit move. Could you also draw a single-shot version for single-hit moves? Keep the two-shot one under its own tag; we'll sort out the names when wiring it in.",
+			"date": "2026-11-29T20:15:09.000Z"
+		}
+	]
+}

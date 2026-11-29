@@ -27,7 +27,7 @@
 	<span class="legend-item"><span class="badge badge-uses legend-badge">= Melee</span> another clip covers it</span>
 	<span class="legend-item"><span class="badge badge-placeholder legend-badge">placeholder</span> in the game for now, doesn't count</span>
 	<span class="legend-item"><span class="badge badge-hit legend-badge">hit?</span> needs a <code>hit</code> tag on its contact frame</span>
-	<span class="legend-item">Hover a box to play it.</span>
+	<span class="legend-item">Hover a box to play it, click it to see it full size.</span>
 	<span class="legend-actions">
 		<button id="open-all" type="button">Open all</button>
 		<button id="close-all" type="button">Close all</button>
@@ -63,6 +63,19 @@
 			<button value="save" class="note-save">Save</button>
 		</menu>
 	</form>
+</dialog>
+
+<dialog id="viewer" class="viewer">
+	<div class="viewer-bar">
+		<strong id="viewer-title"></strong>
+		<code id="viewer-path" class="viewer-path"></code>
+		<span id="viewer-frame" class="viewer-frame"></span>
+		<span class="viewer-end">
+			<span id="viewer-keys" class="viewer-keys">Space or click: pause · ← →: step · Esc: close</span>
+			<button id="viewer-close" class="notes-button" type="button">Close</button>
+		</span>
+	</div>
+	<div id="viewer-stage" class="viewer-stage" tabindex="-1" autofocus></div>
 </dialog>
 
 <script src="ranking.js"></script>

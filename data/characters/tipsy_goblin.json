@@ -10,7 +10,7 @@
 		"portrait": "res://art/lineart_fullres/tipsy_goblin_portrait.tres"
 	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/placeholder_unit.png",
+		"sheetPath": "res://art/sprites/characters/tipsy_goblin/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
 	},

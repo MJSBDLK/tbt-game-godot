@@ -157,6 +157,23 @@ func notify_attacked(defender: Unit, attacker: Unit, move: Move, presenter: Comb
 		await handler.after_attacked(defender, attacker, move, presenter)
 
 
+## `attacker` swung at `target` this exchange, hit or miss, and still stands
+## after the counters and the defender's answer: the attacker's passives get
+## after_attacking (Moonwalk). `target_cell` is where the target stands, or
+## where it fell. Called once per exchange by Unit._run_offensive_exchange:
+## right after notify_attacked, or right after the target's defeat.
+func notify_attacking(attacker: Unit, target: Unit, target_cell: Vector2i, move: Move,
+		presenter: CombatPresenter) -> void:
+	assert(attacker != null and target != null, "notify_attacking: both combatants required")
+	assert(not attacker.is_defeated(), "notify_attacking: a fallen attacker has no answer")
+	assert(target.is_defeated() or target.current_tile != null \
+			and Vector2i(target.current_tile.grid_x, target.current_tile.grid_y) == target_cell,
+			"notify_attacking: a standing target's cell is the one it stands on")
+	for handler: CombatEffect in PassiveRegistry.get_handlers_for(attacker.character_data, attacker):
+		@warning_ignore("redundant_await")
+		await handler.after_attacking(attacker, target, target_cell, move, presenter)
+
+
 ## `mover` committed a walk that started on `tiles[0]` (Unit.path_traversed,
 ## fired by set_acted): every live foe that stood next to that start and
 ## isn't next to the mover now gets on_foe_walked_away (Tag Along). Positions

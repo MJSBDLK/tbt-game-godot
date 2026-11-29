@@ -83,6 +83,22 @@
 			"stacks": 1
 		}
 	},
+	"Haymaker": {
+		"description": "A wild wind-up swing. Often misses, but a hit leaves the target rattled.",
+		"abbrevName": "Haymaker",
+		"range": 1,
+		"areaOfEffect": 0,
+		"basePower": 11,
+		"accuracy": 50,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Shocked",
+			"chance": 1.0,
+			"stacks": 1
+		}
+	},
 
 	"Compressed Air": {
 		"description": "A pressurized burst of air fired at range. The recoil propels the user.",
@@ -501,6 +517,22 @@
 		"statusEffect": {
 			"effect": "Gravity",
 			"chance": 0.5
+		}
+	},
+	"Anchor": {
+		"description": "Pins the target in place under a burst of heavy gravity. It can't move on its next turn.",
+		"abbrevName": "Anchor",
+		"range": 2,
+		"areaOfEffect": 0,
+		"basePower": 3,
+		"accuracy": 90,
+		"damageType": "Special",
+		"elementType": "Gravity",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Rooted",
+			"chance": 1.0,
+			"stacks": 1
 		}
 	},
 	"Impact": {

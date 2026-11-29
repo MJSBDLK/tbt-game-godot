@@ -9,4 +9,5 @@ window.ART_DASHBOARD_PLACEHOLDERS = {
 	"art/lineart_fullres/thumps.png": PAPER_PHOTO,
 	"art/lineart_fullres/flamethrower_phoenix.png": PAPER_PHOTO,
 	"art/lineart_fullres/squash.png": PAPER_PHOTO,
+	"art/lineart_fullres/bugler_chivalric.png": PAPER_PHOTO + " The pencil sketches of other figures behind him go too.",
 };

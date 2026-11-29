@@ -9,9 +9,23 @@
 		"portrait": "res://art/lineart_fullres/ogre_portrait.tres"
 	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/ogre/idle.png",
+		"sheetPath": "res://art/sprites/characters/ogre/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
+	},
+	"animations": {
+		"melee": {
+			"path": "res://art/sprites/characters/ogre/melee.png",
+			"frames": 15,
+			"fps": 10,
+			"hit_frame": 8
+		},
+		"ranged": {
+			"path": "res://art/sprites/characters/ogre/ranged.png",
+			"frames": 18,
+			"fps": 10,
+			"hit_frame": 3
+		}
 	},
 	"baseStats": {
 		"maxHP": 32,

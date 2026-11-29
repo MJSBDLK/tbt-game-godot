@@ -72,7 +72,10 @@ the same way as notes. Rules: `class_tree_logic.js`
   (the exporter's marker, else the middle frame), idle its first frame, line
   art its portrait crop. Frame count comes live from the strip's width ÷
   height (every character canvas is square), so a fresh export shows without
-  waiting on regenerated data. Hovering a box plays the clip.
+  waiting on regenerated data. Hovering a box plays the clip; clicking it
+  opens it full size: a clip plays its whole canvas (Space pauses, arrows
+  step frames), line art shows whole. It redraws when you alt-tab back, so
+  it can stay open beside Aseprite while you export.
 + *Open question for RQD (todo.md # Claude): your old row said "nothing, use
   particles on map"; the code plays the melee clip (Ernesto/Keener/Spaceman/
   Grasker swing for Focus today). Which is right?

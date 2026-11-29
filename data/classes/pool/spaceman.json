@@ -1,5 +1,38 @@
 {
 	"name": "Spaceman",
 	"tier": 1,
-	"notes": ""
+	"notes": "",
+	"schedule": {
+		"kit": {
+			"moves": [
+				"Sidearm",
+				"Klunk"
+			],
+			"passives": [
+				"Competitive"
+			]
+		},
+		"moves": [
+			"Elbows",
+			"Dazzle",
+			"Laser",
+			"Toss",
+			"Shake Down",
+			"Compressed Air",
+			"Anchor",
+			"Haymaker",
+			"Uppercut",
+			"Rummage"
+		],
+		"passives": [
+			"Impetuous",
+			"Glib",
+			"Moonwalk",
+			"Outburst",
+			"Pathfinder",
+			"Press On",
+			"Gloat",
+			"Still Standing"
+		]
+	}
 }

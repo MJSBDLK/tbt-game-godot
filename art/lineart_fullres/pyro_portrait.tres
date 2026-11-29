@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://byuftm7pbu51u"]
+
+[ext_resource type="Texture2D" uid="uid://l8e7p5s2xcqt" path="res://art/lineart_fullres/pyro.png" id="1_qprw2"]
+
+[resource]
+atlas = ExtResource("1_qprw2")
+region = Rect2(1184, 660, 1100, 1100)

@@ -5,8 +5,12 @@
 	"secondaryType": "None",
 	"currentClass": "Mage",
 	"specialization": "None",
+	"lineartPath": "res://art/lineart_fullres/plant_urchin.png",
+	"lineartAtlases": {
+		"portrait": "res://art/lineart_fullres/plant_urchin_portrait.tres"
+	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/plant_urchin/idle.png",
+		"sheetPath": "res://art/sprites/characters/plant_urchin/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
 	},

@@ -5,10 +5,22 @@
 	"secondaryType": "None",
 	"currentClass": "Mage",
 	"specialization": "None",
+	"lineartPath": "res://art/lineart_fullres/pyro.png",
+	"lineartAtlases": {
+		"portrait": "res://art/lineart_fullres/pyro_portrait.tres"
+	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/pyro/idle.png",
+		"sheetPath": "res://art/sprites/characters/pyro/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
+	},
+	"animations": {
+		"melee": {
+			"path": "res://art/sprites/characters/pyro/melee.png",
+			"frames": 19,
+			"fps": 10,
+			"hit_frame": 15
+		}
 	},
 	"baseStats": {
 		"maxHP": 13,
