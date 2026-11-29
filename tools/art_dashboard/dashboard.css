@@ -516,6 +516,51 @@ button.variant-card:hover { border-color: var(--text-muted); }
 }
 .badge-uses.legend-badge { padding: 0 4px; font-size: 10px; }
 
+/* ---- full view: a box's art filling the window ---- */
+
+.cell:has(.thumbnail) { cursor: zoom-in; }
+.viewer {
+	width: 100vw;
+	height: 100vh;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: var(--background);
+	color: var(--text);
+}
+.viewer[open] { display: flex; flex-direction: column; }
+.viewer::backdrop { background: var(--background); }
+.viewer-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px 14px;
+	padding: 8px 16px;
+	border-bottom: 1px solid var(--line);
+}
+.viewer-path { color: var(--text-muted); }
+.viewer-frame { font-variant-numeric: tabular-nums; }
+.viewer-end { display: flex; align-items: baseline; gap: 14px; margin-left: auto; }
+.viewer-keys { color: var(--text-muted); font-size: 12px; }
+/* A grid, not a flex row: a flex item would stretch the line art out of
+   proportion; a grid cell lets max-width/height shrink it whole. */
+.viewer-stage {
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	place-items: center;
+	outline: none;
+	cursor: zoom-out;
+}
+/* Art on the well, as on the board. A clip's well is its whole canvas, so
+   the figure's place on it shows. 48 px = dashboard.js VIEWER_MARGIN, twice. */
+.viewer-sprite { background-color: var(--well); cursor: pointer; }
+.viewer-line-art { max-width: calc(100% - 48px); max-height: calc(100% - 48px); background: var(--well); }
+.viewer-gone { color: var(--text-muted); }
+
 /* ---- notes ---- */
 
 .note-button {

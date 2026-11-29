@@ -119,14 +119,16 @@ modules (`HintBarCommands`, `ZIndexCalculator`, and kin).
 probes, `addons/aseprite_tag_exporter/`, the SceneRouter + HUDViewport dual
 render pipeline, the versioned pre-commit hook.
 
-**Over-cap files (2026-10-06), each with its verdict (principle 4):**
+**Over-cap files (2026-11-29), each with its verdict (principle 4):**
 
 | File | Lines | Verdict |
 |---|---|---|
-| `scripts/units/unit.gd` | 2211 | split pending |
+| `scripts/units/unit.gd` | 2322 | split pending |
 | `scripts/ui/panels/unit_detail_panel.gd` | 1649 | split pending |
+| `addons/aseprite_tag_exporter/context_menu.gd` | 1334 | split pending |
+| `tools/art_dashboard/dashboard.js` | 1158 | split pending: the full view (Viewer) is the first piece out |
 | `scripts/ui/components/unit_workbench.gd` | 1062 | split pending |
-| `.claude/todo-archive.md` | 2624 | justified: append-only, grepped never read whole (its header says so) |
+| `.claude/todo-archive.md` | 2640 | justified: append-only, grepped never read whole (its header says so) |
 
 "Split pending" means the next work that lands in the file splits it first.
 Third-party addons (`gut`, `AsepriteWizard`, `importality`) are exempt. Update
