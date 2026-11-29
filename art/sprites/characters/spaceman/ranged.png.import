@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dflir3wonnkjv"
-path="res://.godot/imported/shootside.png-363be4fd49a73b909e34161791040c8e.ctex"
+uid="uid://tymb3ouhs8oy"
+path="res://.godot/imported/ranged.png-41f5b77035f08e7a5f945b1e3fe4508e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/characters/spaceman/shootside.png"
-dest_files=["res://.godot/imported/shootside.png-363be4fd49a73b909e34161791040c8e.ctex"]
+source_file="res://art/sprites/characters/spaceman/ranged.png"
+dest_files=["res://.godot/imported/ranged.png-41f5b77035f08e7a5f945b1e3fe4508e.ctex"]
 
 [params]
 

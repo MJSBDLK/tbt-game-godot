@@ -15,6 +15,20 @@
 		"atlasPath": "",
 		"frameIndex": 0
 	},
+	"animations": {
+		"melee": {
+			"path": "res://art/sprites/characters/ogre_squire/melee.png",
+			"frames": 13,
+			"fps": 10,
+			"hit_frame": 8
+		},
+		"ranged": {
+			"path": "res://art/sprites/characters/ogre_squire/ranged.png",
+			"frames": 13,
+			"fps": 10,
+			"hit_frame": 8
+		}
+	},
 	"baseStats": {
 		"maxHP": 18,
 		"strength": 5,

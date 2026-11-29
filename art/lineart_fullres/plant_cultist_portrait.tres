@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://c4qeboy5kdfjy"]
+
+[ext_resource type="Texture2D" uid="uid://b0qwqpx3olanj" path="res://art/lineart_fullres/plant_cultist.png" id="1_lxj7v"]
+
+[resource]
+atlas = ExtResource("1_lxj7v")
+region = Rect2(760, 560, 1100, 1100)

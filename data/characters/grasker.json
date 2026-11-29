@@ -11,7 +11,7 @@
 		"portrait": "res://art/lineart_fullres/grasker_portrait.tres"
 	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/grasker/idle.png",
+		"sheetPath": "res://art/sprites/characters/grasker/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
 	},

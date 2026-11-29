@@ -24,7 +24,7 @@
 			"hit_frame": 5
 		},
 		"ranged_physical": {
-			"path": "res://art/sprites/characters/ernesto/meleelong.png",
+			"path": "res://art/sprites/characters/ernesto/ranged_physical.png",
 			"frames": 12,
 			"fps": 10,
 			"hit_frame": 7

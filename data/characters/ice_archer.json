@@ -10,9 +10,17 @@
 		"portrait": "res://art/lineart_fullres/ice_archer_portrait.tres"
 	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/ice_archer/idle.png",
+		"sheetPath": "res://art/sprites/characters/ice_archer/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
+	},
+	"animations": {
+		"ranged": {
+			"path": "res://art/sprites/characters/ice_archer/ranged.png",
+			"frames": 11,
+			"fps": 10,
+			"hit_frame": 4
+		}
 	},
 	"baseStats": {
 		"maxHP": 14,

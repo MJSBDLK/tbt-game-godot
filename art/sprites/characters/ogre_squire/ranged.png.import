@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cw6f251pc66c2"
-path="res://.godot/imported/meleelong.png-f4d61cbf5ba96690d2fbc255df03d424.ctex"
+uid="uid://hfvd5bdmq4bf"
+path="res://.godot/imported/ranged.png-624d563a6faebf3245e282ba06492fa4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/characters/ernesto/meleelong.png"
-dest_files=["res://.godot/imported/meleelong.png-f4d61cbf5ba96690d2fbc255df03d424.ctex"]
+source_file="res://art/sprites/characters/ogre_squire/ranged.png"
+dest_files=["res://.godot/imported/ranged.png-624d563a6faebf3245e282ba06492fa4.ctex"]
 
 [params]
 

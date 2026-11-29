@@ -5,6 +5,10 @@
 	"secondaryType": "None",
 	"currentClass": "Mercenary",
 	"specialization": "None",
+	"lineartPath": "res://art/lineart_fullres/traveller.png",
+	"lineartAtlases": {
+		"portrait": "res://art/lineart_fullres/traveller_portrait.tres"
+	},
 	"sprite": {
 		"sheetPath": "res://art/sprites/characters/traveller/idle0.png",
 		"atlasPath": "",

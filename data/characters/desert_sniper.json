@@ -10,6 +10,14 @@
 		"atlasPath": "",
 		"frameIndex": 0
 	},
+	"animations": {
+		"ranged": {
+			"path": "res://art/sprites/characters/desert_sniper/ranged.png",
+			"frames": 15,
+			"fps": 10,
+			"hit_frame": 9
+		}
+	},
 	"baseStats": {
 		"maxHP": 14,
 		"strength": 3,

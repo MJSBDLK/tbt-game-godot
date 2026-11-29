@@ -18,13 +18,13 @@
 	},
 	"animations": {
 		"melee": {
-			"path": "res://art/sprites/characters/spaceman/meleeside.png",
+			"path": "res://art/sprites/characters/spaceman/melee.png",
 			"frames": 8,
 			"fps": 5,
 			"hit_frame": 4
 		},
 		"ranged": {
-			"path": "res://art/sprites/characters/spaceman/shootside.png",
+			"path": "res://art/sprites/characters/spaceman/ranged.png",
 			"frames": 8,
 			"fps": 5,
 			"hit_frame": 4

@@ -5,8 +5,12 @@
 	"secondaryType": "None",
 	"currentClass": "Noble",
 	"specialization": "None",
+	"lineartPath": "res://art/lineart_fullres/bugler_chivalric.png",
+	"lineartAtlases": {
+		"portrait": "res://art/lineart_fullres/bugler_chivalric_portrait.tres"
+	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/bugler_chivalric/idle.png",
+		"sheetPath": "res://art/sprites/characters/bugler_chivalric/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
 	},

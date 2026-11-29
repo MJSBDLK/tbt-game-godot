@@ -1,0 +1,16 @@
+{
+	"target": {
+		"kind": "cell",
+		"character": "ogre_squire",
+		"column": "idle"
+	},
+	"text": "",
+	"updated": "2026-11-29T19:56:53.000Z",
+	"replies": [
+		{
+			"author": "Claude",
+			"text": "From RQD: every idle frame (idle0, idle1, idle2) has a second ogre about 44 px to the right, drawn on the character layer, so it shows up in the game too. Could you move it onto a reference layer? Name the layer ref (or anything starting with ref) and the exporter leaves it out. Melee and ranged are fine.",
+			"date": "2026-11-29T19:56:53.000Z"
+		}
+	]
+}

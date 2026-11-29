@@ -5,10 +5,28 @@
 	"secondaryType": "None",
 	"currentClass": "Mage",
 	"specialization": "None",
+	"lineartPath": "res://art/lineart_fullres/healer_plant.png",
+	"lineartAtlases": {
+		"portrait": "res://art/lineart_fullres/healer_plant_portrait.tres"
+	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/healer_plant/idle.png",
+		"sheetPath": "res://art/sprites/characters/healer_plant/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
+	},
+	"animations": {
+		"ranged": {
+			"path": "res://art/sprites/characters/healer_plant/ranged.png",
+			"frames": 28,
+			"fps": 10,
+			"hit_frame": 6
+		},
+		"cast": {
+			"path": "res://art/sprites/characters/healer_plant/cast.png",
+			"frames": 11,
+			"fps": 10,
+			"hit_frame": 3
+		}
 	},
 	"baseStats": {
 		"maxHP": 15,

@@ -5,8 +5,12 @@
 	"secondaryType": "None",
 	"currentClass": "Mage",
 	"specialization": "None",
+	"lineartPath": "res://art/lineart_fullres/plant_cultist.png",
+	"lineartAtlases": {
+		"portrait": "res://art/lineart_fullres/plant_cultist_portrait.tres"
+	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/plant_cultist/idle.png",
+		"sheetPath": "res://art/sprites/characters/plant_cultist/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
 	},

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5dsj35nr8b0i"
-path="res://.godot/imported/shootside.png-faf893fc9552b32f2410669b9331edec.ctex"
+uid="uid://be6uj03s0n21r"
+path="res://.godot/imported/melee.png-f6294ccb7363eaa0e9445147e4e4c27b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/characters/keener/shootside.png"
-dest_files=["res://.godot/imported/shootside.png-faf893fc9552b32f2410669b9331edec.ctex"]
+source_file="res://art/sprites/characters/spaceman/melee.png"
+dest_files=["res://.godot/imported/melee.png-f6294ccb7363eaa0e9445147e4e4c27b.ctex"]
 
 [params]
 

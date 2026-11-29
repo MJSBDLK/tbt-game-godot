@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dstjmvh0836m6"
-path="res://.godot/imported/meleeside.png-fe45e6f658a5e48d6513332e78b639a2.ctex"
+uid="uid://jsj0evq2lwde"
+path="res://.godot/imported/melee.png-d35960c8ecc86a2b5cb0fd1b6194cde7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/characters/spaceman/meleeside.png"
-dest_files=["res://.godot/imported/meleeside.png-fe45e6f658a5e48d6513332e78b639a2.ctex"]
+source_file="res://art/sprites/characters/squash/melee.png"
+dest_files=["res://.godot/imported/melee.png-d35960c8ecc86a2b5cb0fd1b6194cde7.ctex"]
 
 [params]
 

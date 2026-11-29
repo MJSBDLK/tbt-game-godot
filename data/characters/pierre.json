@@ -10,9 +10,17 @@
 		"portrait": "res://art/lineart_fullres/pierre_portrait.tres"
 	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/pierre/idle.png",
+		"sheetPath": "res://art/sprites/characters/pierre/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
+	},
+	"animations": {
+		"ranged": {
+			"path": "res://art/sprites/characters/pierre/ranged.png",
+			"frames": 8,
+			"fps": 10,
+			"hit_frame": 2
+		}
 	},
 	"baseStats": {
 		"maxHP": 16,

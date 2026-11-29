@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://d1yjuj5wn4ecq"]
+
+[ext_resource type="Texture2D" uid="uid://doxeuyuqu4c2r" path="res://art/lineart_fullres/bugler_gentry.png" id="1_j6c23"]
+
+[resource]
+atlas = ExtResource("1_j6c23")
+region = Rect2(960, 580, 1100, 1100)

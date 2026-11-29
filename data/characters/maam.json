@@ -16,6 +16,20 @@
 		"atlasPath": "",
 		"frameIndex": 0
 	},
+	"animations": {
+		"melee": {
+			"path": "res://art/sprites/characters/maam/melee.png",
+			"frames": 9,
+			"fps": 10,
+			"hit_frame": 5
+		},
+		"ranged": {
+			"path": "res://art/sprites/characters/maam/ranged.png",
+			"frames": 19,
+			"fps": 10,
+			"hit_frame": 5
+		}
+	},
 	"baseStats": {
 		"maxHP": 16,
 		"strength": 4,

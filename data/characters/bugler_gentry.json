@@ -5,12 +5,28 @@
 	"secondaryType": "None",
 	"currentClass": "Noble",
 	"specialization": "None",
+	"lineartPath": "res://art/lineart_fullres/bugler_gentry.png",
+	"lineartAtlases": {
+		"portrait": "res://art/lineart_fullres/bugler_gentry_portrait.tres"
+	},
 	"sprite": {
 		"sheetPath": "res://art/sprites/characters/bugler_gentry/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
 	},
 	"animations": {
+		"melee": {
+			"path": "res://art/sprites/characters/bugler_gentry/melee.png",
+			"frames": 6,
+			"fps": 10,
+			"hit_frame": 3
+		},
+		"ranged": {
+			"path": "res://art/sprites/characters/bugler_gentry/ranged.png",
+			"frames": 2,
+			"fps": 10,
+			"hit_frame": 1
+		},
 		"cast": {
 			"path": "res://art/sprites/characters/bugler_gentry/bugle.png",
 			"frames": 7,

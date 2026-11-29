@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://ddt52nxmcb1p2"]
+
+[ext_resource type="Texture2D" uid="uid://cfi8hhhbyif62" path="res://art/lineart_fullres/mystic.png" id="1_lu1t3"]
+
+[resource]
+atlas = ExtResource("1_lu1t3")
+region = Rect2(1009, 790, 1100, 1100)

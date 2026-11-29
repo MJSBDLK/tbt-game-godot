@@ -1679,12 +1679,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/battle_chicken/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/battle_chicken/idle.png"
 						}
 					],
@@ -1696,12 +1696,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/battle_chicken/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/battle_chicken/idle.png"
 						}
 					],
@@ -4004,6 +4004,13 @@ window.ART_DASHBOARD_DATA = {
 					]
 				}
 			},
+			"crop": {
+				"atlas": "art/lineart_fullres/bugler_chivalric.png",
+				"height": 1000,
+				"width": 1000,
+				"x": 844,
+				"y": 676
+			},
 			"id": "bugler_chivalric",
 			"name": "Bugler",
 			"requirements": [
@@ -4011,12 +4018,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/bugler_chivalric/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/bugler_chivalric/idle.png"
 						}
 					],
@@ -4028,12 +4035,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/bugler_chivalric/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/bugler_chivalric/idle.png"
 						}
 					],
@@ -4046,7 +4053,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/lineart_fullres/bugler_chivalric.png"
 						}
 					],
@@ -4316,6 +4323,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 43,
 						"top": 10
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						350,
 						200,
@@ -4323,7 +4331,8 @@ window.ART_DASHBOARD_DATA = {
 						50,
 						350,
 						200
-					]
+					],
+					"hit_frame": 3
 				},
 				"art/sprites/characters/bugler_gentry/ranged.png": {
 					"art_bounds": {
@@ -4332,11 +4341,20 @@ window.ART_DASHBOARD_DATA = {
 						"right": 43,
 						"top": 10
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						350,
 						350
-					]
+					],
+					"hit_frame": 1
 				}
+			},
+			"crop": {
+				"atlas": "art/lineart_fullres/bugler_gentry.png",
+				"height": 1100,
+				"width": 1100,
+				"x": 960,
+				"y": 580
 			},
 			"id": "bugler_gentry",
 			"name": "Bugler",
@@ -4380,7 +4398,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/lineart_fullres/bugler_gentry.png"
 						}
 					],
@@ -4393,7 +4411,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/bugler_gentry/melee.png"
 						},
 						{
@@ -4418,7 +4436,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/bugler_gentry/ranged.png"
 						},
 						{
@@ -4449,7 +4467,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/bugler_gentry/melee.png"
 						}
 					],
@@ -4468,7 +4486,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/bugler_gentry/melee.png"
 						}
 					],
@@ -4487,7 +4505,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/bugler_gentry/ranged.png"
 						}
 					],
@@ -4506,7 +4524,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/bugler_gentry/ranged.png"
 						}
 					],
@@ -4641,12 +4659,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/desert_prince/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/desert_prince/idle.png"
 						}
 					],
@@ -4658,12 +4676,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/desert_prince/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/desert_prince/idle.png"
 						}
 					],
@@ -4925,6 +4943,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 73,
 						"top": 37
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						200,
 						200,
@@ -4941,7 +4960,8 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						100,
 						300
-					]
+					],
+					"hit_frame": 9
 				}
 			},
 			"id": "desert_sniper",
@@ -5024,7 +5044,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/desert_sniper/ranged.png"
 						},
 						{
@@ -5093,7 +5113,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/desert_sniper/ranged.png"
 						}
 					],
@@ -5112,7 +5132,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/desert_sniper/ranged.png"
 						}
 					],
@@ -7162,24 +7182,6 @@ window.ART_DASHBOARD_DATA = {
 					],
 					"hit_frame": 5
 				},
-				"art/sprites/characters/ernesto/meleelong.png": {
-					"fps": 10,
-					"frame_durations_ms": [
-						100,
-						100,
-						100,
-						100,
-						100,
-						100,
-						100,
-						100,
-						100,
-						100,
-						100,
-						100
-					],
-					"hit_frame": 7
-				},
 				"art/sprites/characters/ernesto/ranged_physical.png": {
 					"art_bounds": {
 						"bottom": 76,
@@ -7187,6 +7189,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 76,
 						"top": 25
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						100,
 						150,
@@ -7200,7 +7203,8 @@ window.ART_DASHBOARD_DATA = {
 						250,
 						200,
 						200
-					]
+					],
+					"hit_frame": 7
 				}
 			},
 			"crop": {
@@ -7295,15 +7299,8 @@ window.ART_DASHBOARD_DATA = {
 						},
 						{
 							"clip": "ranged_physical",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/ernesto/meleelong.png",
-							"rename_to": "art/sprites/characters/ernesto/ranged_physical.png"
-						},
-						{
-							"clip": "ranged_physical",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ernesto/ranged_physical.png"
 						},
 						{
@@ -7359,15 +7356,8 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"clip": "ranged_physical",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/ernesto/meleelong.png",
-							"rename_to": "art/sprites/characters/ernesto/ranged_physical.png"
-						},
-						{
-							"clip": "ranged_physical",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ernesto/ranged_physical.png"
 						},
 						{
@@ -8837,7 +8827,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ex_gentry_swordsman/idle0.png"
 						},
 						{
@@ -8854,7 +8844,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ex_gentry_swordsman/idle0.png"
 						},
 						{
@@ -9152,6 +9142,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 78,
 						"top": 41
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						100,
 						100,
@@ -9163,7 +9154,8 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						100,
 						100
-					]
+					],
+					"hit_frame": 5
 				}
 			},
 			"crop": {
@@ -9180,12 +9172,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/flamethrower_phoenix/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/flamethrower_phoenix/idle.png"
 						}
 					],
@@ -9197,12 +9189,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/flamethrower_phoenix/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/flamethrower_phoenix/idle.png"
 						}
 					],
@@ -9253,7 +9245,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/flamethrower_phoenix/ranged.png"
 						},
 						{
@@ -9322,7 +9314,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/flamethrower_phoenix/ranged.png"
 						}
 					],
@@ -9341,7 +9333,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/flamethrower_phoenix/ranged.png"
 						}
 					],
@@ -9493,7 +9485,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/gentry_prince/idle0.png"
 						},
 						{
@@ -9510,7 +9502,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/gentry_prince/idle0.png"
 						},
 						{
@@ -9943,12 +9935,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/grasker/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/grasker/idle.png"
 						}
 					],
@@ -9960,12 +9952,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/grasker/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/grasker/idle.png"
 						}
 					],
@@ -10266,12 +10258,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/gravity_captain/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/gravity_captain/idle.png"
 						}
 					],
@@ -10283,12 +10275,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/gravity_captain/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/gravity_captain/idle.png"
 						}
 					],
@@ -10559,6 +10551,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 75,
 						"top": 39
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						100,
 						200,
@@ -10567,7 +10560,8 @@ window.ART_DASHBOARD_DATA = {
 						50,
 						100,
 						100
-					]
+					],
+					"hit_frame": 4
 				},
 				"art/sprites/characters/grunt/idle.png": {
 					"art_bounds": {
@@ -10617,6 +10611,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 75,
 						"top": 39
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						500,
 						100,
@@ -10632,7 +10627,8 @@ window.ART_DASHBOARD_DATA = {
 						200,
 						100,
 						100
-					]
+					],
+					"hit_frame": 9
 				}
 			},
 			"crop": {
@@ -10862,7 +10858,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/grunt/ranged.png"
 						},
 						{
@@ -10931,7 +10927,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/grunt/ranged.png"
 						}
 					],
@@ -10950,7 +10946,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/grunt/ranged.png"
 						}
 					],
@@ -10963,7 +10959,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "cast",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/grunt/cast.png"
 						}
 					],
@@ -12631,6 +12627,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 60,
 						"top": 18
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						100,
 						100,
@@ -12646,7 +12643,8 @@ window.ART_DASHBOARD_DATA = {
 						200,
 						300,
 						100
-					]
+					],
+					"hit_frame": 6
 				},
 				"art/sprites/characters/healer_goblin/idle.png": {
 					"art_bounds": {
@@ -12857,7 +12855,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "cast",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_goblin/cast.png"
 						}
 					],
@@ -14525,6 +14523,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 62,
 						"top": 18
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						100,
 						100,
@@ -14537,7 +14536,8 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						100,
 						100
-					]
+					],
+					"hit_frame": 3
 				},
 				"art/sprites/characters/healer_plant/idle.png": {
 					"art_bounds": {
@@ -14588,6 +14588,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 62,
 						"top": 18
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						100,
 						100,
@@ -14617,8 +14618,16 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						100,
 						100
-					]
+					],
+					"hit_frame": 6
 				}
+			},
+			"crop": {
+				"atlas": "art/lineart_fullres/healer_plant.png",
+				"height": 1300,
+				"width": 1300,
+				"x": 808,
+				"y": 526
 			},
 			"id": "healer_plant",
 			"name": "Plant Healer",
@@ -14627,12 +14636,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_plant/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/healer_plant/idle.png"
 						}
 					],
@@ -14644,12 +14653,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_plant/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/healer_plant/idle.png"
 						}
 					],
@@ -14662,7 +14671,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/lineart_fullres/healer_plant.png"
 						}
 					],
@@ -14700,7 +14709,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_plant/ranged.png"
 						},
 						{
@@ -14769,7 +14778,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_plant/ranged.png"
 						}
 					],
@@ -14788,7 +14797,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_plant/ranged.png"
 						}
 					],
@@ -14801,7 +14810,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "cast",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_plant/cast.png"
 						}
 					],
@@ -16491,15 +16500,21 @@ window.ART_DASHBOARD_DATA = {
 						"right": 63,
 						"top": 11
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						100,
 						100,
 						150,
 						300,
 						50,
-						300,
+						50,
+						50,
+						50,
+						50,
+						100,
 						100
-					]
+					],
+					"hit_frame": 4
 				}
 			},
 			"crop": {
@@ -16516,12 +16531,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ice_archer/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/ice_archer/idle.png"
 						}
 					],
@@ -16533,12 +16548,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ice_archer/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/ice_archer/idle.png"
 						}
 					],
@@ -16589,7 +16604,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ice_archer/ranged.png"
 						},
 						{
@@ -16658,7 +16673,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ice_archer/ranged.png"
 						}
 					],
@@ -16677,7 +16692,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ice_archer/ranged.png"
 						}
 					],
@@ -17092,6 +17107,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 59,
 						"top": 19
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						100,
 						150,
@@ -17103,10 +17119,7 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						100,
 						100
-					]
-				},
-				"art/sprites/characters/keener/meleeside.png": {
-					"fps": 10,
+					],
 					"hit_frame": 5
 				},
 				"art/sprites/characters/keener/ranged.png": {
@@ -17116,6 +17129,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 60,
 						"top": 19
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						100,
 						100,
@@ -17137,10 +17151,7 @@ window.ART_DASHBOARD_DATA = {
 						60,
 						60,
 						100
-					]
-				},
-				"art/sprites/characters/keener/shootside.png": {
-					"fps": 10,
+					],
 					"hit_frame": 10
 				}
 			},
@@ -17158,12 +17169,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/keener/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/keener/idle.png"
 						}
 					],
@@ -17175,12 +17186,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/keener/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/keener/idle.png"
 						}
 					],
@@ -17205,15 +17216,8 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"clip": "melee",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/keener/meleeside.png",
-							"rename_to": "art/sprites/characters/keener/melee.png"
-						},
-						{
-							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/keener/melee.png"
 						},
 						{
@@ -17237,15 +17241,8 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"clip": "ranged",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/keener/shootside.png",
-							"rename_to": "art/sprites/characters/keener/ranged.png"
-						},
-						{
-							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/keener/ranged.png"
 						},
 						{
@@ -17275,15 +17272,8 @@ window.ART_DASHBOARD_DATA = {
 						},
 						{
 							"clip": "melee",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/keener/meleeside.png",
-							"rename_to": "art/sprites/characters/keener/melee.png"
-						},
-						{
-							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/keener/melee.png"
 						}
 					],
@@ -17301,15 +17291,8 @@ window.ART_DASHBOARD_DATA = {
 						},
 						{
 							"clip": "melee",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/keener/meleeside.png",
-							"rename_to": "art/sprites/characters/keener/melee.png"
-						},
-						{
-							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/keener/melee.png"
 						}
 					],
@@ -17327,15 +17310,8 @@ window.ART_DASHBOARD_DATA = {
 						},
 						{
 							"clip": "ranged",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/keener/shootside.png",
-							"rename_to": "art/sprites/characters/keener/ranged.png"
-						},
-						{
-							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/keener/ranged.png"
 						}
 					],
@@ -17353,15 +17329,8 @@ window.ART_DASHBOARD_DATA = {
 						},
 						{
 							"clip": "ranged",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/keener/shootside.png",
-							"rename_to": "art/sprites/characters/keener/ranged.png"
-						},
-						{
-							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/keener/ranged.png"
 						}
 					],
@@ -17515,12 +17484,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/knight/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/knight/idle.png"
 						}
 					],
@@ -17532,12 +17501,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/knight/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/knight/idle.png"
 						}
 					],
@@ -18337,6 +18306,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 38,
 						"top": 13
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						600,
 						100,
@@ -18347,7 +18317,8 @@ window.ART_DASHBOARD_DATA = {
 						150,
 						100,
 						100
-					]
+					],
+					"hit_frame": 5
 				},
 				"art/sprites/characters/maam/ranged.png": {
 					"art_bounds": {
@@ -18356,6 +18327,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 38,
 						"top": 13
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						600,
 						100,
@@ -18376,7 +18348,8 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						150,
 						150
-					]
+					],
+					"hit_frame": 5
 				}
 			},
 			"crop": {
@@ -18441,7 +18414,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/maam/melee.png"
 						},
 						{
@@ -18466,7 +18439,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/maam/ranged.png"
 						},
 						{
@@ -18497,7 +18470,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/maam/melee.png"
 						}
 					],
@@ -18516,7 +18489,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/maam/melee.png"
 						}
 					],
@@ -18535,7 +18508,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/maam/ranged.png"
 						}
 					],
@@ -18554,7 +18527,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/maam/ranged.png"
 						}
 					],
@@ -19997,6 +19970,13 @@ window.ART_DASHBOARD_DATA = {
 					]
 				}
 			},
+			"crop": {
+				"atlas": "art/lineart_fullres/mystic.png",
+				"height": 1100,
+				"width": 1100,
+				"x": 1009,
+				"y": 790
+			},
 			"id": "mystic",
 			"name": "Mystic",
 			"requirements": [
@@ -20004,12 +19984,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/mystic/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/mystic/idle.png"
 						}
 					],
@@ -20021,12 +20001,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/mystic/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/mystic/idle.png"
 						}
 					],
@@ -20039,7 +20019,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/lineart_fullres/mystic.png"
 						}
 					],
@@ -22064,6 +22044,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 86,
 						"top": 34
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						200,
 						200,
@@ -22080,15 +22061,17 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						200,
 						200
-					]
+					],
+					"hit_frame": 8
 				},
 				"art/sprites/characters/ogre/ranged.png": {
 					"art_bounds": {
-						"bottom": 62,
-						"left": 29,
-						"right": 70,
-						"top": 18
+						"bottom": 78,
+						"left": 45,
+						"right": 86,
+						"top": 34
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						100,
 						300,
@@ -22108,7 +22091,8 @@ window.ART_DASHBOARD_DATA = {
 						300,
 						200,
 						200
-					]
+					],
+					"hit_frame": 3
 				}
 			},
 			"crop": {
@@ -22265,12 +22249,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/ogre/idle.png"
 						}
 					],
@@ -22282,12 +22266,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/ogre/idle.png"
 						}
 					],
@@ -22313,7 +22297,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre/melee.png"
 						},
 						{
@@ -22338,7 +22322,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre/ranged.png"
 						},
 						{
@@ -22369,7 +22353,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre/melee.png"
 						}
 					],
@@ -22388,7 +22372,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre/melee.png"
 						}
 					],
@@ -22407,7 +22391,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre/ranged.png"
 						}
 					],
@@ -22426,7 +22410,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre/ranged.png"
 						}
 					],
@@ -22561,15 +22545,66 @@ window.ART_DASHBOARD_DATA = {
 				},
 				"art/sprites/characters/ogre_squire/idle0.png": {
 					"art_bounds": {
-						"bottom": 45,
-						"left": 26,
-						"right": 39,
-						"top": 13
+						"bottom": 77,
+						"left": 58,
+						"right": 115,
+						"top": 45
 					},
 					"frame_durations_ms": [
+						600,
+						100,
+						500
+					]
+				},
+				"art/sprites/characters/ogre_squire/melee.png": {
+					"art_bounds": {
+						"bottom": 77,
+						"left": 58,
+						"right": 71,
+						"top": 45
+					},
+					"fps": 10,
+					"frame_durations_ms": [
+						200,
+						200,
+						300,
+						200,
+						200,
+						200,
+						200,
+						200,
+						100,
+						100,
+						300,
+						200,
+						200
+					],
+					"hit_frame": 8
+				},
+				"art/sprites/characters/ogre_squire/ranged.png": {
+					"art_bounds": {
+						"bottom": 77,
+						"left": 58,
+						"right": 71,
+						"top": 45
+					},
+					"fps": 10,
+					"frame_durations_ms": [
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						75,
+						125,
+						125,
 						100,
 						100
-					]
+					],
+					"hit_frame": 8
 				}
 			},
 			"crop": {
@@ -22634,7 +22669,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre_squire/melee.png"
 						},
 						{
@@ -22659,7 +22694,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre_squire/ranged.png"
 						},
 						{
@@ -22690,7 +22725,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre_squire/melee.png"
 						}
 					],
@@ -22709,7 +22744,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre_squire/melee.png"
 						}
 					],
@@ -22728,7 +22763,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre_squire/ranged.png"
 						}
 					],
@@ -22747,7 +22782,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/ogre_squire/ranged.png"
 						}
 					],
@@ -24192,6 +24227,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 44,
 						"top": 4
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						100,
 						250,
@@ -24201,7 +24237,8 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						100,
 						100
-					]
+					],
+					"hit_frame": 2
 				}
 			},
 			"crop": {
@@ -24218,12 +24255,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/pierre/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/pierre/idle.png"
 						}
 					],
@@ -24235,12 +24272,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/pierre/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/pierre/idle.png"
 						}
 					],
@@ -24291,7 +24328,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/pierre/ranged.png"
 						},
 						{
@@ -24360,7 +24397,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/pierre/ranged.png"
 						}
 					],
@@ -24379,7 +24416,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/pierre/ranged.png"
 						}
 					],
@@ -25816,6 +25853,13 @@ window.ART_DASHBOARD_DATA = {
 					]
 				}
 			},
+			"crop": {
+				"atlas": "art/lineart_fullres/plant_cultist.png",
+				"height": 1100,
+				"width": 1100,
+				"x": 760,
+				"y": 560
+			},
 			"id": "plant_cultist",
 			"name": "Plant Cultist",
 			"requirements": [
@@ -25823,12 +25867,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/plant_cultist/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/plant_cultist/idle.png"
 						}
 					],
@@ -25840,12 +25884,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/plant_cultist/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/plant_cultist/idle.png"
 						}
 					],
@@ -25858,7 +25902,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/lineart_fullres/plant_cultist.png"
 						}
 					],
@@ -27687,6 +27731,13 @@ window.ART_DASHBOARD_DATA = {
 					]
 				}
 			},
+			"crop": {
+				"atlas": "art/lineart_fullres/plant_urchin.png",
+				"height": 1450,
+				"width": 1450,
+				"x": 830,
+				"y": 850
+			},
 			"id": "plant_urchin",
 			"name": "Plant Urchin",
 			"requirements": [
@@ -27694,12 +27745,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/plant_urchin/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/plant_urchin/idle.png"
 						}
 					],
@@ -27711,12 +27762,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/plant_urchin/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/plant_urchin/idle.png"
 						}
 					],
@@ -27729,7 +27780,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/lineart_fullres/plant_urchin.png"
 						}
 					],
@@ -27980,6 +28031,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 63,
 						"top": 25
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						150,
 						150,
@@ -28000,8 +28052,16 @@ window.ART_DASHBOARD_DATA = {
 						150,
 						150,
 						150
-					]
+					],
+					"hit_frame": 15
 				}
+			},
+			"crop": {
+				"atlas": "art/lineart_fullres/pyro.png",
+				"height": 1100,
+				"width": 1100,
+				"x": 1184,
+				"y": 660
 			},
 			"id": "pyro",
 			"name": "Pyro",
@@ -28010,12 +28070,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/pyro/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/pyro/idle.png"
 						}
 					],
@@ -28027,12 +28087,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/pyro/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/pyro/idle.png"
 						}
 					],
@@ -28045,7 +28105,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/lineart_fullres/pyro.png"
 						}
 					],
@@ -28058,7 +28118,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/pyro/melee.png"
 						},
 						{
@@ -28114,7 +28174,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/pyro/melee.png"
 						}
 					],
@@ -28133,7 +28193,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/pyro/melee.png"
 						}
 					],
@@ -28310,12 +28370,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/robot/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/robot/idle.png"
 						}
 					],
@@ -28327,12 +28387,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/robot/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/robot/idle.png"
 						}
 					],
@@ -28579,7 +28639,7 @@ window.ART_DASHBOARD_DATA = {
 						500
 					]
 				},
-				"art/sprites/characters/spaceman/meleeside.png": {
+				"art/sprites/characters/spaceman/melee.png": {
 					"art_bounds": {
 						"bottom": 61,
 						"left": 36,
@@ -28599,7 +28659,7 @@ window.ART_DASHBOARD_DATA = {
 					],
 					"hit_frame": 4
 				},
-				"art/sprites/characters/spaceman/shootside.png": {
+				"art/sprites/characters/spaceman/ranged.png": {
 					"art_bounds": {
 						"bottom": 61,
 						"left": 36,
@@ -28628,6 +28688,162 @@ window.ART_DASHBOARD_DATA = {
 				"y": 645
 			},
 			"id": "spaceman",
+			"moveset": {
+				"moves": [
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A practiced shot from a service pistol. Reliable at range.",
+						"kit": true,
+						"name": "Sidearm",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "An overhead fist slam. Hits hard.",
+						"kit": true,
+						"name": "Klunk",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "Elbows out. Hits every foe standing next to the user.",
+						"kit": false,
+						"name": "Elbows",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A lantern flashed in the face. May leave the target seeing spots.",
+						"kit": false,
+						"name": "Dazzle",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A focused energy beam fired at range. Targeting systems calibrate with each shot.",
+						"kit": false,
+						"name": "Laser",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "Throws the target over the user's shoulder, onto the far side.",
+						"kit": false,
+						"name": "Toss",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "Leans on the target and takes its buff for the user.",
+						"kit": false,
+						"name": "Shake Down",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A pressurized burst of air fired at range. The recoil propels the user.",
+						"kit": false,
+						"name": "Compressed Air",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "Pins the target in place under a burst of heavy gravity. It can't move on its next turn.",
+						"kit": false,
+						"name": "Anchor",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A wild wind-up swing. Often misses, but a hit leaves the target rattled.",
+						"kit": false,
+						"name": "Haymaker",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A rising strike that knocks the target off balance and primes a follow-up.",
+						"kit": false,
+						"name": "Uppercut",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Digs through the pack for something useful: a bandage, some padding, a moment's calm. You get what you find.",
+						"kit": false,
+						"name": "Rummage",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "+3 to whichever stat is highest among allied units within 3 tiles. Max tries to keep up.",
+						"kit": true,
+						"name": "Competitive"
+					},
+					{
+						"built": true,
+						"description": "+20% damage on first attack each turn, -10% for each attack after",
+						"kit": false,
+						"name": "Impetuous"
+					},
+					{
+						"built": true,
+						"description": "Gets along with other sarcastic types: nearby sarcastic allies dodge better, but earnest allies nearby dodge worse.",
+						"kit": false,
+						"name": "Glib"
+					},
+					{
+						"built": true,
+						"description": "After attacking a foe, hit, miss or kill, this unit backs a tile away from it",
+						"kit": false,
+						"name": "Moonwalk"
+					},
+					{
+						"built": true,
+						"description": "With two or more foes next to this unit, its multi-hit moves land one more hit",
+						"kit": false,
+						"name": "Outburst"
+					},
+					{
+						"built": true,
+						"description": "Rough terrain costs 1 less to cross, never below 1",
+						"kit": false,
+						"name": "Pathfinder"
+					},
+					{
+						"built": true,
+						"description": "Dropping a foe leaves this unit Fortified for a turn",
+						"kit": false,
+						"name": "Press On"
+					},
+					{
+						"built": true,
+						"description": "Landing a crit or dropping a foe Challenges every foe within 2 tiles for a turn",
+						"kit": false,
+						"name": "Gloat"
+					},
+					{
+						"built": true,
+						"description": "From full HP, a hit that would drop this unit leaves it at 1 HP",
+						"kit": false,
+						"name": "Still Standing"
+					}
+				]
+			},
 			"name": "Max Stellar",
 			"requirements": [
 				{
@@ -28681,15 +28897,8 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"clip": "melee",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/spaceman/meleeside.png",
-							"rename_to": "art/sprites/characters/spaceman/melee.png"
-						},
-						{
-							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/spaceman/melee.png"
 						},
 						{
@@ -28713,15 +28922,8 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"clip": "ranged",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/spaceman/shootside.png",
-							"rename_to": "art/sprites/characters/spaceman/ranged.png"
-						},
-						{
-							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/spaceman/ranged.png"
 						},
 						{
@@ -28751,15 +28953,8 @@ window.ART_DASHBOARD_DATA = {
 						},
 						{
 							"clip": "melee",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/spaceman/meleeside.png",
-							"rename_to": "art/sprites/characters/spaceman/melee.png"
-						},
-						{
-							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/spaceman/melee.png"
 						}
 					],
@@ -28777,15 +28972,8 @@ window.ART_DASHBOARD_DATA = {
 						},
 						{
 							"clip": "melee",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/spaceman/meleeside.png",
-							"rename_to": "art/sprites/characters/spaceman/melee.png"
-						},
-						{
-							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/spaceman/melee.png"
 						}
 					],
@@ -28803,15 +28991,8 @@ window.ART_DASHBOARD_DATA = {
 						},
 						{
 							"clip": "ranged",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/spaceman/shootside.png",
-							"rename_to": "art/sprites/characters/spaceman/ranged.png"
-						},
-						{
-							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/spaceman/ranged.png"
 						}
 					],
@@ -28829,15 +29010,8 @@ window.ART_DASHBOARD_DATA = {
 						},
 						{
 							"clip": "ranged",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/spaceman/shootside.png",
-							"rename_to": "art/sprites/characters/spaceman/ranged.png"
-						},
-						{
-							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/spaceman/ranged.png"
 						}
 					],
@@ -28855,7 +29029,7 @@ window.ART_DASHBOARD_DATA = {
 						}
 					],
 					"id": "cast",
-					"needed": false,
+					"needed": true,
 					"tier": "green"
 				},
 				{
@@ -29146,7 +29320,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": false,
+							"needed": true,
 							"tier": "green"
 						},
 						{
@@ -29404,7 +29578,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": false,
+							"needed": true,
 							"tier": "green"
 						},
 						{
@@ -29662,7 +29836,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": false,
+							"needed": true,
 							"tier": "green"
 						},
 						{
@@ -29920,7 +30094,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": false,
+							"needed": true,
 							"tier": "green"
 						},
 						{
@@ -30178,7 +30352,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": false,
+							"needed": true,
 							"tier": "green"
 						},
 						{
@@ -30436,7 +30610,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": false,
+							"needed": true,
 							"tier": "green"
 						},
 						{
@@ -30511,6 +30685,41 @@ window.ART_DASHBOARD_DATA = {
 		{
 			"class": "fighter",
 			"clips": {
+				"art/sprites/characters/squash/cast.png": {
+					"art_bounds": {
+						"bottom": 63,
+						"left": 33,
+						"right": 63,
+						"top": 29
+					},
+					"fps": 10,
+					"frame_durations_ms": [
+						1000,
+						200,
+						100,
+						100,
+						100,
+						100,
+						300,
+						100,
+						100,
+						100,
+						100,
+						100,
+						300,
+						200,
+						200,
+						300,
+						300,
+						100,
+						200,
+						300,
+						100,
+						300,
+						200
+					],
+					"hit_frame": 6
+				},
 				"art/sprites/characters/squash/idle.png": {
 					"art_bounds": {
 						"bottom": 47,
@@ -30530,6 +30739,30 @@ window.ART_DASHBOARD_DATA = {
 						600,
 						600
 					]
+				},
+				"art/sprites/characters/squash/melee.png": {
+					"art_bounds": {
+						"bottom": 63,
+						"left": 33,
+						"right": 63,
+						"top": 29
+					},
+					"fps": 10,
+					"frame_durations_ms": [
+						200,
+						100,
+						100,
+						150,
+						100,
+						100,
+						100,
+						150,
+						200,
+						200,
+						200,
+						200
+					],
+					"hit_frame": 6
 				}
 			},
 			"crop": {
@@ -30734,7 +30967,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/squash/melee.png"
 						},
 						{
@@ -30790,7 +31023,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/squash/melee.png"
 						}
 					],
@@ -30809,7 +31042,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/squash/melee.png"
 						}
 					],
@@ -30860,7 +31093,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "cast",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/squash/cast.png"
 						}
 					],
@@ -34338,7 +34571,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/tipsy_goblin/idle0.png"
 						},
 						{
@@ -34355,7 +34588,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/tipsy_goblin/idle0.png"
 						},
 						{
@@ -34653,6 +34886,13 @@ window.ART_DASHBOARD_DATA = {
 					"hit_frame": 5
 				}
 			},
+			"crop": {
+				"atlas": "art/lineart_fullres/traveller.png",
+				"height": 1100,
+				"width": 1100,
+				"x": 1063,
+				"y": 693
+			},
 			"id": "traveller",
 			"moveset": {
 				"moves": [
@@ -34835,7 +35075,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/lineart_fullres/traveller.png"
 						}
 					],
@@ -36548,7 +36788,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/wooly_beast/idle0.png"
 						},
 						{
@@ -36565,7 +36805,7 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/wooly_beast/idle0.png"
 						},
 						{

@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://df8m4li7n2i7m"]
+
+[ext_resource type="Texture2D" uid="uid://bls1w827afjkc" path="res://art/lineart_fullres/plant_urchin.png" id="1_ea70q"]
+
+[resource]
+atlas = ExtResource("1_ea70q")
+region = Rect2(830, 850, 1450, 1450)
