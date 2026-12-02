@@ -399,6 +399,68 @@ func test_only_lawrence_s_hit_tag_counts_as_a_hit_marker() -> void:
 	DirAccess.remove_absolute(folder)
 
 
+func test_a_brief_shows_its_answers_without_the_template_s_prompts() -> void:
+	var prompts := Generator.template_prompts("\n".join([
+		"# <Character>", "## How do they move?", "> Heavy, quick, sloppy?", "#", "> a draft answer below the bar"]))
+	assert_eq(prompts, ["Heavy, quick, sloppy?"], "only the template's first block is prompts")
+	var sections := Generator.brief_sections("\n".join([
+		"# Squash", "<!-- a comment", "over two lines -->", "> see character sheet",
+		"## How do they move?", "> Heavy, quick, sloppy?", "> Heavy, stiff, proud.", "> a draft answer below the bar",
+		"## Like", ">", ""]), prompts)
+	assert_eq(sections, [
+		{"heading": "", "text": "see character sheet"},
+		{"heading": "How do they move?", "text": "Heavy, stiff, proud.\na draft answer below the bar"},
+	], "no title, comment or kept prompt; an empty question is left out")
+
+
+func test_a_sheet_shows_only_what_s_written_past_the_template() -> void:
+	var template := "overview: `\n\t\t\tWhat is their role?\n\t\t`,\n\t\tquirks: [\n\t\t\t`What quirks?`\n\t\t]"
+	var sheet := "\n".join([
+		"export const hero = {",
+		"\tnarrativeProfile: {",
+		"\t\toverview: `",
+		"\t\t\tA long line wrapped",
+		"\t\t\tonto two. [Brackets] {inside} don't end it.",
+		"",
+		"\t\t\tSecond paragraph:",
+		"\t\t\t- a list line",
+		"\t\t`,",
+		"\t\tpersonality: null,",
+		"\t\tbackstory: `\n\t\t\tWhat is their role?\n\t\t`,",
+		"\t\tquirks: [`Ducks through doors.`, `What quirks?`],",
+		"\t\tphysicalAppearance: {",
+		"\t\t\tbuild: `Broad.`,",
+		"\t\t\tface: `Narrow eyes.`",
+		"\t\t}",
+		"\t},",
+		"};"])
+	var sections := Generator.sheet_sections(sheet, Generator.template_texts(template))
+	assert_eq(sections, [
+		{"heading": "Overview", "text": "A long line wrapped onto two. [Brackets] {inside} don't end it.\n\nSecond paragraph:\n- a list line"},
+		{"heading": "Looks", "text": "Build: Broad.\n\nFace: Narrow eyes."},
+		{"heading": "Quirks", "text": "Ducks through doors."},
+	], "SHEET_FIELDS order; a null, a template answer and a template list item are unwritten")
+
+
+func test_background_lists_only_the_sources_that_say_something_short_to_long() -> void:
+	var brief: Array[Dictionary] = [{"heading": "In a line", "text": "Hired muscle."}]
+	var sheet: Array = [{"heading": "Overview", "text": "A wall."}]
+	var full := Generator.background_entry({"serviceRecord": "Asset SQUASH."}, {"notes": "Very high HP."}, brief, sheet)
+	assert_eq(full.map(func(source: Dictionary) -> String: return source.source),
+			["In-game service record", "Class tree notes", "Brief", "Character sheet"])
+	var empty_brief: Array[Dictionary] = []
+	assert_eq(Generator.background_entry({"serviceRecord": " "}, {"notes": ""}, empty_brief, []), [],
+			"blank sources are left out, so the board shows no dropdown")
+
+
+func test_every_character_sheet_belongs_to_a_character() -> void:
+	var sheets := Generator.read_sheets()
+	assert_true(sheets.has("ogre_squire"), "ogreSquire.js is ogre_squire's sheet")
+	for sheet_id: String in sheets:
+		assert_true(FileAccess.file_exists(Generator.CHARACTERS_DIRECTORY + sheet_id + ".json"),
+				"%s's sheet needs data/characters/%s.json" % [sheet_id, sheet_id])
+
+
 ## Width and height from the PNG header, big-endian, no import needed.
 func _png_size(path: String) -> Vector2i:
 	var file := FileAccess.open(path, FileAccess.READ)

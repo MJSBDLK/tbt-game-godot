@@ -3,6 +3,7 @@
 window.ART_DASHBOARD_DATA = {
 	"characters": [
 		{
+			"background": [],
 			"class": "bandit",
 			"clips": {
 				"art/sprites/characters/bandit/idle.png": {
@@ -1645,6 +1646,17 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "This isn't a character on its own\nOn this planet, the mounts are avian. Maybe \"air\" type is a misnomer, idk.\nSteadfast steeds... but giant birds instead of equines."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "enigma",
 			"clips": {
 				"art/sprites/characters/battle_chicken/idle.png": {
@@ -1963,6 +1975,17 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "He goes apeshit.\n\nMonster from the get-go: kinda orcish, but not the Ogre Squire's look. Fights with dual flails. High athleticism; really scary to slower/weaker units."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "fighter",
 			"clips": {
 				"art/sprites/characters/berzerker/idle.png": {
@@ -3978,6 +4001,7 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [],
 			"class": "noble",
 			"clips": {
 				"art/sprites/characters/bugler_chivalric/idle.png": {
@@ -4273,6 +4297,7 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [],
 			"class": "noble",
 			"clips": {
 				"art/sprites/characters/bugler_gentry/bugle.png": {
@@ -4625,6 +4650,7 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [],
 			"class": "noble",
 			"clips": {
 				"art/sprites/characters/desert_prince/idle.png": {
@@ -4914,6 +4940,17 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Frail, slow, but can snipe things from the next town over. Has a domesticated beast companion, who only listens to the commands of his master."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "skulk",
 			"clips": {
 				"art/sprites/characters/desert_sniper/idle.png": {
@@ -5255,6 +5292,26 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Asset PICA NERISSA. Recruited under the Fleet Amnesty Program.\nPrior employer: [[ NO DATA ]]\nPrior cargo: [[ NO DATA ]]\nAirborne mobility rated exceptional.\nInventory shrinkage in adjacent storage bays remains under review."
+						}
+					],
+					"source": "In-game service record"
+				},
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Pica is our resident flyer - she stole a magic carpet and can fly. The's also quite thieving. Might have a flying variant of the klepto tree?"
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "pirate",
 			"clips": {
 				"art/sprites/characters/elf_pirate/idle.png": {
@@ -7133,6 +7190,100 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Asset ERNESTO RENTERIA. Certified in several maintenance disciplines; certifying body defunct. Field repairs exceed specification by unauthorized margins. Property damage attributable to enthusiasm remains within acceptable write-off thresholds.\nAnthropometric profile exceeds all referenced standards; berthing, uniform, and overhead requisitions filed as exceptions."
+						}
+					],
+					"source": "In-game service record"
+				},
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "From the ??? classes:"
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "see character sheet"
+						},
+						{
+							"heading": "In a line",
+							"text": "The soft-spoken, colossal ship-technictian"
+						},
+						{
+							"heading": "How do they fight?",
+							"text": "Uses a massive robotic maintenance hand for combat. He's 7'0\" tall and is not shy about using his mass on the battlefield. He's naturally very strong, but not any kind of strength athlete or anything - he's just a tech-savvy guy who works with his hands and happens to be extremely tall. He has various toolboxes that act as kind of a Batman toolbelt for various useful purposes."
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "Toolbox, wrist computer, moves heavy things aside with the maintenance hand."
+						},
+						{
+							"heading": "Stats",
+							"text": "see character sheet"
+						},
+						{
+							"heading": "How do they react when they...",
+							"text": "land a big hit: he's taciturn about it, but deep down, he's satisfied when decking enemies with the maintenance fist.\nmiss: feels the pressure, but pragmatically prepares for the follow-up: no nonsense\nget hurt: very similar deal as a miss. He's not some hardened soldier, but yapping never got him anywhere in life - you do what must be done in circumstances like this. Might even err on the side of asking for help too little.\ndrop a foe: dislikes the violence, but keeps it to himself.\nstand next to someone: this one's kinda funny, because in the dialogue scenes we're cropping his head out of the frame. He's just taciturn in general. He's amused by the company of his crewmates and enjoys being around them; just doesn't have much to say. He's not a mute: he'll answer direct questions and offer pertinent input, but otherwise keeps his mouth shut."
+						},
+						{
+							"heading": "What would they never do?",
+							"text": "be unfaithful to his dear wife, a delightful dumpling of a woman, who's at home with their two kids. He spends as much time as he can at home with them, but spacefaring work pays too well to pass up.\nHe's not a leader. It's just not who he is as a person. He's not a motivator aside from being ultra-reliable; hasn't spoken more than a single sentence in a row at once in an estimated decade."
+						},
+						{
+							"heading": "How do they move?",
+							"text": "Tall, heavy, not very graceful. Skilled with the maintenance fist and uses it to move around - can be surprisingly mobile (not agile or anything, just moves faster than you'd think for a guy operating heavy machinery)"
+						},
+						{
+							"heading": "Additional Details",
+							"text": "His family is from Earth: Jalisco, Mexico, before the Equinox event. He was very young, ~grade school age, when it happened."
+						}
+					],
+					"source": "Brief"
+				},
+				{
+					"sections": [
+						{
+							"heading": "Overview",
+							"text": "Role: The ship's engineer and Spaceman's best friend. The reliable anchor who keeps everything running but explicitly refuses leadership when Ma'am dies.\n\nJourney: Remains steady throughout - his strength IS his consistency. After Ma'am's death, when others expect him to lead, he declines: \"I fix things.\" Forces Spaceman to step up.\n\nWhat makes him tick: Pragmatism and competence. Every problem has a solution if you work methodically. Doesn't waste words or energy on things outside his expertise.\n\nWhat he cares about most: His wife and kids back home - his raison d'être. Getting this crew home safely so he can return to his family. The work itself - doing it right.\n\nWhat would devastate him: Failing to protect the crew, not making it home to his family, or being forced into a leadership role he knows he can't handle.\n\nWhat makes him different: Comically tall (head literally cropped off dialogue screens), taciturn by nature, English is his second language. Shows affection through presence rather than words. Content in a supportive role despite being the oldest and most competent."
+						},
+						{
+							"heading": "Personality",
+							"text": "Typical behavior: Quiet, methodical, observant. Works with his hands, thinks through problems systematically. Doesn't fill silence with unnecessary conversation.\n\nDefining traits: Taciturn, pragmatic, reliable, competent. Not anti-social, just economical with words. English is his second language so he chooses words carefully.\n\nUnder pressure: Goes straight to work solving the problem. No panic, no drama. \"We need X, Y, and Z. I'll handle Y.\" Gets annoyed when others don't focus on solutions.\n\nOptimistic or pessimistic: Pragmatic realist. Doesn't hope for the best or expect the worst - assesses what's actually needed and gets to work.\n\nIntroverted: Yes, but comfortable around the crew. Doesn't need conversation to enjoy company - will eat lunch near Spaceman in complete silence.\n\nSense of humor: Dry, mostly unspoken. Eye rolls are his primary communication method around Spaceman. Occasionally delivers a perfectly timed deadpan observation.\n\nTreatment: Respectful to everyone, but most vocal around Spaceman (who constantly bugs him). Others respect his boundaries; Spaceman ignores them entirely. Ernesto tolerates this because he actually enjoys Spaceman's company, even if he'd never say so."
+						},
+						{
+							"heading": "Fighting style",
+							"text": "Methodical and deliberate - slow, powerful hits. Each swing counts. Uses extended reach from height + power fist to control space. Not aggressive or flashy, just effective.\n\nDefensive positioning - uses bulk and reach to protect squishier teammates. Tank-adjacent playstyle. Holds ground rather than rushing in.\n\nFollows the plan - excellent team player when there's a clear strategy. Ma'am calls the shots, he executes perfectly. After her death, struggles with \"what now?\" moments when plans fall apart.\n\nDoes not improvise well - can adapt tactically (move here, hit that) but strategic improvisation in combat is not his strength. Needs someone else to make the call on big picture changes.\n\nCalm but not innovative - won't panic, but also won't pull off crazy gambits. Reliable damage, reliable positioning, reliable presence. The anchor, not the spark."
+						},
+						{
+							"heading": "In a fight",
+							"text": "Silent and workmanlike - no trash talk, no showboating. Treats combat like a job that needs doing. Might grunt with effort but doesn't waste breath on commentary.\n\nPlays it safe - calculated risks only. Won't do anything flashy or unnecessary. Goal is to win and survive, not to look cool.\n\nHandles victory quietly - no celebration. \"Good. What's next?\" Handles defeat the same way - assess what went wrong, fix it, move forward. Not emotional about outcomes.\n\nProtective of teammates - positions himself between danger and softer targets. Combat personality = regular personality: reliable, methodical, protective."
+						},
+						{
+							"heading": "Weapons",
+							"text": "Giant mechanized maintenance arm - modified for combat. Massive robotic power fist originally used for heavy equipment repair. Only equips it for combat due to weight. This is his PHYSICAL attack weapon.\n\nWhy this weapon: It's what he has, and it works. Practical. Suits his fighting style - slow, powerful, extended reach. Leverages his height and strength.\n\nExample physical move: \"Backhand\" - sweeping strike using full weight and momentum of the fist. Other moves should reflect methodical, heavy-hitting style rather than quick combos."
+						},
+						{
+							"heading": "Quirks",
+							"text": "Constantly ducking through doorways - his height means automatic ducking reflex. Has perfected the art of navigating spaces designed for shorter people.\n\nEye rolls are primary communication with Spaceman - can convey entire sentences through eye movement alone. Has perfected the exasperated-but-fond eye roll.\n\nWorks with hands when thinking - if puzzling through a problem, he'll fidget with tools or touch equipment. Needs tactile engagement to process thoughts.\n\nProximity as affection - his version of quality time is sitting near people he likes in silence. Eats lunch within earshot of Spaceman without conversation. Being nearby = caring.\n\nBrief pause before speaking English - noticeable beat while choosing words carefully. Makes him seem more deliberate and serious than he might actually be.\n\nSilently maintains order - not stressed by disorder, but doesn't like it either. If Spaceman leaves a tool on the table after goofing around, Ernesto will wordlessly return it to its proper place. It's just the right way to do things."
+						},
+						{
+							"heading": "Backstory",
+							"text": "Blue-collar background. English is his second language. Learned engineering through practical experience rather than formal education. Worked his way up to skilled labor positions through competence and reliability.\n\nFamily situation: Wife and kids back home. Traditional setup - he's the breadwinner. The megacorp courier work pays well enough to support them comfortably. Long hauls in space, extended shore leave at home. Like a high-skill oil rig engineer.\n\nWhy he's this way: Practical competence and clear problem-solving have always served him well. Staying in his lane, doing excellent work, following protocol - these things keep people alive and fed. More complex than that? Not his domain.\n\nFormative experiences, regrets, key memories: TBD - leaving room for narrative discovery."
+						}
+					],
+					"source": "Character sheet"
+				}
+			],
 			"class": "engineer",
 			"clips": {
 				"art/sprites/characters/ernesto/idle.png": {
@@ -8796,6 +8947,17 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Asset [[ NO DATA: name undecided ]]. Formerly sworn to a fiefdom house; the oath was dissolved by the asset, not the house.\nStated motive: the extent of the nobility's corruption.\nDisposition toward offworld personnel: hostile. Engaged this crew on sight.\nRecruitment path: [[ NO DATA ]]"
+						}
+					],
+					"source": "In-game service record"
+				}
+			],
 			"class": "duelist",
 			"clips": {
 				"art/sprites/characters/ex_gentry_swordsman/idle0.png": {
@@ -9111,6 +9273,17 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Similar to the pyros, but from a pirate faction. Sport a barrel full of fuel on their back, with a long nozzle, atop which is perched their pet phoenix, who ignites the fuel."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "mage",
 			"clips": {
 				"art/sprites/characters/flamethrower_phoenix/idle.png": {
@@ -9456,6 +9629,17 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Subject: heir of [[ NO DATA ]] house.\nFencing instruction: extensive. Correspondence with off-planet courts: extensive.\nAssessed charming. Assessed dangerous. Personnel are advised not to let him start a conversation."
+						}
+					],
+					"source": "In-game service record"
+				}
+			],
 			"class": "noble",
 			"clips": {
 				"art/sprites/characters/gentry_prince/idle0.png": {
@@ -9740,6 +9924,50 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Fighter with a tragic backstory, remarkably affable given the darkness of his past. A paragon of discipline."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "Overview",
+							"text": "Role: Paragon of discipline. The middle-aged man every young man hopes to become. A true stoic.\n\nCore identity: PRIMARY - Disciplined: Decades of rigorous training, shows up every day, holds himself to extraordinary standards. The discipline is the foundation of everything else.\n\nSECONDARY - Humble: Doesn't hold others to his own standards. Quotes great leaders rather than claiming wisdom as his own. Became leader by showing up, not seeking glory.\n\nJourney: TBD\n\nWhat makes him tick: Discipline above all. Pragmatism. Respect for the craft of combat even though he doesn't enjoy violence itself. Humility - learns from those who came before.\n\nWhat he cares about most: TBD\n\nWhat would devastate him: TBD\n\nWhat makes him different: True stoic warrior-monk. Despite being steeped in violence from ~20 years of hand-to-hand training and military background, he genuinely doesn't like fighting. Prefers to avoid it, but when necessary, ends conflicts with brutal efficiency. The reluctant master who earned respect through consistency, not charisma."
+						},
+						{
+							"heading": "Looks",
+							"text": "Build: Leaner powerlifter build - \"natty max\" FFMI, 12-15% body fat. 6'0\", broad shoulders. Huge forearms, thick fingers. The body of someone who's done a lifetime of manual labor plus nearly two decades of disciplined hand-to-hand training.\n\nFace: Pink nose, narrow eyes, prominent caveman brow. Head shaved save for a tuft of orange hair on top - standard military style for men from his planet (he's an offshoot of human native to where the story takes place).\n\nPresence: Calm, grounded, down-to-earth. Can shift to \"killmode\" at the snap of a finger - the transition is instant and complete. High discipline visible in posture and bearing."
+						},
+						{
+							"heading": "Personality",
+							"text": "Typical behavior: Surprisingly easy to talk to. Given the rigorous standards he holds himself to, you'd expect him to be completely unrelatable - but he's actually down-to-earth and approachable. The disciplined warrior-monk who doesn't make you feel inadequate.\n\nDefining traits: Doesn't hold others to his own standards - the discipline is for himself, not imposed on everyone else. Commands respect naturally - walk into a room and people just assume he's in charge. Presence earned through decades of showing up and putting in the work.\n\nNot a natural leader: Became one simply by being there, being reliable, being competent. Didn't seek leadership, just kept showing up until everyone looked to him. The reluctant authority figure who earned it through consistency.\n\nIntelligence: Average, not particularly bright. Not stupid either. Gets by on wisdom gained from learning everything the hard way. Reads because people of great wisdom came before him - respects those who walked the path first.\n\nCommunication style: Large vocabulary comprehension, small vocabulary when speaking. Speaks simply and clearly. Has a repertoire of adages from great leaders (military and otherwise) who came before him. Quotes wisdom rather than claiming it as his own.\n\nSense of humor: Not a funny guy, but will laugh at your jokes. Appreciates levity even if he doesn't generate it himself. Easy to be around despite the intensity he brings to his own training and discipline.\n\nUnder pressure: TBD - likely stays calm, falls back on training and experience, maybe quotes an adage to center himself or the squad.\n\nTreatment of others: TBD - patient and understanding, doesn't expect others to match his intensity. Makes people feel comfortable despite his intimidating presence."
+						},
+						{
+							"heading": "Fighting style",
+							"text": "Avoidance first - prefers not to fight, will always attempt verbal de-escalation if the opportunity presents itself. Does not like violence, just happens to be steeped in it.\n\nWhen combat is unavoidable: Transitions from calm to \"killmode\" instantly. The shift is complete - high situational awareness kicks in, assesses threats, neutralizes with brutal efficiency. No hesitation, no wasted movement.\n\nFighting approach: Explosive power specialist. Uses multi-hit, high-precision combinations. Fists that put holes in things. Not about endurance or wearing down opponents - about ending the fight quickly and decisively.\n\nPragmatic about lethality: Will spare attackers if possible, but will NOT endanger himself or his squad to do so. If someone needs to die for the mission/squad to survive, he'll do it without hesitation. The discipline to make hard calls.\n\nTeam role: TBD - likely protective positioning, uses his power to eliminate priority threats. Not a lone wolf, but comfortable taking point when needed."
+						},
+						{
+							"heading": "In a fight",
+							"text": "Before combat: Attempts de-escalation verbally. Calm, grounded, gives opponents a chance to stand down. The reluctant warrior giving the enemy an out.\n\nDuring combat: Silent and focused once killmode activates. No trash talk, no showboating, no unnecessary flourishes. This is work that needs doing. Efficient, brutal, precise.\n\nAfter victory: Bows to opponents out of respect - even to corpses of enemies who fought well. Respects the craft of combat and warriors who commit fully, even if they were enemies. Does not celebrate - just acknowledges, then moves on.\n\nHonor without naivety: The bowing and respect don't mean he's soft. If you threaten his squad, he'll put you down without hesitation. Respect for warriors ≠ mercy for threats."
+						},
+						{
+							"heading": "Weapons",
+							"text": "Hand wraps (tier 1) - traditional cloth wraps, bare-knuckle style. Protects his hands from bleeding during extended combat, provides minimal support to knuckles/wrists.\n\nWhy hand-to-hand: ~20 years of disciplined training, possibly military background. This is what he knows, what he's mastered. The body as weapon.\n\nClass progression: TBD - might change combat styles depending on how his class develops. Flexibility in build to support gameplay variety."
+						},
+						{
+							"heading": "Quirks",
+							"text": "Stands with exceptional posture - military bearing, shoulders back, discipline visible in how he carries himself\n\nDown-to-earth despite intimidating presence - will help with manual labor, doesn't pull rank or act superior\n\nWears practical, easy-to-move clothing - usually sleeveless to allow arm mobility. Function over fashion, warrior monk aesthetic\n\nHigh situational awareness - constantly scanning, assessing threats, never fully relaxed even when calm\n\nBows to opponents out of respect - before matches, and even to the corpses of enemies who fought well. Respects the craft of combat even if he dislikes violence"
+						}
+					],
+					"source": "Character sheet"
+				}
+			],
 			"class": "fighter",
 			"clips": {
 				"art/sprites/characters/grasker/idle.png": {
@@ -10219,6 +10447,33 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "Overview",
+							"text": "The Gravity Captain is one of the last living masters of gravitational magic. He's a fragile, ancient scholar who has sacrificed his body for ultimate magical power.\n\nHis role: The squad's strategic anchor - controls battlefields through gravity manipulation. Commands respect through sheer magical power despite his physical frailty.\n\nWhat makes him tick: The pursuit of perfect understanding of gravitational forces. What he cares about: Protecting his knowledge, ensuring gravity magic doesn't die with him. What would devastate him: Being rendered helpless, unable to protect others with his power.\n\nWhat makes him different: He's a pure glass cannon - devastating offense, zero defense. Most mages balance power with survivability. He went all-in on destructive capability. Lives on the edge of death constantly, compensating with incredible tactical awareness."
+						},
+						{
+							"heading": "Personality",
+							"text": "Mysterious and fundamentally inhuman. His behavior doesn't follow human logic or emotional patterns. The helmet with too many eyes looking in different directions gives him an unnerving, alien presence.\n\nCan only communicate with robotic characters - whatever language/method he uses is incompatible with organic minds. When his words are translated by robotic squad members, they're often prescient but bizarrely off-topic. Might warn about \"the weight of seventeen falling stars\" when discussing tactics, yet somehow it proves relevant later.\n\nUnder pressure: Becomes perfectly still, with all those eyes tracking different targets simultaneously. His calmness isn't human composure - it's something else entirely. No fear response recognizable to humans.\n\nDoesn't have human emotions - or if he does, they manifest in incomprehensible ways. No distinction between strangers and friends from an observable perspective.\n\nThe squad has learned to trust his combat calls even when they make no immediate sense. His gravitational predictions are always correct, even if the reasoning is unknowable.\n\nIs he a robot? An alien organism in a suit? Something else entirely? No one knows, and he offers no answers."
+						},
+						{
+							"heading": "Fighting style",
+							"text": "The Gravity Captain is a methodical, ranged specialist who approaches combat like a chess master. He stays well behind the front lines, using his gravity manipulation to control the battlefield from a distance. Highly tactical - he plans several moves ahead, setting up gravitational fields and positioning before unleashing devastating attacks.\n\nHe's patient and calculating, waiting for the perfect moment to strike rather than engaging recklessly. His ancient age shows in his lack of mobility - he rarely moves once positioned, instead bending the battlefield to him.\n\nTeam player by necessity - his physical frailty means he relies heavily on allies to protect him. When plans go wrong, he stays calm and adapts, using crowd control to buy time for repositioning.\n\nHis greatest strength is area control - enemies must navigate his gravity wells, crush zones, and repulsion fields. His greatest weakness is being flanked or rushed - if the enemy closes distance, he's in serious trouble."
+						},
+						{
+							"heading": "In a fight",
+							"text": "In battle, he's unnaturally still - those many eyes tracking everything simultaneously. His translated combat communications are often cryptic but tactically sound. Might say \"the heavier stone falls through silk\" when calling for focus fire on an armored target.\n\nNo showboating - combat seems to be pure function for him, no ego attached. Plays extremely safe - his physical form is fragile, and he seems aware of this limitation.\n\nNo trash talk. Occasionally makes observations about gravitational inevitabilities that unnerve enemies. Victory and defeat produce no readable emotional response - just recalibration.\n\nWhen allies fall, his behavior suggests... something. Responsibility? Calculation? Impossible to tell. His multiple eyes fixate on the fallen for exactly 3.7 seconds, then return to combat.\n\nGreatest vulnerability: being isolated and swarmed. The slashing counterattacks can only do so much."
+						},
+						{
+							"heading": "Weapons",
+							"text": "Pure gravity manipulation - no physical weapons needed. His \"weapon\" is reality itself.\n\nPrefers long-range gravitational strikes that can hit from across the battlefield.\n\nAlso possesses sharp appendages (blades? claws?) capable of slashing attacks.\n\nThese slashing moves deal minimal damage but have tactical utility - creating space, counterattacking when cornered.\n\nThe slashes seem almost reflexive when enemies get too close, like a defensive instinct.\n\nFavors area-of-effect abilities that control space rather than single-target precision strikes."
+						}
+					],
+					"source": "Character sheet"
+				}
+			],
 			"class": "enigma",
 			"clips": {
 				"art/sprites/characters/gravity_captain/idle.png": {
@@ -10542,6 +10797,50 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Cannon fodder type enemy, usable atk/def, not very impressive everything else.\nKit: laborers handed a polearm. They poke, shove and lend a physical hand, never magic or finesse; flaw passives (Impulsive, Temper, Grudge) give the player openings."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "In a line",
+							"text": "Cannon fodder-type enemy. Not without strengths, but they're not particularly threatening."
+						},
+						{
+							"heading": "How do they fight?",
+							"text": "With a basic polearm. They are lightly armored, relatively slow and unskilled."
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "they lend a helping hand, physically - zero magical prowess, unskilled laborers"
+						},
+						{
+							"heading": "Stats",
+							"text": "HP: average\nStrength: average\nSpecial: low\nSkill: low\nAgility: low\nAthleticism: med-low\nDefense: slightly above average\nResistance: slightly below average\nAnything else they're good or bad at: relatively courageous, but nothing special. They threaten units with weak physical attack and defense."
+						},
+						{
+							"heading": "How do they react when they...",
+							"text": "big hit, drop a foe: they're no nonsense about it. They might remark, but they're mostly business. they come from fairly tough stock, so little phases them, but they also lack much formal training.\nmiss/get hurt/get surrounded/lose an ally: also no nonsense, but they might overreact in frustration/fear. They aren't panickers, but again, their lack of training and investment hurts them here: they aren't careerists."
+						},
+						{
+							"heading": "What would they never do?",
+							"text": "Read, be invited to a fancy dinner, or engage in an intellectual conversation. It's not that they wouldn't be interested in such things, but the hand they were dealt in life put them in a caste that was difficult to escape, and they never had opporunities to develop their capacities in such things."
+						},
+						{
+							"heading": "How do they move?",
+							"text": "stiff, un-hasty, reasonably decisive and no-nonsense."
+						}
+					],
+					"source": "Brief"
+				}
+			],
 			"class": "grunt",
 			"clips": {
 				"art/sprites/characters/grunt/cast.png": {
@@ -12618,6 +12917,7 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [],
 			"class": "mage",
 			"clips": {
 				"art/sprites/characters/healer_goblin/cast.png": {
@@ -14514,6 +14814,17 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Moves and passives for this tree (Vines, Sunflower, Whirlicopter, Pod, Turgor, Stolon, Clover): data/design/moves-and-passives.md."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "mage",
 			"clips": {
 				"art/sprites/characters/healer_plant/cast.png": {
@@ -16469,6 +16780,17 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Extremely tall, slow, adapted to the cold - these are ancient ice beings. They stand over 7' tall, are very  thin and strong. High defenses, near-zero agility. Have access to extra powerful ranged attacks that can't be used if they move on the same turn.\nThe  longbowan track focuses on extreme range - 4-5 spaces, the longest ranged attacks outside the sniper class. Accuracy drops off at this range, but these guys hit like a truck, and from very far away.\n\nThe  lower track is more of a generalist, and it has access to the colossus class at T3 - which focuses more on high attack and defense, while forgoing its ranged options - however, it keeps the ranged moves it learned at lower classes."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "skulk",
 			"clips": {
 				"art/sprites/characters/ice_archer/idle.png": {
@@ -17074,6 +17396,17 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Cultist blood mages, using occult magic - class trees can add elements or revel in the dark."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "keener",
 			"clips": {
 				"art/sprites/characters/keener/idle.png": {
@@ -17453,6 +17786,17 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Knight is actually an endgame class, so we might need variants here. There will be variants, as well - probably different sprites which swap out the armor and make him a bit less chunky\nNeed to brainstorm alternative flavors of squire and knight."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "knight",
 			"clips": {
 				"art/sprites/characters/knight/idle.png": {
@@ -18285,6 +18629,59 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Asset designation MA'AM; full legal name withheld by asset. Service history predates this office's records-retention policy. Do not audit; do not shortchange.\nRisk tolerance: operationally valuable, actuarially inconvenient."
+						}
+					],
+					"source": "In-game service record"
+				},
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "In the story, Ma'am dies before tier 3, possibly before tier 2. But we will likely have an alternative mode where she can reach the full tier 3.\n\nBottom branch is the same as the thief's assassin branch, but Ma'am isn't really a thieving type so the  top track is more open. Thinking  something commando-themed."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "Overview",
+							"text": "Role: Commander of megacorp courier crew. De facto mother figure. The anchor who holds everyone together through competence and experience. Dies at end of Act 1, forcing Max to step up when Ernesto declines leadership.\n\nJourney: No arc - she's the stable point. Professional but lax commander who maintains ship operations and crew morale while dealing with corporate bullshit and exhaustion. Brief spark of hope/attraction with Cooldude before her death.\n\nWhat makes her tick: The crew is her raison d'être. After dishonorable discharge closed military career paths, this found family gives her life meaning. Keeps them safe, helps them grow, maintains order while permitting harmless chaos.\n\nWhat she cares about most: Crew survival and growth. Getting them home safely. Maintaining standards without crushing spirits. Early retirement (but no family to retire to).\n\nWhat would devastate her: Losing crew members. Failing to protect them. The void of meaning without them. Being alone again after finding this family."
+						},
+						{
+							"heading": "Personality",
+							"text": "World-weary, sarcastic, cynical-funny, bitter-funny. \"So done\" with everything - corporate overlords, rude clients, the unhelpful VI, the general bullshit of existence. Pragmatic survivor who's seen war and come out harder.\n\nUnder pressure: Ice cold, ruthless, tactical. Seeks quickest solution to neutralize threats. Takes no risks with crew lives. Combat-tested nerves. The most dangerous person in the room despite being 120 lbs.\n\nCommands respect through unquestionable competence and experience. Not iron fist - people fall in line instinctively because this woman knows what she's doing. Ice queen on official business, but crew at ease around her off-duty.\n\nThe \"quite lax\" thing: Max thinks she's stuck-up because she won't let duties slide. Reality: she permits all his shenanigans so long as they don't interfere with ship operations. Finds naked streaking prank funny despite being catastrophically unprofessional - \"PUT YOUR GODDAMN CLOTHES ON\" then laughs to herself later. Only sets her off when actually dangerous or jeopardizing mission/profit. Draws clear, well-reasoned lines that are easy to understand.\n\nNot a \"fun\" person, but brings out warmth when engaging crew to keep morale up. Enjoys Max's optimism - represents whimsical mindset before she knew what war was like. Appreciates Ernesto as devoted family man who never hits on her."
+						},
+						{
+							"heading": "Fighting style",
+							"text": "Tactical, ruthless, efficient. Avoidance first through positioning and footwork (she's fast). If forced into combat: disable and escape, not prolonged fights. Targets vulnerabilities to neutralize threats quickly.\n\nPlans meticulously but adapts when necessary. Team player, often gives tactical orders. Leads by positioning herself strategically, not charging in. When plan goes wrong: stays ice cold, recalculates, issues new orders without panic.\n\nFights dirty when physical - HAS to against bigger opponents. Eye gouges, groin strikes, hamstring cuts to cripple movement, slash face to obscure vision. No honor in survival."
+						},
+						{
+							"heading": "In a fight",
+							"text": "Silent and focused in combat. No quips, no showboating, no unnecessary risks. Clinical efficiency. This is survival, not sport.\n\nHandles victory: Just moves on, checks crew status. Handles defeat: Tactical retreat, regroup, learn. No ego about it - pragmatic survivor.\n\nWhen she's dying in that supposed-to-lose fight: Stays tactical, tries to make it back to squad. Realizes hopeless, orders pullback to save them. Goes down fighting but accepts reality. Unceremonious end for someone who lived pragmatically."
+						},
+						{
+							"heading": "Weapons",
+							"text": "Combat knife (Leon RE4 style) - mounted somewhere easily accessible (chest rig, belt, or boot). Quick deployment for close quarters. In tight spaces/grappling, more dangerous than gun. For 120 lbs fighter: targets throat, eyes, tendons, arteries. Quick slashes to create space. Uses environment (corners, obstacles) to limit opponent reach advantage.\n\nSidearm for special/ranged attacks. Precision over power. Well-practiced despite non-combat role background."
+						},
+						{
+							"heading": "Quirks",
+							"text": "Coffee addict - drinks too much\n\nSmokes when super stressed but never in view of crew\n\nBags under eyes, frazzled hair in messy bun on ship\n\nStands straight with shoulders back in front of crew despite exhaustion\n\nKeeps in extremely good shape despite age and exhaustion\n\nArgues with unhelpful VI (only knows procedure, useless for novel situations)\n\nDisabled ship cameras for privacy, tells VI she'll \"look into fixing it\" but never does"
+						},
+						{
+							"heading": "Backstory",
+							"text": "Ex-military, worked up to Major through repeated bravery and level head under pressure. Combat medic background - saved lives while being shot at. Knows her way around weapons despite non-combat role, had to fight out of jams multiple times. Training paid off.\n\nDishonorable discharge: Went rogue after superiors covered up malfeasance/war crimes, or realized her side were the bad guys. Had to prioritize survival over morals, came out unscathed but changed. Reintegrating to polite society where normal folk don't get it.\n\nSmallest person in most rooms (120 lbs) but usually bravest and most competent. Proved herself repeatedly in male-dominated environment. Never found romantic equal - men either intimidated, unimpressive, or married.\n\nTook dangerous megacorp courier job for good pay. Spaceships need security clearance for classified tech (her military background). Wishes she'd been married/early retirement by now, but life didn't work out that way."
+						}
+					],
+					"source": "Character sheet"
+				}
+			],
 			"class": "skulk",
 			"clips": {
 				"art/sprites/characters/maam/idle0.png": {
@@ -19941,6 +20338,7 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [],
 			"class": "enigma",
 			"clips": {
 				"art/sprites/characters/mystic/idle.png": {
@@ -20239,6 +20637,54 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Tiny, scheming, cruel. A genuine tyrant, Caligula-type: doesn't understand the importance of reciprocity and kindness. Tyrant of Great Tottering. Kit (Princeling): low stats, a fearsome support kit; his damage is spells, and the rapier pierces rather than hits hard; his men take his hits and his debuffs (Entourage, Blame) and pay for his boons (Decimate); hurt him and the scheming stops (Panic)."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "In a line",
+							"text": "The cruel tyrant of (as-of-yet-unnamed fiefdom. We should brainstorm that name. Jerstershire? nope, but I like the idea of a goofy-sounding name the locals take seriously, and whose inspiration is vaguely historically accurate). Young, cruel, sadistic, tyrannical, Caligula-like."
+						},
+						{
+							"heading": "How do they fight?",
+							"text": "Minimal physical prowess. Subverts, connives, schemes. Has some training with a rapier, but is physically frail. Is very intelligent and devious."
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "Theatric flip of the finger with supinated palms to cast spells\nSimilar motion with arms at his side, as if lifting the earth around him, for cast anim"
+						},
+						{
+							"heading": "Stats",
+							"text": "HP (how much they can take): low\nStrength (physical damage): very low\nSpecial (special damage): above average\nSkill (accuracy): above average\nAgility (dodging): low\nAthleticism (out-speed a foe to hit twice): low\nDefense (cuts physical damage taken): low\nResistance (cuts special damage taken): above average\nAnything else they're good or bad at: low stats, really fearsome support kit: AOE debuffs, CC options, boons for allies, etc. Good elemental type coverage on both physical and special moves."
+						},
+						{
+							"heading": "How do they react when they...",
+							"text": "miss: might stomp with impotent rage\nget hurt: panics. He's not used to this.\ndrop a foe: giggle sadisticaclly\nlose an ally: his men are expendible to him\nstand next to someone: he views others as beneath him, his expendible subjects."
+						},
+						{
+							"heading": "What would they never do?",
+							"text": "view himself as the problem, even though he clearly is"
+						},
+						{
+							"heading": "How do they move?",
+							"text": "gracefully and slowly. Has an air of elegance despite his tiny stature."
+						},
+						{
+							"heading": "Additional Details",
+							"text": "He is educated in that his upbringing involved much reading, but he's too young to have been well-traveled."
+						}
+					],
+					"source": "Brief"
+				}
+			],
 			"class": "princeling",
 			"clips": {
 				"art/sprites/characters/napdawg/idle0.png": {
@@ -22015,6 +22461,17 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "This guy has maxed out power, and high defenses. Slow and near-zero skill, but if he hits you he can one-shot some of the more frail units. Part of the monster faction, he's an elite enemy who is really fucking scary."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "heavy",
 			"clips": {
 				"art/sprites/characters/ogre/idle.png": {
@@ -22533,6 +22990,46 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Should go Page -> Squire -> Knight\n\nThe Apprentice side learns the powers of the void. Void Knight is reachable from both sides: through Squire the void took him (no spells), through Apprentice he took the void (keeps what the Apprentice taught him).\n\nThis guy has low base stats but high growth rates - with investment, we intend for him to be the most fearsome player unit in the game\n\nTier 2 gets the option to *dabble* in the magical arts: the Apprentice."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "Overview",
+							"text": "The squad's unlikely secret weapon - starts as dead weight, becomes the all-star. Young ogre squire who is deeply unusual for his kind: small, weak (by ogre standards), and genuinely dedicated to knightly virtues of discipline, honor, and skill.\n\nJourney: Bumbling but earnest liability -> Competent fighter -> Late-game powerhouse Core tension: Desperate to prove himself worthy of the knight's code vs. complete lack of social awareness and massive inexperience\n\nWhat makes him tick: Genuine devotion to duty, honor, and self-improvement Cares most about: Living up to the knight's code, not being a burden to the squad Would devastate him: Being told he doesn't belong, failing to meet the standards Different because: Ogre who chose discipline over strength - and has highest late-game ceiling"
+						},
+						{
+							"heading": "Personality",
+							"text": "Timid and deferential in social situations - will apologize and step aside, genuinely doesn't want to be in the way. BUT completely lacks social awareness: picks his nose during briefings, eats like an animal, scratches himself inappropriately, not out of disrespect but because he genuinely doesn't know it's weird.\n\nDutiful and earnest to a fault - takes orders seriously, trains hard despite struggling. Has a deep respect for hierarchy and the knight's code that's rare for ogres.\n\nUnder pressure: Freezes and fumbles early on, but grows into competence Quietly pessimistic about himself, but has faith in others and the code Introverted but loyal - doesn't seek connection but fiercely protective when bonded Humor: Doesn't really \"get\" jokes, but earnestly tries to participate Treats everyone with deference but zero social grace - the vibe is respectful awkwardness\n\nThe core: Earnest ogre trying to be a knight, devoted to discipline and skill, but fundamentally doesn't understand human social norms and is bad at everything (at first)"
+						},
+						{
+							"heading": "Fighting style",
+							"text": "Lance-based combat specialist - the classic knight approach with ogre physicality.\n\nEarly game (Page): Defensive, reactive, clumsy. Struggles with basic lance maneuvers, drops his weapon, can't coordinate attacks. Follows orders literally to the point of inflexibility. Freezes when plans go wrong, defaults to \"protect the squad\" stance.\n\nMid game (Squire): Begins executing simple tactical orders competently. \"Hold this position,\" \"flank left,\" \"charge on my signal\" - these work perfectly. More complex orders like \"adapt to enemy positioning\" or \"read the battlefield\" fail. Takes initiative only when orders are clear. Learns to fight his way out when things collapse.\n\nLate game (Knight + Specialization): Front-line devastator who thrives under good leadership. Point him at a target, give him clear objectives, watch him obliterate it.\n\nTier 2 unlocks either mount (battle chicken) OR occult abilities - begins specialization. Tier 3 gets mount AND elemental powers (Occult/Gravity/Void) - becomes complete powerhouse.\n\nMounted combat transforms him into a mobile lance platform - charges, repositions, applies pressure across the battlefield. Elemental specialization determines his role:\n- Occult: Debuffs, status effects, dark magic hybrid\n- Gravity: Battlefield control, weight manipulation, zone denial\n- Void: Spatial distortion, evasive tank, pure damage output\n\nCombat approach: Aggressive when ordered, patient when told to hold. Team player who executes the plan without improvisation. Doesn't lead from the front unless ordered to. When plans collapse, defaults to \"fight your way out\" - direct, brutal, effective.\n\nNot tactical, not clever - just devastatingly reliable. The perfect soldier for a competent commander. Give him bad orders and he'll execute them flawlessly. Give him good orders and he's unstoppable."
+						},
+						{
+							"heading": "In a fight",
+							"text": "Silent, focused, graceless but effective. Doesn't showboat, doesn't celebrate, doesn't trash talk. Just does the job. His personality in battle is identical to his personality everywhere else: earnest, dutiful, socially graceless, completely focused on the task.\n\nTakes no unnecessary risks unless ordered to. Plays it exactly as safe or aggressive as his orders specify. No improvisation, no personal flair, no \"I have a better idea.\" If the plan says \"defensive hold,\" he holds defensively. If it says \"aggressive push,\" he pushes aggressively. Perfect execution, zero creativity.\n\nHandles winning by... moving on to the next task. No celebration, no pride, just \"what's next?\" Handles losing the same way - immediate focus on recovery or retreat. Doesn't dwell, doesn't learn complex lessons, just takes orders for what to do next.\n\nUnder pressure (early game): Visibly terrified but still following orders. Shaking, fumbling, clearly scared - but staying in formation. Acts dutiful even when he wants to run. The fear shows, the discipline holds.\n\nUnder pressure (late game): Still might be scared, but you can't tell anymore. The competence has caught up to the discipline. Handles terrifying situations with the same quiet focus he brings to everything. Not fearless, just practiced at acting through fear.\n\nTeam dynamics: Follows the designated leader without question. Doesn't compete for authority, doesn't try to take charge. If leadership is unclear, he asks for orders. If orders are impossible, he does his best and reports failure without excuse or blame.\n\nThe vibe in combat: Reliable, unkillable (literally regenerating), devastatingly effective at whatever you tell him to do. Just don't ask him to improvise or adapt beyond \"fight harder.\" He's the hammer, you're the hand wielding it. Point him at the problem and trust he'll smash it.\n\nStill picks his nose between fights, though. Some things never change."
+						},
+						{
+							"heading": "Weapons",
+							"text": "Lance - primary weapon across all tiers and specializations. Knightly, traditional, matches his devotion to the code. Early on he's terrible with it, late game it's an extension of his will.\n\nPhysical-based elemental attacks - late game development. Not traditional magic, more like channeling elemental forces through martial techniques. Gravity-enhanced strikes, void-charged lance thrusts, occult-infused charges.\n\nElemental support abilities - handful of utility powers based on specialization path:\n- Gravity: Weight manipulation (slow enemies, enhance allies), gravitational pulls\n- Void: Spatial warps (gap closers, escapes), defensive distortions\n- Occult: Dark buffs/debuffs, fear effects, life drain synergies\n\nThese aren't \"spells\" in the traditional sense - they're knightly techniques enhanced by his chosen specialization. He's not casting magic, he's fighting with elemental power.\n\nAvoids: Complex weapons requiring finesse or adaptability. No dual-wielding, no weapon switching mid-combat, no trick weapons. The lance works because it's simple and direct. His approach is \"one weapon, mastered completely\" - very on-brand for his character."
+						},
+						{
+							"heading": "Backstory",
+							"text": "Small ogre in a culture that values size and brutish strength - essentially an outcast. Drawn to stories of knights and their code, saw discipline and skill as a way to matter despite being \"weak\" by ogre standards.\n\nFirst meeting with the squad: They're refused help and kicked out of a local fiefdom at nightfall, unsure where to go. This young ogre page literally pops out of a bush - \"Psst, I can help you\" - and offers to guide them to a village where offworlders aren't hated.\n\nAn outcast helping outcasts. He saw their rejection and recognized kindred spirits. That moment of offering help despite his own low status became formative - defined his relationship with the squad as \"I will always help you, no matter what.\"\n\nFamily situation: Unclear, probably estranged. Ogres don't do sentimentality. Biggest regret: All the times he failed to protect someone because he wasn't strong enough yet."
+						}
+					],
+					"source": "Character sheet"
+				}
+			],
 			"class": "squire",
 			"clips": {
 				"art/sprites/characters/ogre_squire/idle.png": {
@@ -24196,6 +24693,17 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Skilled, conceited, handsome.\n\nNever drops his Gentry typing: he's cut of that cloth.\nDuelist is the flintlock road, Fencer the blade; Musketeer (gun and blade) is where they meet."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "duelist",
 			"clips": {
 				"art/sprites/characters/pierre/idle.png": {
@@ -25830,6 +26338,17 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Fully different sprites per class (RQD)."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
 			"class": "mage",
 			"clips": {
 				"art/sprites/characters/plant_cultist/idle.png": {
@@ -27700,6 +28219,7 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [],
 			"class": "mage",
 			"clips": {
 				"art/sprites/characters/plant_urchin/idle.png": {
@@ -28000,6 +28520,7 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [],
 			"class": "mage",
 			"clips": {
 				"art/sprites/characters/pyro/idle.png": {
@@ -28325,6 +28846,7 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [],
 			"class": "engineer",
 			"clips": {
 				"art/sprites/characters/robot/idle.png": {
@@ -28625,6 +29147,100 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Asset [[Max Stellar's legal name — undecided]], operating as STELLAR, M. Recent acquisition; zero verified engagements. Enthusiasm metrics exceed competence projections by a margin the underwriters found amusing. Recommend deployment in low-liability sectors until attrition data accumulates."
+						}
+					],
+					"source": "In-game service record"
+				},
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "The main divergence is into hyper-mobility on the jetpack tree vs all-arounder on the opposite tree.\nMax will have somewhat middling stats, but has access to outrageously powerful passives.\nAccess to CC gravity moves at higher tiers\nTier-1 kit: a bumbling all-rounder with a sidearm. Klunk is his steady melee and Haymaker his gamble; Laser, Compressed Air and Anchor are one taste each of Robo, Air and Gravity, so every type that resists Simple is in reach. Anchor is only a one-turn hold: the gravity shoves stay for EVA and Interdictor. Moonwalk backs him off after every swing."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "In a line",
+							"text": "Our protagonist."
+						},
+						{
+							"heading": "How do they fight?",
+							"text": "He has a sidearm and will fight with any means at his disposal. He's had basic training but didn't pay attention. He's very resourceful, though."
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "Might just use his hands. He also has a wrist comms system. Kinda like a Pip-boy built into his space suit."
+						},
+						{
+							"heading": "Stats",
+							"text": "see character sheet for this"
+						},
+						{
+							"heading": "How do they react when they...",
+							"text": "land a big hit: \"DID YOU GUYS SEE THAT\"\nmiss: grit his teeth and try again\nget hurt: probably downplay it, might enter shock/be in denial\nlose an ally: he is genuinely compassionate and saddened by the event, but he has an indefatigable optimism about him\nget surrounded: he feels the pressure, but believes he'll make it out of here.\nstand next to someone: he loves cooperating to accomplish things, especially if he gets to make it fun."
+						},
+						{
+							"heading": "What would they never do?",
+							"text": "He can't sit still with his thoughts. He needs to be *doing* something. This usually amounts to nonsense antics. He firmly believes \"you're not bored, you're boring,\" though he might not put it that way - and he instinctively finds the fun in everything, or makes his own fun."
+						},
+						{
+							"heading": "How do they move?",
+							"text": "He's trained but didn't pay close attention; maybe 60th percentile in athleticism, he is bumbling, but not clumsy."
+						},
+						{
+							"heading": "Additional Details",
+							"text": "see character sheet and let me know if we need additional bainstorming. His backstory is kept deliberately obscure: we want to imply that he's somewhat ashamed of his history, but has no real reason to be. Like he's keeping up a façade that's fooling no one, to the point where most people don't even know it's there - they just see him for what he is.\nHas no real goals in life beyond what will entertain him in the next few hours."
+						},
+						{
+							"heading": "Like",
+							"text": "He's inspired by two people I know from real life. I'm reluctant to write about them here because I know that some of this gets sent to Claude's servers and I don't want to do that without their permission"
+						}
+					],
+					"source": "Brief"
+				},
+				{
+					"sections": [
+						{
+							"heading": "Overview",
+							"text": "Role: Deck hand (bottom-rung) turned reluctant leader. \"I've had plenty of joe jobs. Nothing I'd call a career. Let me put it this way, I have an extensive collection of nametags and hairnets.\" Never found something worth committing to until circumstances force him to step up and lead a stranded crew.\n\nJourney: Aimless optimist (Act 1) → lost and grieving (Act 2) → budding leader (Act 3). Ma'am dies at end of Act 1. Ernesto declines leadership, forcing Spaceman to fill the void gradually over Act 2. By Act 3, settles into the role without losing his spirit.\n\nWhat makes him tick: Natural aversion to boredom. Entertains himself creatively on long hauls - duct tape sculptures, pranks, furniture swapping. Indefatigably optimistic with deflective tendencies. Not a profound thinker, just reacts.\n\nWhat he cares about most: Found family (the crew). Good times with good friends. Avoiding mundane routine. After Ma'am dies, protecting the people who depend on him.\n\nWhat would devastate him: Losing Ma'am (and does). Friends dying because of his decisions. Genuine isolation. Losing his spirit to responsibility."
+						},
+						{
+							"heading": "Personality",
+							"text": "Flippant, glib, impetuous. Jabberjaw who fills silence. Sees humor in almost everything to the point of being tiresome. \"What if I shoot it?\" energy - acts first, thinks later (but not stupidly).\n\nUnder pressure: \"OH GOD WHAT DO I DO\" → gets clear order → executes perfectly. Reliable in genuine emergencies because he processes danger properly and follows orders well. Just needs direction.\n\nIndefatigably optimistic - deflects negative thoughts instinctively. \"She said I'm an idiot? Well she's probably ugly anyway.\" Doesn't honestly believe anything bad will happen to HIM until Ma'am dies and shatters that illusion.\n\nHigh extroversion - needs social interaction. Bugs Ernesto constantly, ignores boundaries, makes friends easily. Goes uncharacteristically silent when grieving (how crew knows something's really wrong).\n\nNot dumb, just uninterested in practical careers. When pressed he could actually impress you, but without supervision disinclined to lift a finger. \"Could do so much if you applied yourself\" type who finally applies himself when forced."
+						},
+						{
+							"heading": "Fighting style",
+							"text": "Reactive, improvisational. \"What if I shoot it?\" applies to combat. Quick to act, adapts on fly. Good instincts, not master tactician initially. Scrappy, opportunistic. Flourishes under repeated combat. Leads from front by Act 3. Adapts when plans fail without freezing."
+						},
+						{
+							"heading": "In a fight",
+							"text": "Makes quips during battle, keeps morale up. Has fun with it. Takes unnecessary risks sometimes (impulsive flaw). Bounces back from defeats quickly. Late game: coordinates others while fighting from front. Maintains irreverent humor (battle chickens) but serious when needed."
+						},
+						{
+							"heading": "Weapons",
+							"text": "Laser sidearm - special/elemental attacks AND melee. Enjoys using, doesn't train seriously. Not great shot but not bad. Flashy and fun.\n\nPistol whip for melee attacks - uses the sidearm as improvised melee weapon. Practical, scrappy, fits his improvisational style. Easy to animate (weapon already in hand). Not precious about equipment, uses what he has."
+						},
+						{
+							"heading": "Quirks",
+							"text": "\"What if I shoot it?\" - signature testing-things-with-weapons approach\n\n\"ok ok jeez\" - response to Ma'am chewing him out\n\nConstantly bugs Ernesto despite boundaries\n\n\"Battle chickens\" - refuses correct name, recurring joke\n\nUncharacteristic silence when grieving - the tell something's really wrong\n\nPlays Sudoku in his head to occupy himself on long hauls - declines to explain when asked"
+						},
+						{
+							"heading": "Backstory",
+							"text": "Extensive collection of nametags and hairnets from bouncing between joe jobs. Never found something worth staying for - whenever things got boring or demanded too much, he'd bounce.\n\nMegacorp courier work as deck hand was decent pay, kind of a godsend. Became best friends with Ernesto. Ma'am chewed him out regularly but enjoyed his optimistic outlook - they bantered (not flirty; she's 40 and world-weary). He thought she was stuck-up but she was actually quite lax.\n\nReal name: TBD - something thematically appropriate for who he becomes. He's embarrassed by it, which is why he goes by \"Max Stellar\" instead. His real name is only revealed late in the plot - possibly when he receives a medal or commendation at end of game with his actual name on it. This reveal could be a moment of accepting who he's become.\n\nFamily situation, formative experiences: TBD - leaving room for discovery. The lack of commitment suggests nothing ever felt worth staying for before this."
+						}
+					],
+					"source": "Character sheet"
+				}
+			],
 			"class": "spaceman",
 			"clips": {
 				"art/sprites/characters/spaceman/idle0.png": {
@@ -30683,6 +31299,54 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Slightly above average strength, but not very fearsome offensively. Defensive stats are also average, but with a massive HP stat that makes him effectively quite the wall. Very low skill, agility, and athleticism.\nPassives will alleviate his weaknesses to some extent - this character isn't that scary, but if they're blocking a choke point, it'll take a lot to get through him.\n\nBottom track gets access to plant typing, kind of a play on his name, \"squash\"\n\nKit: hired to hold a door, not to win fights. He shoves, pins, throws and stares people down, and laughs off what hits him; Klunk and Club are his only plain hits. On Duty is the flaw with a niche: he can't go far in a turn, and nothing carries him far either."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "In a line",
+							"text": "Hired muscle. He's twisted an arm or two in his life."
+						},
+						{
+							"heading": "How do they fight?",
+							"text": "He's actually not that strong - stronger than most, to be sure, but more than strength, he's HEAVY and difficult to move. Exremely high constitution. Kind of a grappler type. Think a bouncer, who could literally bounce you out of the club with his gut - he's a wall. He's \"the\" wall."
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "slaps his belly and laughs sinisterly."
+						},
+						{
+							"heading": "Stats",
+							"text": "HP very high:\nStrength: above average\nSpecial: low\nSkill: low\nAgility: extremely low\nAthleticism: low (he's huge, and fat, but not slovenly - he's very physical in his work)\nDefense (cuts physical damage taken): high\nResistance (cuts special damage taken): above average\nAnything else they're good or bad at: He can take a clobbering and keep going - that's his forté."
+						},
+						{
+							"heading": "How do they react when they...",
+							"text": "land a big hit: gloat\nlose an ally: unphased - he doesn't have many real friends anyway - they might've stabbed him in the back later\nget surrounded: confident - it'll take a lot to bring him down"
+						},
+						{
+							"heading": "What would they never do?",
+							"text": "lift a finger without pay\nreveal a secret they have an incentive to keep, except under the most extreme duress\nlet someone through he was paid to keep out"
+						},
+						{
+							"heading": "How do they move?",
+							"text": "Heavy, stiff, proud, strong."
+						},
+						{
+							"heading": "How do they take a hit, and how do they go down?",
+							"text": "Takes it off the belly, laughs\nBig things fall harder"
+						}
+					],
+					"source": "Brief"
+				}
+			],
 			"class": "fighter",
 			"clips": {
 				"art/sprites/characters/squash/cast.png": {
@@ -32494,6 +33158,50 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Thumps is a siamese twin with gigantism. Like Pierre, there are just a lot of this guy, and the narrative does not explain why - don't worry about it.\n\nHe's essentially the ogre of the  peasantry - not quite as fearsome as an ogre, but with passives which play off his dual heads/personality. He can't be as easily ganged up on because he can look both ways, simultaneously.\n\nFrom the same village as the Traveller: a monstrosity they took in as their own. They were kind to him, but he still caught shit for being different. Mostly heartwarming, with darker details. Simple-minded; utilitarian about the occult. Colossus here is the max tank.\n\nKit (Heavy): lots of small hits, each its own roll, so his bad aim still lands something; crowding him feeds him (Outburst, Tantrum); the right head smashes, the left head's glowing stones help (Lighten, Burden, Lift)."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "In a line",
+							"text": "Thumps is a siamese twin with gigantism. The village took him in, and though he was viewed and treated as something of a freak, they were kinder to him than anyone else would have been. They put him to work doing the heavy lifting of the village, and he's respected for his strength and utility, but few actually want him around, deep down, but for his utility in construction, protection, etc. Thumps is grateful, but prone to emotional, destructive outbursts. His two halves also have different personalities. The right head likes to smash things, and the left half is more compassionate and would rather build. They are both unintelligent."
+						},
+						{
+							"heading": "How do they fight?",
+							"text": "Thumps fights with a hammer made from an anvil. He's more agile and athletic then he appears, making him a formidable threat. He's clumsy though, due to his two heads directing the body in imperfect coordination. He's resilient, but not incredibly so."
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "for the animation: he picks up a glowing rock (glow color dependent on the effect) with his giant hand, between his index finger and thumb, and gently touches it to the target."
+						},
+						{
+							"heading": "Stats",
+							"text": "HP (how much they can take): above average\nStrength (physical damage): high\nSpecial (special damage): low\nSkill (accuracy): extremely low\nAgility (dodging): below average\nAthleticism (out-speed a foe to hit twice): above average\nDefense (cuts physical damage taken): slightly above average\nResistance (cuts special damage taken): average\nAnything else they're good or bad at: Has access to lots of multi-hit moves (which need to be lower-powered for balance, but each can have its own chance to crit/debuff)"
+						},
+						{
+							"heading": "How do they react when they...",
+							"text": "land a big hit: the right head feels satisfaction, the left head does not like the violence but understands the necessity\nmiss: the right head gets angry, the left head gets frustrated\nget hurt: right head shrugs it off, the left might panic\nget surrounded: the right head gets angry, the left gets scared\nlose an ally: the right is unfazed, the left is demoralized\nstand next to: right head is resolute, a man of action, left head loves company but is a bit of a doormat"
+						},
+						{
+							"heading": "What would they never do?",
+							"text": "Read. The right head is borderline illiterate; the left head is more curious but lacks the cognitive ability to truly be knowledge seeking."
+						},
+						{
+							"heading": "How do they move?",
+							"text": "He's a heavyweight that's surprisingly difficult to get away from. Much more mobile than he looks. Moves kind of like a gorilla due to his longer arms, may transition between walking on two legs and using his hands to get around on rough terrain, as he's clumsy and prone to tripping. Also may get confused if both heads decide to go different directions. On the flip side, can be looking two directions at once, so he's really hard to get the drop on."
+						}
+					],
+					"source": "Brief"
+				}
+			],
 			"class": "heavy",
 			"clips": {
 				"art/sprites/characters/thumps/idle.png": {
@@ -34541,6 +35249,17 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Asset [[ NO DATA: name undecided ]]. Combat aptitude: negligible. Blood alcohol: persistent.\nRetained pending identification of a role. Suggestions welcome."
+						}
+					],
+					"source": "In-game service record"
+				}
+			],
 			"class": "engineer",
 			"clips": {
 				"art/sprites/characters/tipsy_goblin/idle0.png": {
@@ -34826,6 +35545,50 @@ window.ART_DASHBOARD_DATA = {
 			"variants": []
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Cannon fodder enemies who can be troublesome in numbers\nProspector branch: digging and demolishing. Pilgrim branch: into the occult. Heraldic comes in at tier 3 on both.\nKit: a miner alone on the road. Pick, hatchet, lantern and knapsack; honest, so no tricks. Wary and Loner keep him out of trouble; Shaken is the opening."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "In a line",
+							"text": "A traveling peasant who picked up his pickaxe to fight. No formal training. He's a miner by trade, and a bit of a nomad. Has basic navigation skills."
+						},
+						{
+							"heading": "How do they fight?",
+							"text": "uses a pickaxe. Throws a hatchet as his ranged move. Has a lantern and a napsack for support."
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "Lantern and napsack come into play here, napsack will be central to the cast animation."
+						},
+						{
+							"heading": "Stats",
+							"text": "HP: med/low\nStrength: average\nSpecial: med/low\nSkill: low\nAgility: med/low\nAthleticism: slightly above average\nDefense: slightly below average\nResistance: medium\nAnything else they're good or bad at: navigation, and they can illuminate through fog with their lantern. They're harder to ambush, but they're not hyper-vigilant or anything like that. They're worldly for a peasant and have been robbed/mugged/pickpocketed before, so they're wary and harder to trick. Also relatively courageous."
+						},
+						{
+							"heading": "How do they react when they...",
+							"text": "drop a foe: they aren't used to killing and they handle it almost like they're in shock: they'll deal with the emotional weight of this later - for now, there's still danger, so we press on\nlose an ally: they're seasoned by the road, and rarely have companionship, so they aren't used to losing companions either. they're relatively composed/courageous, but this hits them considerably harder than a trained soldier."
+						},
+						{
+							"heading": "What would they never do?",
+							"text": "settle down in once place, at least until they're too old for the road.\noverpay for something that wasn't essential, or pass up a good deal - they have a good sense for barter and aren't easily manipulated\nswindle others: Traveler is an honest type."
+						},
+						{
+							"heading": "How do they move?",
+							"text": "They're in relatively good shape, but not agile/graceful: he's thin and wiry, with a natural, albeit untrained grace to him. Too young to have many serious injuries or achy joints yet, and leads a very active lifestyle."
+						}
+					],
+					"source": "Brief"
+				}
+			],
 			"class": "mercenary",
 			"clips": {
 				"art/sprites/characters/traveller/idle.png": {
@@ -36615,6 +37378,17 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Fauna record. Horned, shelled, fur-bearing.\nMass below the ogre's. Speed well above it.\nThreat rating: extreme. Closing distance to it is inadvisable; it closes the distance itself."
+						}
+					],
+					"source": "In-game service record"
+				}
+			],
 			"class": "heavy",
 			"clips": {
 				"art/sprites/characters/wooly_beast/idle0.png": {

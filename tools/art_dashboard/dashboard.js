@@ -16,7 +16,8 @@
 //
 // Each character is a <details>: closed, one pip per box (so closed rows line
 // up like a grid); open, its boxes grouped by the color that needs them, and
-// its locked moveset (the class schedule) collapsed, if it has one. New boxes go in
+// its locked moveset (the class schedule) collapsed, if it has one; last, what's
+// written about them (Background), collapsed. New boxes go in
 // game_data_generator.gd's COLUMNS and need no layout work here.
 //
 // Class variants (the character redrawn for each class its tree promotes
@@ -198,26 +199,32 @@ function saveVariantView() {
 	}
 }
 
-// Moves lists the viewer opened (by character); every list starts closed.
-const MOVESETS_KEY = "tbt-art-board-movesets:" + global.location.pathname;
-const openMovesets = loadMovesets();
+// Moves lists and backgrounds the viewer opened, by character; all start
+// closed. Keyed by the <details> class each one is.
+const openLists = {
+	moveset: rememberedSet("tbt-art-board-movesets:" + global.location.pathname),
+	background: rememberedSet("tbt-art-board-backgrounds:" + global.location.pathname),
+};
 
-function loadMovesets() {
+function rememberedSet(key) {
+	let ids = new Set();
 	try {
-		const stored = JSON.parse(global.localStorage.getItem(MOVESETS_KEY) || "null");
-		if (Array.isArray(stored)) return new Set(stored);
+		const stored = JSON.parse(global.localStorage.getItem(key) || "null");
+		if (Array.isArray(stored)) ids = new Set(stored);
 	} catch (error) {
 		// Storage off: every list starts closed.
 	}
-	return new Set();
-}
-
-function saveMovesets() {
-	try {
-		global.localStorage.setItem(MOVESETS_KEY, JSON.stringify([...openMovesets]));
-	} catch (error) {
-		// Storage off: open lists just don't survive a reload.
-	}
+	return {
+		has: (id) => ids.has(id),
+		set(id, open) {
+			ids[open ? "add" : "delete"](id);
+			try {
+				global.localStorage.setItem(key, JSON.stringify([...ids]));
+			} catch (error) {
+				// Storage off: open lists just don't survive a reload.
+			}
+		},
+	};
 }
 
 let nextUpId = null;
@@ -475,7 +482,30 @@ function renderCharacterBody(character, evaluation, columns, classes, characters
 	if (character.moveset) body.append(renderMoveset(character, columns, classes, characters));
 	const variants = renderVariants(character, evaluation, columns, classes);
 	if (variants) body.append(variants);
+	if (character.background.length) body.append(renderBackground(character));
 	return body;
+}
+
+// What's written about the character, to animate from: each source as
+// written, short to long (game_data_generator.gd background_entry).
+function renderBackground(character) {
+	const section = element("details", "background");
+	section.dataset.character = character.id;
+	section.open = openLists.background.has(character.id);
+	const summary = element("summary", "moveset-summary");
+	summary.append(element("span", "chevron"), element("span", "moveset-title", "Background"),
+		element("span", "", character.background.map((source) => source.source).join(" · ")));
+	section.append(summary);
+	for (const source of character.background) {
+		const block = element("section", "background-source");
+		block.append(element("h4", "background-source-title", source.source));
+		for (const part of source.sections) {
+			if (part.heading) block.append(element("h5", "background-heading", part.heading));
+			block.append(element("p", "background-text", part.text));
+		}
+		section.append(block);
+	}
+	return section;
 }
 
 // The locked kit (its class's schedule), each move under the box it plays:
@@ -485,7 +515,7 @@ function renderMoveset(character, columns, classes, characters) {
 	const { moves, passives } = character.moveset;
 	const section = element("details", "moveset");
 	section.dataset.character = character.id;
-	section.open = openMovesets.has(character.id);
+	section.open = openLists.moveset.has(character.id);
 	const className = (classes.find((entry) => entry.id === character.tree.class) || {}).name;
 	const summary = element("summary", "moveset-summary");
 	summary.append(element("span", "chevron"), element("span", "moveset-title", "Moves"),
@@ -838,9 +868,9 @@ async function start() {
 			saveVariantView();
 			return;
 		}
-		if (section.matches && section.matches("details.moveset")) {
-			openMovesets[section.open ? "add" : "delete"](section.dataset.character);
-			saveMovesets();
+		const list = section.matches && ["moveset", "background"].find((kind) => section.matches(`details.${kind}`));
+		if (list) {
+			openLists[list].set(section.dataset.character, section.open);
 			return;
 		}
 		if (!section.matches || !section.matches("details.character")) return;

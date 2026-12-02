@@ -1,7 +1,8 @@
 ## Art dashboard data generator: writes tools/art_dashboard/game_data.js, the
 ## game-side facts the dashboard page can't read for itself (a page opened
 ## from disk can load images and scripts, but not JSON). Re-run after changing
-## a character JSON, the move bank, a portrait crop or a sidecar:
+## a character JSON, the move bank, a portrait crop, a sidecar, a brief or a
+## character sheet:
 ##   godot-4 --headless --path . -s tools/art_dashboard/game_data_generator.gd
 ## tests/unit/test_art_dashboard_data.gd fails while the file is stale.
 ##
@@ -28,6 +29,8 @@
 ##                 class, so a variant needs what the base needs. Nothing in
 ##                 the game loads variants yet, so only convention paths count
 ##                 and none is "declared".
+##   background    what's written about the character, for animating from
+##                 (background_entry).
 ##
 ## `classes` is the class pool, data/classes/pool/ (ClassTrees): id, name, tier.
 ## `designs` are trees with no character JSON yet: id, its base class's name,
@@ -59,6 +62,19 @@ const PLACEHOLDER_SPRITE: String = "res://art/sprites/characters/placeholder_uni
 ## and still counts, so it's never on the rename list.
 const IDLE_TAG: String = "idle0"
 const UNNUMBERED_IDLE_TAG: String = "idle"
+
+## Background sources (background_entry). Briefs: notes/briefs/<id>.md.
+## Sheets: data/characters/<characterId>.js, JS object literals, read field
+## by field (sheet_sections); a field still holding template.js's questions
+## is unwritten.
+const BRIEFS_DIRECTORY: String = "res://tools/art_dashboard/notes/briefs/"
+const SHEET_TEMPLATE_PATH: String = "res://data/characters/template.js"
+## The sheet fields worth an animator's time, in the order shown, with headings.
+const SHEET_FIELDS: Array[Array] = [
+	["overview", "Overview"], ["physicalAppearance", "Looks"], ["personality", "Personality"],
+	["fightingStyle", "Fighting style"], ["combatPersonality", "In a fight"],
+	["preferredWeapons", "Weapons"], ["quirks", "Quirks"], ["backstory", "Backstory"],
+]
 
 ## Passive name → the damage type whose range it extends. Any bonus puts a
 ## 1-tile move at 2, so only the type matters. The data test fails when a
@@ -119,13 +135,22 @@ static func build_data() -> Dictionary:
 	for class_id: String in class_pool:
 		if class_pool[class_id].has("schedule"):
 			schedules[class_id] = moveset_entry(class_id, class_pool[class_id].schedule, moves, passives)
+	var sheets := read_sheets()
+	var brief_prompts := template_prompts(FileAccess.get_file_as_string(BRIEFS_DIRECTORY + "template.md"))
 	var characters: Array[Dictionary] = []
 	for path: String in character_files():
 		var character: Dictionary = read_json(path)
 		var character_id := path.get_file().get_basename()
-		if not character.is_empty():
-			characters.append(character_entry(character_id, character, moves,
-					unit_trees.get(character_id, {}), schedules))
+		if character.is_empty():
+			continue
+		var unit_tree: Dictionary = unit_trees.get(character_id, {})
+		var entry := character_entry(character_id, character, moves, unit_tree, schedules)
+		var brief_path := BRIEFS_DIRECTORY + character_id + ".md"
+		var brief: Array[Dictionary] = []
+		if FileAccess.file_exists(brief_path):
+			brief = brief_sections(FileAccess.get_file_as_string(brief_path), brief_prompts)
+		entry["background"] = background_entry(character, unit_tree, brief, sheets.get(character_id, []))
+		characters.append(entry)
 	# `convention` tells the page where each box's file goes ({id} = character).
 	var columns: Array[Dictionary] = []
 	for column: Dictionary in COLUMNS:
@@ -133,6 +158,10 @@ static func build_data() -> Dictionary:
 		entry["convention"] = convention_path(column.id, "{id}").trim_prefix("res://")
 		columns.append(entry)
 	var character_ids := characters.map(func(entry: Dictionary) -> String: return entry.id)
+	for sheet_id: String in sheets:
+		if not character_ids.has(sheet_id):
+			push_error("Art dashboard: the character sheet for '%s' matches no data/characters/%s.json" % [
+					sheet_id, sheet_id])
 	for entry: Dictionary in characters:
 		for variant: Dictionary in entry.variants:
 			if character_ids.has(variant.id):
@@ -539,6 +568,147 @@ static func portrait_crop(character: Dictionary, character_id: String) -> Dictio
 		"x": int(float(region.get_string(1))), "y": int(float(region.get_string(2))),
 		"width": int(float(region.get_string(3))), "height": int(float(region.get_string(4))),
 	}
+
+
+## What's written about a character, for Lawrence to animate from: each
+## source that says something, short to long, as {source, sections}; each
+## section {heading ("" = none), text}. Briefs and sheets come pre-read.
+static func background_entry(character: Dictionary, unit_tree: Dictionary, brief: Array[Dictionary],
+		sheet: Array) -> Array[Dictionary]:
+	var sources: Array[Dictionary] = []
+	var record := str(character.get("serviceRecord", "")).strip_edges()
+	if not record.is_empty():
+		sources.append({"source": "In-game service record", "sections": [{"heading": "", "text": record}]})
+	var notes := str(unit_tree.get("notes", "")).strip_edges()
+	if not notes.is_empty():
+		sources.append({"source": "Class tree notes", "sections": [{"heading": "", "text": notes}]})
+	if not brief.is_empty():
+		sources.append({"source": "Brief", "sections": brief})
+	if not sheet.is_empty():
+		sources.append({"source": "Character sheet", "sections": sheet})
+	return sources
+
+
+## A brief's answers by question, minus its title, comments, and any of the
+## template's prompts it kept. Lines before the first question get no heading.
+static func brief_sections(text: String, prompts: Array[String]) -> Array[Dictionary]:
+	var sections: Array[Dictionary] = []
+	var heading := ""
+	var answer: Array[String] = []
+	var lines := RegEx.create_from_string("<!--[\\s\\S]*?-->").sub(text, "", true).split("\n")
+	lines.append("## ")  # closes the last question
+	for raw_line: String in lines:
+		var line := raw_line.strip_edges()
+		if line.begins_with("## "):
+			if not answer.is_empty():
+				sections.append({"heading": heading, "text": "\n".join(answer)})
+			heading = line.trim_prefix("## ").strip_edges()
+			answer.clear()
+		elif not line.begins_with("#"):
+			var said := line.trim_prefix(">").strip_edges()
+			if not said.is_empty() and not prompts.has(said):
+				answer.append(said)
+	return sections
+
+
+## briefs/template.md's prompt lines. Only its first block, up to a bare "#":
+## RQD drafts below one, and a draft answer isn't a prompt.
+static func template_prompts(template: String) -> Array[String]:
+	var prompts: Array[String] = []
+	for raw_line: String in template.split("\n"):
+		var line := raw_line.strip_edges()
+		if line == "#":
+			break
+		if line.begins_with(">"):
+			prompts.append(line.trim_prefix(">").strip_edges())
+	return prompts
+
+
+## Each character sheet's sections (sheet_sections), by JSON file name: its
+## characterId snake_cased (ogreSquire → ogre_squire). A sheet with nothing
+## written yet is left out.
+static func read_sheets() -> Dictionary:
+	var unwritten := template_texts(FileAccess.get_file_as_string(SHEET_TEMPLATE_PATH))
+	var id_pattern := RegEx.create_from_string("characterId: \"(\\w+)\"")
+	var sheets: Dictionary = {}
+	for file_name: String in DirAccess.get_files_at(CHARACTERS_DIRECTORY):
+		var path := CHARACTERS_DIRECTORY + file_name
+		if not file_name.ends_with(".js") or path == SHEET_TEMPLATE_PATH:
+			continue
+		var text := FileAccess.get_file_as_string(path)
+		var id := id_pattern.search(text)
+		if id == null:
+			continue  # all_characters.js: one-liners, not a sheet
+		var sections := sheet_sections(text, unwritten)
+		if not sections.is_empty():
+			sheets[id.get_string(1).to_snake_case()] = sections
+	return sheets
+
+
+## Every template literal in a sheet, as prose: template.js's are the questions.
+static func template_texts(text: String) -> Array[String]:
+	var texts: Array[String] = []
+	for literal: RegExMatch in RegEx.create_from_string("`([^`]*)`").search_all(text):
+		texts.append(prose(literal.get_string(1)))
+	return texts
+
+
+## SHEET_FIELDS that are written, as {heading, text}. A field is a template
+## literal, a list of them (quirks: one paragraph each), or an object of them
+## (physicalAppearance: "Build: …"). `unwritten` items are skipped one by one.
+static func sheet_sections(text: String, unwritten: Array[String]) -> Array[Dictionary]:
+	var literal_pattern := RegEx.create_from_string("(?:(\\w+): )?`([^`]*)`")
+	var sections: Array[Dictionary] = []
+	for field: Array in SHEET_FIELDS:
+		var found := RegEx.create_from_string("\\n\\t*%s: " % field[0]).search(text)
+		if found == null:
+			continue
+		var parts: Array[String] = []
+		for literal: RegExMatch in literal_pattern.search_all(js_value(text, found.get_end())):
+			var said := prose(literal.get_string(2))
+			if said.is_empty() or unwritten.has(said):
+				continue
+			var key := literal.get_string(1)
+			parts.append("%s: %s" % [key.capitalize(), said] if not key.is_empty() else said)
+		if not parts.is_empty():
+			sections.append({"heading": field[1], "text": "\n\n".join(parts)})
+	return sections
+
+
+## The JS value starting at `from`, through its closing ` ] or }; brackets
+## inside template literals don't count. A bare value (null) ends at its comma.
+static func js_value(text: String, from: int) -> String:
+	var depth := 0
+	var in_literal := false
+	for index: int in range(from, text.length()):
+		var character := text[index]
+		if character == "`":
+			in_literal = not in_literal
+		elif in_literal:
+			continue
+		elif character == "[" or character == "{":
+			depth += 1
+		elif character == "]" or character == "}":
+			depth -= 1
+		if not in_literal and depth <= 0 and character in ["`", "]", "}", ",", "\n"]:
+			return text.substr(from, index + 1 - from)
+	return text.substr(from)
+
+
+## A template literal as plain text: indentation dropped, hard-wrapped lines
+## rejoined; blank-line paragraphs and "- " list lines kept.
+static func prose(raw: String) -> String:
+	var text := ""
+	for raw_line: String in raw.split("\n"):
+		var line := raw_line.strip_edges()
+		if line.is_empty():
+			if not text.is_empty() and not text.ends_with("\n\n"):
+				text += "\n\n"
+		elif text.is_empty() or text.ends_with("\n\n"):
+			text += line
+		else:
+			text += ("\n" if line.begins_with("- ") else " ") + line
+	return text.strip_edges()
 
 
 static func character_files() -> Array[String]:
