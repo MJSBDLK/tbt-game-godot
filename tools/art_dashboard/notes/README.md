@@ -28,4 +28,6 @@ the answer shows up on the board. Delete a note once it's handled.
 
 `briefs/` isn't notes: it holds character briefs, RQD's free-form answers to
 `briefs/template.md`, one `<id>.md` per character. The `/brainstorm` skill
-reads them; nobody replies in them.
+reads them; nobody replies in them. The board shows them in each character's
+Background, through `game_data.js`: regenerate after an edit (its test fails
+until you do).

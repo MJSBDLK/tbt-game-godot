@@ -1,7 +1,7 @@
 // The repo folders the art board may open, through the File System Access
 // API (Brave: brave://flags/#file-system-access-api). Each is picked once,
 // and the board works without either:
-// - tools/art_dashboard/notes, read and write: notes (dashboard.js Notes).
+// - tools/art_dashboard/notes, read and write: notes (notes.js).
 // - art/sprites/characters, read only: the .aseprite files, so a box can say
 //   its tag is drawn but not exported (Sources, below).
 // Handles survive reloads in IndexedDB; the browser still asks once per

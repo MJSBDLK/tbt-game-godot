@@ -213,7 +213,8 @@ code { font: 12px ui-monospace, monospace; }
 }
 .character[open] > .character-summary .chevron,
 .variants[open] > .variants-summary .chevron,
-.moveset[open] > .moveset-summary .chevron { transform: rotate(90deg); }
+.moveset[open] > .moveset-summary .chevron,
+.background[open] > .moveset-summary .chevron { transform: rotate(90deg); }
 
 .grid-rank { color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -308,6 +309,20 @@ code { font: 12px ui-monospace, monospace; }
 .move-kit { font-weight: 700; }
 .move-designed { opacity: 0.55; font-style: italic; }
 .move-special { margin-left: 3px; color: var(--text-muted); font-size: 10px; text-transform: uppercase; }
+
+/* What's written about a character, under its class variants; its summary
+   is drawn like the moves'. Line length capped so long sheets stay readable. */
+.background { flex-basis: 100%; }
+.background-source { max-width: 85ch; margin-top: 10px; }
+.background-source-title {
+	margin: 0 0 2px;
+	color: var(--text-muted);
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+.background-heading { margin: 8px 0 0; font-size: 12px; }
+.background-text { margin: 2px 0 0; white-space: pre-line; }
 
 /* ---- trees: tiers run left to right, a line from each class to what it
    promotes into. Each child draws its own stub and its piece of the spine,

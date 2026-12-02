@@ -126,7 +126,6 @@ render pipeline, the versioned pre-commit hook.
 | `scripts/units/unit.gd` | 2322 | split pending |
 | `scripts/ui/panels/unit_detail_panel.gd` | 1649 | split pending |
 | `addons/aseprite_tag_exporter/context_menu.gd` | 1334 | split pending |
-| `tools/art_dashboard/dashboard.js` | 1158 | split pending: the full view (Viewer) is the first piece out |
 | `scripts/ui/components/unit_workbench.gd` | 1062 | split pending |
 | `.claude/todo-archive.md` | 2640 | justified: append-only, grepped never read whole (its header says so) |
 

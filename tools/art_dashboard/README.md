@@ -50,6 +50,11 @@ the same way as notes. Rules: `class_tree_logic.js`
   units with no character yet, like Harold's Bugler, with their notes) and,
   in each open row, a collapsible copy of that character's tree. Click a
   class to see its boxes.
++ Background: last in an open row, collapsed, what's written about the
+  character to animate from: its in-game service record, class tree notes,
+  brief (`notes/briefs/<id>.md`) and character sheet
+  (`data/characters/<characterId>.js`). A character with nothing written has
+  no dropdown. It comes through `game_data.js`, so edits show after regenerating.
 + Characters are keyed by their JSON file name (`spaceman`, `maam`), never
   `characterId`. JSON files are never renamed: saves store their paths.
 + The board tracks the renames: any file whose declared path isn't the

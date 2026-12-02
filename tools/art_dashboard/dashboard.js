@@ -16,7 +16,8 @@
 //
 // Each character is a <details>: closed, one pip per box (so closed rows line
 // up like a grid); open, its boxes grouped by the color that needs them, and
-// its locked moveset (the class schedule) collapsed, if it has one. New boxes go in
+// its locked moveset (the class schedule) collapsed, if it has one; last, what's
+// written about them (Background), collapsed. New boxes go in
 // game_data_generator.gd's COLUMNS and need no layout work here.
 //
 // Class variants (the character redrawn for each class its tree promotes
@@ -28,6 +29,7 @@
 //
 // Notes and the .aseprite scan need the File System Access API; the page is
 // only ever granted the two folders folders.js names, and works without them.
+// Notes live in notes.js; clips playing (hover, full view) in viewer.js.
 "use strict";
 
 (function (global) {
@@ -38,7 +40,9 @@ const {
 	keyframeIndex, frameDurations, spriteGeometry, lineArtGeometry, needsHitMarker, asepriteSource,
 	movesetGroups, sharesMoveset,
 } = global.ArtBoardLogic;
-const { rememberedFolder, connectFolder, hasFile, Sources } = global.ArtBoardFolders;
+const { Sources } = global.ArtBoardFolders;
+const Notes = global.ArtBoardNotes;
+const Viewer = global.ArtBoardViewer;
 // How a variant's art gets made: its tree slot's `art` (data/classes/README.md).
 const ART_KINDS = {
 	palette: "a palette swap of the clothes layer",
@@ -195,33 +199,38 @@ function saveVariantView() {
 	}
 }
 
-// Moves lists the viewer opened (by character); every list starts closed.
-const MOVESETS_KEY = "tbt-art-board-movesets:" + global.location.pathname;
-const openMovesets = loadMovesets();
+// Moves lists and backgrounds the viewer opened, by character; all start
+// closed. Keyed by the <details> class each one is.
+const openLists = {
+	moveset: rememberedSet("tbt-art-board-movesets:" + global.location.pathname),
+	background: rememberedSet("tbt-art-board-backgrounds:" + global.location.pathname),
+};
 
-function loadMovesets() {
+function rememberedSet(key) {
+	let ids = new Set();
 	try {
-		const stored = JSON.parse(global.localStorage.getItem(MOVESETS_KEY) || "null");
-		if (Array.isArray(stored)) return new Set(stored);
+		const stored = JSON.parse(global.localStorage.getItem(key) || "null");
+		if (Array.isArray(stored)) ids = new Set(stored);
 	} catch (error) {
 		// Storage off: every list starts closed.
 	}
-	return new Set();
-}
-
-function saveMovesets() {
-	try {
-		global.localStorage.setItem(MOVESETS_KEY, JSON.stringify([...openMovesets]));
-	} catch (error) {
-		// Storage off: open lists just don't survive a reload.
-	}
+	return {
+		has: (id) => ids.has(id),
+		set(id, open) {
+			ids[open ? "add" : "delete"](id);
+			try {
+				global.localStorage.setItem(key, JSON.stringify([...ids]));
+			} catch (error) {
+				// Storage off: open lists just don't survive a reload.
+			}
+		},
+	};
 }
 
 let nextUpId = null;
 const isOpen = (id) => (openCharacters ? openCharacters.has(id) : id === nextUpId);
 
 function render(data, ranking) {
-	stopPlayback();
 	const characters = sortCharacters(data.characters, ranking);
 	const evaluations = new Map(characters.map((character) =>
 		[character.id, evaluateCharacter(character, probes, placeholderReasons, Sources.clips)]));
@@ -233,7 +242,7 @@ function render(data, ranking) {
 	renderRenames(pendingRenames(characters, probes), characters);
 	renderGrid(characters, evaluations, columns, ranking, data.classes);
 	Notes.decorate();
-	if (Viewer.source) Viewer.draw();
+	Viewer.refresh();
 }
 
 function renderSummary(characters, evaluations) {
@@ -473,7 +482,30 @@ function renderCharacterBody(character, evaluation, columns, classes, characters
 	if (character.moveset) body.append(renderMoveset(character, columns, classes, characters));
 	const variants = renderVariants(character, evaluation, columns, classes);
 	if (variants) body.append(variants);
+	if (character.background.length) body.append(renderBackground(character));
 	return body;
+}
+
+// What's written about the character, to animate from: each source as
+// written, short to long (game_data_generator.gd background_entry).
+function renderBackground(character) {
+	const section = element("details", "background");
+	section.dataset.character = character.id;
+	section.open = openLists.background.has(character.id);
+	const summary = element("summary", "moveset-summary");
+	summary.append(element("span", "chevron"), element("span", "moveset-title", "Background"),
+		element("span", "", character.background.map((source) => source.source).join(" · ")));
+	section.append(summary);
+	for (const source of character.background) {
+		const block = element("section", "background-source");
+		block.append(element("h4", "background-source-title", source.source));
+		for (const part of source.sections) {
+			if (part.heading) block.append(element("h5", "background-heading", part.heading));
+			block.append(element("p", "background-text", part.text));
+		}
+		section.append(block);
+	}
+	return section;
 }
 
 // The locked kit (its class's schedule), each move under the box it plays:
@@ -483,7 +515,7 @@ function renderMoveset(character, columns, classes, characters) {
 	const { moves, passives } = character.moveset;
 	const section = element("details", "moveset");
 	section.dataset.character = character.id;
-	section.open = openMovesets.has(character.id);
+	section.open = openLists.moveset.has(character.id);
 	const className = (classes.find((entry) => entry.id === character.tree.class) || {}).name;
 	const summary = element("summary", "moveset-summary");
 	summary.append(element("span", "chevron"), element("span", "moveset-title", "Moves"),
@@ -764,7 +796,7 @@ function cellThumbnail(character, column, shown) {
 		if (frames > 1 && column.id !== "idle") playback = { frames, keyframe, durations: frameDurations(timing, frames) };
 	}
 	const thumbnail = thumbnailElement(probeResult, geometry);
-	viewerSources.set(thumbnail, { title: `${character.name} · ${column.label}`, path: shown.path,
+	Viewer.remember(thumbnail, { title: `${character.name} · ${column.label}`, path: shown.path,
 		timing: character.clips[shown.path], lineArt: column.id === "line_art" });
 	if (column.id === "line_art") thumbnail.classList.add("thumbnail-smooth");
 	if (playback) {
@@ -776,276 +808,6 @@ function cellThumbnail(character, column, shown) {
 	return thumbnail;
 }
 
-
-// -------------------------------------------------------------- hover play ----
-
-let playing = null;
-function startPlayback(thumbnail) {
-	stopPlayback();
-	const durations = JSON.parse(thumbnail.dataset.durations);
-	const frameStep = Number(thumbnail.dataset.frameStep);
-	const baseX = Number(thumbnail.dataset.baseX);
-	const keyframe = Number(thumbnail.dataset.keyframe);
-	const originX = baseX + keyframe * frameStep;  // position of frame 0
-	let frame = 0;
-	const state = { thumbnail, timer: 0 };
-	const step = () => {
-		thumbnail.style.backgroundPositionX = `${originX - frame * frameStep}px`;
-		const wait = durations[frame];
-		frame = (frame + 1) % durations.length;
-		state.timer = global.setTimeout(step, wait);
-	};
-	playing = state;
-	step();
-}
-
-function stopPlayback() {
-	if (!playing) return;
-	global.clearTimeout(playing.timer);
-	playing.thumbnail.style.backgroundPositionX = `${playing.thumbnail.dataset.baseX}px`;
-	playing = null;
-}
-
-
-// ------------------------------------------------------------- full view ----
-// A box's picture, clicked, fills the window: a clip plays its whole canvas
-// (so its placement on the canvas shows) at the biggest whole-device-pixel
-// scale that fits; line art shows whole. A re-check while it's open (alt-tab
-// back from Aseprite) redraws it from the fresh export.
-
-const viewerSources = new WeakMap();  // thumbnail → {title, path, timing, lineArt}
-const VIEWER_MARGIN = 24;  // CSS px between the art and the window
-
-const Viewer = {
-	source: null,
-	sprite: null,  // the playing clip's element; null for line art
-	frame: 0,
-	paused: false,
-	timer: 0,
-
-	open(source) {
-		stopPlayback();
-		Object.assign(this, { source, frame: 0, paused: false });
-		document.getElementById("viewer-title").textContent = source.title;
-		document.getElementById("viewer-path").textContent = source.path;
-		document.getElementById("viewer-keys").hidden = source.lineArt;
-		document.getElementById("viewer").showModal();
-		this.draw();
-	},
-
-	close() {
-		global.clearTimeout(this.timer);
-		Object.assign(this, { source: null, sprite: null });
-	},
-
-	// From the current probe: on open, on resize, and after every re-check.
-	draw() {
-		global.clearTimeout(this.timer);
-		const probeResult = probes[this.source.path];
-		const stage = document.getElementById("viewer-stage");
-		const label = document.getElementById("viewer-frame");
-		this.sprite = null;
-		if (!probeResult || !probeResult.exists) {
-			stage.replaceChildren(element("p", "viewer-gone", "Not on disk any more (renamed or deleted?)."));
-			label.textContent = "";
-			return;
-		}
-		if (this.source.lineArt) {
-			const image = element("img", "viewer-line-art");
-			image.src = probeResult.url;
-			image.alt = this.source.title;
-			stage.replaceChildren(image);
-			label.textContent = `${probeResult.width} × ${probeResult.height}`;
-			return;
-		}
-		const deviceRatio = global.devicePixelRatio || 1;
-		const room = Math.min(stage.clientWidth, stage.clientHeight) - 2 * VIEWER_MARGIN;
-		this.geometry = spriteGeometry(probeResult, 0, null, deviceRatio, Math.max(1, room));
-		this.durations = frameDurations(this.source.timing, frameCount(probeResult));
-		this.scale = Math.round((this.geometry.frameStep / probeResult.height) * deviceRatio);
-		this.canvas = probeResult.height;
-		this.frame %= this.durations.length;
-		this.sprite = thumbnailElement(probeResult, this.geometry);
-		this.sprite.classList.add("viewer-sprite");
-		stage.replaceChildren(this.sprite);
-		this.show();
-	},
-
-	show() {
-		global.clearTimeout(this.timer);
-		const { frame, durations, geometry, source } = this;
-		this.sprite.style.backgroundPositionX = `${geometry.position[0] - frame * geometry.frameStep}px`;
-		const hit = source.timing && source.timing.hit_frame === frame ? " (hit)" : "";
-		document.getElementById("viewer-frame").textContent = `Frame ${frame + 1} of ${durations.length}${hit}`
-			+ ` · ${Math.round(durations[frame])} ms · ${this.canvas} px canvas at ×${this.scale}`
-			+ (this.paused ? " · paused" : "");
-		if (this.paused || durations.length < 2) return;
-		this.timer = global.setTimeout(() => {
-			this.frame = (frame + 1) % durations.length;
-			this.show();
-		}, durations[frame]);
-	},
-
-	togglePause() {
-		this.paused = !this.paused;
-		this.show();
-	},
-
-	step(delta) {
-		const frames = this.durations.length;
-		Object.assign(this, { paused: true, frame: (this.frame + delta + frames) % frames });
-		this.show();
-	},
-};
-
-function wireViewer(grid) {
-	const dialog = document.getElementById("viewer");
-	grid.addEventListener("click", (event) => {
-		if (event.target.closest(".note-button")) return;
-		const cell = event.target.closest(".cell");
-		const source = cell && viewerSources.get(cell.querySelector(".thumbnail"));
-		if (source) Viewer.open(source);
-	});
-	dialog.addEventListener("close", () => Viewer.close());
-	document.getElementById("viewer-close").addEventListener("click", () => dialog.close());
-	document.getElementById("viewer-stage").addEventListener("click", (event) => {
-		if (Viewer.sprite && Viewer.sprite.contains(event.target)) Viewer.togglePause();
-		else dialog.close();
-	});
-	dialog.addEventListener("keydown", (event) => {
-		if (!Viewer.sprite) return;
-		const actions = { " ": () => Viewer.togglePause(), ArrowLeft: () => Viewer.step(-1), ArrowRight: () => Viewer.step(1) };
-		if (!actions[event.key]) return;
-		event.preventDefault();
-		actions[event.key]();
-	});
-	global.addEventListener("resize", () => {
-		if (Viewer.sprite) Viewer.draw();
-	});
-}
-
-
-// ----------------------------------------------------------------- notes ----
-// File names and shape: notes/README.md. Never required.
-
-const Notes = {
-	supported: global.ArtBoardFolders.supported,
-	folder: null,
-	notes: new Map(),  // file name → note
-	editing: null,
-
-	async restore() {
-		if (!this.supported) return this.setStatus("unsupported");
-		const { handle, granted } = await rememberedFolder("notes", "readwrite");
-		if (!handle) return this.setStatus("off");
-		this.folder = handle;
-		if (granted) return this.open();
-		this.setStatus("allow");
-	},
-
-	async connect() {
-		try {
-			const handle = await connectFolder("notes", this.folder, {
-				mode: "readwrite",
-				isRight: async (picked) => picked.name === "notes" && (await hasFile(picked, "README.md")),
-				wrongFolder: "Pick the folder tools/art_dashboard/notes inside the game's repo.",
-			});
-			if (!handle) return;
-			this.folder = handle;
-			await this.open();
-		} catch (error) {
-			global.alert(`Notes couldn't connect: ${error.message}`);
-		}
-	},
-
-	async open() {
-		this.notes.clear();
-		for await (const [name, entry] of this.folder.entries()) {
-			if (entry.kind !== "file" || !name.endsWith(".json")) continue;
-			try {
-				this.notes.set(name, JSON.parse(await (await entry.getFile()).text()));
-			} catch (error) {
-				console.warn(`Skipping unreadable note ${name}`, error);
-			}
-		}
-		this.setStatus("on");
-		this.decorate();
-	},
-
-	setStatus(status) {
-		this.status = status;
-		const button = document.getElementById("notes-button");
-		const labels = {
-			unsupported: "Notes: off in this browser",
-			off: "Turn on notes",
-			allow: "Allow notes",
-			on: `Notes (${this.notes.size})`,
-		};
-		button.textContent = labels[status];
-		button.title = status === "unsupported"
-			? "Notes need the File System Access API. In Brave: brave://flags/#file-system-access-api → Enabled → Relaunch."
-			: status === "on" ? "Click a character, column or box's ✎ to write a note." : "Pick tools/art_dashboard/notes once.";
-		document.body.classList.toggle("notes-on", status === "on");
-	},
-
-	decorate() {
-		if (this.status !== "on") return;
-		for (const target of document.querySelectorAll("[data-note-target]")) {
-			let button = target.querySelector(":scope > .note-button");
-			if (!button) {
-				button = element("button", "note-button", "✎");
-				button.type = "button";
-				target.append(button);
-			}
-			const note = this.notes.get(target.dataset.noteTarget + ".json");
-			button.classList.toggle("has-note", Boolean(note));
-			button.title = note ? note.text || "Reply waiting" : "Write a note";
-		}
-	},
-
-	edit(target) {
-		const fileName = target.dataset.noteTarget + ".json";
-		const note = this.notes.get(fileName) || { replies: [] };
-		this.editing = { fileName, target: parseTarget(target.dataset.noteTarget), note };
-		document.getElementById("note-title").textContent = `Note: ${target.dataset.noteLabel}`;
-		document.getElementById("note-text").value = note.text || "";
-		const replies = document.getElementById("note-replies");
-		replies.replaceChildren();
-		for (const reply of note.replies || []) {
-			const item = element("div", "note-reply");
-			item.append(element("strong", "", `${reply.author}: `), element("span", "", reply.text));
-			replies.append(item);
-		}
-		const dialog = document.getElementById("note-dialog");
-		dialog.returnValue = "";  // Esc keeps the old value, which would re-save
-		dialog.showModal();
-	},
-
-	async save(text) {
-		const { fileName, target, note } = this.editing;
-		const trimmed = text.trim();
-		if (!trimmed && !(note.replies || []).length) {
-			await this.folder.removeEntry(fileName).catch(() => {});
-			this.notes.delete(fileName);
-		} else {
-			const updated = { target, text: trimmed, updated: new Date().toISOString(), replies: note.replies || [] };
-			const file = await (await this.folder.getFileHandle(fileName, { create: true })).createWritable();
-			await file.write(JSON.stringify(updated, null, "\t") + "\n");
-			await file.close();
-			this.notes.set(fileName, updated);
-		}
-		this.setStatus("on");
-		this.decorate();
-	},
-};
-
-function parseTarget(key) {
-	const [kind, first, second] = key.split("--");
-	if (kind === "cell") return { kind, character: first, column: second };
-	if (kind === "character") return { kind, character: first };
-	if (kind === "column") return { kind, column: first };
-	return { kind: "board" };
-}
 
 // ------------------------------------------------------------------ start ----
 
@@ -1096,14 +858,7 @@ async function start() {
 	global.addEventListener("focus", () => refresh(false));
 
 	const grid = document.getElementById("grid");
-	grid.addEventListener("mouseover", (event) => {
-		const thumbnail = event.target.closest(".thumbnail[data-frames]");
-		if (thumbnail && (!playing || playing.thumbnail !== thumbnail)) startPlayback(thumbnail);
-	});
-	grid.addEventListener("mouseout", (event) => {
-		if (playing && !playing.thumbnail.contains(event.relatedTarget)) stopPlayback();
-	});
-	wireViewer(grid);
+	Viewer.wire(grid, { probes, element, thumbnailElement });
 	// toggle doesn't bubble. Renders set `open` too; only a change the viewer
 	// made differs from isOpen, and only those are remembered.
 	grid.addEventListener("toggle", (event) => {
@@ -1113,9 +868,9 @@ async function start() {
 			saveVariantView();
 			return;
 		}
-		if (section.matches && section.matches("details.moveset")) {
-			openMovesets[section.open ? "add" : "delete"](section.dataset.character);
-			saveMovesets();
+		const list = section.matches && ["moveset", "background"].find((kind) => section.matches(`details.${kind}`));
+		if (list) {
+			openLists[list].set(section.dataset.character, section.open);
 			return;
 		}
 		if (!section.matches || !section.matches("details.character")) return;
@@ -1136,21 +891,8 @@ async function start() {
 	document.addEventListener("click", (event) => {
 		const jump = event.target.closest("[data-jump]");
 		if (jump) showVariants(jump.dataset.jump);
-		const noteButton = event.target.closest(".note-button");
-		if (!noteButton) return;
-		event.preventDefault();  // inside a <summary> the click would also open/close the row
-		Notes.edit(noteButton.closest("[data-note-target]"));
 	});
-	document.getElementById("notes-button").addEventListener("click", () => {
-		if (Notes.status === "unsupported") global.alert(document.getElementById("notes-button").title);
-		else if (Notes.status === "on") Notes.edit(document.getElementById("board-title"));
-		else Notes.connect();
-	});
-	document.getElementById("note-dialog").addEventListener("close", (event) => {
-		if (event.target.returnValue === "save") Notes.save(document.getElementById("note-text").value);
-		if (event.target.returnValue === "delete") Notes.save("");
-	});
-	await Notes.restore();
+	await Notes.wire(element);
 }
 
 start();
