@@ -11042,7 +11042,7 @@ window.ART_DASHBOARD_DATA = {
 					},
 					{
 						"built": true,
-						"description": "+2 defense while standing next to an ally",
+						"description": "+25% defense while standing next to an ally",
 						"kit": false,
 						"name": "Close Ranks"
 					},
@@ -20793,7 +20793,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": true,
 						"clip": "ranged",
-						"description": "A quick electric jolt. Reliable and cheap.",
+						"description": "A weak jolt that almost always leaves the target Shocked.",
 						"kit": false,
 						"name": "Zap",
 						"special": true
@@ -29430,9 +29430,9 @@ window.ART_DASHBOARD_DATA = {
 					},
 					{
 						"built": true,
-						"description": "With two or more foes next to this unit, its multi-hit moves land one more hit",
+						"description": "Cannot use the same move twice in a row; picks randomly among remaining usable moves",
 						"kit": false,
-						"name": "Outburst"
+						"name": "Capricious"
 					},
 					{
 						"built": true,

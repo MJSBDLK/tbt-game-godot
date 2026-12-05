@@ -44,6 +44,16 @@ JSON field reference: the `MoveData` and `PassiveData` class headers.
   when to act. Press and Haul (position), Pry (strip a slot) and Grudge (who
   takes the kill) are the shape. For a new move or passive, name the decision
   it creates, for its owner or the opponent; "bigger numbers" needs a reason.
+- **A condition stacked on a condition has to read at a glance** and set up
+  interesting situations. "Repeat a move on the same foe, only while
+  unboosted, for a boost" didn't.
+- **An early move is never a strict downgrade** of a later move in its family
+  (Zap vs Shock, Scorch vs Blaze). It needs a niche, however narrow, where
+  it's the better pick: more uses, more accuracy, more range, a different
+  rider, a different shape.
+- **Move uses are a tactical resource.** Effects that hand uses back
+  (an ally refill, a refund) need a strong reason; running a move dry should
+  stay a real cost.
 - A move has ONE element. A "dual-typed" idea becomes that element plus the
   other type's status as its secondary, Scald style: Fire→Burn, Cold→Freeze,
   Electric→Shocked, Air→Hasted, Plant→Rooted, Occult→Vulnerable,
@@ -58,7 +68,11 @@ Each needs parser + combat support before the moves that want it can ship.
 - **Move priority** — attacks before the opponent unless theirs also has
   priority: the Cold priority move. Riposte is the inverse (always moves last).
 - **Lifesteal** — Siphon.
-- **Splash %** around the target — Vortex.
+- **Area shapes** — a shaped area with a splash tier (combat-mechanics.md
+  "AoE"): Vortex, Coolant.
+- **Attacked this turn** — a foe remembers an ally attacked it this turn:
+  Follow Through.
+- **Reaction swing** — the owner attacks outside its own turn: Lookout.
 - **Pass-through** — on hit the attacker moves to the tile behind the target:
   Stampede, Razor Wing. The needs list also wanted "an attack which swaps the
   user's position with the tile behind it"; Switcheroo (shipped, "for testing")
@@ -129,7 +143,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + (unnamed priority move) — p4 r1 acc100, 15 uses. Attacks before the opponent unless their move also has priority. (needs move priority)
 
 ### Cold/Special
-+ Coolant — p3 // Robots/Engineers - basic cold attack
++ Coolant — Cold/Special p3 r1, area `row(3)`, Freeze ~20% // hoses down the foe in front and the two beside it (needs area shapes) → Technician (Ernesto, 16)
 + Freeze — p7
 + Glacier — [shipped — Cold/Special p9 r1, Freeze 30%]
 + Permafrost — p11
@@ -148,13 +162,14 @@ Each needs parser + combat support before the moves that want it can ship.
 + Shock — [shipped — Electric/Special p6 r2, Shocked 50%]
 + Short Circuit
 + Voltage Surge
-+ Zap — [shipped — Electric/Special p4 r2, Shocked 30%] — (early spec: p7) // workhorse electric attack, medium damage, good status chance
++ Zap — [shipped — Electric/Special p3 r2, Shocked 90%] — (early spec: p7) // the cheap, near-sure rattle: weak damage, 30 uses. Shock is the damage version → Napdawg, Ernesto
 + Thunder Bolt — [shipped — Electric/Special p9 r3] // A long-range bolt of lightning. No frills.
 
 ### Fire/Physical
 + Plasma — p11, chain lightning magnitude 2. // Applies ChainLightning status
 + Plasma Cutter — p7, ignores 50% of defense. Robo/Engineer. // Robo/Engineer -
 + Weld — p3
++ Torch — Fire/Physical p4 r1 acc90, ignores 50% of defense, Burn 30% // a cutting torch: beats Flame Strike on armored foes → Technician (Ernesto, 2)
 + Flame Strike — [shipped — Fire/Physical p8 r1, Burn 50%] // A fiery physical attack that may burn the target.
 
 ### Fire/Special
@@ -276,6 +291,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Bloom — [shipped — Plant/Support p0 r0, Regen 100% self] // Calls forth a brief regenerative bloom around the user.
 
 ### Robo/Physical
++ Bulldoze — [shipped — Robo/Physical p4 r1 acc90, displace 2, no save] // the arm drives out and moves anything. Bounce Out keeps the wall slam; Shove keeps the uses and accuracy. → Technician (Ernesto, 14)
 + Backhand — [shipped — Robo/Physical p8 r1] — (early spec: knockback 1) // Ernesto's robo-fist, hits the space in front and two adjacent cells with reduced damage.
 
 ### Robo/Special
@@ -285,6 +301,7 @@ Each needs parser + combat support before the moves that want it can ship.
 
 ### Simple/Physical
 + Bonk — [shipped — Simple/Physical p3 r1] // Default/basic attack with infinite uses
++ Shove — Simple/Physical p2 r1 acc95, displace 1, constitution contest like Press // basic early crowd control: more uses and accuracy than Bounce Out or Bulldoze → Technician (Ernesto, kit)
 + Dropkick — p11 // Heavy attack, applys one turn vulnerable to self
 + Elbows — [shipped — Simple/Physical p3 r0 aoe1 foes, self-cast: hits every foe next to the user, no counters] // Throws his elbows around when he's crowded.
 + Arm Twist — [shipped — Simple/Physical p3 r1 acc90, Rooted 100% on the target and 1 stack on the user (onHit `selfEffect`)] // Twists an arm and holds on; neither of them goes anywhere.
@@ -306,6 +323,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Hook Swipe — [shipped — Simple/Physical p3 r1, Rooted 40%] // A raking hook that can snag the target in place.
 + Colossus Punch — [shipped — Simple/Physical p11 r1, Shocked 100%] // A massive wind-up haymaker. Often misses — but on impact, the blow rattles the target senseless.
 + Haymaker — [shipped — Simple/Physical p11 r1 acc50, Shocked 100%] // A wild wind-up swing. Often misses, but a hit leaves the target rattled. Colossus Punch's numbers under a name a smaller fighter can carry.
++ Sledge — [shipped — Simple/Physical p10 r1 acc85] // Haymaker's opposite: Max gambles, Ernesto lands it. Haymaker keeps the extra power and the Shocked. → Technician (Ernesto, 19)
 + Bounce Out — [shipped — Simple/Physical p4 r1, displace 2] // A belly-first body check that bounces the target away — into a wall, if one obliges. Stout foes stand their ground.
 + Megaton Punch — [shipped — Simple/Physical p50 r1] // A devastating blow. For testing only.
 + Pound — [shipped — Simple/Physical p6 r1 acc85, 2 hits, crit 10% each hit] // The anvil hammer, twice. Any hammer unit.
@@ -377,7 +395,7 @@ Wary, Waste Not. Maximum is a stat-calc rule, not a handler, and an endgame
 ability with very narrow distribution: keep it off early schedules.
 Descriptions live in data/passives.json.
 
-+ Close Ranks — +2 defense while next to an ally (stat aura).
++ Close Ranks — +25% defense while next to an ally (stat aura; rounded down, at least 1, Loner's rule) → Grunt, Ernesto.
 + Temper — after a miss, the next swing +20% damage and -15 accuracy
   (Unit.missed_last_swing).
 + Hardy — debuffs land one stack lighter, never below one: most wear off a turn
@@ -479,6 +497,14 @@ Descriptions live in data/passives.json.
 + Dread — allies within 2 tiles of the owner count as brave (CombatPredicates.
   is_brave): Roar challenges them instead of rattling them, Shriek passes them
   over. Narrow.
+
+### Wanted — Technician (Ernesto)
+
++ Follow Through — the owner hits harder on a foe an ally already attacked
+  this turn. Max swings, Moonwalk backs him off, Ernesto steps into the gap.
++ Lookout — a foe that hits an ally next to the owner takes a swing from the
+  owner's counter move, once per enemy turn, if it's in range.
++ Grounding — allies next to the owner can't be Shocked.
 
 ### Wanted — Plant Healer tree (Lawrence's list)
 

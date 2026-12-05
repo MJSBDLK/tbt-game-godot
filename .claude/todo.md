@@ -228,6 +228,18 @@ Observations with nothing to do go in "Claude FYI" below.
 	flip (ranged: Extort, Snap Freeze) and lifting the earth (cast: every
 	support move). The rapier thrust (melee: Epée, Disarm, Flame Strike) has
 	no pose yet.
+- [ ] Area shapes: designed, not built
+	Spec: data/design/combat-mechanics.md "AoE" + "Diagonals". One resolver
+	for hits and shoves, the board footprint while aiming (fixes Shockwave and
+	Subversion too), the chip glyph, rows/columns-only aiming for uneven
+	shapes. First user: Coolant. Own branch: the preview needs RQD's eyes.
+- [ ] Ernesto kit: decided, not landed
+	Technician (his file's "Engineer" is a leftover). Kit Shove, Zap, Follow
+	Through. Moves 2 Torch, 4 Klunk, 7 Haul, 9 Backhand, 11 Cover, 14 Bulldoze,
+	16 Coolant, 19 Sledge. Passives 3 Close Ranks, 5 Bellows, 8 Lookout,
+	10 Extendo, 13 Waste Not, 15 Grounding, 17 Reliable, 20 Jury Rig. Specs of
+	the new ones: moves-and-passives.md "Wanted — Technician". Later classes:
+	Overload to Dynamo, Zone Control to the Colossus side, Reckless to Roughneck.
 - [ ] 
 
 # Claude FYI
