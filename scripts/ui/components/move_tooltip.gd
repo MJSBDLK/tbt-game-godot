@@ -198,9 +198,7 @@ static func _targeting_text(move: Move) -> String:
 			who = "OTHER ALLIES"
 		_:
 			who = "ENEMIES"
-	var blast: bool = move.target_type == Enums.TargetType.AOE \
-			or move.area_of_effect > 0
-	var shape: String = "BLAST" if blast else "SINGLE TARGET"
+	var shape: String = "BLAST" if move.has_area() else "SINGLE TARGET"
 	return "%s - %s" % [shape, who]
 
 

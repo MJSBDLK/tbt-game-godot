@@ -7602,7 +7602,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": true,
 						"clip": "melee",
-						"description": "Hoses the target down with coolant. May freeze it.",
+						"description": "Hoses down the foe in front and the two beside it. May freeze them.",
 						"kit": false,
 						"name": "Coolant",
 						"special": true
@@ -21181,7 +21181,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": false,
 						"clip": "cast",
-						"description": "Support r2, a foe and every foe next to it: Subversion 2 stacks, 8 uses. Choice: spread out or take it. (needs area preview when aiming)",
+						"description": "Support r2, a foe and every foe next to it: Subversion 2 stacks, 8 uses. Choice: spread out or take it. Area `diamond(1)`.",
 						"kit": true,
 						"name": "Subversion",
 						"special": false

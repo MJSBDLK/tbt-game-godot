@@ -6,7 +6,7 @@
 ## JSON schema (move JSON, under "onHit"):
 ##   "displace": {
 ##     "subject":  "target",             // target | self | others_in_shape
-##     "shape":    "single",             // single | line(N) | row(N) | ring(N)
+##     "shape":    "single",             // an AreaShape picture or shorthand
 ##     "vector":   "away_from_attacker", // see VECTORS below
 ##     "distance": 1,                    // tiles (perimeter steps for rotations)
 ##     "save":     {"contest": "constitution", "margin": 1},  // optional
@@ -26,15 +26,13 @@
 ##                   instead (the cell a fallen target stood on: Moonwalk).
 ##                   True AoE point-targeting will pass the targeted cell.
 ##
-## SHAPES (others_in_shape only; sizes parse from "row(3)"-style strings):
-##   single   the epicenter cell only.
-##   line(N)  N cells starting AT the epicenter, extending away from the attacker.
-##   row(N)   N cells centered on the epicenter, perpendicular to the attack
-##            axis (an even N puts the extra cell on the positive side).
-##   ring(N)  every cell at Chebyshev distance exactly N from the epicenter.
+## SHAPES (others_in_shape only): an AreaShape picture or shorthand (single,
+##   row(N), line(N), ring(N), ...), turned to the attack like an area hit.
+##   AreaShape's header is the doc; every non-blank cell counts.
 ##
-## VECTORS — where they go. All displacement is axis-aligned: a direction is the
-## DOMINANT axis of the reference delta, ties break to X (the _away_from rule).
+## VECTORS — where they go. All displacement is axis-aligned: a direction is
+## GridGeometry.direction_toward of the reference delta (longer axis; an exact
+## diagonal goes east or west).
 ##   away_from_attacker / toward_attacker   reference = caster's tile → subject.
 ##   away_from_target  / toward_target      reference = target's tile → subject
 ##                                          (the self-recoil pair).
@@ -207,8 +205,8 @@ static func _gather_subjects(caster: Node2D, target: Node2D, move: Move,
 		"self":
 			subjects.append(caster)
 		"others_in_shape":
-			var attack_direction := _dominant_axis_direction(_cell_of(caster), epicenter)
-			for cell: Vector2i in _shape_cells(move.displace_shape, epicenter, attack_direction):
+			var facing := GridGeometry.direction_toward(_cell_of(caster), epicenter)
+			for cell: Vector2i in AreaShape.cells(move.displace_shape, epicenter, facing):
 				var tile: Tile = GridManager.get_tile(cell.x, cell.y) as Tile
 				if tile == null or tile.current_unit == null:
 					continue
@@ -229,54 +227,6 @@ static func _gather_subjects(caster: Node2D, target: Node2D, move: Move,
 			continue
 		alive.append(subject)
 	return alive
-
-
-## Parse "row(3)"-style shape strings into {kind, size}. A bare kind gets size 1.
-static func _parse_shape(shape: String) -> Dictionary:
-	var kind := shape.strip_edges()
-	var size := 1
-	var open := kind.find("(")
-	if open != -1 and kind.ends_with(")"):
-		size = maxi(1, int(kind.substr(open + 1, kind.length() - open - 2)))
-		kind = kind.substr(0, open)
-	return {"kind": kind, "size": size}
-
-
-static func _shape_cells(shape: String, epicenter: Vector2i,
-		attack_direction: Vector2i) -> Array[Vector2i]:
-	var parsed := _parse_shape(shape)
-	var kind: String = parsed.kind
-	var size: int = parsed.size
-	# A zero attack axis (caster on the epicenter) defaults east so oriented
-	# shapes still resolve deterministically.
-	var axis := attack_direction if attack_direction != Vector2i.ZERO else Vector2i(1, 0)
-	var cells: Array[Vector2i] = []
-	match kind:
-		"single", "":
-			cells.append(epicenter)
-		"line":
-			for i: int in range(size):
-				cells.append(epicenter + axis * i)
-		"row":
-			var perpendicular := Vector2i(-axis.y, axis.x)
-			for offset: int in range(-((size - 1) / 2), size / 2 + 1):
-				cells.append(epicenter + perpendicular * offset)
-		"ring":
-			cells = _ring_cells(epicenter, size)
-		_:
-			push_warning("DisplacementSystem: unknown displace_shape '%s'" % shape)
-	return cells
-
-
-## The Chebyshev ring of `radius` around `epicenter`, enumerated clockwise
-## (grid Y-up) starting at north. 8 × radius cells.
-static func _ring_cells(epicenter: Vector2i, radius: int) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	var offset := Vector2i(0, radius)
-	for i: int in range(8 * radius):
-		cells.append(epicenter + offset)
-		offset = _next_ring_offset(offset, radius, true)
-	return cells
 
 
 ## One step along the Chebyshev-ring perimeter. Clockwise in the Y-up grid:
@@ -521,32 +471,20 @@ static func _linear_direction(vector_name: String, caster: Node2D, target: Node2
 		subject: Node2D, epicenter: Vector2i) -> Vector2i:
 	match vector_name:
 		"away_from_attacker", "":
-			return _dominant_axis_direction(_cell_of(caster), _cell_of(subject))
+			return GridGeometry.direction_toward(_cell_of(caster), _cell_of(subject))
 		"toward_attacker":
-			return -_dominant_axis_direction(_cell_of(caster), _cell_of(subject))
+			return -GridGeometry.direction_toward(_cell_of(caster), _cell_of(subject))
 		"away_from_target":
-			return _dominant_axis_direction(_cell_of(target), _cell_of(subject))
+			return GridGeometry.direction_toward(_cell_of(target), _cell_of(subject))
 		"toward_target":
-			return -_dominant_axis_direction(_cell_of(target), _cell_of(subject))
+			return -GridGeometry.direction_toward(_cell_of(target), _cell_of(subject))
 		"away_from_point":
-			return _dominant_axis_direction(epicenter, _cell_of(subject))
+			return GridGeometry.direction_toward(epicenter, _cell_of(subject))
 		"toward_point":
-			return -_dominant_axis_direction(epicenter, _cell_of(subject))
+			return -GridGeometry.direction_toward(epicenter, _cell_of(subject))
 		_:
 			push_warning("DisplacementSystem: unknown displace_vector '%s'" % vector_name)
 			return Vector2i.ZERO
-
-
-## Unit vector from `from` to `to`, collapsed to the dominant axis; a diagonal
-## tie breaks to X. Zero when the cells coincide.
-static func _dominant_axis_direction(from: Vector2i, to: Vector2i) -> Vector2i:
-	var dx := to.x - from.x
-	var dy := to.y - from.y
-	if dx == 0 and dy == 0:
-		return Vector2i.ZERO
-	if absi(dx) >= absi(dy):
-		return Vector2i(signi(dx), 0)
-	return Vector2i(0, signi(dy))
 
 
 # =============================================================================

@@ -86,8 +86,8 @@ func _sure_hit(move: Move) -> Move:
 
 func test_elbows_hits_around_the_user() -> void:
 	var elbows := MoveData.get_move("Elbows")
-	assert_eq([elbows.target_type, elbows.area_of_effect, elbows.attack_range],
-			[Enums.TargetType.SELF, 1, 0])
+	assert_eq([elbows.target_type, elbows.area, elbows.attack_range],
+			[Enums.TargetType.SELF, AreaShape.picture_from("diamond(1)"), 0])
 	assert_eq([elbows.damage_type, elbows.base_power], [Enums.DamageType.PHYSICAL, 3])
 	assert_eq(elbows.aoe_affects, "enemies")
 
@@ -224,7 +224,7 @@ func test_elbows_reaches_adjacent_foes_only() -> void:
 	_board_unit("far", Enums.UnitFaction.ENEMY, 4, 1)
 	_board_unit("friend", Enums.UnitFaction.PLAYER, 3, 1)
 	var victims := MoveTargeting.get_area_victims(squash, squash.current_tile, MoveData.get_move("Elbows"))
-	assert_eq_deep(victims, [left, above] as Array[Unit])
+	assert_eq_deep(victims, {above: AreaShape.FULL, left: AreaShape.FULL})
 
 
 func test_elbows_greys_out_with_nobody_close() -> void:

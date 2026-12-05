@@ -133,6 +133,7 @@ func clear_grid() -> void:
 	_current_attack_range_tiles.clear()
 	clear_move_range_preview()
 	clear_displacement_preview()
+	clear_area_preview()
 	clear_target_cursor()
 
 
@@ -494,6 +495,23 @@ static func move_range_preview_style(move: Move) -> int:
 	return ThreatOverlayRenderer.Style.PREVIEW_NEUTRAL
 
 
+## The same intent as one palette color, for the aimed previews drawn as
+## lines and frames (shove arrows, the area footprint).
+static func move_intent_color(move: Move) -> Color:
+	return intent_color(move_range_preview_style(move))
+
+
+## A preview style's palette color: red damage, green heal, azure neither.
+static func intent_color(style: int) -> Color:
+	match style:
+		ThreatOverlayRenderer.Style.PREVIEW_HEAL:
+			return GameColorPalette.get_color("Green", 7)
+		ThreatOverlayRenderer.Style.PREVIEW_DAMAGE:
+			return GameColorPalette.get_color("Red", 7)
+		_:
+			return GameColorPalette.get_color("Azure", 7)
+
+
 func clear_move_range_preview() -> void:
 	_move_range_preview_move = null
 	if _move_range_preview_renderer != null and is_instance_valid(_move_range_preview_renderer):
@@ -529,6 +547,49 @@ func _ensure_displacement_preview_renderer() -> DisplacementPreviewRenderer:
 		# root-viewport canvas at identity, so world coords pass straight through.
 		add_child(_displacement_preview_renderer)
 	return _displacement_preview_renderer
+
+
+# --- Area footprint ------------------------------------------------------------
+# While the player aims an area move (or a shaped shove) at a tile, the board
+# paints what it covers, turned to the real facing (AreaFootprintRenderer).
+# Driven from InputManager._update_combat_preview, beside the displacement
+# preview.
+
+var _area_preview_renderer: AreaFootprintRenderer = null
+
+
+## Paint `move`'s footprint aimed from `attacker` at `target_tile`; a null tile
+## or a plain one-target move clears it.
+func preview_area(attacker: Unit, target_tile: Tile, move: Move) -> void:
+	var footprint := MoveTargeting.get_footprint(attacker, target_tile, move)
+	if footprint.is_empty():
+		clear_area_preview()
+		return
+	var victim_cells: Array[Vector2i] = []
+	# The aimed unit is hit; a self-cast's user never is.
+	if target_tile.current_unit is Unit and target_tile.current_unit != attacker:
+		victim_cells.append(Vector2i(target_tile.grid_x, target_tile.grid_y))
+	for victim: Unit in MoveTargeting.get_area_victims(attacker, target_tile, move):
+		var cell := Vector2i(victim.current_tile.grid_x, victim.current_tile.grid_y)
+		if not victim_cells.has(cell):
+			victim_cells.append(cell)
+	_ensure_area_preview_renderer().show_footprint(footprint, victim_cells, move_intent_color(move),
+			intent_color(ThreatOverlayRenderer.Style.PREVIEW_NEUTRAL))
+
+
+func clear_area_preview() -> void:
+	if _area_preview_renderer != null and is_instance_valid(_area_preview_renderer):
+		_area_preview_renderer.clear()
+
+
+func _ensure_area_preview_renderer() -> AreaFootprintRenderer:
+	if _area_preview_renderer == null or not is_instance_valid(_area_preview_renderer):
+		_area_preview_renderer = AreaFootprintRenderer.new()
+		_area_preview_renderer.name = "AreaFootprintRenderer"
+		# Same mounting as the move-range renderer: child of this autoload =
+		# root-viewport canvas at identity, so world coords pass straight through.
+		add_child(_area_preview_renderer)
+	return _area_preview_renderer
 
 
 ## The move currently live-painted (null = none). UI and tests read the state

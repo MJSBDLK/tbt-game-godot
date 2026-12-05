@@ -61,8 +61,8 @@ func test_pry_clears_the_buff_slot() -> void:
 
 func test_lantern_lights_the_user_and_allies() -> void:
 	var lantern := MoveData.get_move("Lantern")
-	assert_eq([lantern.target_type, lantern.area_of_effect, lantern.aoe_affects],
-			[Enums.TargetType.SELF, 1, "allies"])
+	assert_eq([lantern.target_type, lantern.area, lantern.aoe_affects],
+			[Enums.TargetType.SELF, AreaShape.picture_from("diamond(1)"), "allies"])
 	assert_eq(lantern.status_effect_type, Enums.StatusEffectType.FOCUSED)
 
 
@@ -176,4 +176,4 @@ func test_lantern_reaches_allies_alongside_only() -> void:
 		tile.current_unit = pair[0]
 	var victims := MoveTargeting.get_area_victims(traveller, traveller.current_tile,
 			MoveData.get_move("Lantern"))
-	assert_eq(victims, [ally] as Array[Unit])
+	assert_eq(victims.keys(), [ally])

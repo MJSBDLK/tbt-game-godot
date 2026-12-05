@@ -34,6 +34,7 @@ func test_coolant_may_freeze() -> void:
 	assert_eq(coolant.base_power, 3)
 	assert_eq(coolant.status_effect_type, Enums.StatusEffectType.FREEZE)
 	assert_almost_eq(coolant.status_effect_chance, 0.2, 0.001)
+	assert_eq(coolant.area, PackedStringArray(["1 1 1"]), "the foe in front and the two beside it")
 
 
 func test_zap_is_the_cheap_near_sure_rattle() -> void:

@@ -115,7 +115,7 @@ static func for_exchange(attacker: Node2D, defender: Node2D, move: Move) -> Comb
 
 
 ## The scene's admission rules, pure enough to test: the setting × who
-## initiates, the D3 fence (offensive, single-target, two different units),
+## initiates, the D3 fence (offensive, single-target, no area, two units),
 ## and the practical floor (both in the tree with a Sprite2D and character
 ## data, and somewhere to mount).
 static func scene_allowed(attacker: Node2D, defender: Node2D, move: Move) -> bool:
@@ -125,6 +125,9 @@ static func scene_allowed(attacker: Node2D, defender: Node2D, move: Move) -> boo
 		return false
 	# A support cast at a foe (Staredown) is a single application, not a fight.
 	if move.damage_type == Enums.DamageType.SUPPORT:
+		return false
+	# An area hits more than the two on stage; the map shows all of it.
+	if move.has_area():
 		return false
 	match Settings.battle_animations:
 		Settings.BattleAnimations.MAP:

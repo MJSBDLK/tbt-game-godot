@@ -160,6 +160,7 @@ func cancel_attack_targeting() -> void:
 	_cursor.clear_aim()
 	GridManager.clear_attack_range()
 	GridManager.clear_displacement_preview()
+	GridManager.clear_area_preview()
 
 	var ui_manager: Node = _get_ui_manager()
 	if ui_manager != null:
@@ -341,6 +342,10 @@ func _update_combat_preview(tile: Tile) -> void:
 	if ui_manager == null or not _targeting.is_active():
 		return
 	var forecast := _targeting.forecast_for(tile)
+	# An area move paints what it would cover around any target, heals and
+	# support casts included; a plain one-target move paints nothing.
+	var aimed_tile: Tile = tile if forecast.kind != AttackTargeting.Forecast.NONE else null
+	GridManager.preview_area(_targeting.attacker, aimed_tile, _targeting.move)
 	match forecast.kind:
 		AttackTargeting.Forecast.HEAL:
 			ui_manager.show_heal_preview(_targeting.attacker, forecast.target, _targeting.move,
@@ -855,6 +860,7 @@ func _execute_attack(target: Unit) -> void:
 	_cursor.clear_aim()
 	GridManager.clear_attack_range()
 	GridManager.clear_displacement_preview()
+	GridManager.clear_area_preview()
 
 	var ui_manager: Node = _get_ui_manager()
 	if ui_manager != null:

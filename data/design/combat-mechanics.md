@@ -46,8 +46,8 @@ TargetType
 // These will be in arrays, e.g. [Enemy] = only target enemy,
 // or [Ally, Self] = anyone on your team
 
-AoE (decided 2026-12-05; not built yet: area damage still uses the
-`areaOfEffect` radius, see todo.md "Area shapes")
+AoE (decided 2026-12-05; the code is scripts/combat/area_shape.gd, whose
+header holds the format)
 + A shape is a picture. Up = away from the user; the middle cell is where
   the move lands, so width and height are odd.
 + `1` = full hit, `2` = splash, `.` = nothing. Splash is half damage with no

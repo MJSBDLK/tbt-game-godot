@@ -1,4 +1,5 @@
-## Pure integer-grid geometry: reachability and collinearity on the tactical grid.
+## Pure integer-grid geometry: direction, reachability and collinearity on the
+## tactical grid.
 ## No autoloads, no Tile/Unit references — every query takes Vector2i grid cells
 ## and (where blocking matters) a Callable predicate, so callers plug in their own
 ## "is this cell blocked" rule. That keeps the geometry reusable: Extendo passes
@@ -12,6 +13,8 @@
 ##   - "between" always EXCLUDES both endpoints.
 ##
 ## WHO USES WHAT
+##   - Every combat direction (a shove, a facing, an area's turn) ->
+##     direction_toward().
 ##   - Extendo (+1 reach, "not through impassable") -> reach_is_clear().
 ##     Forgiving "reach-around" rule: the attack reaches if SOME minimal
 ##     orthogonal staircase of open cells connects attacker to target. A diagonal
@@ -28,6 +31,18 @@
 ## are drop-in replacements with the same signature.
 class_name GridGeometry
 extends RefCounted
+
+
+## The one-step direction from `from` toward `to` along the longer axis of the
+## offset; an exact diagonal goes sideways (east or west). Zero on the same
+## cell. Every direction in combat reads this: a shove, a facing, an area's turn.
+static func direction_toward(from: Vector2i, to: Vector2i) -> Vector2i:
+	var delta := to - from
+	if delta == Vector2i.ZERO:
+		return Vector2i.ZERO
+	if absi(delta.x) >= absi(delta.y):
+		return Vector2i(signi(delta.x), 0)
+	return Vector2i(0, signi(delta.y))
 
 
 ## True when `to` lies on one of the 8 compass axes from `from`: same column

@@ -69,8 +69,6 @@ Each needs parser + combat support before the moves that want it can ship.
 - **Move priority** — attacks before the opponent unless theirs also has
   priority: the Cold priority move. Riposte is the inverse (always moves last).
 - **Lifesteal** — Siphon.
-- **Area shapes** — a shaped area with a splash tier (combat-mechanics.md
-  "AoE"): Vortex, Coolant.
 - **Pass-through** — on hit the attacker moves to the tile behind the target:
   Stampede, Razor Wing. The needs list also wanted "an attack which swaps the
   user's position with the tile behind it"; Switcheroo (shipped, "for testing")
@@ -91,9 +89,6 @@ Each needs parser + combat support before the moves that want it can ship.
 - **Caster-free self-cast status** — a self-cast AoE whose flat status skips
   the caster (today it lands on the caster too; Roar dodges it with a
   conditional). Upheaval.
-- **Area preview when aiming** — a ranged move with an area marks every tile it
-  will touch. The engine already applies it (Unit._execute_area_applications).
-  Subversion.
 - **Post-attack move** — after the unit drops a foe, it moves again with
   whatever movement it has left (Fire Emblem's Canto, gated on the kill).
   Stride.
@@ -146,7 +141,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + (unnamed priority move) — p4 r1 acc100, 15 uses. Attacks before the opponent unless their move also has priority. (needs move priority)
 
 ### Cold/Special
-+ Coolant — [shipped — Cold/Special p3 r1 acc90, Freeze 20%, single target for now] // will hose down the foe in front and the two beside it: area `row(3)` (needs area shapes) → Technician (Ernesto, 16)
++ Coolant — [shipped — Cold/Special p3 r1 acc90, Freeze 20%, area `["1 1 1"]`] // hoses down the foe in front and the two beside it → Technician (Ernesto, 16)
 + Freeze — p7
 + Glacier — [shipped — Cold/Special p9 r1, Freeze 30%]
 + Permafrost — p11
@@ -207,7 +202,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Negotiate
 + Provoke
 + Scheme
-+ Subversion — Support r2, a foe and every foe next to it: Subversion 2 stacks, 8 uses. Choice: spread out or take it. (needs area preview when aiming)
++ Subversion — Support r2, a foe and every foe next to it: Subversion 2 stacks, 8 uses. Choice: spread out or take it. Area `diamond(1)`.
 + Favor — Support r2 ally (not self): gives the user's buff to the ally, stacks and all. Extort a foe's buff, Favor it to a champion. (needs give)
 + Upheaval — Support r0 aoe2 foes: Rooted 1 stack, 8 uses. The ground rises around the user. Choice: stand beyond 2 tiles or come all the way in. (needs caster-free self-cast status)
 + Decimate — Support r0 aoe2 allies: one picked at random loses 25% of its max HP, the rest are Rallied 3 stacks; 5 uses. The Roman punishment. (needs split payload)

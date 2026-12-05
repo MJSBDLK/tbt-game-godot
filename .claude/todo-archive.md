@@ -2638,3 +2638,13 @@ add them back as bugs." Verbatim, under the todo.md section each sat in.
 	leash_tiles. Open follow-ups stayed in todo.md "# Claude": On Duty's N,
 	Cover vs melee range, Elbows as the armed counter; the AI's support-move
 	gap grew by Staredown, Cover and Elbows.
+
+# Archived 2026-12-05: Area shapes, built
+
+- [x] Area shapes (built 2026-12-05, commit "Area shapes")
+	Moves cover a picture ("area": ["1 1 1"], or diamond/row/line/ring(N));
+	one resolver, AreaShape, for hits and shoves. Splash = half damage, no
+	status. Uneven shapes aim along the user's row or column. The board paints
+	the footprint while aiming (shove-only cells azure); the chip glyph draws
+	X/dot cells, a solid silhouette past 5x3. Coolant hoses three abreast.
+	Shove arrows keep the move's red (RQD).

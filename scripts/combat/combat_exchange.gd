@@ -114,11 +114,12 @@ static func _run_combat_sequence(attacker: Unit, defender: Unit, attacker_move: 
 	# self application; the cast flourish + AoE pass below ARE the move.
 	if is_ally_move:
 		attacker_move.consume_use()
+		var area_victims := MoveTargeting.get_area_victims(attacker, defender.current_tile, attacker_move)
 		if defender != attacker or self_cast_has_self_payload(attacker_move):
 			await execute_single_hit(attacker, defender, attacker_move, true, presenter)
 		else:
 			await presenter.cast_flourish(attacker, attacker_move)
-		await _execute_area_applications(attacker, defender, attacker_move, presenter)
+		await _execute_area_applications(attacker, defender, attacker_move, area_victims, presenter)
 		# Non-heal support casts pay flat XP once per CAST (a 5-victim Roar is
 		# one cast, not five awards). Heals award inside _execute_heal_hit —
 		# skipping them here prevents a double grant. No meaningful-effect
@@ -214,14 +215,20 @@ static func _run_offensive_exchange(attacker: Unit, defender: Unit, attacker_mov
 	var attacker_denial_shown := false
 	var defender_denial_shown := false
 
+	# Read before the first swing: a kill or a shove can't move the area.
+	var area_victims := MoveTargeting.get_area_victims(attacker, defender.current_tile, attacker_move)
+
 	# === Hit 1: Attacker ===
 	# Every "hit" below is a volley: a multi-hit move's hits (Pound's two),
 	# one for everything else. Did any of the attacker's land? after_attacked
-	# passives (Big Gut) answer only a landed hit.
+	# passives (Big Gut) answer only a landed hit. The rest of an area takes
+	# its hits with this swing, before any counter.
 	var landed_a_hit: bool = await execute_volley(attacker, defender, attacker_move, true, presenter)
 	if defender.is_defeated():
 		await _defender_fell(attacker, defender, attacker_move, presenter)
+		await _execute_area_applications(attacker, defender, attacker_move, area_victims, presenter)
 		return false
+	await _execute_area_applications(attacker, defender, attacker_move, area_victims, presenter)
 
 	# === Counter 1: Defender ===
 	# Range checked at execution time, not planning — hit 1 may have displaced
@@ -399,9 +406,10 @@ static func execute_volley(striker: Unit, target: Unit, move: Move, apply_status
 ## riders. Sequence: strike to contact → hitlag freeze → release + impact +
 ## damage + popup. Every visual moment is a `presenter` beat (see
 ## CombatPresenter); null means "whatever the map does" — direct callers
-## (tests, the AoE pass's fallback) never need to care.
+## (tests, the AoE pass's fallback) never need to care. `splash`: an area's
+## splash cell (AreaShape), half damage; its caller passes apply_status false.
 static func execute_single_hit(striker: Unit, target: Unit, move: Move, apply_status: bool,
-		presenter: CombatPresenter = null) -> void:
+		presenter: CombatPresenter = null, splash: bool = false) -> void:
 	if presenter == null:
 		# A lone hit is not an exchange — never the scene (tests, AoE victims).
 		presenter = MapPresenter.new()
@@ -434,6 +442,8 @@ static func execute_single_hit(striker: Unit, target: Unit, move: Move, apply_st
 	var effects := CombatEffectPipeline.gather(ctx)
 
 	ctx.base_damage = DamageCalculator.calculate_damage(striker, target, move)
+	if splash:
+		ctx.base_damage = AreaShape.splash_damage(ctx.base_damage)
 	ctx.damage = ctx.base_damage
 	CombatEffectPipeline.run_modify_damage(ctx, effects)
 	var damage := ctx.damage
@@ -562,26 +572,27 @@ static func _execute_support_hit(caster: Unit, target: Unit, move: Move, apply_s
 	await CombatEffectPipeline.run_on_hit(ctx, effects)
 
 
-## The AoE pass: after the primary application, every OTHER unit inside the
-## move's area (epicenter = the primary target's tile; for a self-cast, the
-## caster's own tile) gets its own pipeline application. AoE victims never
-## counter and never trigger multi-hit — that belongs to the primary exchange.
+## The AoE pass: after the primary application, every OTHER unit the move's
+## area covers takes its own hit, full or splash (AreaShape: splash is half
+## damage, no status roll). `victims` is MoveTargeting.get_area_victims, read
+## BEFORE the first swing, so a kill or a shove on the primary can't move the
+## area off what the board footprint showed. AoE victims never counter and
+## never trigger multi-hit — that belongs to the primary exchange.
 static func _execute_area_applications(caster: Unit, primary: Unit, move: Move,
-		presenter: CombatPresenter) -> void:
-	if move.area_of_effect <= 0:
-		return
-	var epicenter: Tile = primary.current_tile if primary != null else caster.current_tile
-	if epicenter == null:
+		victims: Dictionary, presenter: CombatPresenter) -> void:
+	if not move.has_area():
 		return
 	if move.random_targets:
+		var epicenter: Tile = primary.current_tile if primary != null else caster.current_tile
 		await _execute_random_area_hits(caster, epicenter, move, presenter)
 		return
-	for victim: Unit in MoveTargeting.get_area_victims(caster, epicenter, move):
-		if victim == primary:
+	# Untyped: a victim read before the swing is checked before it's used.
+	for victim: Variant in victims:
+		if caster.is_defeated():
+			return
+		if victim == primary or not is_instance_valid(victim) or (victim as Unit).is_defeated():
 			continue
-		await execute_single_hit(caster, victim, move, true, presenter)
-		if victim.is_defeated():
-			await victim.handle_defeat(presenter)
+		await _execute_area_hit(caster, victim, move, victims[victim], presenter)
 
 
 ## Tantrum: each hit of the swing lands on one unit picked at random from
@@ -595,10 +606,17 @@ static func _execute_random_area_hits(caster: Unit, epicenter: Tile, move: Move,
 			return
 		if hit_index > 0:
 			await presenter.hold(VOLLEY_HIT_GAP)
-		var victim: Unit = victims[GameRng.randi() % victims.size()]
-		await execute_single_hit(caster, victim, move, true, presenter)
-		if victim.is_defeated():
-			await victim.handle_defeat(presenter)
+		var standing: Array = victims.keys()
+		var victim: Unit = standing[GameRng.randi() % standing.size()]
+		await _execute_area_hit(caster, victim, move, victims[victim], presenter)
+
+
+static func _execute_area_hit(caster: Unit, victim: Unit, move: Move, tier: int,
+		presenter: CombatPresenter) -> void:
+	var splash := tier == AreaShape.SPLASH
+	await execute_single_hit(caster, victim, move, not splash, presenter, splash)
+	if victim.is_defeated():
+		await victim.handle_defeat(presenter)
 
 
 ## Does a SELF-cast of this move do anything to the caster themselves? Heals,

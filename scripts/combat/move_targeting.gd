@@ -9,6 +9,11 @@ class_name MoveTargeting
 extends RefCounted
 
 
+## A footprint cell a shaped shove sweeps but nothing damages (get_footprint),
+## beside AreaShape.FULL / SPLASH.
+const SHOVED_ONLY: int = 3
+
+
 ## Returns true if `target` is a legal AND meaningful recipient of `move` cast
 ## by `attacker`. Faction + self filter is enforced first; then the move is
 ## asked whether it would actually do anything to this target (heals on full-HP
@@ -65,8 +70,9 @@ static func get_valid_target_tiles(attacker: Unit, move: Move) -> Array[Tile]:
 ## attention, the board shows where that move could land ("the chip is a
 ## mnemonic, the board is the truth"). Geometry matches can_target exactly:
 ## Manhattan ball of effective range, the attacker's own tile only for
-## self-targetable moves, and tiles past the move's base range (Extendo's bonus
-## reach) only where the forgiving reach is clear.
+## self-targetable moves, tiles past the move's base range (Extendo's bonus
+## reach) only where the forgiving reach is clear, and only the user's row and
+## column for a move that aims straight (a plus).
 static func get_reach_tiles(attacker: Unit, move: Move) -> Array[Tile]:
 	var tiles: Array[Tile] = []
 	if attacker == null or move == null or attacker.current_tile == null:
@@ -77,6 +83,8 @@ static func get_reach_tiles(attacker: Unit, move: Move) -> Array[Tile]:
 	for tile: Tile in GridManager.get_tiles_within_range(from, effective_attack_range(attacker, move)):
 		var distance := absi(from.grid_x - tile.grid_x) + absi(from.grid_y - tile.grid_y)
 		if distance > move.attack_range and not is_reach_clear(from, tile, unit_type):
+			continue
+		if aims_straight_only(move) and tile.grid_x != from.grid_x and tile.grid_y != from.grid_y:
 			continue
 		tiles.append(tile)
 	if move.target_type == Enums.TargetType.ALLY or move.target_type == Enums.TargetType.SELF:
@@ -119,9 +127,12 @@ static func can_target(attacker: Unit, target: Unit, move: Move) -> bool:
 	if distance > move.attack_range:
 		if not is_reach_clear(attacker.current_tile, target.current_tile, GridManager.get_unit_type(attacker)):
 			return false
+	if aims_straight_only(move) and attacker.current_tile.grid_x != target.current_tile.grid_x \
+			and attacker.current_tile.grid_y != target.current_tile.grid_y:
+		return false
 	# CHALLENGED: a single-target move at a foe may only go to the challenger,
 	# player side and AI alike. Area and self moves are free.
-	if move.target_type == Enums.TargetType.SINGLE and not move.targets_allies():
+	if move.target_type == Enums.TargetType.SINGLE and not move.targets_allies() and not move.has_area():
 		var challenger := active_challenger(attacker)
 		if challenger != null and target != challenger:
 			return false
@@ -168,15 +179,16 @@ static func covering_bodyguard(unit: Unit) -> Unit:
 ## ranged offensive shot from
 ## `attacker` at `intended` passes over an ally of `intended` that body-blocks
 ## (Protector), the NEAREST such bodyguard takes the hit instead. Returns
-## `intended` unchanged for ally-targeting/non-single moves, off-axis shots, or
+## `intended` unchanged for ally-targeting/non-single/area moves, off-axis shots, or
 ## adjacency (no cell between = nothing to block — which is why this is naturally
 ## "ranged only"). Called from Unit.execute_combat_sequence (covers player + AI
 ## execution in one place) and the combat preview, so both always agree.
 static func resolve_actual_target(attacker: Unit, intended: Unit, move: Move) -> Unit:
 	if attacker == null or intended == null or move == null:
 		return intended
-	# Only offensive single-target attacks redirect; healing/buffing never does.
-	if move.targets_allies() or move.target_type != Enums.TargetType.SINGLE:
+	# Only offensive single-target attacks redirect; healing/buffing never does,
+	# and an area lands where it was aimed.
+	if move.targets_allies() or move.target_type != Enums.TargetType.SINGLE or move.has_area():
 		return intended
 	if intended.faction == attacker.faction:
 		return intended
@@ -215,19 +227,22 @@ static func _intercepts(blocker: Unit, attacker: Unit, target: Unit, move: Move)
 	return false
 
 
-## Everyone a move's area-of-effect touches, epicenter excluded. Victims are
-## units within `move.area_of_effect` Manhattan tiles of `epicenter`, minus the
-## caster (your own shout never hits you), filtered by the move's aoe_affects
-## faction rule (relative to the CASTER: "enemies" default / "allies" / "all")
-## and its immune_predicate (e.g. Shriek's "brave" — those units are passed
-## over entirely). Execution (Unit's AoE loop) and the action menu's
-## "would this even do anything" check both read this, so they always agree.
-static func get_area_victims(caster: Unit, epicenter: Tile, move: Move) -> Array[Unit]:
-	var victims: Array[Unit] = []
-	if caster == null or epicenter == null or move == null or move.area_of_effect <= 0:
+## Everyone a move's area touches when it lands on `epicenter`, keyed to their
+## tier (AreaShape.FULL / SPLASH): units on the move's picture, turned to the
+## attack, minus the caster (your own shout never hits you), filtered by the
+## move's aoe_affects faction rule (relative to the CASTER: "enemies" default /
+## "allies" / "all") and its immune_predicate (e.g. Shriek's "brave": those
+## units are passed over entirely). The unit on the epicenter is included.
+## Execution (CombatExchange's area pass), the action menu's "would this even
+## do anything" check and the board footprint all read this, so they agree.
+static func get_area_victims(caster: Unit, epicenter: Tile, move: Move) -> Dictionary:
+	var victims := {}
+	if caster == null or epicenter == null or move == null or not move.has_area():
 		return victims
-	for tile: Tile in GridManager.get_tiles_within_range(epicenter, move.area_of_effect):
-		if tile.current_unit == null or not tile.current_unit is Unit:
+	var covered := AreaShape.cells(move.area, _cell(epicenter), _facing(caster, epicenter))
+	for cell: Vector2i in covered:
+		var tile := GridManager.get_tile(cell.x, cell.y)
+		if tile == null or tile.current_unit == null or not tile.current_unit is Unit:
 			continue
 		var unit := tile.current_unit as Unit
 		if unit == caster or unit.is_defeated():
@@ -244,8 +259,51 @@ static func get_area_victims(caster: Unit, epicenter: Tile, move: Move) -> Array
 		if not move.immune_predicate.is_empty() \
 				and CombatPredicates.evaluate(move.immune_predicate, unit):
 			continue
-		victims.append(unit)
+		victims[unit] = covered[cell]
 	return victims
+
+
+## The board cells `move` covers when aimed at `epicenter`: its area keyed to
+## AreaShape tiers, and the cells a shaped shove (others_in_shape) sweeps
+## without damage as SHOVED_ONLY. The aimed cell is always a full hit. Empty
+## for a plain one-target move: nothing to paint.
+static func get_footprint(caster: Unit, epicenter: Tile, move: Move) -> Dictionary:
+	var footprint := {}
+	if caster == null or epicenter == null or move == null:
+		return footprint
+	var landing := _cell(epicenter)
+	var facing := _facing(caster, epicenter)
+	if move.displace_distance > 0 and move.displace_subject == "others_in_shape":
+		for cell: Vector2i in AreaShape.cells(move.displace_shape, landing, facing):
+			footprint[cell] = SHOVED_ONLY
+	if move.has_area():
+		footprint.merge(AreaShape.cells(move.area, landing, facing), true)
+	if not footprint.is_empty():
+		footprint[landing] = AreaShape.FULL
+	return footprint
+
+
+## An uneven shape (a row, a line: anything that changes when turned) aims only
+## along the user's row or column, so it never lands on a diagonal. Even shapes
+## aim anywhere. A shaped shove counts: it turns with the attack too.
+static func aims_straight_only(move: Move) -> bool:
+	if move == null:
+		return false
+	if move.has_area() and not AreaShape.is_even(move.area):
+		return true
+	return move.displace_distance > 0 and move.displace_subject == "others_in_shape" \
+			and not AreaShape.is_even(move.displace_shape)
+
+
+## The way an attack from `caster` at `epicenter` faces; zero for a self-cast.
+static func _facing(caster: Unit, epicenter: Tile) -> Vector2i:
+	if caster.current_tile == null:
+		return Vector2i.ZERO
+	return GridGeometry.direction_toward(_cell(caster.current_tile), _cell(epicenter))
+
+
+static func _cell(tile: Tile) -> Vector2i:
+	return Vector2i(tile.grid_x, tile.grid_y)
 
 
 ## Extended-reach line check: can a poke from `from_tile` get to `to_tile`

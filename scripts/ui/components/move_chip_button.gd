@@ -274,8 +274,7 @@ func setup(move: Move, is_assigned: bool = false, locked: bool = false) -> void:
 	_icon.material = null
 	_damage_icon.texture = damage_type_icon(move.damage_type)
 	_damage_icon.material = null
-	_scheme_glyph.blast = move.target_type == Enums.TargetType.AOE \
-			or move.area_of_effect > 0
+	_scheme_glyph.area = move.area
 	_scheme_friendly = move.targets_allies() \
 			or move.target_type == Enums.TargetType.SELF
 	# Identity color on the node is the light cut — the FALLBACK if this glyph
@@ -709,7 +708,7 @@ func _update_scheme_shadow() -> void:
 	chip_material.set_shader_parameter("scheme_ink_enabled", enabled)
 	if not enabled:
 		return
-	var mask: ImageTexture = TargetSchemeGlyph.shape_texture(_scheme_glyph.blast)
+	var mask: ImageTexture = TargetSchemeGlyph.shape_texture(_scheme_glyph.area)
 	chip_material.set_shader_parameter("scheme_shadow_mask", mask)
 	var pad := Vector2(TargetSchemeGlyph.PAD, TargetSchemeGlyph.PAD)
 	var ink_position: Vector2 = _scheme_glyph.global_position \

@@ -188,7 +188,7 @@ func test_scheme_and_digits_read_from_the_move() -> void:
 	var chip_button := _make_chip_button(move)
 	assert_eq(chip_button._range_label.text, "1-2",
 			"targeting is dist <= attack_range with implied min 1 — the band is honest")
-	assert_false(chip_button._scheme_glyph.blast)
+	assert_true(chip_button._scheme_glyph.area.is_empty(), "one target: the crosshair")
 	assert_eq(chip_button._scheme_glyph.glyph_color, GameColors.SCHEME_HOSTILE,
 			"single-enemy is the quiet bone default — mark the unusual, not the usual")
 	var melee := _make_move()
@@ -248,9 +248,9 @@ func test_glyph_ink_bleaches_uniformly_over_light_fills() -> void:
 func test_blast_and_friendly_schemes_are_the_loud_exceptions() -> void:
 	var fireball := _make_move()
 	fireball.attack_range = 3
-	fireball.area_of_effect = 1
+	fireball.area = AreaShape.picture_from("diamond(1)")
 	var blast_chip := _make_chip_button(fireball)
-	assert_true(blast_chip._scheme_glyph.blast, "AoE radius flips the footprint")
+	assert_eq(blast_chip._scheme_glyph.area, fireball.area, "the glyph draws the move's picture")
 	assert_eq(blast_chip._range_label.text, "1-3")
 	var heal := _make_move()
 	heal.target_type = Enums.TargetType.ALLY
@@ -422,7 +422,7 @@ func test_scheme_shadow_is_the_body_pushed_down_its_ramp() -> void:
 	assert_eq(chip_material.get_shader_parameter("fill_shadow_color"),
 			GameColorPalette.get_color("PoppyRed", 4),
 			"the shadow rides the backlight lift with the body")
-	assert_eq(TargetSchemeGlyph.shape_texture(false).get_size(), Vector2(12, 12),
+	assert_eq(TargetSchemeGlyph.shape_texture(PackedStringArray()).get_size(), Vector2(12, 12),
 			"shadow mask = the glyph's own shape texture (1px pad)")
 
 

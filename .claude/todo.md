@@ -219,9 +219,10 @@ Observations with nothing to do go in "Claude FYI" below.
 	on him). He calls "TAG ALONG" when he steps.
 - [ ] Napdawg kit: locked, not built
 	Princeling's schedule (data/classes/pool/princeling.json). Data only:
-	Extort, Epée, Disarm, Ice Pick. Small: Subversion (works now; the aim
-	shows no area), Upheaval (its Rooted lands on him too), Favor (steal in
-	reverse), Studied, Sadist, Petulant, Dread, Capricious's Void immunity.
+	Extort, Epée, Disarm, Ice Pick. Small: Subversion (`"area":
+	"diamond(1)"`, the aim paints it), Upheaval (its Rooted lands on him
+	too), Favor (steal in reverse), Studied, Sadist, Petulant, Dread,
+	Capricious's Void immunity.
 	Bigger: Entourage (Cover's redirect from the target's side), Blame (a
 	status redirect), Decimate (one victim, the rest buffed), Retreat (a
 	ranged swap). Say go and I'll build them.
@@ -230,17 +231,15 @@ Observations with nothing to do go in "Claude FYI" below.
 	flip (ranged: Extort, Snap Freeze) and lifting the earth (cast: every
 	support move). The rapier thrust (melee: Epée, Disarm, Flame Strike) has
 	no pose yet.
-- [ ] Area shapes: designed, not built
-	Spec: data/design/combat-mechanics.md "AoE" + "Diagonals". One resolver
-	for hits and shoves, the board footprint while aiming (fixes Shockwave and
-	Subversion too), the chip glyph, rows/columns-only aiming for uneven
-	shapes. First user: Coolant. Own branch: the preview needs RQD's eyes.
 - [ ] Ma'am kit: landed, not built
 	Specs: the "→ Skulk" rows in moves-and-passives.md. Stride is the big
 	one (needs a post-attack move). No cast clip yet for her support moves.
 - [ ] Bandit kit: landed, not built
 	Specs: the "→ Bandit" rows in moves-and-passives.md. Splurge is the big
 	one (crit multiplier plus a BROKE status); Boot Knife needs a self-cleanse.
+- [ ] Area shapes: Lawrence's eyes
+	The chip glyph (F6 gallery: Coolant, Burst, Roar) and the aimed footprint
+	(aim Coolant or Shockwave). AreaFootprintRenderer is his restyle surface.
 - [ ] 
 
 # Claude FYI
