@@ -32,7 +32,7 @@
 ## The Control stops mouse events, so the map never sees a press meant for
 ## the stage (InputRouter blocks the world when the HUD consumes). Zoom is
 ## neither a skip nor a zoom here: the camera sits out the fight
-## (Unit.is_fight_running gates CameraController), so a wheel notch does nothing.
+## (CombatExchange.is_fight_running gates CameraController), so a wheel notch does nothing.
 class_name CombatScene
 extends Control
 

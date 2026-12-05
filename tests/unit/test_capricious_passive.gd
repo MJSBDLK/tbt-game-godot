@@ -1,7 +1,7 @@
 ## Phase 2 slice 6: Capricious migrated to a randomizes_move capability flag.
 ## The flag is read by EnemyAI (turn move-pick) and Unit (post-combat reroll);
 ## the selection logic stays at those sites. Tests the flag/registry plus the
-## real Unit._capricious_post_combat_reroll dispatch.
+## real CombatExchange.capricious_post_combat_reroll dispatch.
 extends GutTest
 
 
@@ -42,7 +42,7 @@ func test_registry_resolves_capricious() -> void:
 
 
 # =============================================================================
-# Unit._capricious_post_combat_reroll dispatch
+# CombatExchange.capricious_post_combat_reroll dispatch
 # =============================================================================
 
 func test_reroll_switches_to_a_different_move() -> void:
@@ -50,7 +50,7 @@ func test_reroll_switches_to_a_different_move() -> void:
 	var move_b := _move("B")
 	var unit := _unit(["Capricious"], [move_a, move_b])
 	unit.assigned_move = move_a
-	unit._capricious_post_combat_reroll(unit)
+	CombatExchange.capricious_post_combat_reroll(unit)
 	assert_eq(unit.assigned_move, move_b, "rerolls away from the just-used move")
 
 
@@ -59,7 +59,7 @@ func test_reroll_noop_without_capricious() -> void:
 	var move_b := _move("B")
 	var unit := _unit([], [move_a, move_b])  # no move-randomizer passive
 	unit.assigned_move = move_a
-	unit._capricious_post_combat_reroll(unit)
+	CombatExchange.capricious_post_combat_reroll(unit)
 	assert_eq(unit.assigned_move, move_a, "no capability → keeps its move")
 
 
@@ -67,5 +67,5 @@ func test_reroll_keeps_move_when_no_alternative() -> void:
 	var move_a := _move("A")
 	var unit := _unit(["Capricious"], [move_a])  # only one usable move
 	unit.assigned_move = move_a
-	unit._capricious_post_combat_reroll(unit)
+	CombatExchange.capricious_post_combat_reroll(unit)
 	assert_eq(unit.assigned_move, move_a, "can't conjure variety from one move")

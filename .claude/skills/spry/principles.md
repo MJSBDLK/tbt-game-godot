@@ -123,7 +123,7 @@ render pipeline, the versioned pre-commit hook.
 
 | File | Lines | Verdict |
 |---|---|---|
-| `scripts/units/unit.gd` | 2322 | split pending |
+| `scripts/units/unit.gd` | 1776 | split pending: combat exchange moved out (CombatExchange); XP, board look, debug kit next |
 | `scripts/ui/panels/unit_detail_panel.gd` | 1649 | split pending |
 | `addons/aseprite_tag_exporter/context_menu.gd` | 1334 | split pending |
 | `scripts/ui/components/unit_workbench.gd` | 1062 | split pending |

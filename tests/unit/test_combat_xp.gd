@@ -170,10 +170,10 @@ func test_survival_xp_pays_the_first_engagement_only() -> void:
 	var expected: int = CombatXpCalculator.compute_survival_xp(
 			survivor.character_data, enemy.character_data)
 
-	survivor._award_survival_xp(enemy)
+	survivor.award_survival_xp(enemy)
 	assert_eq(survivor.character_data.experience, expected,
 			"first engagement from this enemy pays")
-	survivor._award_survival_xp(enemy)
+	survivor.award_survival_xp(enemy)
 	assert_eq(survivor.character_data.experience, expected,
 			"the same enemy can't teach the same lesson twice — no stall farming")
 
@@ -183,9 +183,9 @@ func test_survival_xp_pays_again_for_a_new_attacker() -> void:
 	var first := _spawn_unit(GRUNT_PATH, Enums.UnitFaction.ENEMY)
 	var second := _spawn_unit(GRUNT_PATH, Enums.UnitFaction.ENEMY)
 
-	survivor._award_survival_xp(first)
+	survivor.award_survival_xp(first)
 	var after_first: int = survivor.character_data.experience
-	survivor._award_survival_xp(second)
+	survivor.award_survival_xp(second)
 	assert_gt(survivor.character_data.experience, after_first,
 			"a NEW enemy engaging is a new lesson — farming more requires the fight to advance")
 
@@ -193,23 +193,23 @@ func test_survival_xp_pays_again_for_a_new_attacker() -> void:
 func test_survival_xp_ignores_enemy_defenders_and_friendly_attackers() -> void:
 	var enemy := _spawn_unit(GRUNT_PATH, Enums.UnitFaction.ENEMY)
 	var player := _spawn_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER)
-	enemy._award_survival_xp(player)
+	enemy.award_survival_xp(player)
 	assert_eq(enemy.character_data.experience, 0, "enemies never earn XP")
 
 	var ally_target := _spawn_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER)
-	ally_target._award_survival_xp(player)
+	ally_target.award_survival_xp(player)
 	assert_eq(ally_target.character_data.experience, 0,
 			"a friendly attacker (corruption redirect) isn't an enemy engagement")
 
 
 func test_support_award_is_player_only() -> void:
 	var caster := _spawn_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER)
-	caster._award_support_xp(null)
+	caster.award_support_xp(null)
 	assert_eq(caster.character_data.experience, CombatXpCalculator.SUPPORT_XP,
 			"player support cast pays flat")
 
 	var enemy := _spawn_unit(GRUNT_PATH, Enums.UnitFaction.ENEMY)
-	enemy._award_support_xp(null)
+	enemy.award_support_xp(null)
 	assert_eq(enemy.character_data.experience, 0, "enemy casts pay nothing")
 
 
@@ -231,7 +231,7 @@ func test_xp_feedback_batches_the_whole_combat_into_one_popup() -> void:
 	unit._grant_combat_xp(5)
 	assert_eq(unit._combat_xp_gained, 17, "grants accumulate across the sequence")
 
-	await unit._flush_xp_feedback()
+	await unit.flush_xp_feedback()
 	assert_has(_callout_texts(unit), "+17 XP",
 			"ONE gold callout for the whole combat — a 4-hit chain doesn't spam four")
 	assert_eq(unit._combat_xp_gained, 0, "flush resets the accumulator")
@@ -245,7 +245,7 @@ func test_level_up_gets_its_own_callout_beat() -> void:
 	# Fire-and-forget: the flush now ALSO awaits the LevelUpStatPanel reveal
 	# (RQD 2026-08-11), which outlives the callouts' float animation — waiting
 	# for the whole flush finds only freed popups. Sample at the callout beat.
-	unit._flush_xp_feedback()
+	unit.flush_xp_feedback()
 	await get_tree().create_timer(0.7).timeout
 	var texts: Array = _callout_texts(unit)
 	assert_has(texts, "+100 XP")
@@ -255,7 +255,7 @@ func test_level_up_gets_its_own_callout_beat() -> void:
 
 func test_flush_with_nothing_earned_stays_silent() -> void:
 	var unit := _spawn_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER)
-	await unit._flush_xp_feedback()
+	await unit.flush_xp_feedback()
 	assert_eq(_callout_texts(unit).size(), 0, "no XP, no popup — enemies' combats stay quiet")
 
 
@@ -325,7 +325,7 @@ func test_xp_bar_remembers_where_the_sequence_started() -> void:
 	unit._grant_combat_xp(5)
 	assert_eq(unit._xp_before_sequence, 40,
 			"first grant opens the sequence; later grants don't move the start")
-	unit._flush_xp_feedback()
+	unit.flush_xp_feedback()
 	assert_eq(unit._xp_before_sequence, -1, "flush closes the sequence")
 
 
@@ -334,7 +334,7 @@ func test_xp_bar_parks_on_the_landing_fraction_under_reduce_motion() -> void:
 	var unit := _spawn_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER)
 	unit.character_data.experience = 40
 	unit._grant_combat_xp(25)
-	unit._flush_xp_feedback()
+	unit.flush_xp_feedback()
 	assert_true(unit._xp_bar.visible, "the bar shows for the hold")
 	assert_almost_eq(unit._xp_bar_fill.scale.x, 0.65, 0.001,
 			"reduce-motion snaps straight to 65/100 — no sweep")
@@ -347,7 +347,7 @@ func test_xp_bar_sweeps_and_fades_with_motion_on() -> void:
 	var unit := _spawn_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER)
 	unit.character_data.experience = 10
 	unit._grant_combat_xp(60)
-	unit._flush_xp_feedback()
+	unit.flush_xp_feedback()
 	assert_true(unit._xp_bar.visible)
 	assert_almost_eq(unit._xp_bar_fill.scale.x, 0.10, 0.001, "the sweep begins where the unit stood")
 	var total: float = Unit.XP_BAR_FADE_IN_SECONDS + Unit.XP_BAR_FILL_SECONDS_PER_LEVEL \

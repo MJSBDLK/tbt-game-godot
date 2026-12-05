@@ -129,7 +129,7 @@ func recompute_faction(units: Array[Unit]) -> void:
 
 
 ## A hit by `killer` just defeated `fallen`: every live unit on the fallen's side
-## gets its passives' on_ally_defeated (Grudge). Called by Unit._execute_single_hit
+## gets its passives' on_ally_defeated (Grudge). Called by CombatExchange.execute_single_hit
 ## while the fallen still holds its tile, so handlers can measure distance to it.
 func notify_defeated_by(fallen: Unit, killer: Unit) -> void:
 	assert(fallen != null and fallen.is_defeated(), "notify_defeated_by: the fallen unit must be defeated")
@@ -141,7 +141,7 @@ func notify_defeated_by(fallen: Unit, killer: Unit) -> void:
 
 
 ## `unit` just fell, by any cause: its own passives get on_defeated (Dead Weight).
-## Runs on Unit.unit_defeated, which take_damage emits before _handle_defeat
+## Runs on Unit.unit_defeated, which take_damage emits before handle_defeat
 ## clears the tile.
 func notify_fallen(unit: Unit) -> void:
 	if unit == null or unit.character_data == null:
@@ -153,7 +153,7 @@ func notify_fallen(unit: Unit) -> void:
 
 ## `attacker` landed at least one hit on `defender` this exchange, the counters
 ## are done and both still stand: the defender's passives get after_attacked
-## (Big Gut). Called once per exchange by Unit._run_offensive_exchange.
+## (Big Gut). Called once per exchange by CombatExchange._run_offensive_exchange.
 func notify_attacked(defender: Unit, attacker: Unit, move: Move, presenter: CombatPresenter) -> void:
 	assert(defender != null and attacker != null, "notify_attacked: both combatants required")
 	assert(not defender.is_defeated() and not attacker.is_defeated(),
@@ -195,13 +195,13 @@ func run_reaction_swings(presenter: CombatPresenter = null) -> void:
 				or not DamageCalculator.is_within_attack_range(unit, target, unit.assigned_move):
 			continue
 		unit.reaction_swing_spent = true
-		await unit.reaction_swing(target, swing.callout, presenter)
+		await CombatExchange.reaction_swing(unit, target, swing.callout, presenter)
 
 
 ## `attacker` swung at `target` this exchange, hit or miss, and still stands
 ## after the counters and the defender's answer: the attacker's passives get
 ## after_attacking (Moonwalk). `target_cell` is where the target stands, or
-## where it fell. Called once per exchange by Unit._run_offensive_exchange:
+## where it fell. Called once per exchange by CombatExchange._run_offensive_exchange:
 ## right after notify_attacked, or right after the target's defeat.
 func notify_attacking(attacker: Unit, target: Unit, target_cell: Vector2i, move: Move,
 		presenter: CombatPresenter) -> void:

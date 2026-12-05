@@ -147,7 +147,7 @@ func test_a_cast_draws_exactly_one_find() -> void:
 
 
 func test_rummage_counts_as_a_self_payload() -> void:
-	assert_true(_bare_unit("traveller")._self_cast_has_self_payload(MoveData.get_move("Rummage")),
+	assert_true(CombatExchange.self_cast_has_self_payload(MoveData.get_move("Rummage")),
 			"otherwise the self-cast would only play its flourish")
 
 

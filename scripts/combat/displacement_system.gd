@@ -99,7 +99,7 @@
 ##
 ## DEFEATS: collision damage can kill. The caster's and primary target's
 ## defeats are owned by the combat sequence (execute_combat_sequence already
-## checks them); any OTHER unit killed here has its _handle_defeat awaited
+## checks them); any OTHER unit killed here has its handle_defeat awaited
 ## before resolve() returns. Collision kills award no XP for now — revisit
 ## with playtest.
 class_name DisplacementSystem
@@ -685,8 +685,8 @@ static func _apply_collisions(plan: DisplacePlan, caster: Node2D, target: Node2D
 		# collateral (chain blockers, shape bystanders) is handled here.
 		if unit != caster and unit != target \
 				and unit.has_method("is_defeated") and unit.is_defeated() \
-				and unit.has_method("_handle_defeat"):
-			await unit._handle_defeat()
+				and unit.has_method("handle_defeat"):
+			await unit.handle_defeat()
 
 
 # =============================================================================

@@ -32,7 +32,7 @@
 ##   Terrain     — terrain_cost_relief, from GridManager._scaled_tile_cost, which
 ##                 every movement range, route and path cost goes through. (Pathfinder.)
 ##   Ally falls  — on_ally_defeated, from PassiveEffectsSystem.notify_defeated_by,
-##                 which Unit._execute_single_hit calls after a killing hit; runs
+##                 which CombatExchange.execute_single_hit calls after a killing hit; runs
 ##                 for every live unit on the fallen's side. (Grudge.)
 ##   Own fall    — on_defeated, from PassiveEffectsSystem on Unit.unit_defeated:
 ##                 any cause of death, while the fallen still holds its tile.

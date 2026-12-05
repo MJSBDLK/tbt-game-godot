@@ -47,7 +47,7 @@ extends Resource
 # Multi-hit (JSON: hits): one use swings this many times. Each hit rolls its
 # own accuracy, crit and secondary, and deals 1/hits of the move's damage
 # (DamageCalculator.calculate_damage), so the attack stat isn't counted once
-# per hit. Unit._execute_volley runs them. (Pound, Maul, Pummel, Tantrum.)
+# per hit. CombatExchange.execute_volley runs them. (Pound, Maul, Pummel, Tantrum.)
 @export var hits: int = 1
 
 # Self-cast AoE only (JSON: randomTargets): each hit lands on one random unit

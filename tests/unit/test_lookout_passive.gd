@@ -1,7 +1,7 @@
 ## Lookout: once per enemy turn, a foe that hits an ally next to the owner takes
 ## a swing of the owner's counter move, if it's in range, as its own short
 ## exchange after the foe's closes. Queued by PassiveEffectsSystem.notify_attacked,
-## played by run_reaction_swings via Unit.reaction_swing.
+## played by run_reaction_swings via CombatExchange.reaction_swing.
 ##
 ## Ernesto fields on the ENEMY side here: a player-side kill could level him up,
 ## and the level-up panel waits for a press that never comes.

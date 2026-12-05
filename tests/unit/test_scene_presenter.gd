@@ -581,10 +581,10 @@ func test_the_fight_runs_from_the_first_beat_past_the_stage() -> void:
 		await attacker.execute_combat_sequence(defender, _strike_move(), presenter)
 		done[0] = true
 	fight.call()
-	assert_true(Unit.is_fight_running(), "the camera's gate is shut from the first beat")
+	assert_true(CombatExchange.is_fight_running(), "the camera's gate is shut from the first beat")
 	while not done[0]:
 		await get_tree().process_frame
-	assert_false(Unit.is_fight_running(), "…and opens once every result beat has played")
+	assert_false(CombatExchange.is_fight_running(), "…and opens once every result beat has played")
 
 
 func test_the_suite_hook_disarms_the_step_pause() -> void:

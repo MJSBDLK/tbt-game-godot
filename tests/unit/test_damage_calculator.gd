@@ -108,7 +108,7 @@ func test_attack_count_defaults_to_one_with_null_units() -> void:
 # bellows_multiplier — one helper for the calculator AND the hit announcement
 # =============================================================================
 # (RQD 2026-08-21, todo #2A.) Pulled out of calculate_damage so
-# Unit._execute_single_hit can announce "BELLOWS xN" with the exact number the
+# CombatExchange.execute_single_hit can announce "BELLOWS xN" with the exact number the
 # damage math applies. These need a unit in the tree (the autoload lookup rides
 # the attacker node) — TestFakeUnit carries active_status_effects.
 

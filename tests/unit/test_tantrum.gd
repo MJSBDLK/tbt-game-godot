@@ -1,5 +1,5 @@
 ## Tantrum: a self-cast whose three hits each land on a random unit next to
-## the user, friends included (Move.random_targets, Unit._execute_random_area_hits).
+## the user, friends included (Move.random_targets, CombatExchange._execute_random_area_hits).
 ## Nobody counters, and hitting your own side pays no XP. Thumps is the
 ## enemy in the foe-hitting tests: a player-side level-up would wait for a
 ## press that never comes.

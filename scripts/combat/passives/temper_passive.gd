@@ -2,7 +2,7 @@
 ## points less accurate, so the frustration can win the fight or blow it.
 ##
 ## modify_accuracy + modify_damage (no wiring). Reads Unit.missed_last_swing,
-## which Unit._execute_single_hit sets on every miss and clears on every landed
+## which CombatExchange.execute_single_hit sets on every miss and clears on every landed
 ## hit, counters included. The flag outlives the turn: a miss on the enemy's
 ## phase still sours the next swing.
 class_name TemperPassive

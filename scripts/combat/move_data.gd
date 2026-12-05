@@ -138,7 +138,7 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 		_:
 			move.target_type = Enums.TargetType.SINGLE
 
-	# Heal flag (formula: caster.special + base_power, applied in Unit._execute_single_hit)
+	# Heal flag (formula: caster.special + base_power, applied in CombatExchange.execute_single_hit)
 	move.heals = bool(data.get("heal", false))
 
 	# AoE faction filter + move-wide immunity predicate (see Move field docs).

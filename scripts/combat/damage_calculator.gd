@@ -191,7 +191,7 @@ static func bugle_bonus(defender: Node2D, move: Move) -> int:
 ## effective_* accessors so Crystallization stripping a type also strips its STAB.
 ## Bellows for one attacker/move pairing: 1 + BELLOWS_BONUS_PER_STACK per
 ## BELLOWS stack the ATTACKER carries, fire moves only; 1.0 otherwise. Exposed
-## on its own (RQD 2026-08-21, todo #2A) so Unit._execute_single_hit can
+## on its own (RQD 2026-08-21, todo #2A) so CombatExchange.execute_single_hit can
 ## announce a boosted swing with the exact number the calculator applies.
 static func bellows_multiplier(attacker: Node2D, move: Move) -> float:
 	if attacker == null or move == null or move.element_type != Enums.ElementalType.FIRE:
@@ -415,7 +415,7 @@ static func apply_healing_reduction(target: Node2D, raw_amount: int) -> int:
 
 
 ## Final, ready-to-apply heal amount: move output → target reduction → missing-HP clamp.
-## Both the combat preview panel and Unit._execute_heal_hit route through this so
+## Both the combat preview panel and CombatExchange._execute_heal_hit route through this so
 ## the preview is guaranteed to match what actually lands.
 static func calculate_heal_amount(caster: Node2D, target: Node2D, move: Move) -> int:
 	return apply_healing_reduction(target, move_heal_output(caster, move))

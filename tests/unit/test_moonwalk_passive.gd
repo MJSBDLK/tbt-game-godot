@@ -1,7 +1,7 @@
 ## Moonwalk: after the owner attacks a foe, hit or miss, kill or not, it backs
 ## one tile straight away from it (or from where it fell), once per exchange,
 ## after the counters and Big Gut.
-## Dispatched by Unit._run_offensive_exchange through
+## Dispatched by CombatExchange._run_offensive_exchange through
 ## PassiveEffectsSystem.notify_attacking.
 extends GutTest
 

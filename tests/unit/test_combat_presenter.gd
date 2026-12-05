@@ -151,7 +151,7 @@ func test_a_counter_follows_hit_one_after_the_hit_delay() -> void:
 	assert_eq(strikes[1]["actor"], "Def", "the second strike is the counter")
 	assert_eq(strikes[1]["target"], "Att")
 	assert_eq(strikes[1]["move"], "Riposte")
-	assert_almost_eq(float(presenter.beats_named("hold")[1]["seconds"]), Unit.HIT_DELAY, 0.0001,
+	assert_almost_eq(float(presenter.beats_named("hold")[1]["seconds"]), CombatExchange.HIT_DELAY, 0.0001,
 			"the pause before the counter is the inter-hit delay")
 
 
