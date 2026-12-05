@@ -1,6 +1,11 @@
 ## A unit on the battle grid — player, enemy, or neutral.
 ## Satisfies GridManager's duck-typed interface for movement range and pathfinding.
 ## Ported from Unity's Unit.cs.
+##
+## Long on purpose: the central type. It holds a unit's state, setup, movement,
+## turn state, health, XP and its look on the board. The combat exchange, where
+## most changes land, lives in CombatExchange. If one of the concepts here starts
+## taking most of the edits, split it out before the work lands.
 class_name Unit
 extends Node2D
 
