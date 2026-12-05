@@ -26,6 +26,8 @@
 ##   Statuses    — lightens_debuffs / deepens_buffs, from StatusEffectSystem.
 ##                 apply_status_effect_by_name (debuffs land a stack lighter,
 ##                 buffs a stack heavier, on the owner). (Hardy, Grateful.)
+##                 shields_neighbor_from, from the same place on each ally next
+##                 to the target: a status can't land at all. (Grounding.)
 ##   Crits       — prevents_crits, from CritEffect.modify_damage on the defender. (Wary.)
 ##   Terrain     — terrain_cost_relief, from GridManager._scaled_tile_cost, which
 ##                 every movement range, route and path cost goes through. (Pathfinder.)
@@ -40,7 +42,10 @@
 ##                 and both still stand. Awaitable. (Big Gut.) after_attacking,
 ##                 from notify_attacking right after it, on the ATTACKER's
 ##                 passives: hit or miss, kill or not, the attacker still
-##                 standing. (Moonwalk.)
+##                 standing. (Moonwalk.) ally_attack_answer, from notify_attacked
+##                 after the defender's own answer, on every live ally of the
+##                 defender: an answer queues a reaction swing that plays after
+##                 the exchange closes (run_reaction_swings). (Lookout.)
 ##   Hit count   — prevents_bonus_hits, from DamageCalculator.calculate_attack_count
 ##                 on the defender's passives. (Thick Skin.) extra_volley_hits,
 ##                 from DamageCalculator.volley_hits on the attacker's, for a
@@ -165,6 +170,13 @@ func deepens_buffs() -> bool:
 	return false
 
 
+## Statuses: does this passive's owner stop `effect_type_name` (e.g. "SHOCKED")
+## landing on `neighbor`, an ally on an orthogonally adjacent tile? Asked of each
+## such ally by StatusEffectSystem.apply_status_effect_by_name. (Grounding.)
+func shields_neighbor_from(_owner: Unit, _neighbor: Unit, _effect_type_name: String) -> bool:
+	return false
+
+
 ## Ally falls: `fallen`, on `unit`'s side, was just defeated by `killer`'s hit.
 ## Dispatched per live ally of the fallen by PassiveEffectsSystem.notify_defeated_by.
 ## Kills by DoT, scheduled strikes and collisions have no killer and don't fire.
@@ -194,6 +206,16 @@ func after_attacked(_unit: Unit, _attacker: Unit, _move: Move, _presenter: Comba
 func after_attacking(_unit: Unit, _target: Unit, _target_cell: Vector2i, _move: Move,
 		_presenter: CombatPresenter) -> void:
 	pass
+
+
+## Exchange over: foe `attacker` landed a hit on `ally`, on `unit`'s side, and
+## both still stand. A non-empty answer is the callout for a reaction swing at
+## `attacker` ("LOOKOUT"): it plays as its own short exchange once the
+## attacker's exchange has closed (PassiveEffectsSystem.run_reaction_swings
+## re-checks range then). "" = no swing. A pure check; spend nothing here.
+## (Lookout.)
+func ally_attack_answer(_unit: Unit, _attacker: Unit, _ally: Unit, _move: Move) -> String:
+	return ""
 
 
 ## Hit count: do foes get only one hit on this passive's owner per attack,

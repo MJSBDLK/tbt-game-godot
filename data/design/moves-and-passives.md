@@ -70,9 +70,6 @@ Each needs parser + combat support before the moves that want it can ship.
 - **Lifesteal** — Siphon.
 - **Area shapes** — a shaped area with a splash tier (combat-mechanics.md
   "AoE"): Vortex, Coolant.
-- **Attacked this turn** — a foe remembers an ally attacked it this turn:
-  Follow Through.
-- **Reaction swing** — the owner attacks outside its own turn: Lookout.
 - **Pass-through** — on hit the attacker moves to the tile behind the target:
   Stampede, Razor Wing. The needs list also wanted "an attack which swaps the
   user's position with the tile behind it"; Switcheroo (shipped, "for testing")
@@ -143,7 +140,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + (unnamed priority move) — p4 r1 acc100, 15 uses. Attacks before the opponent unless their move also has priority. (needs move priority)
 
 ### Cold/Special
-+ Coolant — Cold/Special p3 r1, area `row(3)`, Freeze ~20% // hoses down the foe in front and the two beside it (needs area shapes) → Technician (Ernesto, 16)
++ Coolant — [shipped — Cold/Special p3 r1 acc90, Freeze 20%, single target for now] // will hose down the foe in front and the two beside it: area `row(3)` (needs area shapes) → Technician (Ernesto, 16)
 + Freeze — p7
 + Glacier — [shipped — Cold/Special p9 r1, Freeze 30%]
 + Permafrost — p11
@@ -169,7 +166,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Plasma — p11, chain lightning magnitude 2. // Applies ChainLightning status
 + Plasma Cutter — p7, ignores 50% of defense. Robo/Engineer. // Robo/Engineer -
 + Weld — p3
-+ Torch — Fire/Physical p4 r1 acc90, ignores 50% of defense, Burn 30% // a cutting torch: beats Flame Strike on armored foes → Technician (Ernesto, 2)
++ Torch — [shipped — Fire/Physical p4 r1 acc90, ignores 50% of defense, Burn 30%] // a cutting torch: beats Flame Strike on armored foes → Technician (Ernesto, 2)
 + Flame Strike — [shipped — Fire/Physical p8 r1, Burn 50%] // A fiery physical attack that may burn the target.
 
 ### Fire/Special
@@ -301,7 +298,7 @@ Each needs parser + combat support before the moves that want it can ship.
 
 ### Simple/Physical
 + Bonk — [shipped — Simple/Physical p3 r1] // Default/basic attack with infinite uses
-+ Shove — Simple/Physical p2 r1 acc95, displace 1, constitution contest like Press // basic early crowd control: more uses and accuracy than Bounce Out or Bulldoze → Technician (Ernesto, kit)
++ Shove — [shipped — Simple/Physical p2 r1 acc95, displace 1, constitution contest like Press] // basic early crowd control: more uses and accuracy than Bounce Out or Bulldoze → Technician (Ernesto, kit)
 + Dropkick — p11 // Heavy attack, applys one turn vulnerable to self
 + Elbows — [shipped — Simple/Physical p3 r0 aoe1 foes, self-cast: hits every foe next to the user, no counters] // Throws his elbows around when he's crowded.
 + Arm Twist — [shipped — Simple/Physical p3 r1 acc90, Rooted 100% on the target and 1 stack on the user (onHit `selfEffect`)] // Twists an arm and holds on; neither of them goes anywhere.
@@ -387,8 +384,9 @@ Each needs parser + combat support before the moves that want it can ship.
 ### Shipped (handler in PassiveRegistry)
 
 Anti-Gravity, Bellows, Big Gut, Bravery, Capricious, Close Ranks, Competitive,
-Dead Weight, Extendo, Flippant, Ghost, Glib, Gloat, Grateful, Grudge, Hardy,
-Impetuous, Impulsive, Jury Rig, Loner, Low Profile, Moonwalk, On Duty,
+Dead Weight, Extendo, Flippant, Follow Through, Ghost, Glib, Gloat, Grateful,
+Grounding, Grudge, Hardy, Impetuous, Impulsive, Jury Rig, Loner, Lookout, Low
+Profile, Moonwalk, On Duty,
 Outburst, Panic, Pathfinder, Press On, Protector, Regenerator, Reliable,
 Shaken, Stellar, Still Standing, Stonewall, Tag Along, Temper, Thick Skin,
 Wary, Waste Not. Maximum is a stat-calc rule, not a handler, and an endgame
@@ -446,6 +444,16 @@ Descriptions live in data/passives.json.
   counters and Big Gut; not when the tile behind is taken). Adds to a move's
   own recoil: Compressed Air plus Moonwalk is 2 tiles back. Kiting: Anchor a
   foe, swing, back off.
++ Follow Through — +20% damage against a foe an ally already attacked this
+  turn (Unit.attacked_this_turn_by; only exchanges an ally started, not
+  counters, splash or self-casts). Max swings, Moonwalk backs him off,
+  Ernesto steps into the gap. → Technician (Ernesto, kit)
++ Lookout — once per enemy turn, a foe that hits an ally next to the owner
+  (both surviving) takes a swing of the owner's counter move, if in range. It
+  plays as its own short exchange after the foe's closes; nothing counters it.
+  → Technician (Ernesto, 8)
++ Grounding — allies next to the owner can't be Shocked, from any source; the
+  owner itself isn't covered. → Technician (Ernesto, 15)
 + Capricious — can't use the same move twice in a row. Wanted, not built: Void
   can't lock its moves, the obscure upside of a flaw (it was going to switch
   anyway).
@@ -497,14 +505,6 @@ Descriptions live in data/passives.json.
 + Dread — allies within 2 tiles of the owner count as brave (CombatPredicates.
   is_brave): Roar challenges them instead of rattling them, Shriek passes them
   over. Narrow.
-
-### Wanted — Technician (Ernesto)
-
-+ Follow Through — the owner hits harder on a foe an ally already attacked
-  this turn. Max swings, Moonwalk backs him off, Ernesto steps into the gap.
-+ Lookout — a foe that hits an ally next to the owner takes a swing from the
-  owner's counter move, once per enemy turn, if it's in range.
-+ Grounding — allies next to the owner can't be Shocked.
 
 ### Wanted — Plant Healer tree (Lawrence's list)
 

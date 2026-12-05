@@ -3,7 +3,7 @@
 	"characterName": "Ernesto",
 	"primaryType": "Simple",
 	"secondaryType": "None",
-	"currentClass": "Engineer",
+	"currentClass": "Technician",
 	"specialization": "None",
 	"portraitPath": "res://art/portraits/ernesto_portrait.png",
 	"lineartPath": "res://art/lineart_fullres/ernesto.png",

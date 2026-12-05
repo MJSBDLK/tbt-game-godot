@@ -1,7 +1,39 @@
-## The Technician kit's moves (Ernesto), read from the real move bank: Zap, the
-## cheap near-sure rattle in his day-one kit; Bulldoze, the shove nothing
-## resists; and Sledge, his reliable heavy hit.
+## The Technician kit's moves (Ernesto), read from the real move bank: his
+## day-one Shove and Zap, the toolbox (Torch, Coolant), Bulldoze, the shove
+## nothing resists, and Sledge, his reliable heavy hit. Each new one keeps a
+## niche against the bigger move in its family.
 extends GutTest
+
+
+func test_shove_is_the_cheap_sure_shove() -> void:
+	var shove := MoveData.get_move("Shove")
+	assert_eq([shove.element_type, shove.damage_type, shove.attack_range],
+			[Enums.ElementalType.SIMPLE, Enums.DamageType.PHYSICAL, 1])
+	assert_eq([shove.base_power, shove.accuracy, shove.max_uses], [2, 95, 30])
+	assert_eq([shove.displace_distance, shove.displace_contest_stat, shove.displace_contest_margin],
+			[1, "constitution", 0], "one tile; stout foes hold, like Press")
+	var bounce_out := MoveData.get_move("Bounce Out")
+	assert_gt(shove.accuracy, bounce_out.accuracy, "its niche: surer than Bounce Out")
+	assert_gt(shove.max_uses, bounce_out.max_uses, "and it lasts longer")
+
+
+func test_torch_cuts_through_armor() -> void:
+	var torch := MoveData.get_move("Torch")
+	assert_eq([torch.element_type, torch.damage_type, torch.attack_range],
+			[Enums.ElementalType.FIRE, Enums.DamageType.PHYSICAL, 1])
+	assert_eq([torch.base_power, torch.accuracy], [4, 90])
+	assert_almost_eq(torch.defense_pierce_pct, 0.5, 0.001, "its niche over Flame Strike: armor")
+	assert_eq(torch.status_effect_type, Enums.StatusEffectType.BURN)
+	assert_almost_eq(torch.status_effect_chance, 0.3, 0.001)
+
+
+func test_coolant_may_freeze() -> void:
+	var coolant := MoveData.get_move("Coolant")
+	assert_eq([coolant.element_type, coolant.damage_type, coolant.attack_range],
+			[Enums.ElementalType.COLD, Enums.DamageType.SPECIAL, 1])
+	assert_eq(coolant.base_power, 3)
+	assert_eq(coolant.status_effect_type, Enums.StatusEffectType.FREEZE)
+	assert_almost_eq(coolant.status_effect_chance, 0.2, 0.001)
 
 
 func test_zap_is_the_cheap_near_sure_rattle() -> void:

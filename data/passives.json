@@ -166,5 +166,17 @@
 	"Moonwalk": {
 		"abbrevName": "Moonwalk",
 		"description": "After attacking a foe, hit, miss or kill, this unit backs a tile away from it"
+	},
+	"Follow Through": {
+		"abbrevName": "Follow Th",
+		"description": "+20% damage against a foe an ally already attacked this turn"
+	},
+	"Lookout": {
+		"abbrevName": "Lookout",
+		"description": "Once per enemy turn, a foe that hits an ally next to this unit takes a swing from it, if in range"
+	},
+	"Grounding": {
+		"abbrevName": "Grounding",
+		"description": "Allies next to this unit can't be Shocked"
 	}
 }

@@ -175,6 +175,21 @@
 		}
 	},
 
+	"Coolant": {
+		"description": "Hoses the target down with coolant. May freeze it.",
+		"abbrevName": "Coolant",
+		"range": 1,
+		"areaOfEffect": 0,
+		"basePower": 3,
+		"accuracy": 90,
+		"damageType": "Special",
+		"elementType": "Cold",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Freeze",
+			"chance": 0.2
+		}
+	},
 	"Snap Freeze": {
 		"description": "A flash of cold that may freeze the target solid.",
 		"abbrevName": "Snap Frz",
@@ -263,6 +278,22 @@
 			"chance": 0.3
 		}
 	},
+	"Torch": {
+		"description": "A cutting torch. Cuts through armor and may burn the target.",
+		"abbrevName": "Torch",
+		"range": 1,
+		"areaOfEffect": 0,
+		"basePower": 4,
+		"accuracy": 90,
+		"damageType": "Physical",
+		"elementType": "Fire",
+		"targetType": "Single",
+		"defensePierce": 0.5,
+		"statusEffect": {
+			"effect": "Burn",
+			"chance": 0.3
+		}
+	},
 	"Flame Strike": {
 		"description": "A fiery physical attack that may burn the target.",
 		"abbrevName": "Flm Strk",
@@ -342,6 +373,28 @@
 					"margin": 1
 				},
 				"on_blocked": "bonus_damage"
+			}
+		}
+	},
+	"Shove": {
+		"description": "Shoves the target back a tile. Stout foes stand their ground.",
+		"abbrevName": "Shove",
+		"range": 1,
+		"areaOfEffect": 0,
+		"basePower": 2,
+		"accuracy": 95,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"onHit": {
+			"displace": {
+				"distance": 1,
+				"vector": "away_from_attacker",
+				"save": {
+					"contest": "constitution",
+					"margin": 0
+				},
+				"on_blocked": "stop"
 			}
 		}
 	},

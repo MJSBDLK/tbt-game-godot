@@ -25,6 +25,12 @@
 extends Node
 
 
+## Swings answered by ally_attack_answer (Lookout), waiting for the exchange
+## that set them off to close: {unit, target, callout}. Drained by
+## run_reaction_swings after every exchange.
+var _reaction_swings: Array[Dictionary] = []
+
+
 func _ready() -> void:
 	# TurnManager loads after this script (autoload order), so defer the
 	# connect until both nodes exist.
@@ -155,6 +161,41 @@ func notify_attacked(defender: Unit, attacker: Unit, move: Move, presenter: Comb
 	for handler: CombatEffect in PassiveRegistry.get_handlers_for(defender.character_data, defender):
 		@warning_ignore("redundant_await")
 		await handler.after_attacked(defender, attacker, move, presenter)
+	# The defender's allies may answer with a swing of their own (Lookout). It
+	# waits for this exchange to close: run_reaction_swings.
+	if attacker.is_defeated() or defender.is_defeated():
+		return
+	for unit: Unit in _every_unit():
+		if unit == defender or not _is_live(unit) or unit.faction != defender.faction:
+			continue
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+			var callout: String = handler.ally_attack_answer(unit, attacker, defender, move)
+			if callout != "":
+				_reaction_swings.append({"unit": unit, "target": attacker, "callout": callout})
+				break
+
+
+## The reaction swings queued by notify_attacked during the exchange that just
+## closed, in order. Each re-checks that both still stand, the owner's swing is
+## unspent and the foe is still in range (a bounce or a step back may have
+## moved it), then spends it. Awaited by Unit.execute_combat_sequence after
+## every exchange. `presenter`: null lets each swing choose its own (tests pass
+## a RecordingPresenter).
+func run_reaction_swings(presenter: CombatPresenter = null) -> void:
+	var queued: Array[Dictionary] = _reaction_swings
+	_reaction_swings = []
+	for swing: Dictionary in queued:
+		var unit: Unit = swing.unit
+		var target: Unit = swing.target
+		if not is_instance_valid(unit) or not is_instance_valid(target):
+			continue
+		if unit.is_defeated() or target.is_defeated() or unit.reaction_swing_spent:
+			continue
+		if not DamageCalculator.is_counter_eligible(unit) \
+				or not DamageCalculator.is_within_attack_range(unit, target, unit.assigned_move):
+			continue
+		unit.reaction_swing_spent = true
+		await unit.reaction_swing(target, swing.callout, presenter)
 
 
 ## `attacker` swung at `target` this exchange, hit or miss, and still stands
@@ -169,6 +210,8 @@ func notify_attacking(attacker: Unit, target: Unit, target_cell: Vector2i, move:
 	assert(target.is_defeated() or target.current_tile != null \
 			and Vector2i(target.current_tile.grid_x, target.current_tile.grid_y) == target_cell,
 			"notify_attacking: a standing target's cell is the one it stands on")
+	if not target.attacked_this_turn_by.has(attacker):
+		target.attacked_this_turn_by.append(attacker)
 	for handler: CombatEffect in PassiveRegistry.get_handlers_for(attacker.character_data, attacker):
 		@warning_ignore("redundant_await")
 		await handler.after_attacking(attacker, target, target_cell, move, presenter)

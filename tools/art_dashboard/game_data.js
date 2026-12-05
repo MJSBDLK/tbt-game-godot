@@ -7204,7 +7204,7 @@ window.ART_DASHBOARD_DATA = {
 					"sections": [
 						{
 							"heading": "",
-							"text": "From the ??? classes:"
+							"text": "From the ??? classes:\nKit (Technician): a support wall; the fist hits, the toolbox disables. Pairs with Max: Follow Through hits what Max hit, Lookout punishes foes that hit his neighbors. Overload belongs to Dynamo, Zone Control to the Colossus side, Reckless to Roughneck."
 						}
 					],
 					"source": "Class tree notes"
@@ -7284,7 +7284,7 @@ window.ART_DASHBOARD_DATA = {
 					"source": "Character sheet"
 				}
 			],
-			"class": "engineer",
+			"class": "technician",
 			"clips": {
 				"art/sprites/characters/ernesto/idle.png": {
 					"art_bounds": {
@@ -7366,6 +7366,146 @@ window.ART_DASHBOARD_DATA = {
 				"y": 400
 			},
 			"id": "ernesto",
+			"moveset": {
+				"moves": [
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "Shoves the target back a tile. Stout foes stand their ground.",
+						"kit": true,
+						"name": "Shove",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A weak jolt that almost always leaves the target Shocked.",
+						"kit": true,
+						"name": "Zap",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A cutting torch. Cuts through armor and may burn the target.",
+						"kit": false,
+						"name": "Torch",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "An overhead fist slam. Hits hard.",
+						"kit": false,
+						"name": "Klunk",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Drags an ally out of trouble: pulls them alongside, or backs up a step and hauls them along.",
+						"kit": false,
+						"name": "Haul",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A sweeping strike with the mechanical arm. Hits with full weight and momentum.",
+						"kit": false,
+						"name": "Backhand",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Stands guard by an ally. Until the user's next turn, attacks on that ally hit the user instead, as long as the user stays beside them.",
+						"kit": false,
+						"name": "Cover",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "Drives the target back two tiles, however big it is.",
+						"kit": false,
+						"name": "Bulldoze",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "Hoses the target down with coolant. May freeze it.",
+						"kit": false,
+						"name": "Coolant",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A slow, heavy swing of the fist that lands where it's aimed.",
+						"kit": false,
+						"name": "Sledge",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "+20% damage against a foe an ally already attacked this turn",
+						"kit": true,
+						"name": "Follow Through"
+					},
+					{
+						"built": true,
+						"description": "+25% defense while standing next to an ally",
+						"kit": false,
+						"name": "Close Ranks"
+					},
+					{
+						"built": true,
+						"description": "Taking air-type attack damage grants a stack of Bellows (+25% fire move damage per stack, max 4). Loses 1 stack at end of turn.",
+						"kit": false,
+						"name": "Bellows"
+					},
+					{
+						"built": true,
+						"description": "Once per enemy turn, a foe that hits an ally next to this unit takes a swing from it, if in range",
+						"kit": false,
+						"name": "Lookout"
+					},
+					{
+						"built": true,
+						"description": "Physical moves have +1 range, but not through impassable terrain",
+						"kit": false,
+						"name": "Extendo"
+					},
+					{
+						"built": true,
+						"description": "Recovers move usage by defeating enemies",
+						"kit": false,
+						"name": "Waste Not"
+					},
+					{
+						"built": true,
+						"description": "Allies next to this unit can't be Shocked",
+						"kit": false,
+						"name": "Grounding"
+					},
+					{
+						"built": true,
+						"description": "Massive accuracy boost, effectively guaranteeing hits",
+						"kit": false,
+						"name": "Reliable"
+					},
+					{
+						"built": true,
+						"description": "Heals adjacent robo-type allies at the start of each turn",
+						"kit": false,
+						"name": "Jury Rig"
+					}
+				]
+			},
 			"name": "Ernesto",
 			"requirements": [
 				{

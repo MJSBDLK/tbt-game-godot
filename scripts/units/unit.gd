@@ -110,6 +110,14 @@ var scheduled_effects: Array[Dictionary] = []
 # count — only combats this unit starts). Drives Impetuous (+20% on the 1st, then
 # -10% per use after). Counts every move use, attack or support.
 var attacks_this_turn: int = 0
+# Who started an exchange against this unit since its last turn refresh. A unit
+# is only attacked on the other side's phase, so this holds exactly the current
+# turn's attackers. Filled by PassiveEffectsSystem.notify_attacking; Follow
+# Through reads it.
+var attacked_this_turn_by: Array[Unit] = []
+# A swing outside its own turn (Lookout) already taken since its last refresh:
+# once per enemy turn.
+var reaction_swing_spent: bool = false
 # Did this unit's last swing (attack or counter) miss? Set and cleared per hit
 # roll in _execute_single_hit; Temper reads it. Not saved: a reload forgets it.
 var missed_last_swing: bool = false
@@ -337,6 +345,8 @@ func initialize(starting_tile: Tile) -> void:
 	can_move = true
 	pending_crit = false
 	attacks_this_turn = 0
+	attacked_this_turn_by.clear()
+	reaction_swing_spent = false
 	is_selected = false
 
 	DebugConfig.log_unit_init("Unit '%s' at %s | faction=%s type=%s HP=%d move=%d" % [
@@ -704,6 +714,8 @@ func refresh_unit() -> void:
 	can_act = true
 	can_move = true
 	attacks_this_turn = 0
+	attacked_this_turn_by.clear()
+	reaction_swing_spent = false
 	_start_tile_before_move = current_tile
 	_apply_active_look()
 
@@ -1055,6 +1067,8 @@ func execute_combat_sequence(defender: Unit, attacker_move: Move,
 		presenter: CombatPresenter = null) -> void:
 	_fighters.append(self)
 	await _run_combat_sequence(defender, attacker_move, presenter)
+	# Swings the exchange set off (Lookout) play once it has closed.
+	await PassiveEffectsSystem.run_reaction_swings(presenter)
 	_fighters.erase(self)
 
 
@@ -1310,6 +1324,32 @@ func _defender_fell(defender: Unit, attacker_move: Move, presenter: CombatPresen
 	if fell_on != null and not is_defeated():
 		await PassiveEffectsSystem.notify_attacking(self, defender,
 				Vector2i(fell_on.grid_x, fell_on.grid_y), attacker_move, presenter)
+
+
+## A swing outside this unit's own turn (Lookout): one volley of its counter
+## move at `target`, nothing countering it, shown as its own short exchange.
+## PassiveEffectsSystem.run_reaction_swings calls it once the exchange that set
+## it off has closed, so XP feedback plays on the map as usual. `presenter`:
+## null lets CombatPresenter.for_exchange decide.
+func reaction_swing(target: Unit, callout_text: String, presenter: CombatPresenter = null) -> void:
+	var move: Move = assigned_move
+	assert(DamageCalculator.is_counter_eligible(self)
+			and DamageCalculator.is_within_attack_range(self, target, move),
+			"reaction_swing: %s can't reach %s with its counter move" % [unit_name, target.unit_name])
+	if presenter == null:
+		presenter = CombatPresenter.for_exchange(self, target, move)
+	_fighters.append(self)
+	DebugConfig.log_combat("Reaction swing: %s (move=%s) at %s" % [unit_name, move.move_name, target.unit_name])
+	await presenter.open(self, target, move)
+	presenter.callout(self, callout_text, GameColors.TEXT_SECONDARY)
+	move.consume_use()
+	await _execute_volley(target, move, true, presenter)
+	if target.is_defeated():
+		await target._handle_defeat(presenter)
+	await presenter.close()
+	if not is_defeated():
+		await _flush_xp_feedback()
+	_fighters.erase(self)
 
 
 ## After combat, record what move `combatant` just used and (if they have a

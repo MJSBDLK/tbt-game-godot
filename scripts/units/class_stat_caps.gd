@@ -114,6 +114,9 @@ const BY_CLASS: Dictionary = {
 	Enums.CharacterClass.PRINCELING:
 		{"max_hp": 36, "strength": 9, "special": 20, "skill": 19,
 		 "agility": 13, "athleticism": 11, "defense": 10, "resistance": 20},
+	Enums.CharacterClass.TECHNICIAN:
+		{"max_hp": 46, "strength": 18, "special": 11, "skill": 17,
+		 "agility": 11, "athleticism": 13, "defense": 19, "resistance": 10},
 
 	# --- Tier 2 -------------------------------------------------------------
 	# First promotion. Roughly one tier of growth above tier 1, and the

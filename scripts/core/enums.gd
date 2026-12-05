@@ -129,6 +129,7 @@ enum CharacterClass {
 	KEENER,   # Occult wailer — a keener is a professional funeral mourner
 	BANDIT,
 	PRINCELING,  # A young or petty prince (Napdawg)
+	TECHNICIAN,  # Ernesto's starting class; Engineer is his tier 2
 	# Tier 2
 	JETPACK,
 	HARDCASE,
@@ -158,6 +159,7 @@ const CLASS_INFO: Dictionary = {
 	CharacterClass.KEENER:      { "tier": 1, "display_name": "Keener" },
 	CharacterClass.BANDIT:      { "tier": 1, "display_name": "Bandit" },
 	CharacterClass.PRINCELING:  { "tier": 1, "display_name": "Princeling" },
+	CharacterClass.TECHNICIAN:  { "tier": 1, "display_name": "Technician" },
 	CharacterClass.JETPACK:     { "tier": 2, "display_name": "Jetpack" },
 	CharacterClass.HARDCASE:    { "tier": 2, "display_name": "Hardcase" },
 	CharacterClass.KNIGHT:      { "tier": 2, "display_name": "Knight" },
