@@ -413,6 +413,15 @@ func test_a_brief_shows_its_answers_without_the_template_s_prompts() -> void:
 	], "no title, comment or kept prompt; an empty question is left out")
 
 
+func test_a_brief_keeps_the_answer_to_its_last_question() -> void:
+	var sections := Generator.brief_sections("\n".join([
+		"# Bandit", "## In a line", "> Overconfident.", "## Additional Details", "> Maybe recruitable."]), [])
+	assert_eq(sections, [
+		{"heading": "In a line", "text": "Overconfident."},
+		{"heading": "Additional Details", "text": "Maybe recruitable."},
+	])
+
+
 func test_a_sheet_shows_only_what_s_written_past_the_template() -> void:
 	var template := "overview: `\n\t\t\tWhat is their role?\n\t\t`,\n\t\tquirks: [\n\t\t\t`What quirks?`\n\t\t]"
 	var sheet := "\n".join([

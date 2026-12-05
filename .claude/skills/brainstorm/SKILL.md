@@ -75,7 +75,7 @@ out).
 
 Find candidates from the read, not the catalog: for each brief answer, ask
 what they'd do in a fight, then find the move or passive that does it, or
-name a new one. Every row passes all five checks, or it's cut:
+name a new one. Every row passes all six checks, or it's cut:
 
 1. **Quote.** "From the brief" is their own words, copied from the brief (or
    the sheet), and it's the reason for the pick. A quote that has to be
@@ -84,11 +84,18 @@ name a new one. Every row passes all five checks, or it's cut:
 2. **Name.** A passive named for a trait (Bravery, Petulant, Loner) tells the
    player who this is. Use it only when the trait is in **Is**, never when
    it's in **Isn't**. One line deep in the sheet doesn't make a headline trait.
+   The effect has to be the trait in action: Earnest on "can't miss after a
+   miss" was a good name on an unrelated effect.
 3. **Body.** Read the move's description, not just its name. Does it need a
    body or a power they don't have?
 4. **Not yet.** Nothing from the **Not yet** line.
 5. **Job.** It does a job they do. A support move on a fighter needs a brief
    answer that says they help that way.
+6. **Duplicate.** A new passive: find its trigger and its payoff in the
+   Passives index of `moves-and-passives.md` and read only the rows those two
+   lines name. Sharing both is a duplicate; reuse that passive or change one.
+   A new move: grep its secondary's status name (Rooted, Bleed) in the Moves
+   section. Status names don't drift, so the grep is enough.
 
 - An `(open)` row beats filler. When nothing passes for a slot, leave it open
   with what it wants ("a goofy self-reposition") and ask. RQD would rather fill
@@ -127,10 +134,11 @@ starts with it.
 - Each new move or passive: a row in `moves-and-passives.md` under its
   element/kind, in the doc's row format. The schedule says who learns it.
   The art board reads an unbuilt move's clip from that row (the heading's
-  kind, a leading `Support`, `rN`), so write them.
+  kind, a leading `Support`, `rN`), so write them. Each new passive also
+  goes into both lists of the Passives index.
 - One line in the tree's `notes`: why the kit is what it is.
 - Regenerate the art board, which lists the kit and draws its needs from it:
   `godot-4 --headless --path . -s tools/art_dashboard/game_data_generator.gd`.
 - Then `node --test tools/art_dashboard/class_tree_test.js` and GUT
-  `test_class_trees` and `test_art_dashboard_data`. Building moves and
-  handlers is separate work. Don't commit.
+  `test_class_trees`, `test_art_dashboard_data` and `test_passive_index`.
+  Building moves and handlers is separate work. Don't commit.

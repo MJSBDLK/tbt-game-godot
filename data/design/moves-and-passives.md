@@ -426,6 +426,66 @@ Each needs parser + combat support before the moves that want it can ship.
 
 ## Passives
 
+### Index — by trigger and by payoff
+
+Names only; the rows below hold the specs. A new passive sharing a trigger
+AND a payoff with one listed here is likely a duplicate: read those rows
+before proposing it. Add every new passive to both lists when it lands.
+
+**When it fires**
+- Owner attacks: first attack each turn — Impetuous, Impulsive. On a foe that's
+  debuffed — Fight Dirty; below half HP — Ruthless, Cutthroat; weak to it —
+  Studied; an ally already hit — Follow Through. After any attack — Moonwalk.
+- Owner misses: Temper, Salty, Petulant.
+- Owner crits: Gloat, Splurge.
+- Owner drops a foe: Press On, Waste Not, Greed, Stride, Gloat.
+- Owner is attacked or hit: Big Gut, Still Standing, Swagger, Thick Skin,
+  Wary, Flippant, Low Profile, Bellows, Entourage.
+- Owner is missed: Footwork.
+- Owner falls: Dead Weight.
+- An ally is attacked: Protector, Lookout.
+- Someone falls nearby: Shaken, Grudge, Sadist.
+- Turn start: Regenerator, Jury Rig, Stolon, Anti-Gravity.
+- Battle start: Swagger, Prepared.
+- A foe moves near: Stonewall, Tag Along, Zone Control.
+- Owner's HP: Panic (below half), Turgor (above 80%), Still Standing (full).
+- Who stands near (auras): Close Ranks, Loner, Outburst, Competitive, Glib,
+  Uncouth, Grounding, Discipline, Dread, Stellar, Jury Rig.
+- A status aimed at the owner: Level Head, Hardy, Grateful, Blame, Maximum,
+  Cavalier, Anti-Gravity, Bravery.
+- Movement and terrain: Ghost, Pathfinder, Reckless, Fieldcraft, On Duty,
+  Extendo.
+- Every move choice: Capricious.
+- Every roll: Reliable, Clover.
+
+**What it does**
+- More damage: Impetuous, Temper, Fight Dirty, Cutthroat, Follow Through,
+  Bellows, Splurge. An extra hit: Outburst.
+- Accuracy: Impulsive, Reliable, Clover, Uncouth (others, down), Low Profile
+  (foes, down). Can't miss: Ruthless, Studied.
+- Crits: banks one — Salty, Prepared; bigger — Splurge; blocks them — Wary.
+- Toughness: Close Ranks, Loner, Glib, Competitive, Turgor, Thick Skin,
+  Still Standing, Flippant.
+- Healing: Regenerator, Jury Rig, Stolon. Move uses back: Waste Not.
+- A buff on the owner: Press On, Swagger, Greed (stolen).
+- Blocks or eases a status: Shocked — Level Head, Grounding (allies).
+  Challenged — Level Head, Discipline (allies). Debuffs shorter — Hardy,
+  Anti-Gravity. Stats can't drop below base — Maximum, Stellar. Can't be
+  buffed or debuffed — Cavalier. Buffs longer — Grateful. Brave — Bravery,
+  Dread (allies).
+- A status on foes: Shocked — Sadist. Challenged — Grudge, Gloat. Rooted —
+  Dead Weight.
+- A status on own side (flaws): Shaken (self), Petulant (an ally).
+- Redirects: Protector (ranged shots onto the owner), Entourage (attacks off
+  the owner onto an ally), Blame (debuffs onto an ally).
+- A free swing: Lookout, Zone Control.
+- The owner moves: Moonwalk, Footwork, Stride, Tag Along, Panic, Ghost,
+  Pathfinder. Held in place: On Duty.
+- Foes move or stop: Big Gut, Stonewall.
+- Terrain counts for more: Reckless (both ways), Fieldcraft (bonuses only).
+  More reach: Extendo.
+- Limits the owner: Capricious, Panic.
+
 ### Shipped (handler in PassiveRegistry)
 
 Anti-Gravity, Bellows, Big Gut, Bravery, Capricious, Close Ranks, Competitive,

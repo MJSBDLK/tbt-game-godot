@@ -596,7 +596,7 @@ static func brief_sections(text: String, prompts: Array[String]) -> Array[Dictio
 	var heading := ""
 	var answer: Array[String] = []
 	var lines := RegEx.create_from_string("<!--[\\s\\S]*?-->").sub(text, "", true).split("\n")
-	lines.append("## ")  # closes the last question
+	lines.append("## end")  # closes the last question; a bare "## " would strip to "##" and close nothing
 	for raw_line: String in lines:
 		var line := raw_line.strip_edges()
 		if line.begins_with("## "):

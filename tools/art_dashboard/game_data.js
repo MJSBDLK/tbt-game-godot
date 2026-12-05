@@ -26,6 +26,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "What would they never do?",
 							"text": "Waste not: I actually kinda considered him a really wasteful person, a feast and famine type, you know? He wasn't taught a \"waste not\" lifestyle - he goes hungry until he hits a windfall and then blows all his cash on hookers and blow or whatever."
+						},
+						{
+							"heading": "Additional Details",
+							"text": "Qualities for his passives: Sadist, Cutthroat, Greed, Salty, he has a crass sense of humor, over-estimates his appeal with the ladies, has fun with his life of crime.\nCrass: we might not call it \"crass\" because it's an ugly word. \"Uncouth\" maybe?\nLadykiller (bonus against women, like that Fallout perk) is out: I'm not against making the player uncomfortable, mind, but that brand of discomfort is not on-brand for our game.\nThe player may be able to recruit a bandit at some point."
 						}
 					],
 					"source": "Brief"
@@ -18964,6 +18968,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "How do they help or hinder without hitting?",
 							"text": "She isn't really going to be used for [a healer] role. She knows basic first aid from her training - she's more of an infiltration kit who also will pull healing duty until a dedicated healer can be recruited."
+						},
+						{
+							"heading": "Additional Details",
+							"text": "I think she starts at lvl 10. Dies around 20-25.\nI don't want to telegraph her death too blatantly (her kit shouldn't play on it). We'll contrive a narrative reason to spawn her far from the squad."
 						}
 					],
 					"source": "Brief"
@@ -21140,6 +21148,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "Additional Details",
 							"text": "He is educated in that his upbringing involved much reading, but he's too young to have been well-traveled."
+						},
+						{
+							"heading": "Like",
+							"text": "Caligula in demeanor, Napoleon in appearance"
 						}
 					],
 					"source": "Brief"
@@ -23459,6 +23471,23 @@ window.ART_DASHBOARD_DATA = {
 						}
 					],
 					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "How do they fight?",
+							"text": "He starts with a sword and will upgrade to a custom polearm, kinda resembling an orcish naginata, at T3. You can assign polearm moves; it's allowed, despite the animation being a mismatch. Anything a Page *might* learn.\nMelee: more of a broadsword. Ranged: it's a sling!\nHe shouldn't get ranged options until after lvl 5, I think?"
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "He can use shields, I think! Part of a page's training.\nHaul: not until tier 2, I think."
+						},
+						{
+							"heading": "Additional Details",
+							"text": "I think we should add a dimension to him of being something of a pious youth."
+						}
+					],
+					"source": "Brief"
 				},
 				{
 					"sections": [
@@ -29663,6 +29692,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "Like",
 							"text": "He's inspired by two people I know from real life. I'm reluctant to write about them here because I know that some of this gets sent to Claude's servers and I don't want to do that without their permission"
+						},
+						{
+							"heading": "Resp",
+							"text": "Alright great job! My thoughts:\n7 - Bounce Out: he's not girthy of stature enough to get this move - please select a different one here\n8 - Anti-Gravity: he won't have access to this until much later in the game, after a class-up. Need to replace it with something\n-> maybe: Moonwalk? It's the type of thing he'd learn just to goof around. This should probably be a move that moves the user backwards relative to the target, not a passive? Although... maybe it's a passive that lets the user back up after using a move. That's actually really cool tactically. Let's roll with that.\n10 Reliable - He is anything but reliable; definitely need something else here\n11 Staredown - not really his thing\n13 Roar - he doesn't really do this either\n16 Temper - he doesn't really have a temper. He gets frustrated, but not angry.\n17 Haul - this is vaguely appropriate but doesn't ring true to the character\n18 Cover same as \"Haul\".\nDazzle: love it\nFirst Aid - for now I want not to include direct healing moves in Max's kit, for reasons I can go into if you want\nSteady: again, he's not really a steady type of guy.\nRelatedly, should we get you a creative writing skill to help with this, or even find a creative writing LLM? I know Qwen 3.8 27B is more of a coding model."
 						}
 					],
 					"source": "Brief"
@@ -31802,6 +31835,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "How do they take a hit, and how do they go down?",
 							"text": "Takes it off the belly, laughs\nBig things fall harder"
+						},
+						{
+							"heading": "Other characteristics",
+							"text": "Nicer clothes, gold rings, usually stationed in a slum, to keep the rabble in line. Is paid well for his valuable services, and would accept no less. Usually doesn't need to use force: a staredown is enough."
 						}
 					],
 					"source": "Brief"
@@ -33657,6 +33694,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "How do they move?",
 							"text": "He's a heavyweight that's surprisingly difficult to get away from. Much more mobile than he looks. Moves kind of like a gorilla due to his longer arms, may transition between walking on two legs and using his hands to get around on rough terrain, as he's clumsy and prone to tripping. Also may get confused if both heads decide to go different directions. On the flip side, can be looking two directions at once, so he's really hard to get the drop on."
+						},
+						{
+							"heading": "Like",
+							"text": "Reminds me of the handyman from Bioshock Infinite: his voice lines will be reminiscent of the handyman."
 						}
 					],
 					"source": "Brief"
@@ -36044,6 +36085,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "How do they move?",
 							"text": "They're in relatively good shape, but not agile/graceful: he's thin and wiry, with a natural, albeit untrained grace to him. Too young to have many serious injuries or achy joints yet, and leads a very active lifestyle."
+						},
+						{
+							"heading": "Like",
+							"text": "I'm reminded a bit of Domhnall of Zena from Dark Souls - Traveler isn't quite as jovial, he's a very non-grumpy, roll-with-the-punches type in terms of his personality"
 						}
 					],
 					"source": "Brief"
