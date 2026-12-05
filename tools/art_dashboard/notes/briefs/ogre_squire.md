@@ -13,5 +13,8 @@ sheet and this brief disagree, this brief wins. -->
 > He can use shields, I think! Part of a page's training.
 > Haul: not until tier 2, I think.
 
+## Stats
+> He's our "stats goblin": his high skill will mean Reliable is a wasted ability on him.
+
 ## Additional Details
 > I think we should add a dimension to him of being something of a pious youth.

@@ -178,5 +178,9 @@
 	"Grounding": {
 		"abbrevName": "Grounding",
 		"description": "Allies next to this unit can't be Shocked"
+	},
+	"Regenerator": {
+		"abbrevName": "Regenerator",
+		"description": "Recovers 8% of max HP at the start of each turn"
 	}
 }

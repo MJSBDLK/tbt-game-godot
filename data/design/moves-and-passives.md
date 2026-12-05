@@ -80,10 +80,12 @@ Each needs parser + combat support before the moves that want it can ship.
   reads per-terrain immunity lists; nothing applies one to a tile. Wanted by
   Sunflower's rain clause, Pod, Soar's ignore clause, and two immunity passives.
 - **Indirect damage** as a category — for the immunity passive.
-- **Free attack on approach** — Zone Control.
+- **Free attack on approach** — Zone Control; Vigil, which also needs a pick of
+  the move to watch with after choosing it.
 - **Give** — `steal` in reverse: the user's buff slot moves to the target. Favor.
 - **Ranged swap** — the user and a unit up to N tiles away trade tiles
-  (Switcheroo's swap only reaches 1). Retreat.
+  (Switcheroo's swap only reaches 1). Retreat; Earnest, which also swaps in
+  before the hit lands.
 - **Split payload** — one unit in the area takes one effect, the rest another.
   Decimate.
 - **Caster-free self-cast status** — a self-cast AoE whose flat status skips
@@ -131,6 +133,13 @@ Each needs parser + combat support before the moves that want it can ship.
 + Wrath
 + Vigilance
 + Fortify — [shipped — Chivalric/Support p0 r0, Fortified 100% self] // Plants the feet and braces for incoming damage.
++ Vigil — Support r0 self: on watch until the user's next turn. The first foe
+  that ends a move within reach of the move the user picks to watch with
+  (default: the one equipped) takes a swing of it before it acts (needs free
+  attack on approach). "Kneels at the planted sword and keeps watch." The pick
+  sets the reach: Sling watches 3 tiles but hits weakly. Choice: guard a lane
+  instead of attacking; for foes, go around or take the swing. Zone Control is
+  the always-on version for a later tier. → Page (Ogre Squire, 11)
 
 ### Cold/Physical
 + Cold Hands — p3
@@ -364,6 +373,19 @@ Each needs parser + combat support before the moves that want it can ship.
 + Hurl — [shipped — Simple/Physical p6 r2 acc70] // The hammer, thrown. Anything heavy thrown.
 + Maul — [shipped — Simple/Physical p6 r1 acc80, 3 hits, Subversion 20% each hit] // Crude blows that crack armor.
 + Tantrum — [shipped — Simple/Physical p9 r0 acc85 aoe1 all, 3 hits, each on a random unit next to the user (randomTargets), no counters, clip "tantrum"] // An outburst. Clear your friends off him first.
++ Shield Bash — Simple/Physical p2 r1 acc95, Challenged 100% for a turn: the
+  target's next attack has to come at the user. "A shield to the face. Now
+  it's looking at him." Spread wide: any unit with a shield. Choice: drag a
+  hitter off a wounded friend. → Page (Ogre Squire, kit)
++ Sling — Simple/Physical p2 r3 acc90. "A stone from the sling." Reach
+  without power. Spread wide: any slinger. Choice: chip in without leaving
+  his post. → Page (Ogre Squire, 7)
++ Fend — Simple/Physical p2 r2 acc90, displace 1 (Constitution contest, like
+  Shove). "Holds a foe off at the pole's length." A polearm move. Choice: keep
+  a foe off a friend. → Page (Ogre Squire, 9)
++ Chop — Simple/Physical p8 r1 acc75. "A big overhead chop. He's still
+  learning to land it." Choice: the big hit or the sure one. → Page (Ogre
+  Squire, 19)
 
 ### Simple/Special
 + Covering Fire // enemies in AoE suffer accuracy penalty, chance for damage if they move
@@ -440,17 +462,19 @@ before proposing it. Add every new passive to both lists when it lands.
 - Owner crits: Gloat, Splurge.
 - Owner drops a foe: Press On, Waste Not, Greed, Stride, Gloat.
 - Owner is attacked or hit: Big Gut, Still Standing, Swagger, Thick Skin,
-  Wary, Flippant, Low Profile, Bellows, Entourage.
+  Wary, Flippant, Low Profile, Bellows, Entourage, Pious, Runt (by a bigger
+  foe), Underdog (countered by a bigger foe).
 - Owner is missed: Footwork.
 - Owner falls: Dead Weight.
-- An ally is attacked: Protector, Lookout.
+- An ally attacks: Dutiful.
+- An ally is attacked: Protector, Lookout, Earnest.
 - Someone falls nearby: Shaken, Grudge, Sadist.
 - Turn start: Regenerator, Jury Rig, Stolon, Anti-Gravity.
 - Battle start: Swagger, Prepared.
 - A foe moves near: Stonewall, Tag Along, Zone Control.
 - Owner's HP: Panic (below half), Turgor (above 80%), Still Standing (full).
 - Who stands near (auras): Close Ranks, Loner, Outburst, Competitive, Glib,
-  Uncouth, Grounding, Discipline, Dread, Stellar, Jury Rig.
+  Uncouth, Grounding, Discipline, Dread, Stellar, Jury Rig, Backbone.
 - A status aimed at the owner: Level Head, Hardy, Grateful, Blame, Maximum,
   Cavalier, Anti-Gravity, Bravery.
 - Movement and terrain: Ghost, Pathfinder, Reckless, Fieldcraft, On Duty,
@@ -462,10 +486,12 @@ before proposing it. Add every new passive to both lists when it lands.
 - More damage: Impetuous, Temper, Fight Dirty, Cutthroat, Follow Through,
   Bellows, Splurge. An extra hit: Outburst.
 - Accuracy: Impulsive, Reliable, Clover, Uncouth (others, down), Low Profile
-  (foes, down). Can't miss: Ruthless, Studied.
+  (foes, down), Underdog (bigger foes' counters, down). Can't miss: Ruthless,
+  Studied.
 - Crits: banks one — Salty, Prepared; bigger — Splurge; blocks them — Wary.
 - Toughness: Close Ranks, Loner, Glib, Competitive, Turgor, Thick Skin,
-  Still Standing, Flippant.
+  Still Standing, Flippant, Pious (Occult), Backbone (allies borrow his
+  Defense). Less of it: Runt (bigger foes hit harder).
 - Healing: Regenerator, Jury Rig, Stolon. Move uses back: Waste Not.
 - A buff on the owner: Press On, Swagger, Greed (stolen).
 - Blocks or eases a status: Shocked — Level Head, Grounding (allies).
@@ -477,10 +503,11 @@ before proposing it. Add every new passive to both lists when it lands.
   Dead Weight.
 - A status on own side (flaws): Shaken (self), Petulant (an ally).
 - Redirects: Protector (ranged shots onto the owner), Entourage (attacks off
-  the owner onto an ally), Blame (debuffs onto an ally).
-- A free swing: Lookout, Zone Control.
+  the owner onto an ally), Blame (debuffs onto an ally), Earnest (swaps in and
+  takes an ally's attack).
+- A free swing: Lookout, Zone Control, Dutiful (joins an ally's attack).
 - The owner moves: Moonwalk, Footwork, Stride, Tag Along, Panic, Ghost,
-  Pathfinder. Held in place: On Duty.
+  Pathfinder, Runt (through bigger foes), Earnest. Held in place: On Duty.
 - Foes move or stop: Big Gut, Stonewall.
 - Terrain counts for more: Reckless (both ways), Fieldcraft (bonuses only).
   More reach: Extendo.
@@ -664,6 +691,29 @@ Sadist is the Princeling's (above); the Bandit learns it too (3).
 + Swagger — the owner starts each battle Rallied 4 stacks; the first hit it
   takes knocks the rest off. Choice, for foes: hit him first, with anything.
   → Bandit (20)
+
+### Wanted — Page (Ogre Squire)
+
++ Runt — foes bigger than the owner (higher Constitution) deal +25% damage to
+  it, but it moves through their tiles: slips between their legs. A drawback
+  with a niche. Choice: worth equipping when a big unit holds a choke point.
+  → Page (Ogre Squire, 3)
++ Dutiful — once per the owner's side's turn, when an ally attacks a foe within
+  the owner's reach, the owner joins in with a swing (Lookout's short
+  exchange, on offense). Choice: line attacks up so he can join.
+  → Page (Ogre Squire, 5)
++ Pious — the owner's resistance to Occult counts twice. Choice: he's the one
+  to send at the occultists. → Page (Ogre Squire, 10)
++ Underdog — a counter from a foe bigger than the owner (higher Constitution)
+  gets -25 accuracy: a sure 95 becomes a risky 70. Choice: send him at the big
+  ones, at a risk, not for free. → Page (Ogre Squire, 15)
++ Earnest — once per enemy turn, when an ally within 2 tiles is attacked, the
+  owner trades places with it and takes the attack, even when it'll drop him
+  (needs ranged swap). Earnest to a fault. Choice: for foes, bait him off his
+  post; for his side, who stands near him. → Page (Ogre Squire, 17)
++ Backbone — allies next to the owner use its Defense when it's higher than
+  theirs. Grows with his stats. Choice: put the fragile ones beside him.
+  → Page (Ogre Squire, 20)
 
 ### Wanted — Plant Healer tree (Lawrence's list)
 

@@ -18133,6 +18133,146 @@ window.ART_DASHBOARD_DATA = {
 				}
 			},
 			"id": "knight",
+			"moveset": {
+				"moves": [
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A strike aimed at punching through the target's defenses.",
+						"kit": true,
+						"name": "Guard Break",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc95, Challenged 100% for a turn: the target's next attack has to come at the user. \"A shield to the face. Now it's looking at him.\" Spread wide: any unit with a shield. Choice: drag a hitter off a wounded friend. → Page (Ogre Squire, kit)",
+						"kit": true,
+						"name": "Shield Bash",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Plants the feet and braces for incoming damage.",
+						"kit": false,
+						"name": "Fortify",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Stands guard by an ally. Until the user's next turn, attacks on that ally hit the user instead, as long as the user stays beside them.",
+						"kit": false,
+						"name": "Cover",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p2 r3 acc90. \"A stone from the sling.\" Reach without power. Spread wide: any slinger. Choice: chip in without leaving his post. → Page (Ogre Squire, 7)",
+						"kit": false,
+						"name": "Sling",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p2 r2 acc90, displace 1 (Constitution contest, like Shove). \"Holds a foe off at the pole's length.\" A polearm move. Choice: keep a foe off a friend. → Page (Ogre Squire, 9)",
+						"kit": false,
+						"name": "Fend",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r0 self: on watch until the user's next turn. The first foe that ends a move within reach of the move the user picks to watch with (default: the one equipped) takes a swing of it before it acts (needs free attack on approach). \"Kneels at the planted sword and keeps watch.\" The pick sets the reach: Sling watches 3 tiles but hits weakly. Choice: guard a lane instead of attacking; for foes, go around or take the swing. Zone Control is the always-on version for a later tier. → Page (Ogre Squire, 11)",
+						"kit": false,
+						"name": "Vigil",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A firm hand and a steadying word. Grounds out lightning marks and settles rattled nerves.",
+						"kit": false,
+						"name": "Steady",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A precise thrusting strike at close-to-mid range.",
+						"kit": false,
+						"name": "Lance",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p8 r1 acc75. \"A big overhead chop. He's still learning to land it.\" Choice: the big hit or the sure one. → Page (Ogre Squire, 19)",
+						"kit": false,
+						"name": "Chop",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "Recovers 8% of max HP at the start of each turn",
+						"kit": true,
+						"name": "Regenerator"
+					},
+					{
+						"built": false,
+						"description": "foes bigger than the owner (higher Constitution) deal +25% damage to it, but it moves through their tiles: slips between their legs. A drawback with a niche. Choice: worth equipping when a big unit holds a choke point. → Page (Ogre Squire, 3)",
+						"kit": false,
+						"name": "Runt"
+					},
+					{
+						"built": false,
+						"description": "once per the owner's side's turn, when an ally attacks a foe within the owner's reach, the owner joins in with a swing (Lookout's short exchange, on offense). Choice: line attacks up so he can join. → Page (Ogre Squire, 5)",
+						"kit": false,
+						"name": "Dutiful"
+					},
+					{
+						"built": true,
+						"description": "Dropping a foe leaves this unit Fortified for a turn",
+						"kit": false,
+						"name": "Press On"
+					},
+					{
+						"built": false,
+						"description": "the owner's resistance to Occult counts twice. Choice: he's the one to send at the occultists. → Page (Ogre Squire, 10)",
+						"kit": false,
+						"name": "Pious"
+					},
+					{
+						"built": true,
+						"description": "Foes land one hit per attack on this unit, however fast they are",
+						"kit": false,
+						"name": "Thick Skin"
+					},
+					{
+						"built": false,
+						"description": "a counter from a foe bigger than the owner (higher Constitution) gets -25 accuracy: a sure 95 becomes a risky 70. Choice: send him at the big ones, at a risk, not for free. → Page (Ogre Squire, 15)",
+						"kit": false,
+						"name": "Underdog"
+					},
+					{
+						"built": false,
+						"description": "once per enemy turn, when an ally within 2 tiles is attacked, the owner trades places with it and takes the attack, even when it'll drop him (needs ranged swap). Earnest to a fault. Choice: for foes, bait him off his post; for his side, who stands near him. → Page (Ogre Squire, 17)",
+						"kit": false,
+						"name": "Earnest"
+					},
+					{
+						"built": false,
+						"description": "allies next to the owner use its Defense when it's higher than theirs. Grows with his stats. Choice: put the fragile ones beside him. → Page (Ogre Squire, 20)",
+						"kit": false,
+						"name": "Backbone"
+					}
+				]
+			},
 			"name": "Knight",
 			"requirements": [
 				{
@@ -23467,7 +23607,7 @@ window.ART_DASHBOARD_DATA = {
 					"sections": [
 						{
 							"heading": "",
-							"text": "Should go Page -> Squire -> Knight\n\nThe Apprentice side learns the powers of the void. Void Knight is reachable from both sides: through Squire the void took him (no spells), through Apprentice he took the void (keeps what the Apprentice taught him).\n\nThis guy has low base stats but high growth rates - with investment, we intend for him to be the most fearsome player unit in the game\n\nTier 2 gets the option to *dabble* in the magical arts: the Apprentice."
+							"text": "Should go Page -> Squire -> Knight\n\nThe Apprentice side learns the powers of the void. Void Knight is reachable from both sides: through Squire the void took him (no spells), through Apprentice he took the void (keeps what the Apprentice taught him).\n\nThis guy has low base stats but high growth rates - with investment, we intend for him to be the most fearsome player unit in the game\n\nTier 2 gets the option to *dabble* in the magical arts: the Apprentice.\n\nPage kit: a pious, earnest boy with a sword, a shield and a sling, who protects first (Shield Bash, Cover, Vigil, Earnest) and joins the squad's attacks (Dutiful). Ranged options wait until after level 5; Haul waits for tier 2. Runt is the drawback he keeps even as the stats goblin grows; Backbone is that growth paying the squad back."
 						}
 					],
 					"source": "Class tree notes"
@@ -23481,6 +23621,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "How do they help or hinder without hitting?",
 							"text": "He can use shields, I think! Part of a page's training.\nHaul: not until tier 2, I think."
+						},
+						{
+							"heading": "Stats",
+							"text": "He's our \"stats goblin\": his high skill will mean Reliable is a wasted ability on him."
 						},
 						{
 							"heading": "Additional Details",
@@ -23601,6 +23745,146 @@ window.ART_DASHBOARD_DATA = {
 				"y": 255
 			},
 			"id": "ogre_squire",
+			"moveset": {
+				"moves": [
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A strike aimed at punching through the target's defenses.",
+						"kit": true,
+						"name": "Guard Break",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc95, Challenged 100% for a turn: the target's next attack has to come at the user. \"A shield to the face. Now it's looking at him.\" Spread wide: any unit with a shield. Choice: drag a hitter off a wounded friend. → Page (Ogre Squire, kit)",
+						"kit": true,
+						"name": "Shield Bash",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Plants the feet and braces for incoming damage.",
+						"kit": false,
+						"name": "Fortify",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Stands guard by an ally. Until the user's next turn, attacks on that ally hit the user instead, as long as the user stays beside them.",
+						"kit": false,
+						"name": "Cover",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p2 r3 acc90. \"A stone from the sling.\" Reach without power. Spread wide: any slinger. Choice: chip in without leaving his post. → Page (Ogre Squire, 7)",
+						"kit": false,
+						"name": "Sling",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p2 r2 acc90, displace 1 (Constitution contest, like Shove). \"Holds a foe off at the pole's length.\" A polearm move. Choice: keep a foe off a friend. → Page (Ogre Squire, 9)",
+						"kit": false,
+						"name": "Fend",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r0 self: on watch until the user's next turn. The first foe that ends a move within reach of the move the user picks to watch with (default: the one equipped) takes a swing of it before it acts (needs free attack on approach). \"Kneels at the planted sword and keeps watch.\" The pick sets the reach: Sling watches 3 tiles but hits weakly. Choice: guard a lane instead of attacking; for foes, go around or take the swing. Zone Control is the always-on version for a later tier. → Page (Ogre Squire, 11)",
+						"kit": false,
+						"name": "Vigil",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A firm hand and a steadying word. Grounds out lightning marks and settles rattled nerves.",
+						"kit": false,
+						"name": "Steady",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A precise thrusting strike at close-to-mid range.",
+						"kit": false,
+						"name": "Lance",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p8 r1 acc75. \"A big overhead chop. He's still learning to land it.\" Choice: the big hit or the sure one. → Page (Ogre Squire, 19)",
+						"kit": false,
+						"name": "Chop",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "Recovers 8% of max HP at the start of each turn",
+						"kit": true,
+						"name": "Regenerator"
+					},
+					{
+						"built": false,
+						"description": "foes bigger than the owner (higher Constitution) deal +25% damage to it, but it moves through their tiles: slips between their legs. A drawback with a niche. Choice: worth equipping when a big unit holds a choke point. → Page (Ogre Squire, 3)",
+						"kit": false,
+						"name": "Runt"
+					},
+					{
+						"built": false,
+						"description": "once per the owner's side's turn, when an ally attacks a foe within the owner's reach, the owner joins in with a swing (Lookout's short exchange, on offense). Choice: line attacks up so he can join. → Page (Ogre Squire, 5)",
+						"kit": false,
+						"name": "Dutiful"
+					},
+					{
+						"built": true,
+						"description": "Dropping a foe leaves this unit Fortified for a turn",
+						"kit": false,
+						"name": "Press On"
+					},
+					{
+						"built": false,
+						"description": "the owner's resistance to Occult counts twice. Choice: he's the one to send at the occultists. → Page (Ogre Squire, 10)",
+						"kit": false,
+						"name": "Pious"
+					},
+					{
+						"built": true,
+						"description": "Foes land one hit per attack on this unit, however fast they are",
+						"kit": false,
+						"name": "Thick Skin"
+					},
+					{
+						"built": false,
+						"description": "a counter from a foe bigger than the owner (higher Constitution) gets -25 accuracy: a sure 95 becomes a risky 70. Choice: send him at the big ones, at a risk, not for free. → Page (Ogre Squire, 15)",
+						"kit": false,
+						"name": "Underdog"
+					},
+					{
+						"built": false,
+						"description": "once per enemy turn, when an ally within 2 tiles is attacked, the owner trades places with it and takes the attack, even when it'll drop him (needs ranged swap). Earnest to a fault. Choice: for foes, bait him off his post; for his side, who stands near him. → Page (Ogre Squire, 17)",
+						"kit": false,
+						"name": "Earnest"
+					},
+					{
+						"built": false,
+						"description": "allies next to the owner use its Defense when it's higher than theirs. Grows with his stats. Choice: put the fragile ones beside him. → Page (Ogre Squire, 20)",
+						"kit": false,
+						"name": "Backbone"
+					}
+				]
+			},
 			"name": "Ogre Squire",
 			"requirements": [
 				{

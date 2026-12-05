@@ -237,6 +237,10 @@ Observations with nothing to do go in "Claude FYI" below.
 - [ ] Bandit kit: landed, not built
 	Specs: the "→ Bandit" rows in moves-and-passives.md. Splurge is the big
 	one (crit multiplier plus a BROKE status); Boot Knife needs a self-cleanse.
+- [ ] Page kit (Ogre Squire): landed, not built
+	Specs: the "→ Page" rows in moves-and-passives.md. Big ones: Earnest
+	(ranged swap before the hit) and Vigil (free attack on approach plus a
+	move pick). No cast clip yet: the board asks for kneeling at the sword.
 - [ ] Area shapes: Lawrence's eyes
 	The chip glyph (F6 gallery: Coolant, Burst, Roar) and the aimed footprint
 	(aim Coolant or Shockwave). AreaFootprintRenderer is his restyle surface.

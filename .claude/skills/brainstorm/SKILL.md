@@ -85,7 +85,8 @@ name a new one. Every row passes all six checks, or it's cut:
    player who this is. Use it only when the trait is in **Is**, never when
    it's in **Isn't**. One line deep in the sheet doesn't make a headline trait.
    The effect has to be the trait in action: Earnest on "can't miss after a
-   miss" was a good name on an unrelated effect.
+   miss" was a good name on an unrelated effect. The name sets the size too:
+   a flaw word (Runt) promises a drawback with a niche, not a strong effect.
 3. **Body.** Read the move's description, not just its name. Does it need a
    body or a power they don't have?
 4. **Not yet.** Nothing from the **Not yet** line.
@@ -94,6 +95,8 @@ name a new one. Every row passes all six checks, or it's cut:
 6. **Duplicate.** A new passive: find its trigger and its payoff in the
    Passives index of `moves-and-passives.md` and read only the rows those two
    lines name. Sharing both is a duplicate; reuse that passive or change one.
+   A near-copy of a trait's effect is a cue to find a different shape for the
+   trait, not to settle for the nearest existing passive.
    A new move: grep its secondary's status name (Rooted, Bleed) in the Moves
    section. Status names don't drift, so the grep is enough.
 

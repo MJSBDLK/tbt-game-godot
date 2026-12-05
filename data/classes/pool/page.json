@@ -1,5 +1,36 @@
 {
 	"name": "Page",
 	"tier": 1,
-	"notes": ""
+	"notes": "",
+	"schedule": {
+		"kit": {
+			"moves": [
+				"Guard Break",
+				"Shield Bash"
+			],
+			"passives": [
+				"Regenerator"
+			]
+		},
+		"moves": [
+			"Fortify",
+			"Cover",
+			"Sling",
+			"Fend",
+			"Vigil",
+			"Steady",
+			"Lance",
+			"Chop"
+		],
+		"passives": [
+			"Runt",
+			"Dutiful",
+			"Press On",
+			"Pious",
+			"Thick Skin",
+			"Underdog",
+			"Earnest",
+			"Backbone"
+		]
+	}
 }
