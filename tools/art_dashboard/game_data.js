@@ -4951,7 +4951,7 @@ window.ART_DASHBOARD_DATA = {
 					"source": "Class tree notes"
 				}
 			],
-			"class": "skulk",
+			"class": "jezail",
 			"clips": {
 				"art/sprites/characters/desert_sniper/idle.png": {
 					"art_bounds": {
@@ -5257,7 +5257,7 @@ window.ART_DASHBOARD_DATA = {
 				}
 			],
 			"tree": {
-				"class": "skulk",
+				"class": "jezail",
 				"promotions": [
 					{
 						"art": "palette",
@@ -18783,10 +18783,23 @@ window.ART_DASHBOARD_DATA = {
 					"sections": [
 						{
 							"heading": "",
-							"text": "In the story, Ma'am dies before tier 3, possibly before tier 2. But we will likely have an alternative mode where she can reach the full tier 3.\n\nBottom branch is the same as the thief's assassin branch, but Ma'am isn't really a thieving type so the  top track is more open. Thinking  something commando-themed."
+							"text": "In the story, Ma'am dies before tier 3, possibly before tier 2. But we will likely have an alternative mode where she can reach the full tier 3.\n\nBottom branch is the same as the thief's assassin branch, but Ma'am isn't really a thieving type so the  top track is more open. Thinking  something commando-themed.\n\nSkulk kit: an infiltrator. The knife disables (Hamstring, Gouge, Cut) because her Special beats her Strength, so the pistol does the damage (Sidearm, Double Tap). Ghost, Stride and Footwork keep her slipping in and out; Pull Back, Steady and Discipline are the Major's orders. First Aid is basic training, not a healer role."
 						}
 					],
 					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "see character sheet"
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "She isn't really going to be used for [a healer] role. She knows basic first aid from her training - she's more of an infiltration kit who also will pull healing duty until a dedicated healer can be recruited."
+						}
+					],
+					"source": "Brief"
 				},
 				{
 					"sections": [
@@ -18897,6 +18910,146 @@ window.ART_DASHBOARD_DATA = {
 				"y": 400
 			},
 			"id": "maam",
+			"moveset": {
+				"moves": [
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back (Compressed Air's self-recoil), so a foe with reach 1 can't counter. \"A quick slash, then a step back out of reach.\" Choice: deny the counter, but give the foe room to follow. → Skulk (Ma'am, kit)",
+						"kit": true,
+						"name": "Slash",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A practiced shot from a service pistol. Reliable at range.",
+						"kit": true,
+						"name": "Sidearm",
+						"special": true
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc90, Rooted 100%, 8 uses. \"A low cut at the legs. The target can't move on its next turn.\" Choice: which foe must not move next turn; 8 uses make it a pick, not a habit. → Skulk (Ma'am, 2)",
+						"kit": false,
+						"name": "Hamstring",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r3 ally (not self): the ally moves 2 tiles toward the user (Grav Hook's pull on a friend), 8 uses. \"Orders an ally to fall back to the user.\" Haul keeps its niche: an ally already alongside. Choice: who to pull out, and where she stands to be the safe spot. → Skulk (Ma'am, 4)",
+						"kit": false,
+						"name": "Pull Back",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Special p4 r3 acc90, 2 hits: they split one hit's damage, and each rolls its own hit and crit. \"Two quick shots from the service pistol.\" Sidearm stays the one sure shot with Focused; Double Tap is two rolls against a foe that dodges. → Skulk (Ma'am, 7)",
+						"kit": false,
+						"name": "Double Tap",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Patches up a wounded ally and stems any bleeding.",
+						"kit": false,
+						"name": "First Aid",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p3 r1 acc90, Shocked 60%. \"Goes for the eyes. The target may struggle to aim.\" It takes the foe's one debuff slot, so it's Hamstring or Gouge on any given foe. → Skulk (Ma'am, 11)",
+						"kit": false,
+						"name": "Gouge",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A firm hand and a steadying word. Grounds out lightning marks and settles rattled nerves.",
+						"kit": false,
+						"name": "Steady",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A breath of concentration. Sharpens the user's next strike.",
+						"kit": false,
+						"name": "Focus",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc95, Bleed 100%: the first move to apply Bleed (First Aid already cleanses it). \"A quick cut that keeps bleeding.\" Choice: cut and leave; the foe's side spends a turn on it, or it bleeds. → Skulk (Ma'am, 19)",
+						"kit": false,
+						"name": "Cut",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "Can move through enemy units",
+						"kit": true,
+						"name": "Ghost"
+					},
+					{
+						"built": false,
+						"description": "the owner's physical hits deal +50% to a foe carrying a debuff. Choice: disable first, or hit the foe a crewmate already rattled. → Skulk (Ma'am, 3)",
+						"kit": false,
+						"name": "Fight Dirty"
+					},
+					{
+						"built": true,
+						"description": "Harder to target at range; ranged attacks have reduced accuracy",
+						"kit": false,
+						"name": "Low Profile"
+					},
+					{
+						"built": false,
+						"description": "Challenged and Shocked don't land on the owner. Choice: taunts and rattles are wasted on her, so she's the one to send at a Roar unit. Grounding's status check, turned on the owner. → Skulk (Ma'am, 8)",
+						"kit": false,
+						"name": "Level Head"
+					},
+					{
+						"built": false,
+						"description": "the owner's hits on a foe below half HP can't miss. Choice: the crew chips, she finishes; foes pull their wounded out of her reach. → Skulk (Ma'am, 10)",
+						"kit": false,
+						"name": "Ruthless"
+					},
+					{
+						"built": false,
+						"description": "after the owner drops a foe, it moves again with what's left of its movement. Choice: the kill that opens a way out. Wanted wide on mounted units. (needs post-attack move) → Skulk (Ma'am, 13)",
+						"kit": false,
+						"name": "Stride"
+					},
+					{
+						"built": false,
+						"description": "allies within 2 tiles of the owner can't be Challenged. Level Head's crew-side twin; Shocked stays Grounding's. Grounding's shields_neighbor_from reaches next door only, so 2 tiles widens it. → Skulk (Ma'am, 15)",
+						"kit": false,
+						"name": "Discipline"
+					},
+					{
+						"built": false,
+						"description": "when a melee attack misses the owner, it steps 1 tile away from the attacker (Moonwalk's step, on a dodge), which ends the attacker's follow-up swings. Choice, for foes: don't swing at her with a shaky move. → Skulk (Ma'am, 17)",
+						"kit": false,
+						"name": "Footwork"
+					},
+					{
+						"built": false,
+						"description": "terrain bonuses on the owner count half again as much; penalties stay as they are. Reckless's upside without its downside. Choice: where she stands. → Skulk (Ma'am, 20)",
+						"kit": false,
+						"name": "Fieldcraft"
+					}
+				]
+			},
 			"name": "Ma'am",
 			"requirements": [
 				{
@@ -38232,6 +38385,11 @@ window.ART_DASHBOARD_DATA = {
 			"id": "jetpack",
 			"name": "Jetpack",
 			"tier": 2
+		},
+		{
+			"id": "jezail",
+			"name": "Jezail",
+			"tier": 1
 		},
 		{
 			"id": "keener",

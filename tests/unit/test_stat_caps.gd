@@ -98,6 +98,13 @@ func test_archetypes_stay_distinguishable() -> void:
 			ClassStatCaps.for_class(Enums.CharacterClass.HEAVY, "agility"),
 			"a Skulk outruns a Heavy")
 
+	assert_gt(ClassStatCaps.for_class(Enums.CharacterClass.JEZAIL, "skill"),
+			ClassStatCaps.for_class(Enums.CharacterClass.SKULK, "skill"),
+			"a Jezail out-aims a Skulk")
+	assert_lt(ClassStatCaps.for_class(Enums.CharacterClass.JEZAIL, "athleticism"),
+			ClassStatCaps.for_class(Enums.CharacterClass.SKULK, "athleticism"),
+			"but can't keep up with one")
+
 
 func test_an_unknown_class_falls_back_to_global_not_zero() -> void:
 	# A caps row of zero would make is_at_stat_cap true for every stat and stop

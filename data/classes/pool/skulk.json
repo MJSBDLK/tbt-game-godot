@@ -1,5 +1,36 @@
 {
 	"name": "Skulk",
 	"tier": 1,
-	"notes": ""
+	"notes": "",
+	"schedule": {
+		"kit": {
+			"moves": [
+				"Slash",
+				"Sidearm"
+			],
+			"passives": [
+				"Ghost"
+			]
+		},
+		"moves": [
+			"Hamstring",
+			"Pull Back",
+			"Double Tap",
+			"First Aid",
+			"Gouge",
+			"Steady",
+			"Focus",
+			"Cut"
+		],
+		"passives": [
+			"Fight Dirty",
+			"Low Profile",
+			"Level Head",
+			"Ruthless",
+			"Stride",
+			"Discipline",
+			"Footwork",
+			"Fieldcraft"
+		]
+	}
 }

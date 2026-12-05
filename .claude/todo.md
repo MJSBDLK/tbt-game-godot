@@ -153,7 +153,9 @@ Observations with nothing to do go in "Claude FYI" below.
 	swing, about 1.5 s to contact, so a 3-hit Maul or Pummel runs ~5 s.
 	Maam's and Pierre's ranged clips fire twice too (damage on the first
 	shot for now). RQD is weighing multi-hit moves for them; board notes
-	ask Lawrence for single-shot versions alongside.
+	ask Lawrence for single-shot versions alongside. Ma'am's Double Tap
+	(Skulk, 7) is that multi-hit move; her Sidearm's single-shot cut is on
+	the backburner so Lawrence isn't swamped.
 - [ ] Desert Prince and Mystic: their drawn shadows are left out
 	Both .aseprite files have a `shadow` layer. The exporter treated them as
 	props (cropped, non-square frames, a separate idle0_shadow.png), which
@@ -233,6 +235,9 @@ Observations with nothing to do go in "Claude FYI" below.
 	for hits and shoves, the board footprint while aiming (fixes Shockwave and
 	Subversion too), the chip glyph, rows/columns-only aiming for uneven
 	shapes. First user: Coolant. Own branch: the preview needs RQD's eyes.
+- [ ] Ma'am kit: landed, not built
+	Specs: the "→ Skulk" rows in moves-and-passives.md. Stride is the big
+	one (needs a post-attack move). No cast clip yet for her support moves.
 - [ ] 
 
 # Claude FYI

@@ -8,6 +8,7 @@ TONE GUIDELINES:
 - Bordering on ironically simple - people might go "wait, 'Bonk'? seriously?" but we're NOT going full comedy/cringe
 - Can sound cool as long as it doesn't violate the above rules ("Singularity" works because it's still just descriptive)
 - This is a fun idiosyncrasy of the game that matches the protagonist's character, not a joke
+- Descriptions: no kid gloves, but a notch short of clinical gore. Name the effect, not the anatomy ("A quick cut that keeps bleeding.")
 
 GOOD EXAMPLES: Bonk, Klunk, Zap, Singularity, Guard Break, Snap Freeze, Dropkick
 BAD EXAMPLES: Supreme Devastating Ultra Punch, Blade of Eternal Shadows, Mega Death Strike 9000
@@ -93,6 +94,9 @@ Each needs parser + combat support before the moves that want it can ship.
 - **Area preview when aiming** — a ranged move with an area marks every tile it
   will touch. The engine already applies it (Unit._execute_area_applications).
   Subversion.
+- **Post-attack move** — after the unit drops a foe, it moves again with
+  whatever movement it has left (Fire Emblem's Canto, gated on the kill).
+  Stride.
 - One needs-list line was never finished: "attack which …". Kept so it isn't
   mistaken for a deletion.
 
@@ -306,7 +310,20 @@ Each needs parser + combat support before the moves that want it can ship.
 + Shake Down — [shipped — Simple/Physical p4 r1 acc90, takes the target's buff for the user, stacks and all (onHit `steal`)] // Hired muscle collects.
 + Hook — design bank p7; the stub says p2 acc75, 30% Rooted on hit — the ogre's hook hand, any unit with a hook. → shipped as Hook Swipe ("a raking hook that can snag the target in place").
 + Klunk — [shipped — Simple/Physical p7 r1] // overhead fist slam
-+ Slash
++ Slash — Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back
+  (Compressed Air's self-recoil), so a foe with reach 1 can't counter. "A
+  quick slash, then a step back out of reach." Choice: deny the counter, but
+  give the foe room to follow. → Skulk (Ma'am, kit)
++ Hamstring — Simple/Physical p2 r1 acc90, Rooted 100%, 8 uses. "A low cut at
+  the legs. The target can't move on its next turn." Choice: which foe must
+  not move next turn; 8 uses make it a pick, not a habit. → Skulk (Ma'am, 2)
++ Gouge — Simple/Physical p3 r1 acc90, Shocked 60%. "Goes for the eyes. The
+  target may struggle to aim." It takes the foe's one debuff slot, so it's
+  Hamstring or Gouge on any given foe. → Skulk (Ma'am, 11)
++ Cut — Simple/Physical p2 r1 acc95, Bleed 100%: the first move to apply
+  Bleed (First Aid already cleanses it). "A quick cut that keeps bleeding."
+  Choice: cut and leave; the foe's side spends a turn on it, or it bleeds.
+  → Skulk (Ma'am, 19)
 + Stab
 + Throttle
 + Prod — [shipped — Simple/Physical p3 r2 acc85] // A poke from the far end of a pole: reach without power. Any spear or polearm unit.
@@ -336,6 +353,14 @@ Each needs parser + combat support before the moves that want it can ship.
 + Sharpen // Buff Attack
 + Thump Chest — Support, self. Unit beats his chest to apply a buff to himself — possibly other units in the area, not thought through; ideas wanted. Battle Cry (shipped) may cover it.
 + Sidearm — [shipped — Simple/Special p4 r3, Focused 30% self] // A practiced shot from a service pistol. Reliable at range.
++ Double Tap — Simple/Special p4 r3 acc90, 2 hits: they split one hit's
+  damage, and each rolls its own hit and crit. "Two quick shots from the
+  service pistol." Sidearm stays the one sure shot with Focused; Double Tap
+  is two rolls against a foe that dodges. → Skulk (Ma'am, 7)
++ Pull Back — Support r3 ally (not self): the ally moves 2 tiles toward the
+  user (Grav Hook's pull on a friend), 8 uses. "Orders an ally to fall back to
+  the user." Haul keeps its niche: an ally already alongside. Choice: who to
+  pull out, and where she stands to be the safe spot. → Skulk (Ma'am, 4)
 + First Aid — [shipped — Simple/Support p2 r1, heals, cleanses Bleed] // Patches up a wounded ally and stems any bleeding.
 + Steady — [shipped — Simple/Support p0 r1, cleanses Chain_Lightning/Shocked] // A firm hand and a steadying word. Grounds out lightning marks and settles rattled nerves.
 + Dazzle — [shipped — Simple/Special p2 r1 acc95, Shocked 40%] // A lantern flashed in the face.
@@ -505,6 +530,35 @@ Descriptions live in data/passives.json.
 + Dread — allies within 2 tiles of the owner count as brave (CombatPredicates.
   is_brave): Roar challenges them instead of rattling them, Shriek passes them
   over. Narrow.
+
+### Wanted — Skulk (Ma'am)
+
++ Fight Dirty — the owner's physical hits deal +50% to a foe carrying a
+  debuff. Choice: disable first, or hit the foe a crewmate already rattled.
+  → Skulk (Ma'am, 3)
++ Level Head — Challenged and Shocked don't land on the owner. Choice: taunts
+  and rattles are wasted on her, so she's the one to send at a Roar unit.
+  Grounding's status check, turned on the owner. → Skulk (Ma'am, 8)
++ Ruthless — the owner's hits on a foe below half HP can't miss. Choice: the
+  crew chips, she finishes; foes pull their wounded out of her reach.
+  → Skulk (Ma'am, 10)
++ Stride — after the owner drops a foe, it moves again with what's left of
+  its movement. Choice: the kill that opens a way out. Wanted wide on mounted
+  units. (needs post-attack move) → Skulk (Ma'am, 13)
++ Discipline — allies within 2 tiles of the owner can't be Challenged. Level
+  Head's crew-side twin; Shocked stays Grounding's. Grounding's
+  shields_neighbor_from reaches next door only, so 2 tiles widens it.
+  → Skulk (Ma'am, 15)
++ Footwork — when a melee attack misses the owner, it steps 1 tile away from
+  the attacker (Moonwalk's step, on a dodge), which ends the attacker's
+  follow-up swings. Choice, for foes: don't swing at her with a shaky move.
+  → Skulk (Ma'am, 17)
++ Fieldcraft — terrain bonuses on the owner count half again as much;
+  penalties stay as they are. Reckless's upside without its downside. Choice:
+  where she stands. → Skulk (Ma'am, 20)
++ Prepared — the owner starts each battle with a crit banked, as if it had
+  used Focus. Choice: who takes the opener. A candidate for Ma'am's tier 3
+  (Hitman, shared with the Thief's tree).
 
 ### Wanted — Plant Healer tree (Lawrence's list)
 
