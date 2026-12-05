@@ -1,5 +1,36 @@
 {
 	"name": "Bandit",
 	"tier": 1,
-	"notes": ""
+	"notes": "",
+	"schedule": {
+		"kit": {
+			"moves": [
+				"Shank",
+				"Boot Knife"
+			],
+			"passives": [
+				"Impetuous"
+			]
+		},
+		"moves": [
+			"Shiv",
+			"Slash",
+			"Poker",
+			"Stab",
+			"Jagged Blade",
+			"Brandish",
+			"Hamstring",
+			"Dropkick"
+		],
+		"passives": [
+			"Sadist",
+			"Salty",
+			"Cutthroat",
+			"Uncouth",
+			"Impulsive",
+			"Greed",
+			"Splurge",
+			"Swagger"
+		]
+	}
 }

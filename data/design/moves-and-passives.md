@@ -97,6 +97,8 @@ Each needs parser + combat support before the moves that want it can ship.
 - **Post-attack move** — after the unit drops a foe, it moves again with
   whatever movement it has left (Fire Emblem's Canto, gated on the kill).
   Stride.
+- **Self-cleanse** — an onHit cleanse that clears the user, not the target
+  (`selfEffect` only applies a status). Boot Knife: a hit frees him from Rooted.
 - One needs-list line was never finished: "attack which …". Kept so it isn't
   mistaken for a deletion.
 
@@ -172,6 +174,12 @@ Each needs parser + combat support before the moves that want it can ship.
 + Weld — p3
 + Torch — [shipped — Fire/Physical p4 r1 acc90, ignores 50% of defense, Burn 30%] // a cutting torch: beats Flame Strike on armored foes → Technician (Ernesto, 2)
 + Flame Strike — [shipped — Fire/Physical p8 r1, Burn 50%] // A fiery physical attack that may burn the target.
++ Poker — Fire/Physical p2 r1 acc90, Burn 100%. "A hot iron. He's done this
+  before." Burn cuts physical attack, so it's the answer to a bruiser, not a
+  damage move. Choice: weaken the hitter or hurt the target. → Bandit (7)
++ Brandish — Fire/Physical p3 r1 acc90, displace 1 (Constitution contest, like
+  Shove), Burn 30%. "A torch waved in the face. People back off from fire."
+  Choice: clear a foe off a tile or off a wounded friend. → Bandit (14)
 
 ### Fire/Special
 + Blaze — [shipped — Fire/Special p11 r2, Burn 40%]
@@ -303,7 +311,22 @@ Each needs parser + combat support before the moves that want it can ship.
 ### Simple/Physical
 + Bonk — [shipped — Simple/Physical p3 r1] // Default/basic attack with infinite uses
 + Shove — [shipped — Simple/Physical p2 r1 acc95, displace 1, constitution contest like Press] // basic early crowd control: more uses and accuracy than Bounce Out or Bulldoze → Technician (Ernesto, kit)
-+ Dropkick — p11 // Heavy attack, applys one turn vulnerable to self
++ Dropkick — Simple/Physical p9 r1 acc85, Vulnerable 1 turn on the user
+  (onHit `selfEffect`, like Arm Twist). "Both feet, all in. He lands on his
+  back." Choice: the big hit that leaves him open to the reply. → Bandit (19)
++ Shank — Simple/Physical p3 r1 acc95, Bleed 50%. "A dirty stab that starts
+  the bleeding." Spread wide: the early move most bladed enemies learn.
+  Choice: open a wound or hit harder with something else. → Bandit (kit)
++ Boot Knife — Simple/Physical p3 r2 acc90, a hit frees the user from Rooted
+  (needs self-cleanse). "A knife from the boot, thrown. Handy when someone has
+  you pinned." Narrow. Dead weight until he's Rooted, then his way out.
+  → Bandit (kit)
++ Shiv — Simple/Physical p2 r1 acc100, Vulnerable 40%. "Quick and sure. Softens
+  a target up." Choice: the sure hit that sets up an ally's bigger one.
+  → Bandit (2)
++ Jagged Blade — Simple/Physical p4 r1 acc85, Bleed 100%. "A serrated edge.
+  The wound won't close on its own." Cut's harder, shakier twin (p2 acc95).
+  → Bandit (11)
 + Elbows — [shipped — Simple/Physical p3 r0 aoe1 foes, self-cast: hits every foe next to the user, no counters] // Throws his elbows around when he's crowded.
 + Arm Twist — [shipped — Simple/Physical p3 r1 acc90, Rooted 100% on the target and 1 stack on the user (onHit `selfEffect`)] // Twists an arm and holds on; neither of them goes anywhere.
 + Toss — [shipped — Simple/Physical p2 r1 acc90, displace 2 toward the user, fall_through: lands on the user's far side, or nowhere] // Pulls one foe through the line, alone among the user's friends.
@@ -324,7 +347,9 @@ Each needs parser + combat support before the moves that want it can ship.
   Bleed (First Aid already cleanses it). "A quick cut that keeps bleeding."
   Choice: cut and leave; the foe's side spends a turn on it, or it bleeds.
   → Skulk (Ma'am, 19)
-+ Stab
++ Stab — Simple/Physical p6 r1 acc90, crit 20%. "The knife finds the gap."
+  Gives up a status for the crit. Choice: Stab for damage, Shank for the wound.
+  → Bandit (9)
 + Throttle
 + Prod — [shipped — Simple/Physical p3 r2 acc85] // A poke from the far end of a pole: reach without power. Any spear or polearm unit.
 + Pick — [shipped — Simple/Physical p4 r1 acc90, ignores 30% of defense] // A miner's pick through the gaps. First user of `defensePierce`, which Ice Pick, Epée, Plasma Cutter, Turret attack and Monomolecular Edge can use now (early Lance and Laser specs had it too).
@@ -559,6 +584,31 @@ Descriptions live in data/passives.json.
 + Prepared — the owner starts each battle with a crit banked, as if it had
   used Focus. Choice: who takes the opener. A candidate for Ma'am's tier 3
   (Hitman, shared with the Thief's tree).
+
+### Wanted — Bandit
+
+Sadist is the Princeling's (above); the Bandit learns it too (3).
+
++ Salty — when the owner misses, it banks a crit, as Focus does: its next
+  damaging hit does double. Temper's miss flag (Unit.missed_last_swing).
+  Temper is the small, immediate version; Salty waits for the hit. Choice, for
+  foes: his miss is a warning, so get clear before his next swing.
+  → Bandit (5)
++ Cutthroat — +25% damage against a foe below half HP. Ruthless's damage twin.
+  Choice: pull the wounded out of his reach. → Bandit (8)
++ Uncouth — every unit next to the owner, friend or foe, has -10 accuracy. An
+  aura like Glib's. Choice: where he stands. Alone among foes he's hard to
+  hit; packed in with allies he drags them down. → Bandit (10)
++ Greed — when the owner drops a foe, it takes that foe's buff, stacks and all
+  (Shake Down's steal, on Press On's kill hook). Choice: don't let him finish
+  a buffed unit. → Bandit (15)
++ Splurge — the owner's crits do triple damage, then its next attack is at
+  half power (BROKE, a new status gone after one attack). Feast and famine.
+  Needs a crit multiplier hook. Choice: when to cash the crit; foes strike
+  back while he's broke. → Bandit (17)
++ Swagger — the owner starts each battle Rallied 4 stacks; the first hit it
+  takes knocks the rest off. Choice, for foes: hit him first, with anything.
+  → Bandit (20)
 
 ### Wanted — Plant Healer tree (Lawrence's list)
 

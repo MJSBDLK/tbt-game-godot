@@ -3,7 +3,34 @@
 window.ART_DASHBOARD_DATA = {
 	"characters": [
 		{
-			"background": [],
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Bandit kit: knives that open wounds (Shank, Jagged Blade) and a hot poker, with his vices as the passives (Sadist, Cutthroat, Greed, Salty, Uncouth, Splurge, Swagger). Overconfident and not very capable, so Dropkick, Splurge and Uncouth hand foes their opening. Backstab and Feint wait for Footpad."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "In a line",
+							"text": "He's overconfident and not very capable, just more willing to use violence than your average guy. Has fun with his life of crime."
+						},
+						{
+							"heading": "How do they fight?",
+							"text": "Shiv, Shank, Stab, Boot Knife (ranged), Dagger, Backstab, Dropkick, Feint, Slash, Jagged Blade. Just a lot of shanking and slicing. Will get a select few fire-type moves as well. I'm remembering a scene from Indiana Jones where the bad guy tries to torture the Harrison Ford love interest with a hot fire poker - the Bandit has probably done that a few times.\nBoot Knife will have narrow distribution, so while I agree it should be low damage, it should have some sleeper utility as well - it's a cool trick. But it should definitely not be overpowered. I'm thinking niche utility that's a \"flavor win\" somehow.\nBackstab and Feint: I think it's wise to keep these as tier 2 moves since they're more powerful."
+						},
+						{
+							"heading": "What would they never do?",
+							"text": "Waste not: I actually kinda considered him a really wasteful person, a feast and famine type, you know? He wasn't taught a \"waste not\" lifestyle - he goes hungry until he hits a windfall and then blows all his cash on hookers and blow or whatever."
+						}
+					],
+					"source": "Brief"
+				}
+			],
 			"class": "bandit",
 			"clips": {
 				"art/sprites/characters/bandit/idle.png": {
@@ -65,6 +92,146 @@ window.ART_DASHBOARD_DATA = {
 				"y": 629
 			},
 			"id": "bandit",
+			"moveset": {
+				"moves": [
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p3 r1 acc95, Bleed 50%. \"A dirty stab that starts the bleeding.\" Spread wide: the early move most bladed enemies learn. Choice: open a wound or hit harder with something else. → Bandit (kit)",
+						"kit": true,
+						"name": "Shank",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p3 r2 acc90, a hit frees the user from Rooted (needs self-cleanse). \"A knife from the boot, thrown. Handy when someone has you pinned.\" Narrow. Dead weight until he's Rooted, then his way out. → Bandit (kit)",
+						"kit": true,
+						"name": "Boot Knife",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc100, Vulnerable 40%. \"Quick and sure. Softens a target up.\" Choice: the sure hit that sets up an ally's bigger one. → Bandit (2)",
+						"kit": false,
+						"name": "Shiv",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back (Compressed Air's self-recoil), so a foe with reach 1 can't counter. \"A quick slash, then a step back out of reach.\" Choice: deny the counter, but give the foe room to follow. → Skulk (Ma'am, kit)",
+						"kit": false,
+						"name": "Slash",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Fire/Physical p2 r1 acc90, Burn 100%. \"A hot iron. He's done this before.\" Burn cuts physical attack, so it's the answer to a bruiser, not a damage move. Choice: weaken the hitter or hurt the target. → Bandit (7)",
+						"kit": false,
+						"name": "Poker",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p6 r1 acc90, crit 20%. \"The knife finds the gap.\" Gives up a status for the crit. Choice: Stab for damage, Shank for the wound. → Bandit (9)",
+						"kit": false,
+						"name": "Stab",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p4 r1 acc85, Bleed 100%. \"A serrated edge. The wound won't close on its own.\" Cut's harder, shakier twin (p2 acc95). → Bandit (11)",
+						"kit": false,
+						"name": "Jagged Blade",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Fire/Physical p3 r1 acc90, displace 1 (Constitution contest, like Shove), Burn 30%. \"A torch waved in the face. People back off from fire.\" Choice: clear a foe off a tile or off a wounded friend. → Bandit (14)",
+						"kit": false,
+						"name": "Brandish",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc90, Rooted 100%, 8 uses. \"A low cut at the legs. The target can't move on its next turn.\" Choice: which foe must not move next turn; 8 uses make it a pick, not a habit. → Skulk (Ma'am, 2)",
+						"kit": false,
+						"name": "Hamstring",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p9 r1 acc85, Vulnerable 1 turn on the user (onHit `selfEffect`, like Arm Twist). \"Both feet, all in. He lands on his back.\" Choice: the big hit that leaves him open to the reply. → Bandit (19)",
+						"kit": false,
+						"name": "Dropkick",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "+20% damage on first attack each turn, -10% for each attack after",
+						"kit": true,
+						"name": "Impetuous"
+					},
+					{
+						"built": false,
+						"description": "when a foe falls within 3 tiles of the owner, every foe within 2 tiles of it is SHOCKED for a turn. Shaken's mirror. Choice: pull wounded units away from it.",
+						"kit": false,
+						"name": "Sadist"
+					},
+					{
+						"built": false,
+						"description": "when the owner misses, it banks a crit, as Focus does: its next damaging hit does double. Temper's miss flag (Unit.missed_last_swing). Temper is the small, immediate version; Salty waits for the hit. Choice, for foes: his miss is a warning, so get clear before his next swing. → Bandit (5)",
+						"kit": false,
+						"name": "Salty"
+					},
+					{
+						"built": false,
+						"description": "+25% damage against a foe below half HP. Ruthless's damage twin. Choice: pull the wounded out of his reach. → Bandit (8)",
+						"kit": false,
+						"name": "Cutthroat"
+					},
+					{
+						"built": false,
+						"description": "every unit next to the owner, friend or foe, has -10 accuracy. An aura like Glib's. Choice: where he stands. Alone among foes he's hard to hit; packed in with allies he drags them down. → Bandit (10)",
+						"kit": false,
+						"name": "Uncouth"
+					},
+					{
+						"built": true,
+						"description": "First attack each turn gains +20% accuracy. Enemy attacks gain +20% accuracy against this unit",
+						"kit": false,
+						"name": "Impulsive"
+					},
+					{
+						"built": false,
+						"description": "when the owner drops a foe, it takes that foe's buff, stacks and all (Shake Down's steal, on Press On's kill hook). Choice: don't let him finish a buffed unit. → Bandit (15)",
+						"kit": false,
+						"name": "Greed"
+					},
+					{
+						"built": false,
+						"description": "the owner's crits do triple damage, then its next attack is at half power (BROKE, a new status gone after one attack). Feast and famine. Needs a crit multiplier hook. Choice: when to cash the crit; foes strike back while he's broke. → Bandit (17)",
+						"kit": false,
+						"name": "Splurge"
+					},
+					{
+						"built": false,
+						"description": "the owner starts each battle Rallied 4 stacks; the first hit it takes knocks the rest off. Choice, for foes: hit him first, with anything. → Bandit (20)",
+						"kit": false,
+						"name": "Swagger"
+					}
+				]
+			},
 			"name": "Bandit",
 			"requirements": [
 				{
@@ -199,7 +366,7 @@ window.ART_DASHBOARD_DATA = {
 						}
 					],
 					"id": "melee_special",
-					"needed": true,
+					"needed": false,
 					"tier": "green"
 				},
 				{
@@ -237,7 +404,7 @@ window.ART_DASHBOARD_DATA = {
 						}
 					],
 					"id": "ranged_special",
-					"needed": true,
+					"needed": false,
 					"tier": "green"
 				},
 				{
@@ -250,7 +417,7 @@ window.ART_DASHBOARD_DATA = {
 						}
 					],
 					"id": "cast",
-					"needed": true,
+					"needed": false,
 					"tier": "green"
 				},
 				{
@@ -490,7 +657,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "melee_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -528,7 +695,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "ranged_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -541,7 +708,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -748,7 +915,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "melee_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -786,7 +953,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "ranged_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -799,7 +966,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1006,7 +1173,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "melee_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1044,7 +1211,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "ranged_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1057,7 +1224,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1264,7 +1431,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "melee_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1302,7 +1469,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "ranged_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1315,7 +1482,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1522,7 +1689,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "melee_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1560,7 +1727,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "ranged_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1573,7 +1740,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{

@@ -238,6 +238,9 @@ Observations with nothing to do go in "Claude FYI" below.
 - [ ] Ma'am kit: landed, not built
 	Specs: the "→ Skulk" rows in moves-and-passives.md. Stride is the big
 	one (needs a post-attack move). No cast clip yet for her support moves.
+- [ ] Bandit kit: landed, not built
+	Specs: the "→ Bandit" rows in moves-and-passives.md. Splurge is the big
+	one (crit multiplier plus a BROKE status); Boot Knife needs a self-cleanse.
 - [ ] 
 
 # Claude FYI
