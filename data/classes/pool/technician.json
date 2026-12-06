@@ -1,5 +1,36 @@
 {
 	"name": "Technician",
 	"tier": 1,
-	"notes": ""
+	"notes": "",
+	"schedule": {
+		"kit": {
+			"moves": [
+				"Shove",
+				"Zap"
+			],
+			"passives": [
+				"Follow Through"
+			]
+		},
+		"moves": [
+			"Torch",
+			"Klunk",
+			"Haul",
+			"Backhand",
+			"Cover",
+			"Bulldoze",
+			"Coolant",
+			"Sledge"
+		],
+		"passives": [
+			"Close Ranks",
+			"Bellows",
+			"Lookout",
+			"Extendo",
+			"Waste Not",
+			"Grounding",
+			"Reliable",
+			"Jury Rig"
+		]
+	}
 }

@@ -3,7 +3,7 @@
 	"characterName": "Desert Sniper",
 	"primaryType": "Simple",
 	"secondaryType": "None",
-	"currentClass": "Skulk",
+	"currentClass": "Jezail",
 	"specialization": "None",
 	"sprite": {
 		"sheetPath": "res://art/sprites/characters/desert_sniper/idle0.png",

@@ -2,11 +2,10 @@
 ## THIS HEADER IS THE LIVING MAP of the battle-animation system — start here.
 ## Plan + decisions: .claude/todo-archive.md ("Battle animations plan").
 ##
-## WHY A SEAM: execute_combat_sequence / _execute_single_hit (unit.gd) own
-## every roll, damage number, pipeline dispatch, live range re-check and XP
-## grant. They used to also own every sprite tween, popup and screenshake.
-## Now each visual moment is a BEAT on this interface, and the logic never
-## touches a sprite. One exchange = one presenter instance, chosen once by
+## WHY A SEAM: CombatExchange (scripts/combat/combat_exchange.gd) owns every
+## roll, damage number, pipeline dispatch, live range re-check and XP grant.
+## Each visual moment is a BEAT on this interface, and the logic never touches
+## a sprite. One exchange = one presenter instance, chosen once by
 ## for_exchange():
 ##
 ##   CombatPresenter (this file — no-op beats + skip + hitlag math)
@@ -108,7 +107,7 @@ var _skip_requested: bool = false
 ## allows it for the initiator (plan D3/D5) and both combatants are real,
 ## mounted units; the map presentation for everything else. Direct
 ## single-hit calls (tests, AoE victims) never come through here with a
-## null presenter — they get MapPresenter from _execute_single_hit.
+## null presenter — they get MapPresenter from CombatExchange.execute_single_hit.
 static func for_exchange(attacker: Node2D, defender: Node2D, move: Move) -> CombatPresenter:
 	if scene_allowed(attacker, defender, move):
 		return ScenePresenter.new()
@@ -116,7 +115,7 @@ static func for_exchange(attacker: Node2D, defender: Node2D, move: Move) -> Comb
 
 
 ## The scene's admission rules, pure enough to test: the setting × who
-## initiates, the D3 fence (offensive, single-target, two different units),
+## initiates, the D3 fence (offensive, single-target, no area, two units),
 ## and the practical floor (both in the tree with a Sprite2D and character
 ## data, and somewhere to mount).
 static func scene_allowed(attacker: Node2D, defender: Node2D, move: Move) -> bool:
@@ -126,6 +125,9 @@ static func scene_allowed(attacker: Node2D, defender: Node2D, move: Move) -> boo
 		return false
 	# A support cast at a foe (Staredown) is a single application, not a fight.
 	if move.damage_type == Enums.DamageType.SUPPORT:
+		return false
+	# An area hits more than the two on stage; the map shows all of it.
+	if move.has_area():
 		return false
 	match Settings.battle_animations:
 		Settings.BattleAnimations.MAP:

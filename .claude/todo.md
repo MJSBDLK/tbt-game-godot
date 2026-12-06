@@ -153,7 +153,9 @@ Observations with nothing to do go in "Claude FYI" below.
 	swing, about 1.5 s to contact, so a 3-hit Maul or Pummel runs ~5 s.
 	Maam's and Pierre's ranged clips fire twice too (damage on the first
 	shot for now). RQD is weighing multi-hit moves for them; board notes
-	ask Lawrence for single-shot versions alongside.
+	ask Lawrence for single-shot versions alongside. Ma'am's Double Tap
+	(Skulk, 7) is that multi-hit move; her Sidearm's single-shot cut is on
+	the backburner so Lawrence isn't swamped.
 - [ ] Desert Prince and Mystic: their drawn shadows are left out
 	Both .aseprite files have a `shadow` layer. The exporter treated them as
 	props (cropped, non-square frames, a separate idle0_shadow.png), which
@@ -217,9 +219,10 @@ Observations with nothing to do go in "Claude FYI" below.
 	on him). He calls "TAG ALONG" when he steps.
 - [ ] Napdawg kit: locked, not built
 	Princeling's schedule (data/classes/pool/princeling.json). Data only:
-	Extort, Epée, Disarm, Ice Pick. Small: Subversion (works now; the aim
-	shows no area), Upheaval (its Rooted lands on him too), Favor (steal in
-	reverse), Studied, Sadist, Petulant, Dread, Capricious's Void immunity.
+	Extort, Epée, Disarm, Ice Pick. Small: Subversion (`"area":
+	"diamond(1)"`, the aim paints it), Upheaval (its Rooted lands on him
+	too), Favor (steal in reverse), Studied, Sadist, Petulant, Dread,
+	Capricious's Void immunity.
 	Bigger: Entourage (Cover's redirect from the target's side), Blame (a
 	status redirect), Decimate (one victim, the rest buffed), Retreat (a
 	ranged swap). Say go and I'll build them.
@@ -228,6 +231,32 @@ Observations with nothing to do go in "Claude FYI" below.
 	flip (ranged: Extort, Snap Freeze) and lifting the earth (cast: every
 	support move). The rapier thrust (melee: Epée, Disarm, Flame Strike) has
 	no pose yet.
+- [ ] Ma'am kit: landed, not built
+	Specs: the "→ Skulk" rows in moves-and-passives.md. Stride is the big
+	one (needs a post-attack move). No cast clip yet for her support moves.
+- [ ] Bandit kit: landed, not built
+	Specs: the "→ Bandit" rows in moves-and-passives.md. Splurge is the big
+	one (crit multiplier plus a BROKE status); Boot Knife needs a self-cleanse.
+- [ ] Page kit (Ogre Squire): landed, not built
+	Specs: the "→ Page" rows in moves-and-passives.md. Big ones: Earnest
+	(ranged swap before the hit) and Vigil (free attack on approach plus a
+	move pick). No cast clip yet: the board asks for kneeling at the sword.
+- [ ] Pirate kit (Pica): landed, not built
+	Specs: the "→ Pirate" rows in moves-and-passives.md. Slippery is built
+	(first in her old pool, so battles equip it) but unverified in play: end a
+	turn with 2+ enemies reaching Pica; "SLIPPERY" floats after the first swing
+	and the second's hit % reads 25 lower. Also needs: Gust's side pick, Updraft's borrowed flight, Parley's pact, Cyclone's respec, and a cast
+	clip from Lawrence.
+- [ ] Area shapes: Lawrence's eyes
+	The chip glyph (F6 gallery: Coolant, Burst, Roar) and the aimed footprint
+	(aim Coolant or Shockwave). AreaFootprintRenderer is his restyle surface.
+- [ ] Herbalist kit (Goblin Healer): built, not wired (battles still equip
+	from healer_goblin.json's old pool, per the top-12 rule). Open:
+	- Lawrence: a throw clip (Lob and Fumes play the claw swipe meanwhile),
+	  a Monster element icon and chip ramp (fallback colours now), the
+	  Warded icon (placeholder cord-and-pendant minted), and diagonal foot
+	  tracks (a Scamper step draws its dominant axis).
+	- Eyeball Scamper in a real battle: the range, the arrow, the AI.
 - [ ] 
 
 # Claude FYI

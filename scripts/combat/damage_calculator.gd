@@ -20,6 +20,9 @@ extends RefCounted
 ## (1.5 felt weak). Applied in CritEffect.modify_damage — single source of truth.
 const CRIT_MULTIPLIER: float = 2.0
 
+## The Slippery boost: what every swing at its holder loses to hit.
+const SLIPPERY_ACCURACY: int = -25
+
 ## Same-type attack bonus: a move whose element matches the attacker's own typing
 ## hits harder (Pokemon-style STAB). Lives in the calculator, not a pipeline
 ## handler, for the same reason as terrain/Bellows: the combat preview calls
@@ -191,7 +194,7 @@ static func bugle_bonus(defender: Node2D, move: Move) -> int:
 ## effective_* accessors so Crystallization stripping a type also strips its STAB.
 ## Bellows for one attacker/move pairing: 1 + BELLOWS_BONUS_PER_STACK per
 ## BELLOWS stack the ATTACKER carries, fire moves only; 1.0 otherwise. Exposed
-## on its own (RQD 2026-08-21, todo #2A) so Unit._execute_single_hit can
+## on its own (RQD 2026-08-21, todo #2A) so CombatExchange.execute_single_hit can
 ## announce a boosted swing with the exact number the calculator applies.
 static func bellows_multiplier(attacker: Node2D, move: Move) -> float:
 	if attacker == null or move == null or move.element_type != Enums.ElementalType.FIRE:
@@ -278,6 +281,8 @@ static func hit_chance_pct(attacker: Node2D, defender: Node2D, move: Move) -> in
 	# it stays a flat dodge the stat term doesn't rescale. Conditional per-hit
 	# avoid (Low Profile) still rides modify_accuracy below.
 	ctx.accuracy = move.accuracy + stat_contribution - defender_data.passive_bonus_avoid
+	if StatusEffectSystem.get_effect_stacks(defender, "SLIPPERY") > 0:
+		ctx.accuracy += SLIPPERY_ACCURACY
 
 	# Run passive accuracy/avoid modifiers. Both combatants' handlers participate;
 	# each gates on the relevant unit (attacker for accuracy, defender for avoid).
@@ -415,10 +420,14 @@ static func apply_healing_reduction(target: Node2D, raw_amount: int) -> int:
 
 
 ## Final, ready-to-apply heal amount: move output → target reduction → missing-HP clamp.
-## Both the combat preview panel and Unit._execute_heal_hit route through this so
+## Both the combat preview panel and CombatExchange._execute_heal_hit route through this so
 ## the preview is guaranteed to match what actually lands.
 static func calculate_heal_amount(caster: Node2D, target: Node2D, move: Move) -> int:
-	return apply_healing_reduction(target, move_heal_output(caster, move))
+	var output := move_heal_output(caster, move)
+	if caster != null:
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(caster.get("character_data"), caster):
+			output = handler.modify_heal(caster, target, output)
+	return apply_healing_reduction(target, output)
 
 
 ## Check if defender can counter-attack the attacker from where everyone

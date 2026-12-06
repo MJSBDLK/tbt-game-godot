@@ -147,8 +147,8 @@ out-of-panel debug/devtools.
   SEPARATED from uses — two number pairs side by side misread. Representation —
   **LOCK (RQD 2026-07-19): scheme + digits.** A 10×10 faction-colored glyph
   (`TargetSchemeGlyph`, runtime-drawn until Lawrence authors sprites: crosshair =
-  single, plus-cluster = blast; bone = hostile, teal = friendly — mark the unusual,
-  not the usual) plus a "1-N" range band in the **mini 5px font** (NotJamPixel5,
+  single, an area move's picture (see Glyph growth); bone = hostile, teal =
+  friendly — mark the unusual, not the usual) plus a "1-N" range band in the **mini 5px font** (NotJamPixel5,
   bottom-aligned — LOCK, RQD 2026-07-19: annotation, not stat; the size split keeps
   range from pairing with uses' digits). A fixed-width name column keeps the
   scheme/range columns aligned down the menu. Reach strip = runner-up, kept in the
@@ -159,7 +159,10 @@ out-of-panel debug/devtools.
   dots — so an X-marked diameter-3 blast is ~11 px and diameter-5 is ~19 px. When
   fidelity needs it, the glyph outgrows 10×10 and the CHIP EXPANDS to fit: wider
   first, then the two-line layout. The grid preview stays the truth for anything
-  the glyph abbreviates.
+  the glyph abbreviates. **Built (area shapes)**: X = full cell, dot = splash
+  cell, up to 5×3 cells (`TargetSchemeGlyph`); a bigger picture draws as its
+  solid silhouette (2 px per cell while it fits 10 px, else 1 px), tiers left
+  out. Awaiting Lawrence's eyes in the F6 gallery.
 - **Glyph ink contrast (revised twice 2026-07-26, same-day passes)**: the chip
   shader draws the glyph ink as **ONE color** — the faction's standard cut
   (bone Eggshell 8 / teal Teal 6) unless EITHER side's RESTING body is too

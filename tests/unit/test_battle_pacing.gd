@@ -88,16 +88,16 @@ func _start(hold: Callable) -> Array[bool]:
 func test_fast_pacing_is_the_shipped_snap() -> void:
 	Settings.battle_pacing = Settings.BattlePacing.FAST
 	var presenter := RecordingPresenter.new()
-	await presenter.breath(Unit.HIT_DELAY)
+	await presenter.breath(CombatExchange.HIT_DELAY)
 	var hold: Dictionary = presenter.beats_named("hold")[0]
-	assert_almost_eq(float(hold["seconds"]), Unit.HIT_DELAY, 0.0001)
+	assert_almost_eq(float(hold["seconds"]), CombatExchange.HIT_DELAY, 0.0001)
 	assert_false(hold.has("press_ends"), "a plain hold — nothing to press through")
 
 
 func test_relaxed_pacing_holds_the_long_breath_a_press_can_end() -> void:
 	Settings.battle_pacing = Settings.BattlePacing.RELAXED
 	var presenter := RecordingPresenter.new()
-	await presenter.breath(Unit.HIT_DELAY)
+	await presenter.breath(CombatExchange.HIT_DELAY)
 	var hold: Dictionary = presenter.beats_named("hold")[0]
 	assert_almost_eq(float(hold["seconds"]), CombatPresenter.RELAXED_BREATH_SECONDS, 0.0001)
 	assert_true(hold.get("press_ends", false))

@@ -9,9 +9,11 @@
 ##   abbrevName    short chip label, ≲9 chars        default: the name
 ##   moveId        stable id                          default: name lowercased
 ##   description   help text                          default: ""
-##   range / areaOfEffect / targetType                1 / 0 / Single
-##                 targetType: Single | Self | AOE | Ally | AllyNotSelf
-##   aoeAffects    enemies | all                      default: enemies
+##   range / targetType                               1 / Single
+##                 targetType: Single | Self | Ally | AllyNotSelf
+##   area          an AreaShape picture or shorthand  default: none (one target)
+##                 ["1 1 1"], "diamond(2)": its header is the format
+##   aoeAffects    enemies | allies | all             default: enemies
 ##   basePower / damageType / elementType / accuracy  0 / Physical / None / 90
 ##                 damageType: Physical | Special | Support
 ##   hits          swings per use, damage split between them  default: 1
@@ -28,11 +30,11 @@
 ##                 cleanse: status names, or "Buff" / "Debuff" for the whole slot
 ##                 selfEffect: {effect, stacks} the user takes on hit (Arm Twist)
 ##                 steal: "Buff" / "Debuff": that slot moves from target to user
-##                 displace: {subject: target|self, shape, distance, vector,
+##                 displace: {subject: target|self|others_in_shape, shape, distance, vector,
 ##                            on_blocked: stop|bonus_damage|swap|fall_through,
 ##                            save: {contest, margin}}
 ##                 scheduled: {effect, delay, marker, stacks, + effect params}
-##                 oneOf: one picked per cast: {healPct} or {effect, stacks}
+##                 oneOf: one picked per cast: {healPct} or {effect, stacks, replaces}
 ##   animationClip / animationStyle                   "" / auto
 class_name MoveData
 extends RefCounted
@@ -95,7 +97,12 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 	move.move_id = data.get("moveId", move_name.to_lower().replace(" ", "_"))
 	move.description = data.get("description", "")
 	move.attack_range = int(data.get("range", 1))
-	move.area_of_effect = int(data.get("areaOfEffect", 0))
+	assert(not data.has("areaOfEffect"),
+			"MoveData: '%s' areaOfEffect is gone: write \"area\": \"diamond(N)\", or nothing" % move_name)
+	if data.has("area"):
+		move.area = AreaShape.picture_from(data["area"])
+		var problem := AreaShape.picture_problem(move.area)
+		assert(problem == "", "MoveData: '%s' area: %s" % [move_name, problem])
 	move.base_power = int(data.get("basePower", 0))
 	move.accuracy = int(data.get("accuracy", 90))
 	move.animation_style = String(data.get("animationStyle", "auto")).to_lower()
@@ -130,7 +137,7 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 		"SELF":
 			move.target_type = Enums.TargetType.SELF
 		"AOE":
-			move.target_type = Enums.TargetType.AOE
+			assert(false, "MoveData: '%s' targetType AOE is gone: aim it as Single with an \"area\"" % move_name)
 		"ALLY":
 			move.target_type = Enums.TargetType.ALLY
 		"ALLYNOTSELF":
@@ -138,7 +145,7 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 		_:
 			move.target_type = Enums.TargetType.SINGLE
 
-	# Heal flag (formula: caster.special + base_power, applied in Unit._execute_single_hit)
+	# Heal flag (formula: caster.special + base_power, applied in CombatExchange.execute_single_hit)
 	move.heals = bool(data.get("heal", false))
 
 	# AoE faction filter + move-wide immunity predicate (see Move field docs).
@@ -153,7 +160,9 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 		if displace_data is Dictionary:
 			move.displace_distance = int(displace_data.get("distance", 0))
 			move.displace_subject = String(displace_data.get("subject", "target"))
-			move.displace_shape = String(displace_data.get("shape", "single"))
+			move.displace_shape = AreaShape.picture_from(displace_data.get("shape", "single"))
+			var shape_problem := AreaShape.picture_problem(move.displace_shape)
+			assert(shape_problem == "", "MoveData: '%s' displace shape: %s" % [move_name, shape_problem])
 			move.displace_vector = String(displace_data.get("vector", "away_from_attacker"))
 			move.displace_on_blocked = String(displace_data.get("on_blocked", "stop"))
 			var save_data: Variant = displace_data.get("save", null)
@@ -175,7 +184,8 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 					move.random_payloads.append({"heal_pct": float(entry["healPct"])})
 				else:
 					move.random_payloads.append({"effect": String(entry["effect"]).to_upper(),
-							"stacks": int(entry.get("stacks", 0))})
+							"stacks": int(entry.get("stacks", 0)),
+							"replaces": bool(entry.get("replaces", false))})
 		var self_effect_data: Variant = on_hit_data.get("selfEffect", null)
 		if self_effect_data is Dictionary:
 			assert(self_effect_data.has("effect"), "MoveData: '%s' selfEffect needs an effect" % move_name)
@@ -233,12 +243,29 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 			move.status_effect_replaces = bool(status_data.get("replaces", false))
 			move.status_effect_self_target = status_target == "self"
 
-	assert(not move.random_targets or (move.target_type == Enums.TargetType.SELF and move.area_of_effect > 0),
+	assert(not move.random_targets or (move.target_type == Enums.TargetType.SELF and move.has_area()),
 			"MoveData: '%s' randomTargets needs a self-cast AoE to pick from" % move_name)
 	# The AoE pass gives each victim one hit; only randomTargets spends a swing's hits.
-	assert(move.hits == 1 or move.area_of_effect == 0 or move.random_targets,
+	assert(move.hits == 1 or not move.has_area() or move.random_targets,
 			"MoveData: '%s' is a multi-hit area move without randomTargets" % move_name)
+	if move.has_area():
+		_check_area(move_name, move)
 	return move
+
+
+## Area rules the resolver relies on. A self-cast lands on its user, who is
+## never a victim, so only an aimed move needs a full-hit middle; a self-cast
+## has no direction to turn to, so it must be even (cones aimed from the user
+## need a new way of aiming).
+static func _check_area(move_name: String, move: Move) -> void:
+	if move.target_type == Enums.TargetType.SELF:
+		assert(AreaShape.is_even(move.area),
+				"MoveData: '%s' self-cast area must look the same every way round" % move_name)
+	else:
+		assert(AreaShape.landing_tier(move.area) == AreaShape.FULL,
+				"MoveData: '%s' area: the middle cell (the target) must be a 1" % move_name)
+	assert(not (move.heals and AreaShape.has_splash(move.area)),
+			"MoveData: '%s' a heal can't splash yet: splash only halves damage" % move_name)
 
 
 ## One arm of a conditional statusEffect. {} in the JSON (or an absent arm)

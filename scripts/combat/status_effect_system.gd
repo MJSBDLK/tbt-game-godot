@@ -79,6 +79,20 @@ func apply_status_effect_by_name(caster: Node2D, target: Node2D, effect_type_nam
 		DebugConfig.log_error("StatusEffectSystem: Target has no active_status_effects")
 		return false
 
+	if _shielded_by_a_neighbor(target, effect_type_name):
+		DebugConfig.log_status("StatusEffectSystem: %s can't land on %s (an ally next to it shields it)" % [
+			effect_type_name, target.get("unit_name")])
+		return false
+
+	# Charm: a debuff someone else aims at a Warded unit fails and spends the
+	# ward. A unit's own rider (Arm Twist roots the user) is a cost it chose.
+	if config.category == Enums.EffectCategory.DEBUFF and caster != target \
+			and get_effect_stacks(target, "WARDED") > 0:
+		remove_status_effect(target, "WARDED")
+		DebugConfig.log_status("StatusEffectSystem: %s on %s fails; the ward is spent" % [
+			effect_type_name, target.get("unit_name")])
+		return false
+
 	if stacks_to_apply <= 0:
 		stacks_to_apply = config.default_apply_stacks
 	if config.category == Enums.EffectCategory.DEBUFF and _lightens_debuffs(target):
@@ -159,6 +173,26 @@ func _lightens_debuffs(target: Node2D) -> bool:
 	for handler: CombatEffect in PassiveRegistry.get_handlers_for(data, target):
 		if handler.lightens_debuffs():
 			return true
+	return false
+
+
+## Grounding: an ally on one of the four tiles next to the target has a passive
+## that stops this status. A target off the grid has no neighbors.
+func _shielded_by_a_neighbor(target: Node2D, effect_type_name: String) -> bool:
+	if not target is Unit or (target as Unit).current_tile == null:
+		return false
+	var unit := target as Unit
+	for offset: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var tile := GridManager.get_tile(unit.current_tile.grid_x + offset.x,
+				unit.current_tile.grid_y + offset.y) as Tile
+		if tile == null or not tile.current_unit is Unit:
+			continue
+		var neighbor := tile.current_unit as Unit
+		if neighbor.is_defeated() or neighbor.faction != unit.faction or neighbor.character_data == null:
+			continue
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(neighbor.character_data, neighbor):
+			if handler.shields_neighbor_from(neighbor, unit, effect_type_name):
+				return true
 	return false
 
 

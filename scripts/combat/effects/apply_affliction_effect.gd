@@ -1,7 +1,7 @@
 ## Applies a move's `statusEffect` (affliction or boost) on hit. Gathered when
 ## move.status_effect_type != NONE.
 ##
-## Mirrors the old inline block in Unit._execute_single_hit: applies on the first
+## Mirrors the old inline block in CombatExchange.execute_single_hit: applies on the first
 ## hit only (apply_status), and delegates to StatusEffectSystem.apply_status_effect
 ## which owns the chance roll, self-vs-target routing (status_effect_self_target),
 ## restack, and same-category immunity.

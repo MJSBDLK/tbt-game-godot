@@ -232,7 +232,7 @@ func _add_arrow(unit: Node2D, path: Array[Tile], move: Move, offset: Vector2) ->
 	if path.is_empty():
 		return
 	var start: Vector2 = (unit.get("current_tile") as Tile).global_position + offset
-	var color := _arrow_color(move)
+	var color := GridManager.move_intent_color(move)
 
 	if move.displace_vector.begins_with("rotate_"):
 		var points: Array[Vector2] = [start]
@@ -265,17 +265,6 @@ func _add_arrow(unit: Node2D, path: Array[Tile], move: Move, offset: Vector2) ->
 		_:
 			_spawn_polyline([start, finish] as Array[Vector2], color)
 			_spawn_arrowhead(finish, finish - start, color)
-
-
-## Arrows carry the move's INTENT, matching the live-paint color rule.
-func _arrow_color(move: Move) -> Color:
-	match GridManager.move_range_preview_style(move):
-		ThreatOverlayRenderer.Style.PREVIEW_HEAL:
-			return GameColorPalette.get_color("Green", 7)
-		ThreatOverlayRenderer.Style.PREVIEW_DAMAGE:
-			return GameColorPalette.get_color("Red", 7)
-		_:
-			return GameColorPalette.get_color("Azure", 7)
 
 
 func _spawn_polyline(points: Array[Vector2], color: Color) -> void:

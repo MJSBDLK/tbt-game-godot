@@ -173,7 +173,7 @@ func test_a_bellows_boosted_swing_announces_its_multiplier_over_the_attacker() -
 	StatusEffectSystem.apply_status_effect_by_name(null, attacker, "BELLOWS", 2)
 	assert_almost_eq(DamageCalculator.bellows_multiplier(attacker, _fire_move()), 1.5, 0.001,
 			"precondition: two stacks = x1.5")
-	await attacker._execute_single_hit(target, _fire_move(), true)
+	await CombatExchange.execute_single_hit(attacker, target, _fire_move(), true)
 	assert_has(_callout_texts(attacker), "BELLOWS ×1.5",
 			"the boost is named over the attacker with the calculator's own number")
 
@@ -181,6 +181,6 @@ func test_a_bellows_boosted_swing_announces_its_multiplier_over_the_attacker() -
 func test_an_unboosted_swing_says_nothing_about_bellows() -> void:
 	var attacker := _spawn_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER)
 	var target := _spawn_unit(GRUNT_PATH, Enums.UnitFaction.ENEMY)
-	await attacker._execute_single_hit(target, _fire_move(), true)
+	await CombatExchange.execute_single_hit(attacker, target, _fire_move(), true)
 	for text: String in _callout_texts(attacker):
 		assert_false(text.begins_with("BELLOWS"), "no stacks, no announcement: got '%s'" % text)

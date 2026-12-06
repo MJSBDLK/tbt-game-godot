@@ -92,6 +92,24 @@ static func _append_passives(effects: Array[CombatEffect], unit: Node2D) -> void
 static func run_modify_damage(ctx: CombatHitContext, effects: Array[CombatEffect]) -> void:
 	for effect: CombatEffect in effects:
 		effect.modify_damage(ctx)
+	_last_ditch_save(ctx)
+
+
+## Last, after every modifier (Still Standing's own save included): a hit that
+## would still drop the defender asks its allies for a save (Stabilize).
+static func _last_ditch_save(ctx: CombatHitContext) -> void:
+	if ctx.is_heal or ctx.is_support or not ctx.defender is Unit:
+		return
+	var defender := ctx.defender as Unit
+	if defender.is_defeated() or ctx.damage < defender.current_hp:
+		return
+	var saver: Unit = PassiveEffectsSystem.ally_saver_for(defender)
+	if saver == null:
+		return
+	ctx.damage = defender.current_hp - 1
+	assert(ctx.damage >= 0, "a save leaves the ally standing")
+	if ctx.presenter != null:
+		ctx.presenter.callout(defender, "STABILIZED", GameColors.TEXT_SECONDARY)
 
 
 ## Run the on-hit phase (afflictions, cleanse, displacement). Awaitable because

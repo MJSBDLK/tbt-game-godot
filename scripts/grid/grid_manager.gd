@@ -133,6 +133,7 @@ func clear_grid() -> void:
 	_current_attack_range_tiles.clear()
 	clear_move_range_preview()
 	clear_displacement_preview()
+	clear_area_preview()
 	clear_target_cursor()
 
 
@@ -177,6 +178,31 @@ func get_neighbors(tile: Tile) -> Array[Tile]:
 	return neighbors
 
 
+## The tiles a walk can step to from `tile`: the 4 orthogonal neighbours, plus
+## the 4 diagonals when `diagonal` (steps_diagonally: Scamper), even between
+## two units standing corner to corner. A diagonal step costs its tile, like
+## any other. Zones of control and other adjacency stay get_neighbors.
+func get_step_neighbors(tile: Tile, diagonal: bool) -> Array[Tile]:
+	var neighbors := get_neighbors(tile)
+	if not diagonal:
+		return neighbors
+	for direction: Vector2i in [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, -1), Vector2i(-1, 1)]:
+		var neighbor := get_tile(tile.grid_x + direction.x, tile.grid_y + direction.y)
+		if neighbor != null:
+			neighbors.append(neighbor)
+	return neighbors
+
+
+## Does `unit` walk diagonally too? Read once per flood or path, not per step.
+func steps_diagonally(unit: Node2D) -> bool:
+	if unit == null:
+		return false
+	for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.get("character_data"), unit):
+		if handler.steps_diagonally():
+			return true
+	return false
+
+
 # =============================================================================
 # MOVEMENT RANGE — BFS FLOOD FILL
 # =============================================================================
@@ -200,6 +226,7 @@ func get_movement_range(unit: Node2D) -> Array[Tile]:
 
 	var zone := get_zone_of_control(unit)
 	var leash := leash_tiles(unit)
+	var diagonal := steps_diagonally(unit)
 	var tile_costs: Dictionary = {}  # Dictionary<Tile, int>
 	var tiles_to_check: Array[Tile] = []
 
@@ -211,7 +238,7 @@ func get_movement_range(unit: Node2D) -> Array[Tile]:
 		if check_tile != current_tile and zone.has(check_tile):
 			continue
 		var current_cost: int = tile_costs[check_tile]
-		var neighbors := get_neighbors(check_tile)
+		var neighbors := get_step_neighbors(check_tile, diagonal)
 
 		for neighbor: Tile in neighbors:
 			if not neighbor.can_unit_move_to(unit_type):
@@ -380,6 +407,7 @@ func get_remaining_movement_range(unit: Node2D) -> Array[Tile]:
 	if start_tile != origin and zone.has(start_tile):
 		return valid_tiles
 	var leash := leash_tiles(unit)
+	var diagonal := steps_diagonally(unit)
 
 	var tile_costs: Dictionary = {}
 	var tiles_to_check: Array[Tile] = []
@@ -392,7 +420,7 @@ func get_remaining_movement_range(unit: Node2D) -> Array[Tile]:
 		if check_tile != origin and zone.has(check_tile):
 			continue
 		var current_cost: int = tile_costs[check_tile]
-		var neighbors := get_neighbors(check_tile)
+		var neighbors := get_step_neighbors(check_tile, diagonal)
 
 		for neighbor: Tile in neighbors:
 			if not neighbor.can_unit_move_to(unit_type):
@@ -494,6 +522,23 @@ static func move_range_preview_style(move: Move) -> int:
 	return ThreatOverlayRenderer.Style.PREVIEW_NEUTRAL
 
 
+## The same intent as one palette color, for the aimed previews drawn as
+## lines and frames (shove arrows, the area footprint).
+static func move_intent_color(move: Move) -> Color:
+	return intent_color(move_range_preview_style(move))
+
+
+## A preview style's palette color: red damage, green heal, azure neither.
+static func intent_color(style: int) -> Color:
+	match style:
+		ThreatOverlayRenderer.Style.PREVIEW_HEAL:
+			return GameColorPalette.get_color("Green", 7)
+		ThreatOverlayRenderer.Style.PREVIEW_DAMAGE:
+			return GameColorPalette.get_color("Red", 7)
+		_:
+			return GameColorPalette.get_color("Azure", 7)
+
+
 func clear_move_range_preview() -> void:
 	_move_range_preview_move = null
 	if _move_range_preview_renderer != null and is_instance_valid(_move_range_preview_renderer):
@@ -529,6 +574,49 @@ func _ensure_displacement_preview_renderer() -> DisplacementPreviewRenderer:
 		# root-viewport canvas at identity, so world coords pass straight through.
 		add_child(_displacement_preview_renderer)
 	return _displacement_preview_renderer
+
+
+# --- Area footprint ------------------------------------------------------------
+# While the player aims an area move (or a shaped shove) at a tile, the board
+# paints what it covers, turned to the real facing (AreaFootprintRenderer).
+# Driven from InputManager._update_combat_preview, beside the displacement
+# preview.
+
+var _area_preview_renderer: AreaFootprintRenderer = null
+
+
+## Paint `move`'s footprint aimed from `attacker` at `target_tile`; a null tile
+## or a plain one-target move clears it.
+func preview_area(attacker: Unit, target_tile: Tile, move: Move) -> void:
+	var footprint := MoveTargeting.get_footprint(attacker, target_tile, move)
+	if footprint.is_empty():
+		clear_area_preview()
+		return
+	var victim_cells: Array[Vector2i] = []
+	# The aimed unit is hit; a self-cast's user never is.
+	if target_tile.current_unit is Unit and target_tile.current_unit != attacker:
+		victim_cells.append(Vector2i(target_tile.grid_x, target_tile.grid_y))
+	for victim: Unit in MoveTargeting.get_area_victims(attacker, target_tile, move):
+		var cell := Vector2i(victim.current_tile.grid_x, victim.current_tile.grid_y)
+		if not victim_cells.has(cell):
+			victim_cells.append(cell)
+	_ensure_area_preview_renderer().show_footprint(footprint, victim_cells, move_intent_color(move),
+			intent_color(ThreatOverlayRenderer.Style.PREVIEW_NEUTRAL))
+
+
+func clear_area_preview() -> void:
+	if _area_preview_renderer != null and is_instance_valid(_area_preview_renderer):
+		_area_preview_renderer.clear()
+
+
+func _ensure_area_preview_renderer() -> AreaFootprintRenderer:
+	if _area_preview_renderer == null or not is_instance_valid(_area_preview_renderer):
+		_area_preview_renderer = AreaFootprintRenderer.new()
+		_area_preview_renderer.name = "AreaFootprintRenderer"
+		# Same mounting as the move-range renderer: child of this autoload =
+		# root-viewport canvas at identity, so world coords pass straight through.
+		add_child(_area_preview_renderer)
+	return _area_preview_renderer
 
 
 ## The move currently live-painted (null = none). UI and tests read the state
@@ -667,6 +755,7 @@ func find_path(start_tile: Tile, target_tile: Tile, unit: Node2D) -> Array[Tile]
 		origin = start_tile
 	var zone := get_zone_of_control(unit)
 	var leash := leash_tiles(unit)
+	var diagonal := steps_diagonally(unit)
 
 	var open_list: Array[PathNode] = []
 	var closed_set: Dictionary = {}  # Dictionary<Tile, bool>
@@ -674,7 +763,7 @@ func find_path(start_tile: Tile, target_tile: Tile, unit: Node2D) -> Array[Tile]
 
 	var start_node := PathNode.new(start_tile)
 	start_node.cost_from_start = 0
-	start_node.estimated_cost_to_goal = _manhattan_distance(start_tile, target_tile)
+	start_node.estimated_cost_to_goal = _step_estimate(start_tile, target_tile, diagonal)
 	open_list.append(start_node)
 	node_map[start_tile] = start_node
 
@@ -697,7 +786,7 @@ func find_path(start_tile: Tile, target_tile: Tile, unit: Node2D) -> Array[Tile]
 		if current_node.tile != origin and zone.has(current_node.tile):
 			continue
 
-		var neighbors := get_neighbors(current_node.tile)
+		var neighbors := get_step_neighbors(current_node.tile, diagonal)
 		for neighbor: Tile in neighbors:
 			if not neighbor.can_unit_move_to(unit_type) or closed_set.has(neighbor):
 				continue
@@ -718,7 +807,7 @@ func find_path(start_tile: Tile, target_tile: Tile, unit: Node2D) -> Array[Tile]
 			var neighbor_node: PathNode
 			if not node_map.has(neighbor):
 				neighbor_node = PathNode.new(neighbor)
-				neighbor_node.estimated_cost_to_goal = _manhattan_distance(neighbor, target_tile)
+				neighbor_node.estimated_cost_to_goal = _step_estimate(neighbor, target_tile, diagonal)
 				neighbor_node.cost_from_start = 999999
 				node_map[neighbor] = neighbor_node
 				open_list.append(neighbor_node)
@@ -753,6 +842,14 @@ func calculate_path_cost(path: Array[Tile], unit: Node2D = null) -> int:
 
 func _manhattan_distance(tile_a: Tile, tile_b: Tile) -> int:
 	return absi(tile_a.grid_x - tile_b.grid_x) + absi(tile_a.grid_y - tile_b.grid_y)
+
+
+## A*'s estimate of the steps left, never above the real cost (every step
+## costs at least 1): Chebyshev for a diagonal walker, Manhattan otherwise.
+func _step_estimate(tile_a: Tile, tile_b: Tile, diagonal: bool) -> int:
+	if diagonal:
+		return maxi(absi(tile_a.grid_x - tile_b.grid_x), absi(tile_a.grid_y - tile_b.grid_y))
+	return _manhattan_distance(tile_a, tile_b)
 
 
 func _retrace_path(start_node: PathNode, end_node: PathNode) -> Array[Tile]:

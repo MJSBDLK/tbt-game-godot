@@ -68,7 +68,7 @@ func _displace_move(distance: int, vector: String = "away_from_attacker",
 	move.displace_distance = distance
 	move.displace_vector = vector
 	move.displace_subject = subject
-	move.displace_shape = shape
+	move.displace_shape = AreaShape.picture_from(shape)
 	move.displace_on_blocked = on_blocked
 	return move
 
@@ -486,7 +486,7 @@ func test_move_data_parses_the_displace_schema() -> void:
 		},
 	})
 	assert_eq(move.displace_subject, "others_in_shape")
-	assert_eq(move.displace_shape, "row(3)")
+	assert_eq(move.displace_shape, PackedStringArray(["1 1 1"]))
 	assert_eq(move.displace_vector, "toward_point")
 	assert_eq(move.displace_distance, 2)
 	assert_eq(move.displace_contest_stat, "constitution")

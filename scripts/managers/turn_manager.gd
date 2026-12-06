@@ -223,6 +223,7 @@ func start_enemy_phase() -> void:
 	if input_manager != null:
 		input_manager.disable_input()
 		input_manager.deselect_unit()
+	_process_passive_turn_end(_player_units)
 	_stand_down(_player_units)
 
 	GridManager.clear_movement_range()
@@ -249,6 +250,7 @@ func start_enemy_phase() -> void:
 	await _process_enemy_phase()
 
 	if not _battle_ended:
+		_process_passive_turn_end(_enemy_units)
 		await get_tree().create_timer(1.0).timeout
 		start_player_phase()
 
@@ -420,6 +422,15 @@ func _process_passive_turn_start(units: Array[Unit]) -> void:
 			continue
 		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
 			handler.on_turn_start(unit, units)
+
+
+## The side's phase just closed: its on_turn_end passives fire (Hang Back).
+func _process_passive_turn_end(units: Array[Unit]) -> void:
+	for unit: Unit in units:
+		if unit.is_defeated() or unit.character_data == null:
+			continue
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+			handler.on_turn_end(unit)
 
 
 func _process_injury_turn_effects(units: Array[Unit]) -> void:

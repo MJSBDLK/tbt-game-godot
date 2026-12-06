@@ -1,6 +1,6 @@
 ## Big Gut: a foe that lands a melee hit on the owner is bounced one tile back
 ## (constitution save, Bounce Out's margin), once per exchange, after the
-## counters. Dispatched by Unit._run_offensive_exchange through
+## counters. Dispatched by CombatExchange._run_offensive_exchange through
 ## PassiveEffectsSystem.notify_attacked.
 extends GutTest
 

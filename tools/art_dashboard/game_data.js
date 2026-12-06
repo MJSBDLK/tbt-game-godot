@@ -3,7 +3,38 @@
 window.ART_DASHBOARD_DATA = {
 	"characters": [
 		{
-			"background": [],
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Bandit kit: knives that open wounds (Shank, Jagged Blade) and a hot poker, with his vices as the passives (Sadist, Cutthroat, Greed, Salty, Uncouth, Splurge, Swagger). Overconfident and not very capable, so Dropkick, Splurge and Uncouth hand foes their opening. Backstab and Feint wait for Footpad."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "In a line",
+							"text": "He's overconfident and not very capable, just more willing to use violence than your average guy. Has fun with his life of crime."
+						},
+						{
+							"heading": "How do they fight?",
+							"text": "Shiv, Shank, Stab, Boot Knife (ranged), Dagger, Backstab, Dropkick, Feint, Slash, Jagged Blade. Just a lot of shanking and slicing. Will get a select few fire-type moves as well. I'm remembering a scene from Indiana Jones where the bad guy tries to torture the Harrison Ford love interest with a hot fire poker - the Bandit has probably done that a few times.\nBoot Knife will have narrow distribution, so while I agree it should be low damage, it should have some sleeper utility as well - it's a cool trick. But it should definitely not be overpowered. I'm thinking niche utility that's a \"flavor win\" somehow.\nBackstab and Feint: I think it's wise to keep these as tier 2 moves since they're more powerful."
+						},
+						{
+							"heading": "What would they never do?",
+							"text": "Waste not: I actually kinda considered him a really wasteful person, a feast and famine type, you know? He wasn't taught a \"waste not\" lifestyle - he goes hungry until he hits a windfall and then blows all his cash on hookers and blow or whatever."
+						},
+						{
+							"heading": "Additional Details",
+							"text": "Qualities for his passives: Sadist, Cutthroat, Greed, Salty, he has a crass sense of humor, over-estimates his appeal with the ladies, has fun with his life of crime.\nCrass: we might not call it \"crass\" because it's an ugly word. \"Uncouth\" maybe?\nLadykiller (bonus against women, like that Fallout perk) is out: I'm not against making the player uncomfortable, mind, but that brand of discomfort is not on-brand for our game.\nThe player may be able to recruit a bandit at some point."
+						}
+					],
+					"source": "Brief"
+				}
+			],
 			"class": "bandit",
 			"clips": {
 				"art/sprites/characters/bandit/idle.png": {
@@ -65,6 +96,146 @@ window.ART_DASHBOARD_DATA = {
 				"y": 629
 			},
 			"id": "bandit",
+			"moveset": {
+				"moves": [
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p3 r1 acc95, Bleed 50%. \"A dirty stab that starts the bleeding.\" Spread wide: the early move most bladed enemies learn. Choice: open a wound or hit harder with something else. → Bandit (kit)",
+						"kit": true,
+						"name": "Shank",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p3 r2 acc90, a hit frees the user from Rooted (needs self-cleanse). \"A knife from the boot, thrown. Handy when someone has you pinned.\" Narrow. Dead weight until he's Rooted, then his way out. → Bandit (kit)",
+						"kit": true,
+						"name": "Boot Knife",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc100, Vulnerable 40%. \"Quick and sure. Softens a target up.\" Choice: the sure hit that sets up an ally's bigger one. → Bandit (2)",
+						"kit": false,
+						"name": "Shiv",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back (Compressed Air's self-recoil), so a foe with reach 1 can't counter. \"A quick slash, then a step back out of reach.\" Choice: deny the counter, but give the foe room to follow. → Skulk (Ma'am, kit)",
+						"kit": false,
+						"name": "Slash",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Fire/Physical p2 r1 acc90, Burn 100%. \"A hot iron. He's done this before.\" Burn cuts physical attack, so it's the answer to a bruiser, not a damage move. Choice: weaken the hitter or hurt the target. → Bandit (7)",
+						"kit": false,
+						"name": "Poker",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p6 r1 acc90, crit 20%. \"The knife finds the gap.\" Gives up a status for the crit. Choice: Stab for damage, Shank for the wound. → Bandit (9)",
+						"kit": false,
+						"name": "Stab",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A serrated edge. The wound won't close on its own.",
+						"kit": false,
+						"name": "Jagged Blade",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Fire/Physical p3 r1 acc90, displace 1 (Constitution contest, like Shove), Burn 30%. \"A torch waved in the face. People back off from fire.\" Choice: clear a foe off a tile or off a wounded friend. → Bandit (14)",
+						"kit": false,
+						"name": "Brandish",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc90, Rooted 100%, 8 uses. \"A low cut at the legs. The target can't move on its next turn.\" Choice: which foe must not move next turn; 8 uses make it a pick, not a habit. → Skulk (Ma'am, 2)",
+						"kit": false,
+						"name": "Hamstring",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p9 r1 acc85, Vulnerable 1 turn on the user (onHit `selfEffect`, like Arm Twist). \"Both feet, all in. He lands on his back.\" Choice: the big hit that leaves him open to the reply. → Bandit (19)",
+						"kit": false,
+						"name": "Dropkick",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "+20% damage on first attack each turn, -10% for each attack after",
+						"kit": true,
+						"name": "Impetuous"
+					},
+					{
+						"built": false,
+						"description": "when a foe falls within 3 tiles of the owner, every foe within 2 tiles of it is SHOCKED for a turn. Shaken's mirror. Choice: pull wounded units away from it.",
+						"kit": false,
+						"name": "Sadist"
+					},
+					{
+						"built": false,
+						"description": "when the owner misses, it banks a crit, as Focus does: its next damaging hit does double. Temper's miss flag (Unit.missed_last_swing). Temper is the small, immediate version; Salty waits for the hit. Choice, for foes: his miss is a warning, so get clear before his next swing. → Bandit (5)",
+						"kit": false,
+						"name": "Salty"
+					},
+					{
+						"built": false,
+						"description": "+25% damage against a foe below half HP. Ruthless's damage twin. Choice: pull the wounded out of his reach. → Bandit (8)",
+						"kit": false,
+						"name": "Cutthroat"
+					},
+					{
+						"built": false,
+						"description": "every unit next to the owner, friend or foe, has -10 accuracy. An aura like Glib's. Choice: where he stands. Alone among foes he's hard to hit; packed in with allies he drags them down. → Bandit (10)",
+						"kit": false,
+						"name": "Uncouth"
+					},
+					{
+						"built": true,
+						"description": "First attack each turn gains +20% accuracy. Enemy attacks gain +20% accuracy against this unit",
+						"kit": false,
+						"name": "Impulsive"
+					},
+					{
+						"built": false,
+						"description": "when the owner drops a foe, it takes that foe's buff, stacks and all (Shake Down's steal, on Press On's kill hook). Choice: don't let him finish a buffed unit. → Bandit (15)",
+						"kit": false,
+						"name": "Greed"
+					},
+					{
+						"built": false,
+						"description": "the owner's crits do triple damage, then its next attack is at half power (BROKE, a new status gone after one attack). Feast and famine. Needs a crit multiplier hook. Choice: when to cash the crit; foes strike back while he's broke. → Bandit (17)",
+						"kit": false,
+						"name": "Splurge"
+					},
+					{
+						"built": false,
+						"description": "the owner starts each battle Rallied 4 stacks; the first hit it takes knocks the rest off. Choice, for foes: hit him first, with anything. → Bandit (20)",
+						"kit": false,
+						"name": "Swagger"
+					}
+				]
+			},
 			"name": "Bandit",
 			"requirements": [
 				{
@@ -199,7 +370,7 @@ window.ART_DASHBOARD_DATA = {
 						}
 					],
 					"id": "melee_special",
-					"needed": true,
+					"needed": false,
 					"tier": "green"
 				},
 				{
@@ -237,7 +408,7 @@ window.ART_DASHBOARD_DATA = {
 						}
 					],
 					"id": "ranged_special",
-					"needed": true,
+					"needed": false,
 					"tier": "green"
 				},
 				{
@@ -250,7 +421,7 @@ window.ART_DASHBOARD_DATA = {
 						}
 					],
 					"id": "cast",
-					"needed": true,
+					"needed": false,
 					"tier": "green"
 				},
 				{
@@ -490,7 +661,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "melee_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -528,7 +699,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "ranged_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -541,7 +712,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -748,7 +919,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "melee_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -786,7 +957,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "ranged_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -799,7 +970,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1006,7 +1177,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "melee_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1044,7 +1215,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "ranged_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1057,7 +1228,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1264,7 +1435,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "melee_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1302,7 +1473,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "ranged_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1315,7 +1486,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1522,7 +1693,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "melee_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1560,7 +1731,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "ranged_special",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -1573,7 +1744,7 @@ window.ART_DASHBOARD_DATA = {
 								}
 							],
 							"id": "cast",
-							"needed": true,
+							"needed": false,
 							"tier": "green"
 						},
 						{
@@ -4951,7 +5122,7 @@ window.ART_DASHBOARD_DATA = {
 					"source": "Class tree notes"
 				}
 			],
-			"class": "skulk",
+			"class": "jezail",
 			"clips": {
 				"art/sprites/characters/desert_sniper/idle.png": {
 					"art_bounds": {
@@ -5257,7 +5428,7 @@ window.ART_DASHBOARD_DATA = {
 				}
 			],
 			"tree": {
-				"class": "skulk",
+				"class": "jezail",
 				"promotions": [
 					{
 						"art": "palette",
@@ -5306,10 +5477,27 @@ window.ART_DASHBOARD_DATA = {
 					"sections": [
 						{
 							"heading": "",
-							"text": "Pica is our resident flyer - she stole a magic carpet and can fly. The's also quite thieving. Might have a flying variant of the klepto tree?"
+							"text": "Pica is our resident flyer - she stole a magic carpet and can fly. The's also quite thieving. Might have a flying variant of the klepto tree?\n\nPirate kit: an unfair, untrained kiter on a stolen carpet. She hits and slips back (Slash, Compressed Air, Swoop), steals (Sticky Fingers, Pickpocket, Snatch) and casts wind offhand (Gust, Updraft, Tailwind, Cyclone at 19). Catch Me baits a foe off her friends and Slippery's Hidden is the escape. Her noble training only slips out (Fencing Lessons, Parley)."
 						}
 					],
 					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "How do they fight?",
+							"text": "Unfair. Like Ma'am, she's small of constitution and very agile. She lacks Ma'am's training, however.\nShe uses a cutlass shortsword. She fights by kiting enemies, with superior mobility, and banks on not getting hit. She's not so frail she can't take a hit, but she's probably not taking 2 or 3 unless the opponent is also very weak."
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "Wind/air magic: she's not a mage or anything, but she knows enough to spellcast in a cool, offhand sort of way."
+						},
+						{
+							"heading": "Additional Details",
+							"text": "She's from a noble family in a faraway land, from a very wealthy family. She didn't like the nobility life, and turned to piracy for the excitement. Her older sister keeps tabs on her. She's ashamed of her noble upbringing, because she's surrounded by salty pirate types who come from nothing. She tries to keep that a secret, but it will slip out unintentionally, in how she dresses, the way she speaks, etc."
+						}
+					],
+					"source": "Brief"
 				}
 			],
 			"class": "pirate",
@@ -5324,23 +5512,75 @@ window.ART_DASHBOARD_DATA = {
 				},
 				"art/sprites/characters/elf_pirate/idle0.png": {
 					"art_bounds": {
-						"bottom": 46,
-						"left": 24,
-						"right": 41,
-						"top": 13
+						"bottom": 78,
+						"left": 56,
+						"right": 73,
+						"top": 45
 					},
 					"frame_durations_ms": [
-						1000,
-						1000,
-						1000,
-						200,
-						1000,
-						200,
-						1000,
-						200,
 						700,
-						200
+						100,
+						600
 					]
+				},
+				"art/sprites/characters/elf_pirate/melee.png": {
+					"art_bounds": {
+						"bottom": 78,
+						"left": 56,
+						"right": 73,
+						"top": 45
+					},
+					"fps": 10,
+					"frame_durations_ms": [
+						500,
+						100,
+						100,
+						150,
+						100,
+						50,
+						50,
+						400,
+						150,
+						150,
+						300,
+						300,
+						100
+					],
+					"hit_frame": 5,
+					"hit_marker": true
+				},
+				"art/sprites/characters/elf_pirate/ranged.png": {
+					"art_bounds": {
+						"bottom": 78,
+						"left": 56,
+						"right": 73,
+						"top": 45
+					},
+					"fps": 10,
+					"frame_durations_ms": [
+						500,
+						200,
+						200,
+						200,
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						50,
+						50,
+						50,
+						50,
+						50,
+						100,
+						500
+					],
+					"hit_frame": 18,
+					"hit_marker": true
 				}
 			},
 			"crop": {
@@ -5351,6 +5591,146 @@ window.ART_DASHBOARD_DATA = {
 				"y": 177
 			},
 			"id": "elf_pirate",
+			"moveset": {
+				"moves": [
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back (Compressed Air's self-recoil), so a foe with reach 1 can't counter. \"A quick slash, then a step back out of reach.\" Choice: deny the counter, but give the foe room to follow. → Skulk (Ma'am, kit)",
+						"kit": true,
+						"name": "Slash",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A pressurized burst of air fired at range. The recoil propels the user.",
+						"kit": true,
+						"name": "Compressed Air",
+						"special": true
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p1 r2 acc95, Shocked 60%. \"A fistful of sand, from up on the carpet.\" Unfair. Choice: blunt the one chasing her. → Pirate (Pica, 2)",
+						"kit": false,
+						"name": "Sand",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Air/Special p2 r2 acc90, takes the target's buff (onHit `steal`, as Shake Down). \"A flick of wind, and it's hers.\" Shake Down's steal from 2 tiles off. → Pirate (Pica, 4)",
+						"kit": false,
+						"name": "Snatch",
+						"special": true
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Air/Special p3 r2 acc95, pushes the target 1 tile sideways, to the side the player picks while aiming (needs side pick when aiming); Constitution contest. \"An offhand flick of wind.\" Spread wide: any Air caster. Choice: move a foe off a lane or a choke point. → Pirate (Pica, 7)",
+						"kit": false,
+						"name": "Gust",
+						"special": true
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Air/Physical p5 r2 acc85. \"A diving pass with the cutlass, off the carpet.\" Out of a reach-1 foe's counter. Choice: hit from where it can't hit back. → Pirate (Pica, 9)",
+						"kit": false,
+						"name": "Swoop",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r1 ally (not self): until the end of its next turn, the ally moves like a flier, over walls, water and volcanoes (needs borrowed flight). \"Wind under a friend's feet.\" Choice: a shortcut the map didn't offer. → Pirate (Pica, 11)",
+						"kit": false,
+						"name": "Updraft",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r2 foe: until the user's next turn, the user and that foe can't attack each other (needs pact). \"Talks terms, rather too well for a pirate.\" Choice: shelve one threat to deal with another. → Pirate (Pica, 14)",
+						"kit": false,
+						"name": "Parley",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r1 ally (not self): blows the ally 2 tiles away from the user (displace 2). \"A gust at a friend's back.\" Haul and Pull Back pull; this pushes. Choice: pop a friend out of a pocket. → Pirate (Pica, 16)",
+						"kit": false,
+						"name": "Tailwind",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A concentrated vortex of cutting air.",
+						"kit": false,
+						"name": "Cyclone",
+						"special": true
+					}
+				],
+				"passives": [
+					{
+						"built": false,
+						"description": "at the start of the owner's turn, if it has no buff, it takes the buff of a unit next to it: a foe first, then an ally; ties go to the first neighbour checked, north, east, south, west. Choice: park a buffed foe away from her, or a buffed friend beside her to hand it over. → Pirate (Pica, kit)",
+						"kit": true,
+						"name": "Sticky Fingers"
+					},
+					{
+						"built": false,
+						"description": "when a melee attack misses the owner, it takes the attacker's buff. Choice, for foes: don't swing at her with a buffed unit unless it's sure to hit. → Pirate (Pica, 3)",
+						"kit": false,
+						"name": "Pickpocket"
+					},
+					{
+						"built": true,
+						"description": "Super effective attacks against this unit have decreased accuracy and increased damage",
+						"kit": false,
+						"name": "Flippant"
+					},
+					{
+						"built": false,
+						"description": "Rooted doesn't land on the owner. Choice: she's the one to send against hooks, holds and vines. → Pirate (Pica, 8)",
+						"kit": false,
+						"name": "Airborne"
+					},
+					{
+						"built": false,
+						"description": "the owner's counters have a 30% chance to crit: the noble training slips out when she's cornered. Choice, for foes: don't corner her carelessly. → Pirate (Pica, 10)",
+						"kit": false,
+						"name": "Fencing Lessons"
+					},
+					{
+						"built": false,
+						"description": "with 2 or more foes next to the owner at the start of its turn, it moves 2 tiles farther. Choice: dive in on purpose for the big escape; for foes, kill her there or don't crowd her. → Pirate (Pica, 13)",
+						"kit": false,
+						"name": "Thrill"
+					},
+					{
+						"built": true,
+						"description": "After the first foe attacks this unit each turn, hit or miss, it's Slippery until its next turn, replacing its boost: later swings at it lose 25 accuracy",
+						"kit": false,
+						"name": "Slippery"
+					},
+					{
+						"built": false,
+						"description": "a foe the owner hits from outside that foe's reach is Challenged by her for a turn: it has to come after her. Slippery is the escape: the bait gets full odds, everyone after it -25. Choice: draw the dangerous one off her friends. → Pirate (Pica, 17)",
+						"kit": false,
+						"name": "Catch Me"
+					},
+					{
+						"built": false,
+						"description": "after the owner drops a foe, it moves again with what's left of its movement. Choice: the kill that opens a way out. Wanted wide on mounted units. (needs post-attack move) → Skulk (Ma'am, 13)",
+						"kit": false,
+						"name": "Stride"
+					}
+				]
+			},
 			"name": "Pica",
 			"requirements": [
 				{
@@ -5405,7 +5785,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/melee.png"
 						},
 						{
@@ -5430,7 +5810,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/ranged.png"
 						},
 						{
@@ -5461,7 +5841,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/melee.png"
 						}
 					],
@@ -5480,7 +5860,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/melee.png"
 						}
 					],
@@ -5499,7 +5879,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/ranged.png"
 						}
 					],
@@ -5518,7 +5898,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/ranged.png"
 						}
 					],
@@ -7204,7 +7584,7 @@ window.ART_DASHBOARD_DATA = {
 					"sections": [
 						{
 							"heading": "",
-							"text": "From the ??? classes:"
+							"text": "From the ??? classes:\nKit (Technician): a support wall; the fist hits, the toolbox disables. Pairs with Max: Follow Through hits what Max hit, Lookout punishes foes that hit his neighbors. Overload belongs to Dynamo, Zone Control to the Colossus side, Reckless to Roughneck."
 						}
 					],
 					"source": "Class tree notes"
@@ -7284,7 +7664,7 @@ window.ART_DASHBOARD_DATA = {
 					"source": "Character sheet"
 				}
 			],
-			"class": "engineer",
+			"class": "technician",
 			"clips": {
 				"art/sprites/characters/ernesto/idle.png": {
 					"art_bounds": {
@@ -7366,6 +7746,146 @@ window.ART_DASHBOARD_DATA = {
 				"y": 400
 			},
 			"id": "ernesto",
+			"moveset": {
+				"moves": [
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "Shoves the target back a tile. Stout foes stand their ground.",
+						"kit": true,
+						"name": "Shove",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A weak jolt that almost always leaves the target Shocked.",
+						"kit": true,
+						"name": "Zap",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A cutting torch. Cuts through armor and may burn the target.",
+						"kit": false,
+						"name": "Torch",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "An overhead fist slam. Hits hard.",
+						"kit": false,
+						"name": "Klunk",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Drags an ally out of trouble: pulls them alongside, or backs up a step and hauls them along.",
+						"kit": false,
+						"name": "Haul",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A sweeping strike with the mechanical arm. Hits with full weight and momentum.",
+						"kit": false,
+						"name": "Backhand",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Stands guard by an ally. Until the user's next turn, attacks on that ally hit the user instead, as long as the user stays beside them.",
+						"kit": false,
+						"name": "Cover",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "Drives the target back two tiles, however big it is.",
+						"kit": false,
+						"name": "Bulldoze",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "Hoses down the foe in front and the two beside it. May freeze them.",
+						"kit": false,
+						"name": "Coolant",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A slow, heavy swing of the fist that lands where it's aimed.",
+						"kit": false,
+						"name": "Sledge",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "+20% damage against a foe an ally already attacked this turn",
+						"kit": true,
+						"name": "Follow Through"
+					},
+					{
+						"built": true,
+						"description": "+25% defense while standing next to an ally",
+						"kit": false,
+						"name": "Close Ranks"
+					},
+					{
+						"built": true,
+						"description": "Taking air-type attack damage grants a stack of Bellows (+25% fire move damage per stack, max 4). Loses 1 stack at end of turn.",
+						"kit": false,
+						"name": "Bellows"
+					},
+					{
+						"built": true,
+						"description": "Once per enemy turn, a foe that hits an ally next to this unit takes a swing from it, if in range",
+						"kit": false,
+						"name": "Lookout"
+					},
+					{
+						"built": true,
+						"description": "Physical moves have +1 range, but not through impassable terrain",
+						"kit": false,
+						"name": "Extendo"
+					},
+					{
+						"built": true,
+						"description": "Recovers move usage by defeating enemies",
+						"kit": false,
+						"name": "Waste Not"
+					},
+					{
+						"built": true,
+						"description": "Allies next to this unit can't be Shocked",
+						"kit": false,
+						"name": "Grounding"
+					},
+					{
+						"built": true,
+						"description": "Massive accuracy boost, effectively guaranteeing hits",
+						"kit": false,
+						"name": "Reliable"
+					},
+					{
+						"built": true,
+						"description": "Heals adjacent robo-type allies at the start of each turn",
+						"kit": false,
+						"name": "Jury Rig"
+					}
+				]
+			},
 			"name": "Ernesto",
 			"requirements": [
 				{
@@ -11042,7 +11562,7 @@ window.ART_DASHBOARD_DATA = {
 					},
 					{
 						"built": true,
-						"description": "+2 defense while standing next to an ally",
+						"description": "+25% defense while standing next to an ally",
 						"kit": false,
 						"name": "Close Ranks"
 					},
@@ -12917,7 +13437,42 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
-			"background": [],
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Herbalist kit: a goblin who's jank at everything but healing. He heals first (First Aid, Poultice, Splash, Cure-All with 2 uses), lobs poison (Lob, Fumes) and hangs charms (Charm). Scratch and Mob are his Monster STAB; Mob lands the real Bugle. He scares easily (Skittish, Panic, Shaken) but can't read his odds (Bravery), and he scampers (Scamper, diagonally). Plant, surgery and real magic wait for tiers 2 and 3."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "In a line",
+							"text": "He's a goblin - so not particularly bright, everything he does is jank, but he has an unlikely gift for healing arts. He just gets it. He's utterly prodigious for a goblin, so much that he'd be an above-average student in a presigious education institution dealing in apothecary or thaumaturgy."
+						},
+						{
+							"heading": "How do they fight?",
+							"text": "He probably uses jagged, crude sharp things. Not really a fighter. He's mostly a healer, but can make tinctures and poisons he might lob like a hand grenade for a ranged attack"
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "He'll have access to really good healing tech. The more powerful heals need super restricted usage, like 1-3, for balance. So the answer to your question is \"all of the above\"\n(The question: tonics that buff, cures for poison or burns, one patient up close or a splash on everyone, friends and foes alike, and side effects or misfires.)"
+						},
+						{
+							"heading": "How do they react when they...",
+							"text": "He's not used to getting hit and isn't a soldier, so he's prone to panic/fear"
+						},
+						{
+							"heading": "Additional Details",
+							"text": "Let's lean into the goblin theme. Goblins scamper, they're not very bright, they're an odd combination of brave because they don't understand their odds of survival might be low, but they do scare fairly easily. Combat wise they're kinda shit, but fearsome in numbers. Low-tech. Probably superstitious, might dabble in the occult but deep understanding of magic probably eludes them"
+						}
+					],
+					"source": "Brief"
+				}
+			],
 			"class": "mage",
 			"clips": {
 				"art/sprites/characters/healer_goblin/cast.png": {
@@ -12965,6 +13520,30 @@ window.ART_DASHBOARD_DATA = {
 						1000,
 						1000
 					]
+				},
+				"art/sprites/characters/healer_goblin/melee.png": {
+					"art_bounds": {
+						"bottom": 63,
+						"left": 34,
+						"right": 60,
+						"top": 18
+					},
+					"fps": 10,
+					"frame_durations_ms": [
+						500,
+						100,
+						100,
+						100,
+						100,
+						100,
+						75,
+						100,
+						200,
+						100,
+						100,
+						100
+					],
+					"hit_frame": 6
 				}
 			},
 			"crop": {
@@ -12975,6 +13554,162 @@ window.ART_DASHBOARD_DATA = {
 				"y": 1656
 			},
 			"id": "healer_goblin",
+			"moveset": {
+				"moves": [
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Patches up a wounded ally and stems any bleeding.",
+						"kit": true,
+						"name": "First Aid",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A flask of something nasty, lobbed. May poison the target.",
+						"kit": true,
+						"name": "Lob",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A panicked swipe of the claws, then a scramble back.",
+						"kit": false,
+						"name": "Scratch",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Chewed herbs, slapped on the wound. Heals a little each turn.",
+						"kit": false,
+						"name": "Poultice",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "He's fairly sure what's in it. Strength, speed or toughness for an ally, pushing out whatever buff they had.",
+						"kit": false,
+						"name": "Tonic",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "Goes in with the crowd and marks the target for the pile-on: heraldic attacks hit it harder.",
+						"kit": false,
+						"name": "Mob",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A flask that bursts into a green cloud. Everyone in it chokes, friends too, and may be poisoned.",
+						"kit": false,
+						"name": "Fumes",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A lucky charm, tied on an ally. The next debuff aimed at them fails. It works more often than it should.",
+						"kit": false,
+						"name": "Charm",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A healing tincture, thrown. Whoever's standing close gets some, friend or foe.",
+						"kit": false,
+						"name": "Splash",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "It actually works. Nobody knows why, him least of all. A big heal that clears a debuff too.",
+						"kit": false,
+						"name": "Cure-All",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A swig of something bitter. Clears poison and burns.",
+						"kit": false,
+						"name": "Antidote",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A serrated edge. The wound won't close on its own.",
+						"kit": false,
+						"name": "Jagged Blade",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "This unit's heals on an ally below half HP heal double",
+						"kit": true,
+						"name": "Triage"
+					},
+					{
+						"built": true,
+						"description": "Ending a turn without attacking heals this unit 25% of its max HP. Heals and other support moves don't count as attacking",
+						"kit": false,
+						"name": "Hang Back"
+					},
+					{
+						"built": true,
+						"description": "When a hit leaves this unit standing, it steps 1 tile away from the attacker",
+						"kit": false,
+						"name": "Skittish"
+					},
+					{
+						"built": true,
+						"description": "When this unit misses a single target from 2 or more tiles away, the attack lands on a random unit next to the target instead, friends included",
+						"kit": false,
+						"name": "Slapdash"
+					},
+					{
+						"built": true,
+						"description": "Below half HP this unit moves 1 tile farther, but can't use support moves",
+						"kit": false,
+						"name": "Panic"
+					},
+					{
+						"built": true,
+						"description": "When an ally within 3 tiles falls, this unit is Shocked for a turn",
+						"kit": false,
+						"name": "Shaken"
+					},
+					{
+						"built": true,
+						"description": "This unit counts as brave: challenged by Roar rather than rattled, and passed over by Shriek of the Damned. Courage without Chivalric's weaknesses — or its resistances.",
+						"kit": false,
+						"name": "Bravery"
+					},
+					{
+						"built": true,
+						"description": "Once per battle, an ally within 2 tiles that a hit would drop is left at 1 HP instead",
+						"kit": false,
+						"name": "Stabilize"
+					},
+					{
+						"built": true,
+						"description": "This unit can step diagonally, even between two units standing corner to corner",
+						"kit": false,
+						"name": "Scamper"
+					}
+				]
+			},
 			"name": "Goblin Healer",
 			"requirements": [
 				{
@@ -13029,7 +13764,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_goblin/melee.png"
 						},
 						{
@@ -13085,7 +13820,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_goblin/melee.png"
 						}
 					],
@@ -13104,7 +13839,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_goblin/melee.png"
 						}
 					],
@@ -17822,6 +18557,146 @@ window.ART_DASHBOARD_DATA = {
 				}
 			},
 			"id": "knight",
+			"moveset": {
+				"moves": [
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A strike aimed at punching through the target's defenses.",
+						"kit": true,
+						"name": "Guard Break",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc95, Challenged 100% for a turn: the target's next attack has to come at the user. \"A shield to the face. Now it's looking at him.\" Spread wide: any unit with a shield. Choice: drag a hitter off a wounded friend. → Page (Ogre Squire, kit)",
+						"kit": true,
+						"name": "Shield Bash",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Plants the feet and braces for incoming damage.",
+						"kit": false,
+						"name": "Fortify",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Stands guard by an ally. Until the user's next turn, attacks on that ally hit the user instead, as long as the user stays beside them.",
+						"kit": false,
+						"name": "Cover",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p2 r3 acc90. \"A stone from the sling.\" Reach without power. Spread wide: any slinger. Choice: chip in without leaving his post. → Page (Ogre Squire, 7)",
+						"kit": false,
+						"name": "Sling",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p2 r2 acc90, displace 1 (Constitution contest, like Shove). \"Holds a foe off at the pole's length.\" A polearm move. Choice: keep a foe off a friend. → Page (Ogre Squire, 9)",
+						"kit": false,
+						"name": "Fend",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r0 self: on watch until the user's next turn. The first foe that ends a move within reach of the move the user picks to watch with (default: the one equipped) takes a swing of it before it acts (needs free attack on approach). \"Kneels at the planted sword and keeps watch.\" The pick sets the reach: Sling watches 3 tiles but hits weakly. Choice: guard a lane instead of attacking; for foes, go around or take the swing. Zone Control is the always-on version for a later tier. → Page (Ogre Squire, 11)",
+						"kit": false,
+						"name": "Vigil",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A firm hand and a steadying word. Grounds out lightning marks and settles rattled nerves.",
+						"kit": false,
+						"name": "Steady",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A precise thrusting strike at close-to-mid range.",
+						"kit": false,
+						"name": "Lance",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p8 r1 acc75. \"A big overhead chop. He's still learning to land it.\" Choice: the big hit or the sure one. → Page (Ogre Squire, 19)",
+						"kit": false,
+						"name": "Chop",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "Recovers 8% of max HP at the start of each turn",
+						"kit": true,
+						"name": "Regenerator"
+					},
+					{
+						"built": false,
+						"description": "foes bigger than the owner (higher Constitution) deal +25% damage to it, but it moves through their tiles: slips between their legs. A drawback with a niche. Choice: worth equipping when a big unit holds a choke point. → Page (Ogre Squire, 3)",
+						"kit": false,
+						"name": "Runt"
+					},
+					{
+						"built": false,
+						"description": "once per the owner's side's turn, when an ally attacks a foe within the owner's reach, the owner joins in with a swing (Lookout's short exchange, on offense). Choice: line attacks up so he can join. → Page (Ogre Squire, 5)",
+						"kit": false,
+						"name": "Dutiful"
+					},
+					{
+						"built": true,
+						"description": "Dropping a foe leaves this unit Fortified for a turn",
+						"kit": false,
+						"name": "Press On"
+					},
+					{
+						"built": false,
+						"description": "the owner's resistance to Occult counts twice. Choice: he's the one to send at the occultists. → Page (Ogre Squire, 10)",
+						"kit": false,
+						"name": "Pious"
+					},
+					{
+						"built": true,
+						"description": "Foes land one hit per attack on this unit, however fast they are",
+						"kit": false,
+						"name": "Thick Skin"
+					},
+					{
+						"built": false,
+						"description": "a counter from a foe bigger than the owner (higher Constitution) gets -25 accuracy: a sure 95 becomes a risky 70. Choice: send him at the big ones, at a risk, not for free. → Page (Ogre Squire, 15)",
+						"kit": false,
+						"name": "Underdog"
+					},
+					{
+						"built": false,
+						"description": "once per enemy turn, when an ally within 2 tiles is attacked, the owner trades places with it and takes the attack, even when it'll drop him (needs ranged swap). Earnest to a fault. Choice: for foes, bait him off his post; for his side, who stands near him. → Page (Ogre Squire, 17)",
+						"kit": false,
+						"name": "Earnest"
+					},
+					{
+						"built": false,
+						"description": "allies next to the owner use its Defense when it's higher than theirs. Grows with his stats. Choice: put the fragile ones beside him. → Page (Ogre Squire, 20)",
+						"kit": false,
+						"name": "Backbone"
+					}
+				]
+			},
 			"name": "Knight",
 			"requirements": [
 				{
@@ -18643,10 +19518,27 @@ window.ART_DASHBOARD_DATA = {
 					"sections": [
 						{
 							"heading": "",
-							"text": "In the story, Ma'am dies before tier 3, possibly before tier 2. But we will likely have an alternative mode where she can reach the full tier 3.\n\nBottom branch is the same as the thief's assassin branch, but Ma'am isn't really a thieving type so the  top track is more open. Thinking  something commando-themed."
+							"text": "In the story, Ma'am dies before tier 3, possibly before tier 2. But we will likely have an alternative mode where she can reach the full tier 3.\n\nBottom branch is the same as the thief's assassin branch, but Ma'am isn't really a thieving type so the  top track is more open. Thinking  something commando-themed.\n\nSkulk kit: an infiltrator. The knife disables (Hamstring, Gouge, Cut) because her Special beats her Strength, so the pistol does the damage (Sidearm, Double Tap). Ghost, Stride and Footwork keep her slipping in and out; Pull Back, Steady and Discipline are the Major's orders. First Aid is basic training, not a healer role."
 						}
 					],
 					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "see character sheet"
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "She isn't really going to be used for [a healer] role. She knows basic first aid from her training - she's more of an infiltration kit who also will pull healing duty until a dedicated healer can be recruited."
+						},
+						{
+							"heading": "Additional Details",
+							"text": "I think she starts at lvl 10. Dies around 20-25.\nI don't want to telegraph her death too blatantly (her kit shouldn't play on it). We'll contrive a narrative reason to spawn her far from the squad."
+						}
+					],
+					"source": "Brief"
 				},
 				{
 					"sections": [
@@ -18757,6 +19649,146 @@ window.ART_DASHBOARD_DATA = {
 				"y": 400
 			},
 			"id": "maam",
+			"moveset": {
+				"moves": [
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back (Compressed Air's self-recoil), so a foe with reach 1 can't counter. \"A quick slash, then a step back out of reach.\" Choice: deny the counter, but give the foe room to follow. → Skulk (Ma'am, kit)",
+						"kit": true,
+						"name": "Slash",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A practiced shot from a service pistol. Reliable at range.",
+						"kit": true,
+						"name": "Sidearm",
+						"special": true
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc90, Rooted 100%, 8 uses. \"A low cut at the legs. The target can't move on its next turn.\" Choice: which foe must not move next turn; 8 uses make it a pick, not a habit. → Skulk (Ma'am, 2)",
+						"kit": false,
+						"name": "Hamstring",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r3 ally (not self): the ally moves 2 tiles toward the user (Grav Hook's pull on a friend), 8 uses. \"Orders an ally to fall back to the user.\" Haul keeps its niche: an ally already alongside. Choice: who to pull out, and where she stands to be the safe spot. → Skulk (Ma'am, 4)",
+						"kit": false,
+						"name": "Pull Back",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Special p4 r3 acc90, 2 hits: they split one hit's damage, and each rolls its own hit and crit. \"Two quick shots from the service pistol.\" Sidearm stays the one sure shot with Focused; Double Tap is two rolls against a foe that dodges. → Skulk (Ma'am, 7)",
+						"kit": false,
+						"name": "Double Tap",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Patches up a wounded ally and stems any bleeding.",
+						"kit": false,
+						"name": "First Aid",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p3 r1 acc90, Shocked 60%. \"Goes for the eyes. The target may struggle to aim.\" It takes the foe's one debuff slot, so it's Hamstring or Gouge on any given foe. → Skulk (Ma'am, 11)",
+						"kit": false,
+						"name": "Gouge",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A firm hand and a steadying word. Grounds out lightning marks and settles rattled nerves.",
+						"kit": false,
+						"name": "Steady",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A breath of concentration. Sharpens the user's next strike.",
+						"kit": false,
+						"name": "Focus",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc95, Bleed 100%: the first move to apply Bleed (First Aid already cleanses it). \"A quick cut that keeps bleeding.\" Choice: cut and leave; the foe's side spends a turn on it, or it bleeds. → Skulk (Ma'am, 19)",
+						"kit": false,
+						"name": "Cut",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "Can move through enemy units",
+						"kit": true,
+						"name": "Ghost"
+					},
+					{
+						"built": false,
+						"description": "the owner's physical hits deal +50% to a foe carrying a debuff. Choice: disable first, or hit the foe a crewmate already rattled. → Skulk (Ma'am, 3)",
+						"kit": false,
+						"name": "Fight Dirty"
+					},
+					{
+						"built": true,
+						"description": "Harder to target at range; ranged attacks have reduced accuracy",
+						"kit": false,
+						"name": "Low Profile"
+					},
+					{
+						"built": false,
+						"description": "Challenged and Shocked don't land on the owner. Choice: taunts and rattles are wasted on her, so she's the one to send at a Roar unit. Grounding's status check, turned on the owner. → Skulk (Ma'am, 8)",
+						"kit": false,
+						"name": "Level Head"
+					},
+					{
+						"built": false,
+						"description": "the owner's hits on a foe below half HP can't miss. Choice: the crew chips, she finishes; foes pull their wounded out of her reach. → Skulk (Ma'am, 10)",
+						"kit": false,
+						"name": "Ruthless"
+					},
+					{
+						"built": false,
+						"description": "after the owner drops a foe, it moves again with what's left of its movement. Choice: the kill that opens a way out. Wanted wide on mounted units. (needs post-attack move) → Skulk (Ma'am, 13)",
+						"kit": false,
+						"name": "Stride"
+					},
+					{
+						"built": false,
+						"description": "allies within 2 tiles of the owner can't be Challenged. Level Head's crew-side twin; Shocked stays Grounding's. Grounding's shields_neighbor_from reaches next door only, so 2 tiles widens it. → Skulk (Ma'am, 15)",
+						"kit": false,
+						"name": "Discipline"
+					},
+					{
+						"built": false,
+						"description": "when a melee attack misses the owner, it steps 1 tile away from the attacker (Moonwalk's step, on a dodge), which ends the attacker's follow-up swings. Choice, for foes: don't swing at her with a shaky move. → Skulk (Ma'am, 17)",
+						"kit": false,
+						"name": "Footwork"
+					},
+					{
+						"built": false,
+						"description": "terrain bonuses on the owner count half again as much; penalties stay as they are. Reckless's upside without its downside. Choice: where she stands. → Skulk (Ma'am, 20)",
+						"kit": false,
+						"name": "Fieldcraft"
+					}
+				]
+			},
 			"name": "Ma'am",
 			"requirements": [
 				{
@@ -20680,6 +21712,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "Additional Details",
 							"text": "He is educated in that his upbringing involved much reading, but he's too young to have been well-traveled."
+						},
+						{
+							"heading": "Like",
+							"text": "Caligula in demeanor, Napoleon in appearance"
 						}
 					],
 					"source": "Brief"
@@ -20721,7 +21757,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": false,
 						"clip": "cast",
-						"description": "Support r2, a foe and every foe next to it: Subversion 2 stacks, 8 uses. Choice: spread out or take it. (needs area preview when aiming)",
+						"description": "Support r2, a foe and every foe next to it: Subversion 2 stacks, 8 uses. Choice: spread out or take it. Area `diamond(1)`.",
 						"kit": true,
 						"name": "Subversion",
 						"special": false
@@ -20793,7 +21829,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": true,
 						"clip": "ranged",
-						"description": "A quick electric jolt. Reliable and cheap.",
+						"description": "A weak jolt that almost always leaves the target Shocked.",
 						"kit": false,
 						"name": "Zap",
 						"special": true
@@ -22995,10 +24031,31 @@ window.ART_DASHBOARD_DATA = {
 					"sections": [
 						{
 							"heading": "",
-							"text": "Should go Page -> Squire -> Knight\n\nThe Apprentice side learns the powers of the void. Void Knight is reachable from both sides: through Squire the void took him (no spells), through Apprentice he took the void (keeps what the Apprentice taught him).\n\nThis guy has low base stats but high growth rates - with investment, we intend for him to be the most fearsome player unit in the game\n\nTier 2 gets the option to *dabble* in the magical arts: the Apprentice."
+							"text": "Should go Page -> Squire -> Knight\n\nThe Apprentice side learns the powers of the void. Void Knight is reachable from both sides: through Squire the void took him (no spells), through Apprentice he took the void (keeps what the Apprentice taught him).\n\nThis guy has low base stats but high growth rates - with investment, we intend for him to be the most fearsome player unit in the game\n\nTier 2 gets the option to *dabble* in the magical arts: the Apprentice.\n\nPage kit: a pious, earnest boy with a sword, a shield and a sling, who protects first (Shield Bash, Cover, Vigil, Earnest) and joins the squad's attacks (Dutiful). Ranged options wait until after level 5; Haul waits for tier 2. Runt is the drawback he keeps even as the stats goblin grows; Backbone is that growth paying the squad back."
 						}
 					],
 					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "How do they fight?",
+							"text": "He starts with a sword and will upgrade to a custom polearm, kinda resembling an orcish naginata, at T3. You can assign polearm moves; it's allowed, despite the animation being a mismatch. Anything a Page *might* learn.\nMelee: more of a broadsword. Ranged: it's a sling!\nHe shouldn't get ranged options until after lvl 5, I think?"
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "He can use shields, I think! Part of a page's training.\nHaul: not until tier 2, I think."
+						},
+						{
+							"heading": "Stats",
+							"text": "He's our \"stats goblin\": his high skill will mean Reliable is a wasted ability on him."
+						},
+						{
+							"heading": "Additional Details",
+							"text": "I think we should add a dimension to him of being something of a pious youth."
+						}
+					],
+					"source": "Brief"
 				},
 				{
 					"sections": [
@@ -23112,6 +24169,146 @@ window.ART_DASHBOARD_DATA = {
 				"y": 255
 			},
 			"id": "ogre_squire",
+			"moveset": {
+				"moves": [
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A strike aimed at punching through the target's defenses.",
+						"kit": true,
+						"name": "Guard Break",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p2 r1 acc95, Challenged 100% for a turn: the target's next attack has to come at the user. \"A shield to the face. Now it's looking at him.\" Spread wide: any unit with a shield. Choice: drag a hitter off a wounded friend. → Page (Ogre Squire, kit)",
+						"kit": true,
+						"name": "Shield Bash",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Plants the feet and braces for incoming damage.",
+						"kit": false,
+						"name": "Fortify",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Stands guard by an ally. Until the user's next turn, attacks on that ally hit the user instead, as long as the user stays beside them.",
+						"kit": false,
+						"name": "Cover",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p2 r3 acc90. \"A stone from the sling.\" Reach without power. Spread wide: any slinger. Choice: chip in without leaving his post. → Page (Ogre Squire, 7)",
+						"kit": false,
+						"name": "Sling",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p2 r2 acc90, displace 1 (Constitution contest, like Shove). \"Holds a foe off at the pole's length.\" A polearm move. Choice: keep a foe off a friend. → Page (Ogre Squire, 9)",
+						"kit": false,
+						"name": "Fend",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r0 self: on watch until the user's next turn. The first foe that ends a move within reach of the move the user picks to watch with (default: the one equipped) takes a swing of it before it acts (needs free attack on approach). \"Kneels at the planted sword and keeps watch.\" The pick sets the reach: Sling watches 3 tiles but hits weakly. Choice: guard a lane instead of attacking; for foes, go around or take the swing. Zone Control is the always-on version for a later tier. → Page (Ogre Squire, 11)",
+						"kit": false,
+						"name": "Vigil",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A firm hand and a steadying word. Grounds out lightning marks and settles rattled nerves.",
+						"kit": false,
+						"name": "Steady",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A precise thrusting strike at close-to-mid range.",
+						"kit": false,
+						"name": "Lance",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p8 r1 acc75. \"A big overhead chop. He's still learning to land it.\" Choice: the big hit or the sure one. → Page (Ogre Squire, 19)",
+						"kit": false,
+						"name": "Chop",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "Recovers 8% of max HP at the start of each turn",
+						"kit": true,
+						"name": "Regenerator"
+					},
+					{
+						"built": false,
+						"description": "foes bigger than the owner (higher Constitution) deal +25% damage to it, but it moves through their tiles: slips between their legs. A drawback with a niche. Choice: worth equipping when a big unit holds a choke point. → Page (Ogre Squire, 3)",
+						"kit": false,
+						"name": "Runt"
+					},
+					{
+						"built": false,
+						"description": "once per the owner's side's turn, when an ally attacks a foe within the owner's reach, the owner joins in with a swing (Lookout's short exchange, on offense). Choice: line attacks up so he can join. → Page (Ogre Squire, 5)",
+						"kit": false,
+						"name": "Dutiful"
+					},
+					{
+						"built": true,
+						"description": "Dropping a foe leaves this unit Fortified for a turn",
+						"kit": false,
+						"name": "Press On"
+					},
+					{
+						"built": false,
+						"description": "the owner's resistance to Occult counts twice. Choice: he's the one to send at the occultists. → Page (Ogre Squire, 10)",
+						"kit": false,
+						"name": "Pious"
+					},
+					{
+						"built": true,
+						"description": "Foes land one hit per attack on this unit, however fast they are",
+						"kit": false,
+						"name": "Thick Skin"
+					},
+					{
+						"built": false,
+						"description": "a counter from a foe bigger than the owner (higher Constitution) gets -25 accuracy: a sure 95 becomes a risky 70. Choice: send him at the big ones, at a risk, not for free. → Page (Ogre Squire, 15)",
+						"kit": false,
+						"name": "Underdog"
+					},
+					{
+						"built": false,
+						"description": "once per enemy turn, when an ally within 2 tiles is attacked, the owner trades places with it and takes the attack, even when it'll drop him (needs ranged swap). Earnest to a fault. Choice: for foes, bait him off his post; for his side, who stands near him. → Page (Ogre Squire, 17)",
+						"kit": false,
+						"name": "Earnest"
+					},
+					{
+						"built": false,
+						"description": "allies next to the owner use its Defense when it's higher than theirs. Grows with his stats. Choice: put the fragile ones beside him. → Page (Ogre Squire, 20)",
+						"kit": false,
+						"name": "Backbone"
+					}
+				]
+			},
 			"name": "Ogre Squire",
 			"requirements": [
 				{
@@ -29203,6 +30400,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "Like",
 							"text": "He's inspired by two people I know from real life. I'm reluctant to write about them here because I know that some of this gets sent to Claude's servers and I don't want to do that without their permission"
+						},
+						{
+							"heading": "Resp",
+							"text": "Alright great job! My thoughts:\n7 - Bounce Out: he's not girthy of stature enough to get this move - please select a different one here\n8 - Anti-Gravity: he won't have access to this until much later in the game, after a class-up. Need to replace it with something\n-> maybe: Moonwalk? It's the type of thing he'd learn just to goof around. This should probably be a move that moves the user backwards relative to the target, not a passive? Although... maybe it's a passive that lets the user back up after using a move. That's actually really cool tactically. Let's roll with that.\n10 Reliable - He is anything but reliable; definitely need something else here\n11 Staredown - not really his thing\n13 Roar - he doesn't really do this either\n16 Temper - he doesn't really have a temper. He gets frustrated, but not angry.\n17 Haul - this is vaguely appropriate but doesn't ring true to the character\n18 Cover same as \"Haul\".\nDazzle: love it\nFirst Aid - for now I want not to include direct healing moves in Max's kit, for reasons I can go into if you want\nSteady: again, he's not really a steady type of guy.\nRelatedly, should we get you a creative writing skill to help with this, or even find a creative writing LLM? I know Qwen 3.8 27B is more of a coding model."
 						}
 					],
 					"source": "Brief"
@@ -29430,9 +30631,9 @@ window.ART_DASHBOARD_DATA = {
 					},
 					{
 						"built": true,
-						"description": "With two or more foes next to this unit, its multi-hit moves land one more hit",
+						"description": "Cannot use the same move twice in a row; picks randomly among remaining usable moves",
 						"kit": false,
-						"name": "Outburst"
+						"name": "Capricious"
 					},
 					{
 						"built": true,
@@ -31342,6 +32543,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "How do they take a hit, and how do they go down?",
 							"text": "Takes it off the belly, laughs\nBig things fall harder"
+						},
+						{
+							"heading": "Other characteristics",
+							"text": "Nicer clothes, gold rings, usually stationed in a slum, to keep the rabble in line. Is paid well for his valuable services, and would accept no less. Usually doesn't need to use force: a staredown is enough."
 						}
 					],
 					"source": "Brief"
@@ -33197,6 +34402,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "How do they move?",
 							"text": "He's a heavyweight that's surprisingly difficult to get away from. Much more mobile than he looks. Moves kind of like a gorilla due to his longer arms, may transition between walking on two legs and using his hands to get around on rough terrain, as he's clumsy and prone to tripping. Also may get confused if both heads decide to go different directions. On the flip side, can be looking two directions at once, so he's really hard to get the drop on."
+						},
+						{
+							"heading": "Like",
+							"text": "Reminds me of the handyman from Bioshock Infinite: his voice lines will be reminiscent of the handyman."
 						}
 					],
 					"source": "Brief"
@@ -35584,6 +36793,10 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"heading": "How do they move?",
 							"text": "They're in relatively good shape, but not agile/graceful: he's thin and wiry, with a natural, albeit untrained grace to him. Too young to have many serious injuries or achy joints yet, and leads a very active lifestyle."
+						},
+						{
+							"heading": "Like",
+							"text": "I'm reminded a bit of Domhnall of Zena from Dark Souls - Traveler isn't quite as jovial, he's a very non-grumpy, roll-with-the-punches type in terms of his personality"
 						}
 					],
 					"source": "Brief"
@@ -38092,6 +39305,11 @@ window.ART_DASHBOARD_DATA = {
 			"id": "jetpack",
 			"name": "Jetpack",
 			"tier": 2
+		},
+		{
+			"id": "jezail",
+			"name": "Jezail",
+			"tier": 1
 		},
 		{
 			"id": "keener",

@@ -125,6 +125,33 @@ static func get_default_configs() -> Dictionary:
 	covered.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/covered_0000.png"
 	configs["COVERED"] = covered
 
+	# Charm's ward. StatusEffectSystem.apply_status_effect_by_name spends it on
+	# the next debuff someone else aims at this unit. 1 stack, cast on the
+	# charmer's turn: it guards through the other side's phase, then lapses.
+	var warded := StatusEffectData.new()
+	warded.effect_type = "WARDED"
+	warded.category = Enums.EffectCategory.BUFF
+	warded.abbrev_name = "Warded"
+	warded.description = "The next debuff aimed at this unit fails, and the charm is spent."
+	warded.max_stacks = 1
+	warded.default_apply_stacks = 1
+	warded.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/warded_0000.png"
+	configs["WARDED"] = warded
+
+	# Handed out by the Slippery passive (as Bellows hands out Bellows). The
+	# penalty is the boost's, in DamageCalculator.hit_chance_pct, so a thief who
+	# steals it is the slippery one. 1 stack: gone when the holder's side starts
+	# its next turn.
+	var slippery := StatusEffectData.new()
+	slippery.effect_type = "SLIPPERY"
+	slippery.category = Enums.EffectCategory.BUFF
+	slippery.abbrev_name = "Slippery"
+	slippery.description = "Swings at this unit lose 25 accuracy."
+	slippery.max_stacks = 1
+	slippery.default_apply_stacks = 1
+	slippery.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/slippery_0000.png"
+	configs["SLIPPERY"] = slippery
+
 	# =========================================================================
 	# DEBUFFS
 	# =========================================================================

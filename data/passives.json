@@ -85,7 +85,7 @@
 	},
 	"Close Ranks": {
 		"abbrevName": "Ranks",
-		"description": "+2 defense while standing next to an ally"
+		"description": "+25% defense while standing next to an ally"
 	},
 	"Temper": {
 		"abbrevName": "Temper",
@@ -166,5 +166,49 @@
 	"Moonwalk": {
 		"abbrevName": "Moonwalk",
 		"description": "After attacking a foe, hit, miss or kill, this unit backs a tile away from it"
+	},
+	"Follow Through": {
+		"abbrevName": "Follow Th",
+		"description": "+20% damage against a foe an ally already attacked this turn"
+	},
+	"Lookout": {
+		"abbrevName": "Lookout",
+		"description": "Once per enemy turn, a foe that hits an ally next to this unit takes a swing from it, if in range"
+	},
+	"Grounding": {
+		"abbrevName": "Grounding",
+		"description": "Allies next to this unit can't be Shocked"
+	},
+	"Regenerator": {
+		"abbrevName": "Regenerator",
+		"description": "Recovers 8% of max HP at the start of each turn"
+	},
+	"Triage": {
+		"abbrevName": "Triage",
+		"description": "This unit's heals on an ally below half HP heal double"
+	},
+	"Hang Back": {
+		"abbrevName": "Hang Back",
+		"description": "Ending a turn without attacking heals this unit 25% of its max HP. Heals and other support moves don't count as attacking"
+	},
+	"Skittish": {
+		"abbrevName": "Skittish",
+		"description": "When a hit leaves this unit standing, it steps 1 tile away from the attacker"
+	},
+	"Stabilize": {
+		"abbrevName": "Stabilize",
+		"description": "Once per battle, an ally within 2 tiles that a hit would drop is left at 1 HP instead"
+	},
+	"Slapdash": {
+		"abbrevName": "Slapdash",
+		"description": "When this unit misses a single target from 2 or more tiles away, the attack lands on a random unit next to the target instead, friends included"
+	},
+	"Scamper": {
+		"abbrevName": "Scamper",
+		"description": "This unit can step diagonally, even between two units standing corner to corner"
+	},
+	"Slippery": {
+		"abbrevName": "Slippery",
+		"description": "After the first foe attacks this unit each turn, hit or miss, it's Slippery until its next turn, replacing its boost: later swings at it lose 25 accuracy"
 	}
 }

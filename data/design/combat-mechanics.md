@@ -46,13 +46,25 @@ TargetType
 // These will be in arrays, e.g. [Enemy] = only target enemy,
 // or [Ally, Self] = anyone on your team
 
-AoE
-+ 1: [[0,0]]
-+ Basic AoE:
-    [
-                [0,1],
-        [-1,0], [0,0], [1,0],
-                [0,-1]
-    ]
-// Do we want each array to be a tuple with the relative coordinates and damage multiplier?
-// How should we handle if a target lands on a diagonal?
+AoE (decided 2026-12-05; the code is scripts/combat/area_shape.gd, whose
+header holds the format)
++ A shape is a picture. Up = away from the user; the middle cell is where
+  the move lands, so width and height are odd.
++ `1` = full hit, `2` = splash, `.` = nothing. Splash is half damage with no
+  status roll, unless a move says otherwise.
++ A cross with splash:
+    ". 2 ."
+    "2 1 2"
+    ". 2 ."
++ Shorthand names expand to pictures: diamond(N), row(N), line(N), ring(N).
++ In game: the move chip's target glyph draws the picture (X = full, dot =
+  splash; ui-style-guide "Glyph growth"), and the board paints the
+  footprint while aiming.
+
+Diagonals
++ Range counts orthogonal steps, so a diagonal neighbour is 2 away.
++ A direction (a shove, a facing, the attack animation) follows the longer
+  axis of the offset; an exact diagonal goes sideways (east or west).
++ Uneven shapes (rows, lines, cones) fire only along the user's row or
+  column, so they never land on a diagonal. Even shapes (cross, diamond,
+  ring) aim anywhere. Revisit if playtesters don't like it.

@@ -137,7 +137,17 @@ func _build_snug_rig() -> VBoxContainer:
 	var chip_specs: Array[Dictionary] = [
 		{"name": "Ember", "element": Enums.ElementalType.FIRE, "uses": 13,
 				"max": 20, "damage": Enums.DamageType.SPECIAL, "range": 2,
-				"aoe": 1},
+				"area": "diamond(1)"},
+		# Area glyphs: an X per full cell, a dot per splash cell. A row widens
+		# the glyph; a picture too big for marks draws as its solid silhouette.
+		{"name": "Coolant", "element": Enums.ElementalType.COLD, "uses": 8,
+				"max": 15, "damage": Enums.DamageType.SPECIAL, "area": ["1 1 1"]},
+		{"name": "Burst", "element": Enums.ElementalType.FIRE, "uses": 4,
+				"max": 8, "damage": Enums.DamageType.SPECIAL, "range": 3,
+				"area": [". 2 .", "2 1 2", ". 2 ."]},
+		{"name": "Roar", "element": Enums.ElementalType.SIMPLE, "uses": 3,
+				"max": 3, "damage": Enums.DamageType.SUPPORT, "range": 0,
+				"area": "diamond(2)", "target": Enums.TargetType.SELF},
 		{"name": "F. Lance", "element": Enums.ElementalType.COLD, "uses": 2,
 				"max": 3, "assigned": true, "range": 2},
 		{"name": "Piston", "element": Enums.ElementalType.ROBO, "uses": 2,
@@ -222,7 +232,8 @@ func _show_why(source: InteractiveButton) -> void:
 
 ## Real MoveChipButton from a throwaway Move resource — the gallery exercises
 ## the same component the action menu will adopt. Required spec keys: name,
-## element, uses, max. Optional: assigned, locked, damage, range, aoe, target.
+## element, uses, max. Optional: assigned, locked, damage, range, area (an
+## AreaShape picture or shorthand), target.
 func _make_chip(spec: Dictionary) -> MoveChipButton:
 	var move := Move.new()
 	move.move_name = spec["name"]
@@ -231,7 +242,7 @@ func _make_chip(spec: Dictionary) -> MoveChipButton:
 	move.max_uses = spec["max"]
 	move.damage_type = spec.get("damage", Enums.DamageType.PHYSICAL)
 	move.attack_range = spec.get("range", 1)
-	move.area_of_effect = spec.get("aoe", 0)
+	move.area = AreaShape.picture_from(spec.get("area", PackedStringArray()))
 	move.target_type = spec.get("target", Enums.TargetType.SINGLE)
 	var chip_button := MoveChipButton.new()
 	chip_button.custom_minimum_size = Vector2(120, 14)

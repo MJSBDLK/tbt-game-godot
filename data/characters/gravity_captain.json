@@ -2,7 +2,7 @@
 	"characterId": "gravityCaptain",
 	"characterName": "Gravity Captain",
 	"primaryType": "Gravity",
-	"secondaryType": "None",
+	"secondaryType": "Robo",
 	"currentClass": "Enigma",
 	"specialization": "None",
 	"portraitPath": "res://art/portraits/gravcap_portrait.png",

@@ -108,18 +108,10 @@ economy (§4).
 
 ## 3. What exists today
 
-Enum only. [Enums.CharacterClass](../../scripts/core/enums.gd):
-
-- **Tier 1 (15):** Spaceman, Mercenary, Squire, Noble, Engineer, Pirate, Fighter,
-  Enigma, Skulk, Duelist, Mage, Heavy, Grunt, Keener, Bandit
-- **Tier 2 (3):** Jetpack, Hardcase, Knight
-- **Tier 3 (3):** EVA, Topdog, Void Knight
-
-**Stat caps are class-based as of 2026-08-06** —
-[ClassStatCaps](../../scripts/units/class_stat_caps.gd), all 21 classes × 8
-stats. That's the first real class *data* in the project; everything else below
-is still absent. All 32 character JSONs already carry a `currentClass` and the
-loader parses it, so caps resolved per-unit the moment the table landed.
+The classes the game knows are [Enums.CharacterClass](../../scripts/core/enums.gd);
+each unit's comes from `currentClass` in its JSON. Each class has a row of stat
+ceilings in [ClassStatCaps](../../scripts/units/class_stat_caps.gd), and
+`test_stat_caps` fails on a class without one.
 
 **The trees and the class pool live in `data/classes/`** (its README is the
 format; `ClassTrees` reads it, and `tests/unit/test_class_trees.gd` checks it),

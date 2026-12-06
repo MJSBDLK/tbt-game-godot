@@ -1,5 +1,38 @@
 {
 	"name": "Herbalist",
 	"tier": 1,
-	"notes": ""
+	"notes": "",
+	"schedule": {
+		"kit": {
+			"moves": [
+				"First Aid",
+				"Lob"
+			],
+			"passives": [
+				"Triage"
+			]
+		},
+		"moves": [
+			"Scratch",
+			"Poultice",
+			"Tonic",
+			"Mob",
+			"Fumes",
+			"Charm",
+			"Splash",
+			"Cure-All",
+			"Antidote",
+			"Jagged Blade"
+		],
+		"passives": [
+			"Hang Back",
+			"Skittish",
+			"Slapdash",
+			"Panic",
+			"Shaken",
+			"Bravery",
+			"Stabilize",
+			"Scamper"
+		]
+	}
 }

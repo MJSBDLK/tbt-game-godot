@@ -69,7 +69,7 @@ func _marked(unit: Unit) -> bool:
 func test_shriek_parses_its_scheduled_schema() -> void:
 	var shriek: Move = MoveData.get_move("Shriek of the Damned")
 	assert_eq(shriek.target_type, Enums.TargetType.SELF)
-	assert_eq(shriek.area_of_effect, 5)
+	assert_eq(shriek.area, AreaShape.picture_from("diamond(5)"))
 	assert_eq(shriek.aoe_affects, "all")
 	assert_eq(shriek.immune_predicate, "brave")
 	assert_eq(shriek.scheduled_effect.get("effect"), "chain_lightning_strike")

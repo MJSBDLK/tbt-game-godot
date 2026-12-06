@@ -199,17 +199,17 @@ func test_the_camera_sits_out_a_fight() -> void:
 	var camera := _free_camera()
 	var fighter := Node2D.new()
 	add_child_autofree(fighter)
-	Unit._fighters.append(fighter)
+	CombatExchange._fighters.append(fighter)
 	assert_true(camera._is_input_blocked(), "no zoom, no pan while a fight runs")
-	Unit._fighters.erase(fighter)
+	CombatExchange._fighters.erase(fighter)
 
 
 func test_a_fighter_freed_mid_fight_does_not_lock_the_camera() -> void:
 	var fighter := Node2D.new()
-	Unit._fighters.append(fighter)
+	CombatExchange._fighters.append(fighter)
 	fighter.free()
-	assert_false(Unit.is_fight_running(), "a coroutine that never resumes can't hold the gate shut")
-	Unit._fighters.clear()
+	assert_false(CombatExchange.is_fight_running(), "a coroutine that never resumes can't hold the gate shut")
+	CombatExchange._fighters.clear()
 
 
 # =============================================================================

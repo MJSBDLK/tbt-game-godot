@@ -154,7 +154,7 @@ func test_capricious_rerolls_to_a_different_move() -> void:
 	var unit := _make_capricious_unit_with_moves([move_a, move_b])
 	unit.assigned_move = move_a
 
-	unit._capricious_post_combat_reroll(unit)
+	CombatExchange.capricious_post_combat_reroll(unit)
 
 	assert_eq(unit.last_used_move_index, 0,
 			"last_used cached from the move that was just assigned")
@@ -169,7 +169,7 @@ func test_capricious_keeps_assignment_when_only_one_usable_move() -> void:
 	var unit := _make_capricious_unit_with_moves([move_a])
 	unit.assigned_move = move_a
 
-	unit._capricious_post_combat_reroll(unit)
+	CombatExchange.capricious_post_combat_reroll(unit)
 
 	assert_eq(unit.assigned_move, move_a,
 			"Single-move unit keeps its current assignment after combat")
@@ -190,7 +190,7 @@ func test_capricious_noop_without_passive() -> void:
 	unit.character_data = data
 	unit.assigned_move = move_a
 
-	unit._capricious_post_combat_reroll(unit)
+	CombatExchange.capricious_post_combat_reroll(unit)
 
 	assert_eq(unit.assigned_move, move_a,
 			"Unit without Capricious doesn't reroll")

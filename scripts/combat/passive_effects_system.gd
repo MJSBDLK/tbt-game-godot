@@ -25,6 +25,12 @@
 extends Node
 
 
+## Swings answered by ally_attack_answer (Lookout), waiting for the exchange
+## that set them off to close: {unit, target, callout}. Drained by
+## run_reaction_swings after every exchange.
+var _reaction_swings: Array[Dictionary] = []
+
+
 func _ready() -> void:
 	# TurnManager loads after this script (autoload order), so defer the
 	# connect until both nodes exist.
@@ -123,7 +129,7 @@ func recompute_faction(units: Array[Unit]) -> void:
 
 
 ## A hit by `killer` just defeated `fallen`: every live unit on the fallen's side
-## gets its passives' on_ally_defeated (Grudge). Called by Unit._execute_single_hit
+## gets its passives' on_ally_defeated (Grudge). Called by CombatExchange.execute_single_hit
 ## while the fallen still holds its tile, so handlers can measure distance to it.
 func notify_defeated_by(fallen: Unit, killer: Unit) -> void:
 	assert(fallen != null and fallen.is_defeated(), "notify_defeated_by: the fallen unit must be defeated")
@@ -135,7 +141,7 @@ func notify_defeated_by(fallen: Unit, killer: Unit) -> void:
 
 
 ## `unit` just fell, by any cause: its own passives get on_defeated (Dead Weight).
-## Runs on Unit.unit_defeated, which take_damage emits before _handle_defeat
+## Runs on Unit.unit_defeated, which take_damage emits before handle_defeat
 ## clears the tile.
 func notify_fallen(unit: Unit) -> void:
 	if unit == null or unit.character_data == null:
@@ -147,7 +153,7 @@ func notify_fallen(unit: Unit) -> void:
 
 ## `attacker` landed at least one hit on `defender` this exchange, the counters
 ## are done and both still stand: the defender's passives get after_attacked
-## (Big Gut). Called once per exchange by Unit._run_offensive_exchange.
+## (Big Gut). Called once per exchange by CombatExchange._run_offensive_exchange.
 func notify_attacked(defender: Unit, attacker: Unit, move: Move, presenter: CombatPresenter) -> void:
 	assert(defender != null and attacker != null, "notify_attacked: both combatants required")
 	assert(not defender.is_defeated() and not attacker.is_defeated(),
@@ -155,12 +161,59 @@ func notify_attacked(defender: Unit, attacker: Unit, move: Move, presenter: Comb
 	for handler: CombatEffect in PassiveRegistry.get_handlers_for(defender.character_data, defender):
 		@warning_ignore("redundant_await")
 		await handler.after_attacked(defender, attacker, move, presenter)
+	# The defender's allies may answer with a swing of their own (Lookout). It
+	# waits for this exchange to close: run_reaction_swings.
+	if attacker.is_defeated() or defender.is_defeated():
+		return
+	for unit: Unit in _every_unit():
+		if unit == defender or not _is_live(unit) or unit.faction != defender.faction:
+			continue
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+			var callout: String = handler.ally_attack_answer(unit, attacker, defender, move)
+			if callout != "":
+				_reaction_swings.append({"unit": unit, "target": attacker, "callout": callout})
+				break
+
+
+## The reaction swings queued by notify_attacked during the exchange that just
+## closed, in order. Each re-checks that both still stand, the owner's swing is
+## unspent and the foe is still in range (a bounce or a step back may have
+## moved it), then spends it. Awaited by Unit.execute_combat_sequence after
+## every exchange. `presenter`: null lets each swing choose its own (tests pass
+## a RecordingPresenter).
+func run_reaction_swings(presenter: CombatPresenter = null) -> void:
+	var queued: Array[Dictionary] = _reaction_swings
+	_reaction_swings = []
+	for swing: Dictionary in queued:
+		var unit: Unit = swing.unit
+		var target: Unit = swing.target
+		if not is_instance_valid(unit) or not is_instance_valid(target):
+			continue
+		if unit.is_defeated() or target.is_defeated() or unit.reaction_swing_spent:
+			continue
+		if not DamageCalculator.is_counter_eligible(unit) \
+				or not DamageCalculator.is_within_attack_range(unit, target, unit.assigned_move):
+			continue
+		unit.reaction_swing_spent = true
+		await CombatExchange.reaction_swing(unit, target, swing.callout, presenter)
+
+
+## `attacker` swung at `defender` this exchange, hit or miss, and both still
+## stand: the defender's passives get after_engaged (Slippery). Called by
+## CombatExchange._run_offensive_exchange just before notify_attacking records
+## the attacker, so an empty attacked_this_turn_by means the first foe.
+func notify_engaged(defender: Unit, attacker: Unit) -> void:
+	assert(not defender.is_defeated() and not attacker.is_defeated(),
+			"notify_engaged: only an exchange both survived gets an answer")
+	var first_this_turn: bool = defender.attacked_this_turn_by.is_empty()
+	for handler: CombatEffect in PassiveRegistry.get_handlers_for(defender.character_data, defender):
+		handler.after_engaged(defender, attacker, first_this_turn)
 
 
 ## `attacker` swung at `target` this exchange, hit or miss, and still stands
 ## after the counters and the defender's answer: the attacker's passives get
 ## after_attacking (Moonwalk). `target_cell` is where the target stands, or
-## where it fell. Called once per exchange by Unit._run_offensive_exchange:
+## where it fell. Called once per exchange by CombatExchange._run_offensive_exchange:
 ## right after notify_attacked, or right after the target's defeat.
 func notify_attacking(attacker: Unit, target: Unit, target_cell: Vector2i, move: Move,
 		presenter: CombatPresenter) -> void:
@@ -169,6 +222,8 @@ func notify_attacking(attacker: Unit, target: Unit, target_cell: Vector2i, move:
 	assert(target.is_defeated() or target.current_tile != null \
 			and Vector2i(target.current_tile.grid_x, target.current_tile.grid_y) == target_cell,
 			"notify_attacking: a standing target's cell is the one it stands on")
+	if not target.attacked_this_turn_by.has(attacker):
+		target.attacked_this_turn_by.append(attacker)
 	for handler: CombatEffect in PassiveRegistry.get_handlers_for(attacker.character_data, attacker):
 		@warning_ignore("redundant_await")
 		await handler.after_attacking(attacker, target, target_cell, move, presenter)
@@ -195,6 +250,18 @@ func notify_walked(mover: Unit, tiles: Array) -> void:
 
 
 ## Both sides' units as TurnManager tracks them; empty outside a battle.
+## The ally whose passive saves `defender` from a hit that would drop it
+## (save_ally_from_fall: Stabilize), its save now spent; null when no one can.
+func ally_saver_for(defender: Unit) -> Unit:
+	for unit: Unit in _every_unit():
+		if unit == defender or not _is_live(unit) or unit.faction != defender.faction:
+			continue
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+			if handler.save_ally_from_fall(unit, defender):
+				return unit
+	return null
+
+
 func _every_unit() -> Array[Unit]:
 	var everyone: Array[Unit] = []
 	var turn_manager: Node = get_node_or_null("/root/TurnManager")

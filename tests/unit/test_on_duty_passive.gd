@@ -183,7 +183,7 @@ func test_a_rotation_past_the_line_leaves_him_put() -> void:
 	var squash := _on_duty("squash", Vector2i(3, 1), Vector2i(4, 1))
 	var spin := _shove(1, "rotate_cw")
 	spin.displace_subject = "others_in_shape"
-	spin.displace_shape = "ring(1)"
+	spin.displace_shape = AreaShape.picture_from("ring(1)")
 	var plan := DisplacementSystem.build_plan(caster, epicenter, spin)
 	assert_true(plan.mover_for(squash).is_empty())
 	squash.turn_start_cell = Vector2i(3, 1)

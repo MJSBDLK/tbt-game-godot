@@ -30,7 +30,7 @@
 ## panel is up, UIManager holds InputState.LEVEL_UP_CELEBRATION — InputManager
 ## quiet, HintBar says "Continue" — see UIManager.show_level_up_celebration.
 ##
-## FLOW: Unit._flush_xp_feedback awaits UIManager.show_level_up_celebration,
+## FLOW: Unit.flush_xp_feedback awaits UIManager.show_level_up_celebration,
 ## which awaits [signal finished] — so the battle holds its breath (FE-style),
 ## on the enemy's turn too. Reduced motion (Settings.ui_motion_enabled = false)
 ## shows everything at once and arms the prompt immediately.

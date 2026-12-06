@@ -61,8 +61,8 @@ func test_pry_clears_the_buff_slot() -> void:
 
 func test_lantern_lights_the_user_and_allies() -> void:
 	var lantern := MoveData.get_move("Lantern")
-	assert_eq([lantern.target_type, lantern.area_of_effect, lantern.aoe_affects],
-			[Enums.TargetType.SELF, 1, "allies"])
+	assert_eq([lantern.target_type, lantern.area, lantern.aoe_affects],
+			[Enums.TargetType.SELF, AreaShape.picture_from("diamond(1)"), "allies"])
 	assert_eq(lantern.status_effect_type, Enums.StatusEffectType.FOCUSED)
 
 
@@ -147,7 +147,7 @@ func test_a_cast_draws_exactly_one_find() -> void:
 
 
 func test_rummage_counts_as_a_self_payload() -> void:
-	assert_true(_bare_unit("traveller")._self_cast_has_self_payload(MoveData.get_move("Rummage")),
+	assert_true(CombatExchange.self_cast_has_self_payload(MoveData.get_move("Rummage")),
 			"otherwise the self-cast would only play its flourish")
 
 
@@ -176,4 +176,4 @@ func test_lantern_reaches_allies_alongside_only() -> void:
 		tile.current_unit = pair[0]
 	var victims := MoveTargeting.get_area_victims(traveller, traveller.current_tile,
 			MoveData.get_move("Lantern"))
-	assert_eq(victims, [ally] as Array[Unit])
+	assert_eq(victims.keys(), [ally])

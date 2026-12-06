@@ -114,6 +114,14 @@ const BY_CLASS: Dictionary = {
 	Enums.CharacterClass.PRINCELING:
 		{"max_hp": 36, "strength": 9, "special": 20, "skill": 19,
 		 "agility": 13, "athleticism": 11, "defense": 10, "resistance": 20},
+	Enums.CharacterClass.TECHNICIAN:
+		{"max_hp": 46, "strength": 18, "special": 11, "skill": 17,
+		 "agility": 11, "athleticism": 13, "defense": 19, "resistance": 10},
+	# Frail and slow, but snipes from the next town over: the tallest SKL in
+	# tier 1, bought with HP and athleticism.
+	Enums.CharacterClass.JEZAIL:
+		{"max_hp": 34, "strength": 10, "special": 18, "skill": 23,
+		 "agility": 14, "athleticism": 10, "defense": 9, "resistance": 12},
 
 	# --- Tier 2 -------------------------------------------------------------
 	# First promotion. Roughly one tier of growth above tier 1, and the

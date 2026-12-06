@@ -17,6 +17,8 @@
 ##   Stat auras  — apply_stat_aura, from PassiveEffectsSystem.recompute
 ##                 (fires on turn start / movement / defeat).
 ##   Pathfinding — passes_through_units, from GridManager._tile_blocks_passage.
+##                 steps_diagonally, from GridManager.steps_diagonally: the
+##                 range floods and A* add the 4 diagonals. (Scamper.)
 ##   Targeting   — extra_attack_range, from MoveTargeting.effective_attack_range
 ##                 (additive range bonus; tiles past base range need a clear reach
 ##                 via GridGeometry.reach_is_clear). (Extendo.)
@@ -26,21 +28,41 @@
 ##   Statuses    — lightens_debuffs / deepens_buffs, from StatusEffectSystem.
 ##                 apply_status_effect_by_name (debuffs land a stack lighter,
 ##                 buffs a stack heavier, on the owner). (Hardy, Grateful.)
+##                 shields_neighbor_from, from the same place on each ally next
+##                 to the target: a status can't land at all. (Grounding.)
 ##   Crits       — prevents_crits, from CritEffect.modify_damage on the defender. (Wary.)
 ##   Terrain     — terrain_cost_relief, from GridManager._scaled_tile_cost, which
 ##                 every movement range, route and path cost goes through. (Pathfinder.)
 ##   Ally falls  — on_ally_defeated, from PassiveEffectsSystem.notify_defeated_by,
-##                 which Unit._execute_single_hit calls after a killing hit; runs
+##                 which CombatExchange.execute_single_hit calls after a killing hit; runs
 ##                 for every live unit on the fallen's side. (Grudge.)
 ##   Own fall    — on_defeated, from PassiveEffectsSystem on Unit.unit_defeated:
 ##                 any cause of death, while the fallen still holds its tile.
 ##                 (Dead Weight.)
 ##   Exchange    — after_attacked, from PassiveEffectsSystem.notify_attacked, once
 ##                 per exchange after the counters, when the attacker landed a hit
-##                 and both still stand. Awaitable. (Big Gut.) after_attacking,
+##                 and both still stand. Awaitable. (Big Gut, Skittish.) after_attacking,
 ##                 from notify_attacking right after it, on the ATTACKER's
 ##                 passives: hit or miss, kill or not, the attacker still
-##                 standing. (Moonwalk.)
+##                 standing. (Moonwalk.) ally_attack_answer, from notify_attacked
+##                 after the defender's own answer, on every live ally of the
+##                 defender: an answer queues a reaction swing that plays after
+##                 the exchange closes (run_reaction_swings). (Lookout.)
+##                 after_engaged, from notify_engaged just before
+##                 notify_attacking, on the DEFENDER's passives: hit or miss,
+##                 both standing, told whether this is the first foe to swing at
+##                 the owner this turn. (Slippery.)
+##   Misses      — strays_on_miss, from CombatExchange.execute_single_hit's miss
+##                 path on the striker's passives: the miss lands on a random
+##                 neighbour of the target as a sure hit (_stray_hit). (Slapdash.)
+##   Last save   — save_ally_from_fall, from CombatEffectPipeline.run_modify_damage
+##                 (after every modify_damage) through PassiveEffectsSystem.
+##                 ally_saver_for, on each live ally of a defender the hit would
+##                 drop. (Stabilize.)
+##   Heals       — modify_heal, from DamageCalculator.calculate_heal_amount on the
+##                 healer's passives, so the preview shows it too. (Triage.)
+##   Turn end    — on_turn_end, from TurnManager._process_passive_turn_end as each
+##                 side's phase closes. (Hang Back.)
 ##   Hit count   — prevents_bonus_hits, from DamageCalculator.calculate_attack_count
 ##                 on the defender's passives. (Thick Skin.) extra_volley_hits,
 ##                 from DamageCalculator.volley_hits on the attacker's, for a
@@ -120,6 +142,13 @@ func on_turn_start(_unit: Unit, _allies: Array[Unit]) -> void:
 	pass
 
 
+## Pathfinding: can this passive's owner step diagonally, even between two units
+## standing corner to corner? Queried by GridManager.steps_diagonally for every
+## movement range and path. (Scamper.)
+func steps_diagonally() -> bool:
+	return false
+
+
 ## Pathfinding: does this passive let its owner move THROUGH enemy-occupied tiles?
 ## Queried by GridManager._tile_blocks_passage on the mover's own passives. (Ghost.)
 func passes_through_units() -> bool:
@@ -165,6 +194,13 @@ func deepens_buffs() -> bool:
 	return false
 
 
+## Statuses: does this passive's owner stop `effect_type_name` (e.g. "SHOCKED")
+## landing on `neighbor`, an ally on an orthogonally adjacent tile? Asked of each
+## such ally by StatusEffectSystem.apply_status_effect_by_name. (Grounding.)
+func shields_neighbor_from(_owner: Unit, _neighbor: Unit, _effect_type_name: String) -> bool:
+	return false
+
+
 ## Ally falls: `fallen`, on `unit`'s side, was just defeated by `killer`'s hit.
 ## Dispatched per live ally of the fallen by PassiveEffectsSystem.notify_defeated_by.
 ## Kills by DoT, scheduled strikes and collisions have no killer and don't fire.
@@ -193,6 +229,49 @@ func after_attacked(_unit: Unit, _attacker: Unit, _move: Move, _presenter: Comba
 ## dispatcher awaits it. (Moonwalk.)
 func after_attacking(_unit: Unit, _target: Unit, _target_cell: Vector2i, _move: Move,
 		_presenter: CombatPresenter) -> void:
+	pass
+
+
+## Exchange over: foe `attacker` swung at `unit` (this passive's owner), hit or
+## miss, and both still stand. `first_this_turn`: no foe had swung at the owner
+## yet this turn. (Slippery.)
+func after_engaged(_unit: Unit, _attacker: Unit, _first_this_turn: bool) -> void:
+	pass
+
+
+## Exchange over: foe `attacker` landed a hit on `ally`, on `unit`'s side, and
+## both still stand. A non-empty answer is the callout for a reaction swing at
+## `attacker` ("LOOKOUT"): it plays as its own short exchange once the
+## attacker's exchange has closed (PassiveEffectsSystem.run_reaction_swings
+## re-checks range then). "" = no swing. A pure check; spend nothing here.
+## (Lookout.)
+func ally_attack_answer(_unit: Unit, _attacker: Unit, _ally: Unit, _move: Move) -> String:
+	return ""
+
+
+## Misses: does a single-target swing this passive's owner misses from 2+
+## tiles land on a random unit next to the target instead, friends included?
+## (Slapdash.)
+func strays_on_miss() -> bool:
+	return false
+
+
+## Last-ditch save: a hit is about to drop `ally`, on `unit`'s side (`unit` is
+## this passive's owner, never `ally` itself). True = the hit leaves `ally` at
+## 1 HP, and the owner's save is SPENT: a true answer costs what it costs.
+## (Stabilize.)
+func save_ally_from_fall(_unit: Unit, _ally: Unit) -> bool:
+	return false
+
+
+## Heals: the heal `healer` (this passive's owner) lands on `target`, before
+## the target's own reducers (Laceration). Returns the new amount. (Triage.)
+func modify_heal(_healer: Node2D, _target: Node2D, amount: int) -> int:
+	return amount
+
+
+## Turn end: `unit`'s side just finished its phase. (Hang Back.)
+func on_turn_end(_unit: Unit) -> void:
 	pass
 
 

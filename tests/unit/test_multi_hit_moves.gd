@@ -1,7 +1,7 @@
 ## Multi-hit moves (Move.hits): one use swings several times. Each hit rolls
 ## its own accuracy, crit and secondary and deals 1/hits of the damage, so the
 ## attack stat counts once (DamageCalculator.calculate_damage). The exchange
-## runs every "hit" as a volley (Unit._execute_volley), counters included.
+## runs every "hit" as a volley (CombatExchange.execute_volley), counters included.
 extends GutTest
 
 
@@ -165,7 +165,7 @@ func test_each_hit_rolls_its_own_secondary() -> void:
 	maul.status_effect_chance = 1.0
 	maul.status_effect_stacks = 1
 
-	await thumps._execute_volley(foe, maul, true, RecordingPresenter.new())
+	await CombatExchange.execute_volley(thumps, foe, maul, true, RecordingPresenter.new())
 
 	assert_eq(StatusEffectSystem.get_effect_stacks(foe, "SUBVERSION"), 3, "a stack from each of three hits")
 
@@ -177,7 +177,7 @@ func test_a_speed_bonus_swing_rolls_no_secondaries() -> void:
 	var maul := _sure_hit(MoveData.get_move("Maul"))
 	maul.status_effect_chance = 1.0
 
-	await thumps._execute_volley(foe, maul, false, RecordingPresenter.new())
+	await CombatExchange.execute_volley(thumps, foe, maul, false, RecordingPresenter.new())
 
 	assert_eq(StatusEffectSystem.get_effect_stacks(foe, "SUBVERSION"), 0)
 
@@ -190,7 +190,7 @@ func test_every_hit_rolls_to_hit() -> void:
 	pound.accuracy = -500
 	var presenter := RecordingPresenter.new()
 
-	var landed: bool = await thumps._execute_volley(foe, pound, true, presenter)
+	var landed: bool = await CombatExchange.execute_volley(thumps, foe, pound, true, presenter)
 
 	assert_false(landed)
 	assert_eq(presenter.count("miss"), 2, "two swings, two misses")

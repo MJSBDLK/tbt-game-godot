@@ -151,7 +151,7 @@ func test_a_counter_follows_hit_one_after_the_hit_delay() -> void:
 	assert_eq(strikes[1]["actor"], "Def", "the second strike is the counter")
 	assert_eq(strikes[1]["target"], "Att")
 	assert_eq(strikes[1]["move"], "Riposte")
-	assert_almost_eq(float(presenter.beats_named("hold")[1]["seconds"]), Unit.HIT_DELAY, 0.0001,
+	assert_almost_eq(float(presenter.beats_named("hold")[1]["seconds"]), CombatExchange.HIT_DELAY, 0.0001,
 			"the pause before the counter is the inter-hit delay")
 
 
@@ -204,7 +204,7 @@ func test_a_shove_out_of_reach_announces_the_denied_counter() -> void:
 	shove.displace_distance = 2
 	shove.displace_vector = "away_from_attacker"
 	shove.displace_subject = "target"
-	shove.displace_shape = "single"
+	shove.displace_shape = AreaShape.picture_from("single")
 	shove.displace_on_blocked = "stop"
 	var presenter := RecordingPresenter.new()
 	await attacker.execute_combat_sequence(defender, shove, presenter)

@@ -1,5 +1,36 @@
 {
 	"name": "Pirate",
 	"tier": 1,
-	"notes": ""
+	"notes": "",
+	"schedule": {
+		"kit": {
+			"moves": [
+				"Slash",
+				"Compressed Air"
+			],
+			"passives": [
+				"Sticky Fingers"
+			]
+		},
+		"moves": [
+			"Sand",
+			"Snatch",
+			"Gust",
+			"Swoop",
+			"Updraft",
+			"Parley",
+			"Tailwind",
+			"Cyclone"
+		],
+		"passives": [
+			"Pickpocket",
+			"Flippant",
+			"Airborne",
+			"Fencing Lessons",
+			"Thrill",
+			"Slippery",
+			"Catch Me",
+			"Stride"
+		]
+	}
 }

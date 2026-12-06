@@ -67,10 +67,10 @@ static func kill_unit_on(tile: Tile) -> void:
 	unit.take_damage(unit.current_hp, {})
 	# take_damage only zeroes HP + emits unit_defeated (the victory check). The
 	# visual death — gray out, fade, and clearing tile occupancy — lives in
-	# _handle_defeat, which combat awaits after the hit. Run it here too
+	# handle_defeat, which combat awaits after the hit. Run it here too
 	# (fire-and-forget; it self-guards via _defeat_visuals_played) so the
 	# cheat-killed unit actually leaves the map instead of sitting at 0 HP.
-	unit._handle_defeat()
+	unit.handle_defeat()
 	print(summary)
 
 

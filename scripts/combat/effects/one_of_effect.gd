@@ -18,7 +18,9 @@ func on_hit(ctx: CombatHitContext) -> void:
 		if ctx.presenter != null:
 			ctx.presenter.show_heal(ctx.attacker, ctx.defender, amount)
 	else:
+		# `replaces`: the draw pushes out whatever buff the target held (Tonic).
 		StatusEffectSystem.apply_status_effect_by_name(ctx.attacker, ctx.defender,
-				String(payload["effect"]), int(payload.get("stacks", 0)))
+				String(payload["effect"]), int(payload.get("stacks", 0)),
+				bool(payload.get("replaces", false)))
 	DebugConfig.log_combat("OneOf: %s drew %s for %s" % [
 		ctx.attacker.get("unit_name"), payload, ctx.defender.get("unit_name")])

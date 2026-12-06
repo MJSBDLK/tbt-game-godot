@@ -59,7 +59,7 @@ func _self_aoe_move(radius: int, affects: String = "enemies", immune: String = "
 	move.move_name = "AoE Probe"
 	move.damage_type = Enums.DamageType.SUPPORT
 	move.target_type = Enums.TargetType.SELF
-	move.area_of_effect = radius
+	move.area = AreaShape.picture_from("diamond(%d)" % radius)
 	move.aoe_affects = affects
 	move.immune_predicate = immune
 	move.max_uses = 5
@@ -187,7 +187,7 @@ func test_bravery_comes_from_type_or_passive() -> void:
 func test_roar_parses_its_conditional_schema() -> void:
 	var roar: Move = MoveData.get_move("Roar")
 	assert_eq(roar.target_type, Enums.TargetType.SELF)
-	assert_eq(roar.area_of_effect, 2)
+	assert_eq(roar.area, AreaShape.picture_from("diamond(2)"))
 	assert_eq(roar.aoe_affects, "enemies")
 	assert_eq(roar.status_conditional.get("predicate"), "brave")
 	assert_eq(roar.status_conditional.get("then", {}).get("effect"), "CHALLENGED")

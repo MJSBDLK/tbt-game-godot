@@ -318,9 +318,9 @@ func _build_move_detail(move: Move) -> void:
 	meta.add_theme_constant_override("separation", 3)
 	_add_damage_icon(meta, move.damage_type)
 	_add_type_icon(meta, move.element_type)
-	var meta_label := _dim_label("%s · Range %s · AOE %d · Uses %d" % [
+	var meta_label := _dim_label("%s · Range %s · %s · Uses %d" % [
 			("Pow %d" % move.base_power) if move.base_power > 0 else "no damage",
-			range_text(move), move.area_of_effect, move.max_uses])
+			range_text(move), "Area" if move.has_area() else "Single", move.max_uses])
 	meta_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	meta.add_child(meta_label)
 	box.add_child(meta)

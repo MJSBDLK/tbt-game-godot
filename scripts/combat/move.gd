@@ -13,11 +13,13 @@ extends Resource
 
 # Targeting
 @export var attack_range: int = 1
-@export var area_of_effect: int = 0
+# The area this move covers around where it lands, as an AreaShape picture
+# (JSON: area, a picture or shorthand). Empty = one target. See has_area().
+@export var area: PackedStringArray = PackedStringArray()
 @export var target_type: Enums.TargetType = Enums.TargetType.SINGLE
-# Which factions an area_of_effect > 0 move touches, relative to the CASTER
-# (JSON: aoeAffects). "enemies" (default) | "allies" | "all". The caster is
-# never a victim of their own AoE.
+# Which factions an area move touches, relative to the CASTER (JSON:
+# aoeAffects). "enemies" (default) | "allies" | "all". The caster is never a
+# victim of their own AoE.
 @export var aoe_affects: String = "enemies"
 # CombatPredicates name (JSON: immune). Units matching it are passed over by
 # this move entirely — AoE gathering skips them, riders skip them. ("brave"
@@ -47,7 +49,7 @@ extends Resource
 # Multi-hit (JSON: hits): one use swings this many times. Each hit rolls its
 # own accuracy, crit and secondary, and deals 1/hits of the move's damage
 # (DamageCalculator.calculate_damage), so the attack stat isn't counted once
-# per hit. Unit._execute_volley runs them. (Pound, Maul, Pummel, Tantrum.)
+# per hit. CombatExchange.execute_volley runs them. (Pound, Maul, Pummel, Tantrum.)
 @export var hits: int = 1
 
 # Self-cast AoE only (JSON: randomTargets): each hit lands on one random unit
@@ -103,7 +105,7 @@ var current_uses: int = 0
 # the full schema (subjects, shapes, vectors, contest saves, blocked policies).
 @export var displace_distance: int = 0
 @export var displace_subject: String = "target"  # target | self | others_in_shape
-@export var displace_shape: String = "single"  # single | line(N) | row(N) | ring(N)
+@export var displace_shape: PackedStringArray = PackedStringArray(["1"])  # an AreaShape picture
 @export var displace_vector: String = ""  # away/toward_attacker, away/toward_target, away/toward_point, rotate_cw/ccw
 @export var displace_contest_stat: String = ""  # "" = no save; else a CharacterData stat (constitution)
 @export var displace_contest_margin: int = 0  # displaced when caster.stat - subject.stat > margin
@@ -150,6 +152,11 @@ var current_uses: int = 0
 # Empty dict = nothing scheduled. Applied by ScheduleEffectHandler in the
 # pipeline; ticked + fired by ScheduledEffects. (Shriek of the Damned.)
 @export var scheduled_effect: Dictionary = {}
+
+
+## True when the move covers an area rather than one target.
+func has_area() -> bool:
+	return not area.is_empty()
 
 
 ## True if this move targets allies (ALLY or ALLY_NOT_SELF). Used by
@@ -200,7 +207,7 @@ func has_meaningful_effect_on(target: Unit) -> bool:
 	# The action menu runs this after movement, so the position is final — a
 	# Roar with nobody in earshot greys out instead of burning PP on silence.
 	# Off-grid targets (bare test units) can't be position-checked; let them fly.
-	if target_type == Enums.TargetType.SELF and area_of_effect > 0:
+	if target_type == Enums.TargetType.SELF and has_area():
 		if target.current_tile == null:
 			return true
 		return not MoveTargeting.get_area_victims(target, target.current_tile, self).is_empty()

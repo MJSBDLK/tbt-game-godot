@@ -92,7 +92,7 @@ func test_a_miss_sets_the_flag_and_a_hit_clears_it() -> void:
 	var attacker := _spawn_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER)
 	var target := _spawn_unit(GRUNT_PATH, Enums.UnitFaction.ENEMY)
 	target.current_hp = 999
-	await attacker._execute_single_hit(target, _swing(-1000), true)
+	await CombatExchange.execute_single_hit(attacker, target, _swing(-1000), true)
 	assert_true(attacker.missed_last_swing, "a 0% swing misses and remembers it")
-	await attacker._execute_single_hit(target, _swing(1000), true)
+	await CombatExchange.execute_single_hit(attacker, target, _swing(1000), true)
 	assert_false(attacker.missed_last_swing, "the next landed hit settles it")

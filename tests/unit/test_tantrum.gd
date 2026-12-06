@@ -1,5 +1,5 @@
 ## Tantrum: a self-cast whose three hits each land on a random unit next to
-## the user, friends included (Move.random_targets, Unit._execute_random_area_hits).
+## the user, friends included (Move.random_targets, CombatExchange._execute_random_area_hits).
 ## Nobody counters, and hitting your own side pays no XP. Thumps is the
 ## enemy in the foe-hitting tests: a player-side level-up would wait for a
 ## press that never comes.
@@ -60,8 +60,8 @@ func _damaged(presenter: RecordingPresenter) -> Array[String]:
 
 func test_tantrum_flails_at_everyone_around() -> void:
 	var tantrum := MoveData.get_move("Tantrum")
-	assert_eq([tantrum.target_type, tantrum.area_of_effect, tantrum.attack_range],
-			[Enums.TargetType.SELF, 1, 0])
+	assert_eq([tantrum.target_type, tantrum.area, tantrum.attack_range],
+			[Enums.TargetType.SELF, AreaShape.picture_from("diamond(1)"), 0])
 	assert_eq([tantrum.hits, tantrum.random_targets, tantrum.aoe_affects], [3, true, "all"])
 	assert_eq(tantrum.animation_clip, "tantrum", "its own clip, once Lawrence draws it")
 

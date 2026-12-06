@@ -1,7 +1,7 @@
 {
 	"characterId": "plant_cultist",
 	"characterName": "Plant Cultist",
-	"primaryType": "Plant",
+	"primaryType": "Occult",
 	"secondaryType": "None",
 	"currentClass": "Mage",
 	"specialization": "None",

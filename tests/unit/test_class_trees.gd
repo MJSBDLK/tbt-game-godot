@@ -188,3 +188,24 @@ func test_the_editor_offers_every_elemental_type() -> void:
 		if key != "NONE":
 			expected.append(key.capitalize())
 	assert_eq(listed, expected, "class_tree_logic.js ELEMENTAL_TYPES = Enums.ElementalType without NONE")
+
+
+## The tree is the source of truth for a unit's typing (RQD): its character
+## file, which battles read, has to start out as the tree's base. Empty
+## base_types is a tree not typed yet.
+func test_each_character_file_starts_as_its_trees_base_types() -> void:
+	var checked := 0
+	for unit_id: String in ClassTrees.trees():
+		var base_types: Array = ClassTrees.trees()[unit_id].get("base_types", [])
+		var path := "res://data/characters/%s.json" % unit_id
+		if base_types.is_empty() or not FileAccess.file_exists(path):
+			continue
+		var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var sheet_types: Array = []
+		for key: String in ["primaryType", "secondaryType"]:
+			var type_name := String(sheet.get(key, "None"))
+			if type_name != "None":
+				sheet_types.append(type_name)
+		assert_eq(sheet_types, base_types, "%s.json types vs its tree's base_types" % unit_id)
+		checked += 1
+	assert_gt(checked, 10, "the trees with a character file were read")

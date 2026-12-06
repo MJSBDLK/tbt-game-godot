@@ -25,7 +25,17 @@ const PALETTE: Dictionary = {
 ## that reads at 6 px; lit top edges, shaded lower legs.
 ## fortified: a shield, lit rim on the left, shaded right.
 ## regen: a plus — the heal mark — in the olive ramp, cream on the top arm.
+## warded: a charm on a cord — a gold pendant hung from a shadow-ink loop.
+## slippery: a droplet, lit on the left — something you can't get a grip on.
 const MAPS: Dictionary = {
+	"warded": [
+		"s    s",
+		" s  s ",
+		"  hg  ",
+		" hggd ",
+		" gddd ",
+		"  dd  ",
+	],
 	"hasted": [
 		"h  h  ",
 		" g  g ",
@@ -49,6 +59,14 @@ const MAPS: Dictionary = {
 		"  s   ",
 		"  s   ",
 		" ss   ",
+	],
+	"slippery": [
+		"  g   ",
+		"  gd  ",
+		" hgd  ",
+		" hggd ",
+		" ggds ",
+		"  ds  ",
 	],
 	"regen": [
 		"  hG  ",

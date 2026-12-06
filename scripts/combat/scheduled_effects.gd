@@ -174,11 +174,11 @@ static func _fire_chain_lightning(unit: Unit, entry: Dictionary) -> void:
 			await unit.get_tree().create_timer(ARC_HOP_SECONDS).timeout
 
 	# Defeats resolve after the whole chain so it reads as one event.
-	# _handle_defeat self-guards against double-play (same contract the
+	# handle_defeat self-guards against double-play (same contract the
 	# displacement executor relies on for collateral kills).
 	for victim: Unit in chain:
-		if victim.is_defeated() and victim.has_method("_handle_defeat"):
-			await victim._handle_defeat()
+		if victim.is_defeated() and victim.has_method("handle_defeat"):
+			await victim.handle_defeat()
 
 
 ## The arc path: `origin` first, then up to `arc_budget` hops, each to a unit

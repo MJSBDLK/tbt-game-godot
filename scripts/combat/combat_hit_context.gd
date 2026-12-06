@@ -1,6 +1,6 @@
 ## Mutable per-hit context threaded through the combat effect pipeline.
-## One instance is built per landed hit (see Unit._execute_single_hit /
-## _execute_heal_hit), populated, then passed to each CombatEffect handler.
+## One instance is built per landed hit (see CombatExchange.execute_single_hit /
+## CombatExchange._execute_heal_hit), populated, then passed to each CombatEffect handler.
 ##
 ## modify_damage handlers mutate `damage`; on_hit handlers read the finalized
 ## `damage` and apply riders (afflictions, cleanse, displacement). `base_damage`
@@ -30,10 +30,10 @@ var accuracy: float = 0.0
 
 # True only on a combat's first hit (and the first counter). Afflictions apply
 # on the first hit only; cleanse + displacement run every hit. Mirrors the old
-# `apply_status` parameter on _execute_single_hit.
+# `apply_status` parameter on CombatExchange.execute_single_hit.
 var apply_status: bool = true
 
-# Heal hits skip displacement. Set by _execute_heal_hit.
+# Heal hits skip displacement. Set by CombatExchange._execute_heal_hit.
 var is_heal: bool = false
 
 # The exchange's presenter, so handlers that PRESENT (DisplaceEffect →
@@ -43,5 +43,5 @@ var presenter: CombatPresenter = null
 
 # Support applications (non-heal, non-damage: Roar's shout, Shriek's mark).
 # Skips crit + combat passives like heals do, but KEEPS displacement — a
-# support shove (Roar-knockback style) is legal. Set by _execute_support_hit.
+# support shove (Roar-knockback style) is legal. Set by CombatExchange._execute_support_hit.
 var is_support: bool = false
