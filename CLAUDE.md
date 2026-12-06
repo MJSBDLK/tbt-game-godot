@@ -6,9 +6,9 @@
 
 ## Current Focus
 
-This project is an **active port** from Unity. See `.claude/migration.md` for the full phased migration plan and current progress. See `.claude/alpha.md` for the Alpha milestone goals.
+This project is an **active port** from Unity. The current milestone is the **pre-alpha demo**: [.claude/demo.md](.claude/demo.md) has its scope and order. `.claude/migration.md` (the phased port) and `.claude/alpha.md` (the Alpha goals) are older plans that stopped tracking in February.
 
-**Before starting any task**: Check `.claude/migration.md` to see which phase we're in and what's next.
+**Before starting any task**: Check `.claude/demo.md` to see where the demo stands and what's next.
 
 ## Critical Rules
 

@@ -79,6 +79,14 @@ static func get_move_names() -> Array[String]:
 	return names
 
 
+## Is `move_name` in the bank? Quiet, unlike get_move: for checks that expect
+## a miss (Learnset's is-the-kit-built test).
+static func has_move(move_name: String) -> bool:
+	if not _is_loaded:
+		load_move_bank()
+	return _move_database.has(move_name)
+
+
 static func get_move(move_name: String) -> Move:
 	if not _is_loaded:
 		load_move_bank()

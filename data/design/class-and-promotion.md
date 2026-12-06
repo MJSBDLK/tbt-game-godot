@@ -583,13 +583,18 @@ taught: a random 4 moves, and random passives up to their slot count. Two
 level-12 Bandits can play differently. Enemies are basic, tier 1 most of all:
 their schedules lean on basic moves and passives.
 
-**[RECOMMENDED] Passive slots: 1 through tier 1, a second at the first
-promotion (21).** The equip specs say "1 or 2 by class progression" and leave
-when to the schedule; this makes promotion the moment, and keeps tier-1
-enemies basic.
+**[DECIDED] Passive slots: 1 through tier 1, a second at the first
+promotion (21)** (RQD 2026-12-06). The equip specs say "1 or 2 by class
+progression" and leave when to the schedule; this makes promotion the moment,
+and keeps tier-1 enemies basic. The sheet keeps four rows and locks the rest.
 
-Not built: no schedule data in `data/classes/` yet, and units spawn with the
-first 4 entries of their placeholder `basePoolMoves` at any level.
+**[DECIDED] A schedule goes live once it's all built** (RQD 2026-12-06): a
+character learns from its class's schedule only when every move in it is in
+the bank and every passive has a handler; until then it keeps its JSON's
+placeholder pools. Characters that share a base class share its schedule
+(Berzerker and Grasker learn Squash's Fighter list, the Ogre Thumps' Heavy).
+A level-up that teaches something says so on the level-up panel (LEARNED
+lines). Built: `scripts/units/learnset.gd`.
 
 ## 6. Open questions
 

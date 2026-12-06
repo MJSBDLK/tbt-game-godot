@@ -306,10 +306,13 @@ var resistance: int:
 # EQUIPMENT
 # =============================================================================
 
-var equipped_moves: Array[Move] = []      # Max 4
-var equipped_passives: Array = []          # Max 4, PassiveData placeholder (Phase 7)
-var base_pool_moves: Array[String] = []    # All learnable move names
-var base_pool_passives: Array[String] = [] # All learnable passive names
+var equipped_moves: Array[Move] = []      # Max 4 (Learnset.MOVE_SLOTS)
+var equipped_passives: Array = []          # Max Learnset.passive_slots(level)
+var base_pool_moves: Array[String] = []    # What it knows, in equip priority (Learnset)
+var base_pool_passives: Array[String] = [] # What it knows, in equip priority (Learnset)
+## The class schedule it learns from (Learnset.live_schedule); empty while its
+## kit isn't all built, and the pools are its JSON's placeholders.
+var schedule: Dictionary = {}
 
 
 ## Case-insensitive check for an equipped passive by display name. Passives are
@@ -689,10 +692,8 @@ func reset_bond_bonuses() -> void:
 ## below that stat's growth rate AND the stat isn't capped, increment the
 ## corresponding growth_gains_* counter. Increments level by 1.
 ##
-## Class-progression rewards (Unity's ProcessLevelUpReward path) are NOT yet
-## implemented — the class progression schedule resource doesn't exist in the
-## Godot port. Stat-up allocation points and unlocked moves/passives will land
-## with the squad/prep screen (alpha item #3).
+## Then StatUps (every 6th level) and whatever the class schedule teaches at
+## the new level (Learnset.on_level_reached).
 func process_level_up() -> void:
 	if GameRng.randf() * 100.0 < growth_rate_hp and not is_at_stat_cap("max_hp"):
 		growth_gains_hp += 1
@@ -712,6 +713,7 @@ func process_level_up() -> void:
 		growth_gains_resistance += 1
 	level += 1
 	available_stat_ups += StatAllocation.points_awarded_at_level(level)
+	Learnset.on_level_reached(self)
 
 
 ## Simulate level-ups from the character's current level up to `target_level`.
@@ -786,6 +788,7 @@ func process_bexp_level_up() -> void:
 
 	level += 1
 	available_stat_ups += StatAllocation.points_awarded_at_level(level)
+	Learnset.on_level_reached(self)
 
 
 ## XP per level, flat. Radiant Dawn uses 100 too; the per-level threshold
@@ -888,6 +891,10 @@ func apply_save_dict(save: Dictionary) -> void:
 	for passive_name: Variant in save.get("equipped_passives", []):
 		equipped_passives.append(str(passive_name))
 
+	# The pools come from the schedule at the restored level; an older save's
+	# placeholder picks or extra passives give way to what it knows now.
+	Learnset.learn_to_level(self)
+	Learnset.fit_equipment(self)
 	InjurySystem.recalculate_injury_modifiers(self)
 
 

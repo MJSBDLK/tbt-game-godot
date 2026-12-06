@@ -41,8 +41,10 @@ can be Simple/Robo and the Ice Archer's mono Cold.
 
   Names are the move bank's and `data/passives.json`'s keys. A name in
   neither is a design not built yet; its spec goes in
-  `data/design/moves-and-passives.md`. Nothing teaches a schedule in the game
-  yet; sessions write them with the `/brainstorm` skill.
+  `data/design/moves-and-passives.md`. Sessions write schedules with the
+  `/brainstorm` skill. The game teaches one (`scripts/units/learnset.gd`) once
+  every name in it is built; until then the character keeps its JSON's
+  placeholder pools.
 
 ## `trees/<unit>.json`: one unit's tree
 
