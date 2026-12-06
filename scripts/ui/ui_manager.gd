@@ -382,7 +382,11 @@ func _load_pixel_fonts() -> void:
 
 func _create_pixel_font(path: String) -> FontFile:
 	var font := FontFile.new()
-	font.data = FileAccess.get_file_as_bytes(path)
+	# The bytes come from the imported FontFile: an export ships that, never
+	# the .ttf itself, so a raw read finds nothing and every glyph comes out wrong.
+	var imported := load(path) as FontFile
+	assert(imported != null and not imported.data.is_empty(), "UIManager: no font data at '%s'" % path)
+	font.data = imported.data
 	font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	font.hinting = TextServer.HINTING_NONE
 	font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
