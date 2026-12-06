@@ -5477,10 +5477,27 @@ window.ART_DASHBOARD_DATA = {
 					"sections": [
 						{
 							"heading": "",
-							"text": "Pica is our resident flyer - she stole a magic carpet and can fly. The's also quite thieving. Might have a flying variant of the klepto tree?"
+							"text": "Pica is our resident flyer - she stole a magic carpet and can fly. The's also quite thieving. Might have a flying variant of the klepto tree?\n\nPirate kit: an unfair, untrained kiter on a stolen carpet. She hits and slips back (Slash, Compressed Air, Swoop), steals (Sticky Fingers, Pickpocket, Snatch) and casts wind offhand (Gust, Updraft, Tailwind, Cyclone at 19). Catch Me baits a foe off her friends and Slippery's Hidden is the escape. Her noble training only slips out (Fencing Lessons, Parley)."
 						}
 					],
 					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "How do they fight?",
+							"text": "Unfair. Like Ma'am, she's small of constitution and very agile. She lacks Ma'am's training, however.\nShe uses a cutlass shortsword. She fights by kiting enemies, with superior mobility, and banks on not getting hit. She's not so frail she can't take a hit, but she's probably not taking 2 or 3 unless the opponent is also very weak."
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "Wind/air magic: she's not a mage or anything, but she knows enough to spellcast in a cool, offhand sort of way."
+						},
+						{
+							"heading": "Additional Details",
+							"text": "She's from a noble family in a faraway land, from a very wealthy family. She didn't like the nobility life, and turned to piracy for the excitement. Her older sister keeps tabs on her. She's ashamed of her noble upbringing, because she's surrounded by salty pirate types who come from nothing. She tries to keep that a secret, but it will slip out unintentionally, in how she dresses, the way she speaks, etc."
+						}
+					],
+					"source": "Brief"
 				}
 			],
 			"class": "pirate",
@@ -5495,23 +5512,75 @@ window.ART_DASHBOARD_DATA = {
 				},
 				"art/sprites/characters/elf_pirate/idle0.png": {
 					"art_bounds": {
-						"bottom": 46,
-						"left": 24,
-						"right": 41,
-						"top": 13
+						"bottom": 78,
+						"left": 56,
+						"right": 73,
+						"top": 45
 					},
 					"frame_durations_ms": [
-						1000,
-						1000,
-						1000,
-						200,
-						1000,
-						200,
-						1000,
-						200,
 						700,
-						200
+						100,
+						600
 					]
+				},
+				"art/sprites/characters/elf_pirate/melee.png": {
+					"art_bounds": {
+						"bottom": 78,
+						"left": 56,
+						"right": 73,
+						"top": 45
+					},
+					"fps": 10,
+					"frame_durations_ms": [
+						500,
+						100,
+						100,
+						150,
+						100,
+						50,
+						50,
+						400,
+						150,
+						150,
+						300,
+						300,
+						100
+					],
+					"hit_frame": 5,
+					"hit_marker": true
+				},
+				"art/sprites/characters/elf_pirate/ranged.png": {
+					"art_bounds": {
+						"bottom": 78,
+						"left": 56,
+						"right": 73,
+						"top": 45
+					},
+					"fps": 10,
+					"frame_durations_ms": [
+						500,
+						200,
+						200,
+						200,
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						50,
+						50,
+						50,
+						50,
+						50,
+						100,
+						500
+					],
+					"hit_frame": 18,
+					"hit_marker": true
 				}
 			},
 			"crop": {
@@ -5522,6 +5591,146 @@ window.ART_DASHBOARD_DATA = {
 				"y": 177
 			},
 			"id": "elf_pirate",
+			"moveset": {
+				"moves": [
+					{
+						"built": false,
+						"clip": "melee",
+						"description": "Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back (Compressed Air's self-recoil), so a foe with reach 1 can't counter. \"A quick slash, then a step back out of reach.\" Choice: deny the counter, but give the foe room to follow. → Skulk (Ma'am, kit)",
+						"kit": true,
+						"name": "Slash",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A pressurized burst of air fired at range. The recoil propels the user.",
+						"kit": true,
+						"name": "Compressed Air",
+						"special": true
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Simple/Physical p1 r2 acc95, Shocked 60%. \"A fistful of sand, from up on the carpet.\" Unfair. Choice: blunt the one chasing her. → Pirate (Pica, 2)",
+						"kit": false,
+						"name": "Sand",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Air/Special p2 r2 acc90, takes the target's buff (onHit `steal`, as Shake Down). \"A flick of wind, and it's hers.\" Shake Down's steal from 2 tiles off. → Pirate (Pica, 4)",
+						"kit": false,
+						"name": "Snatch",
+						"special": true
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Air/Special p3 r2 acc95, pushes the target 1 tile sideways, to the side the player picks while aiming (needs side pick when aiming); Constitution contest. \"An offhand flick of wind.\" Spread wide: any Air caster. Choice: move a foe off a lane or a choke point. → Pirate (Pica, 7)",
+						"kit": false,
+						"name": "Gust",
+						"special": true
+					},
+					{
+						"built": false,
+						"clip": "ranged",
+						"description": "Air/Physical p5 r2 acc85. \"A diving pass with the cutlass, off the carpet.\" Out of a reach-1 foe's counter. Choice: hit from where it can't hit back. → Pirate (Pica, 9)",
+						"kit": false,
+						"name": "Swoop",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r1 ally (not self): until the end of its next turn, the ally moves like a flier, over walls, water and volcanoes (needs borrowed flight). \"Wind under a friend's feet.\" Choice: a shortcut the map didn't offer. → Pirate (Pica, 11)",
+						"kit": false,
+						"name": "Updraft",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r2 foe: until the user's next turn, the user and that foe can't attack each other (needs pact). \"Talks terms, rather too well for a pirate.\" Choice: shelve one threat to deal with another. → Pirate (Pica, 14)",
+						"kit": false,
+						"name": "Parley",
+						"special": false
+					},
+					{
+						"built": false,
+						"clip": "cast",
+						"description": "Support r1 ally (not self): blows the ally 2 tiles away from the user (displace 2). \"A gust at a friend's back.\" Haul and Pull Back pull; this pushes. Choice: pop a friend out of a pocket. → Pirate (Pica, 16)",
+						"kit": false,
+						"name": "Tailwind",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A concentrated vortex of cutting air.",
+						"kit": false,
+						"name": "Cyclone",
+						"special": true
+					}
+				],
+				"passives": [
+					{
+						"built": false,
+						"description": "at the start of the owner's turn, if it has no buff, it takes the buff of a unit next to it: a foe first, then an ally; ties go to the first neighbour checked, north, east, south, west. Choice: park a buffed foe away from her, or a buffed friend beside her to hand it over. → Pirate (Pica, kit)",
+						"kit": true,
+						"name": "Sticky Fingers"
+					},
+					{
+						"built": false,
+						"description": "when a melee attack misses the owner, it takes the attacker's buff. Choice, for foes: don't swing at her with a buffed unit unless it's sure to hit. → Pirate (Pica, 3)",
+						"kit": false,
+						"name": "Pickpocket"
+					},
+					{
+						"built": true,
+						"description": "Super effective attacks against this unit have decreased accuracy and increased damage",
+						"kit": false,
+						"name": "Flippant"
+					},
+					{
+						"built": false,
+						"description": "Rooted doesn't land on the owner. Choice: she's the one to send against hooks, holds and vines. → Pirate (Pica, 8)",
+						"kit": false,
+						"name": "Airborne"
+					},
+					{
+						"built": false,
+						"description": "the owner's counters have a 30% chance to crit: the noble training slips out when she's cornered. Choice, for foes: don't corner her carelessly. → Pirate (Pica, 10)",
+						"kit": false,
+						"name": "Fencing Lessons"
+					},
+					{
+						"built": false,
+						"description": "with 2 or more foes next to the owner at the start of its turn, it moves 2 tiles farther. Choice: dive in on purpose for the big escape; for foes, kill her there or don't crowd her. → Pirate (Pica, 13)",
+						"kit": false,
+						"name": "Thrill"
+					},
+					{
+						"built": false,
+						"description": "after the first foe attacks the owner on an enemy turn, hit or miss, it gets the Slippery boost until its next turn, replacing the boost it held: every later swing at it loses 25 accuracy (the combat scene's hit % shows it). The penalty is the boost's, so a thief who steals it is the slippery one. Choice, for foes: who swings first, since only the first gets full odds. Being built on rqd--hidden. → Pirate (Pica, 15)",
+						"kit": false,
+						"name": "Slippery"
+					},
+					{
+						"built": false,
+						"description": "a foe the owner hits from outside that foe's reach is Challenged by her for a turn: it has to come after her. Slippery is the escape: the bait gets full odds, everyone after it -25. Choice: draw the dangerous one off her friends. → Pirate (Pica, 17)",
+						"kit": false,
+						"name": "Catch Me"
+					},
+					{
+						"built": false,
+						"description": "after the owner drops a foe, it moves again with what's left of its movement. Choice: the kill that opens a way out. Wanted wide on mounted units. (needs post-attack move) → Skulk (Ma'am, 13)",
+						"kit": false,
+						"name": "Stride"
+					}
+				]
+			},
 			"name": "Pica",
 			"requirements": [
 				{
@@ -5576,7 +5785,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/melee.png"
 						},
 						{
@@ -5601,7 +5810,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/ranged.png"
 						},
 						{
@@ -5632,7 +5841,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/melee.png"
 						}
 					],
@@ -5651,7 +5860,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/melee.png"
 						}
 					],
@@ -5670,7 +5879,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/ranged.png"
 						}
 					],
@@ -5689,7 +5898,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/elf_pirate/ranged.png"
 						}
 					],

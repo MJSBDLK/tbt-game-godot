@@ -15,6 +15,18 @@
 		"atlasPath": "",
 		"frameIndex": 0
 	},
+	"animations": {
+		"melee": {
+			"path": "res://art/sprites/characters/elf_pirate/melee.png",
+			"frames": 13,
+			"fps": 10
+		},
+		"ranged": {
+			"path": "res://art/sprites/characters/elf_pirate/ranged.png",
+			"frames": 20,
+			"fps": 10
+		}
+	},
 	"baseStats": {
 		"maxHP": 14,
 		"strength": 5,

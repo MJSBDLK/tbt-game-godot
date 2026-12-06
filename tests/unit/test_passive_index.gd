@@ -15,7 +15,8 @@ const NEEDS_LIST_HEADING: String = "### Wanted — the needs list"
 func test_every_passive_is_in_both_index_lists() -> void:
 	var text := FileAccess.get_file_as_string(Generator.DESIGN_DOC_PATH)
 	assert_true(text.contains(INDEX_HEADING) and text.contains(PAYOFF_HEADING), "the index is where the test looks")
-	var index := text.get_slice(INDEX_HEADING, 1).get_slice("\n### ", 0)
+	# Wrapping can split a name across lines ("Catch\n  Me"): match on one-space text.
+	var index := RegEx.create_from_string("\\s+").sub(text.get_slice(INDEX_HEADING, 1).get_slice("\n### ", 0), " ", true)
 	var by_trigger := index.get_slice(PAYOFF_HEADING, 0)
 	var by_payoff := index.get_slice(PAYOFF_HEADING, 1)
 	var needs_list := text.get_slice(NEEDS_LIST_HEADING, 1).get_slice("\n### ", 0)

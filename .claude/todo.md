@@ -241,6 +241,13 @@ Observations with nothing to do go in "Claude FYI" below.
 	Specs: the "→ Page" rows in moves-and-passives.md. Big ones: Earnest
 	(ranged swap before the hit) and Vigil (free attack on approach plus a
 	move pick). No cast clip yet: the board asks for kneeling at the sword.
+- [ ] Pirate kit (Pica): landed, not built
+	Specs: the "→ Pirate" rows in moves-and-passives.md. Slippery is built on
+	rqd--hidden, unverified in play: end a turn with 2+ enemies reaching Pica;
+	"SLIPPERY" floats after the first swing and the second's hit % reads 25
+	lower. Then merge rqd--main in and squash it back. Also needs: Gust's side
+	pick, Updraft's borrowed flight, Parley's pact, Cyclone's respec, and a cast
+	clip from Lawrence.
 - [ ] Area shapes: Lawrence's eyes
 	The chip glyph (F6 gallery: Coolant, Burst, Roar) and the aimed footprint
 	(aim Coolant or Shockwave). AreaFootprintRenderer is his restyle surface.
