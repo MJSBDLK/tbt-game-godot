@@ -64,7 +64,7 @@ roughs of shipped characters, tracked in `.claude/todo.md` §4.
 
 ### Thief (`assassin.png`)
 - Homeless on purpose: see the Thief class tree in `.claude/todo.md`. Player
-  status undecided, no sprite, no data.
+  status undecided; a stub `thief.json` (in no spawn pool) puts his art on the board.
 
 ### Ex-gentry swordsman (`ex_gentry_swordsman.json`, placeholder name "Swordsman")
 - Defected from his fiefdom after realizing the depth of the corruption among

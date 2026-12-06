@@ -122,6 +122,10 @@ const BY_CLASS: Dictionary = {
 	Enums.CharacterClass.JEZAIL:
 		{"max_hp": 34, "strength": 10, "special": 18, "skill": 23,
 		 "agility": 14, "athleticism": 10, "defense": 9, "resistance": 12},
+	# Quick hands, thin skin: the tallest AGL in tier 1, bought with HP and DEF.
+	Enums.CharacterClass.THIEF:
+		{"max_hp": 36, "strength": 14, "special": 9, "skill": 19,
+		 "agility": 23, "athleticism": 17, "defense": 10, "resistance": 11},
 
 	# --- Tier 2 -------------------------------------------------------------
 	# First promotion. Roughly one tier of growth above tier 1, and the

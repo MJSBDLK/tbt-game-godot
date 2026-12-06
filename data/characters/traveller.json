@@ -23,7 +23,7 @@
 		},
 		"ranged": {
 			"path": "res://art/sprites/characters/traveller/ranged.png",
-			"frames": 10,
+			"frames": 11,
 			"fps": 10,
 			"hit_frame": 5
 		}

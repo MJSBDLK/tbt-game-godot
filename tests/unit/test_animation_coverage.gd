@@ -52,10 +52,13 @@ func test_every_clip_table_is_sound() -> void:
 			if frames > 0 and ResourceLoader.exists(strip_path):
 				var texture: Texture2D = load(strip_path) as Texture2D
 				assert_not_null(texture, "%s: clip '%s' strip fails to load" % [character.character_id, clip_key])
+				# Unit frames are whole square canvases, so this catches a re-export
+				# that added or split a frame even when the width still divides.
 				if texture != null:
-					assert_eq(texture.get_width() % frames, 0,
-							"%s: clip '%s' strip width %d is not a multiple of %d frames" % [
-								character.character_id, clip_key, texture.get_width(), frames])
+					assert_eq(texture.get_width(), frames * texture.get_height(),
+							"%s: clip '%s' strip %dx%d is not %d square frames" % [
+								character.character_id, clip_key, texture.get_width(),
+								texture.get_height(), frames])
 		for override_key: Variant in character.animation_overrides.keys():
 			var target := str(character.animation_overrides[override_key])
 			assert_true(character.attack_animations.has(target),

@@ -65,7 +65,7 @@ can be Simple/Robo and the Ice Archer's mono Cold.
 ```
 
 - The file name is the unit's character JSON name (`spaceman`, `healer_goblin`).
-  A tree with no such unit yet (`thief`, `bugler`) is a design waiting for one.
+  A tree with no such unit yet (`bugler`) is a design waiting for one.
 - Always the full shape: a base, two tier-2 promotions, two tier-3 under each.
   `"class": ""` is a slot not designed yet.
 - `types` on a slot, `base_types` for the base: the unit's typing as that

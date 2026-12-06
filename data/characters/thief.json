@@ -1,0 +1,73 @@
+{
+	"characterId": "thief",
+	"characterName": "Thief",
+	"primaryType": "Simple",
+	"secondaryType": "None",
+	"currentClass": "Thief",
+	"specialization": "None",
+	"lineartPath": "res://art/lineart_fullres/assassin.png",
+	"lineartAtlases": {
+		"portrait": "res://art/lineart_fullres/thief_portrait.tres"
+	},
+	"sprite": {
+		"sheetPath": "res://art/sprites/characters/thief/idle.png",
+		"atlasPath": "",
+		"frameIndex": 0
+	},
+	"animations": {
+		"melee": {
+			"path": "res://art/sprites/characters/thief/attack.png",
+			"frames": 6,
+			"fps": 10,
+			"hit_frame": 4
+		}
+	},
+	"baseStats": {
+		"maxHP": 15,
+		"strength": 5,
+		"special": 2,
+		"skill": 7,
+		"agility": 8,
+		"athleticism": 6,
+		"defense": 3,
+		"resistance": 3
+	},
+	"growthRates": {
+		"hp": 55,
+		"strength": 40,
+		"special": 15,
+		"skill": 55,
+		"agility": 65,
+		"athleticism": 45,
+		"defense": 20,
+		"resistance": 25
+	},
+	"physicalAttributes": {
+		"moveDistance": 5,
+		"constitution": 3,
+		"carry": 6
+	},
+	"level": 1,
+	"basePoolMoves": [
+		"Bonk",
+		"Backstab",
+		"Feint",
+		"Jagged Blade",
+		"Shake Down",
+		"Hook Swipe",
+		"Pry",
+		"Toss",
+		"Uppercut"
+	],
+	"basePoolPassives": [
+		"Low Profile",
+		"Ghost",
+		"Moonwalk",
+		"Skittish",
+		"Waste Not",
+		"Impulsive",
+		"Loner",
+		"Tag Along",
+		"Wary"
+	]
+}

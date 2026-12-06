@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3]
+
+[ext_resource type="Texture2D" uid="uid://cdrii4gb1i88c" path="res://art/lineart_fullres/assassin.png" id="1_thief"]
+
+[resource]
+atlas = ExtResource("1_thief")
+region = Rect2(1050, 1350, 900, 900)

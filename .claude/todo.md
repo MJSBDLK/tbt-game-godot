@@ -18,7 +18,7 @@
 - [x] Rebelle 7 needs to start working
 - [ ] Victory screen mockup
 - [ ] Defeat screen animation
-- [ ] Next meeting with Lawrence: class variants as palette swaps (class
+- [x] Next meeting with Lawrence: class variants as palette swaps (class
   trees are priority #1; 7 classes per unit, so 6 variants per character).
   The plan: the exporter generates each class's art by recoloring only the
   `clothes` layer from a per-class color list; his touch-ups live on a layer
@@ -45,7 +45,7 @@
 	  exactly a suit grey, so a color-for-color swap can't do portraits. They
 	  need a clothes mask from his drawing app plus a ramp remap, or a hand
 	  recolor.
-- [ ] Squash's Bulwark (tier 3, the pure wall under Bouncer): RQD likes it,
+- [ok] Squash's Bulwark (tier 3, the pure wall under Bouncer): RQD likes it,
   but it asks for more than a palette swap: a visibly heavier, walled-up
   Squash. Worth the extra art, given how much visual personality Squash has?
 - [ ] Max's tier 2 opposite Jetpack: a spaceman-themed generalist, jack of
@@ -91,6 +91,10 @@
 
 # New
 - [ ] If no idle sprite, use line art as backup in art board
+- [ ] Dialogue system: essentially a visual novel dialogue system. Goal: as
+	much depth as possible out of as few assets as possible. Waiting on it:
+	the injury barks (Open Work) and the opening cutscene (Lawrence playtest
+	feedback).
 
 
 # Resp
@@ -227,10 +231,8 @@ Observations with nothing to do go in "Claude FYI" below.
 	status redirect), Decimate (one victim, the rest buffed), Retreat (a
 	ranged swap). Say go and I'll build them.
 - [ ] Napdawg kit: clips for Lawrence
-	He has an idle and nothing else. The brief names two poses: the finger
-	flip (ranged: Extort, Snap Freeze) and lifting the earth (cast: every
-	support move). The rapier thrust (melee: Epée, Disarm, Flame Strike) has
-	no pose yet.
+	Melee and ranged are drawn (exported, not wired into napdawg.json yet).
+	Still to come: lifting the earth (cast: every support move).
 - [ ] Ma'am kit: landed, not built
 	Specs: the "→ Skulk" rows in moves-and-passives.md. Stride is the big
 	one (needs a post-attack move). No cast clip yet for her support moves.
@@ -252,8 +254,8 @@ Observations with nothing to do go in "Claude FYI" below.
 	(aim Coolant or Shockwave). AreaFootprintRenderer is his restyle surface.
 - [ ] Herbalist kit (Goblin Healer): built, not wired (battles still equip
 	from healer_goblin.json's old pool, per the top-12 rule). Open:
-	- Lawrence: a throw clip (Lob and Fumes play the claw swipe meanwhile),
-	  a Monster element icon and chip ramp (fallback colours now), the
+	- His ranged clip is drawn, not wired (Lob and Fumes swipe until then).
+	  Lawrence: a Monster element icon and chip ramp (fallback colours now), the
 	  Warded icon (placeholder cord-and-pendant minted), and diagonal foot
 	  tracks (a Scamper step draws its dominant axis).
 	- Eyeball Scamper in a real battle: the range, the arrow, the AI.
@@ -325,9 +327,9 @@ up to # Claude.
 	└2B: Kleptomaniac (Simple)
 		├3C: Highwayman (Chivalric)
 		└3D: Infiltrator (Simple/Robo)	
-	Homeless on purpose: a design from Lawrence's new line-art batch
-	(art/lineart_fullres/assassin.png, finished, unwired; no idle sprite
-	yet, player-character status undecided). The classes sound
+	Homeless on purpose; player-character status undecided. A stub
+	thief.json (provisional, in no spawn pool) tracks his art on the
+	board. The classes sound
 	fun enough that the player should probably get his hands on them.
 
 - [ ] Whirlicopter — Plant move, Samara's signature, late game, 2–3 uses:

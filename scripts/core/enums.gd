@@ -133,6 +133,7 @@ enum CharacterClass {
 	PRINCELING,  # A young or petty prince (Napdawg)
 	TECHNICIAN,  # Ernesto's starting class; Engineer is his tier 2
 	JEZAIL,      # The desert sniper; a jezail is a long-barrelled Afghan musket
+	THIEF,
 	# Tier 2
 	JETPACK,
 	HARDCASE,
@@ -164,6 +165,7 @@ const CLASS_INFO: Dictionary = {
 	CharacterClass.PRINCELING:  { "tier": 1, "display_name": "Princeling" },
 	CharacterClass.TECHNICIAN:  { "tier": 1, "display_name": "Technician" },
 	CharacterClass.JEZAIL:      { "tier": 1, "display_name": "Jezail" },
+	CharacterClass.THIEF:       { "tier": 1, "display_name": "Thief" },
 	CharacterClass.JETPACK:     { "tier": 2, "display_name": "Jetpack" },
 	CharacterClass.HARDCASE:    { "tier": 2, "display_name": "Hardcase" },
 	CharacterClass.KNIGHT:      { "tier": 2, "display_name": "Knight" },

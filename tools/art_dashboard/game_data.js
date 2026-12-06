@@ -13499,7 +13499,8 @@ window.ART_DASHBOARD_DATA = {
 						300,
 						100
 					],
-					"hit_frame": 6
+					"hit_frame": 8,
+					"hit_marker": true
 				},
 				"art/sprites/characters/healer_goblin/idle.png": {
 					"art_bounds": {
@@ -13535,7 +13536,7 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						100,
 						100,
-						100,
+						50,
 						75,
 						100,
 						200,
@@ -13543,7 +13544,40 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						100
 					],
-					"hit_frame": 6
+					"hit_frame": 6,
+					"hit_marker": true
+				},
+				"art/sprites/characters/healer_goblin/ranged.png": {
+					"art_bounds": {
+						"bottom": 63,
+						"left": 34,
+						"right": 60,
+						"top": 18
+					},
+					"frame_durations_ms": [
+						500,
+						200,
+						200,
+						200,
+						100,
+						100,
+						100,
+						100,
+						200,
+						75,
+						75,
+						200,
+						100,
+						100,
+						100,
+						100,
+						100,
+						100,
+						200,
+						200
+					],
+					"hit_frame": 17,
+					"hit_marker": true
 				}
 			},
 			"crop": {
@@ -17538,10 +17572,10 @@ window.ART_DASHBOARD_DATA = {
 				},
 				"art/sprites/characters/ice_archer/idle0.png": {
 					"art_bounds": {
-						"bottom": 63,
-						"left": 32,
-						"right": 63,
-						"top": 11
+						"bottom": 79,
+						"left": 48,
+						"right": 79,
+						"top": 27
 					},
 					"frame_durations_ms": [
 						500,
@@ -17552,10 +17586,10 @@ window.ART_DASHBOARD_DATA = {
 				},
 				"art/sprites/characters/ice_archer/ranged.png": {
 					"art_bounds": {
-						"bottom": 63,
-						"left": 32,
-						"right": 63,
-						"top": 11
+						"bottom": 79,
+						"left": 48,
+						"right": 79,
+						"top": 27
 					},
 					"fps": 10,
 					"frame_durations_ms": [
@@ -17571,7 +17605,8 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						100
 					],
-					"hit_frame": 4
+					"hit_frame": 5,
+					"hit_marker": true
 				}
 			},
 			"crop": {
@@ -21725,15 +21760,65 @@ window.ART_DASHBOARD_DATA = {
 			"clips": {
 				"art/sprites/characters/napdawg/idle0.png": {
 					"art_bounds": {
-						"bottom": 42,
-						"left": 23,
-						"right": 41,
-						"top": 18
+						"bottom": 58,
+						"left": 39,
+						"right": 57,
+						"top": 34
 					},
 					"frame_durations_ms": [
+						500,
 						100,
-						100
+						500
 					]
+				},
+				"art/sprites/characters/napdawg/melee.png": {
+					"art_bounds": {
+						"bottom": 58,
+						"left": 39,
+						"right": 57,
+						"top": 34
+					},
+					"frame_durations_ms": [
+						500,
+						150,
+						100,
+						75,
+						100,
+						100,
+						150,
+						100,
+						300,
+						150,
+						200,
+						300,
+						150,
+						100,
+						100,
+						150,
+						400
+					],
+					"hit_frame": 10,
+					"hit_marker": true
+				},
+				"art/sprites/characters/napdawg/ranged.png": {
+					"art_bounds": {
+						"bottom": 58,
+						"left": 39,
+						"right": 57,
+						"top": 34
+					},
+					"frame_durations_ms": [
+						500,
+						150,
+						200,
+						400,
+						50,
+						50,
+						400,
+						150
+					],
+					"hit_frame": 6,
+					"hit_marker": true
 				}
 			},
 			"crop": {
@@ -24101,7 +24186,7 @@ window.ART_DASHBOARD_DATA = {
 					"art_bounds": {
 						"bottom": 77,
 						"left": 58,
-						"right": 115,
+						"right": 71,
 						"top": 45
 					},
 					"frame_durations_ms": [
@@ -24133,7 +24218,8 @@ window.ART_DASHBOARD_DATA = {
 						200,
 						200
 					],
-					"hit_frame": 8
+					"hit_frame": 8,
+					"hit_marker": true
 				},
 				"art/sprites/characters/ogre_squire/ranged.png": {
 					"art_bounds": {
@@ -24158,7 +24244,8 @@ window.ART_DASHBOARD_DATA = {
 						100,
 						100
 					],
-					"hit_frame": 8
+					"hit_frame": 10,
+					"hit_marker": true
 				}
 			},
 			"crop": {
@@ -34368,6 +34455,1923 @@ window.ART_DASHBOARD_DATA = {
 					"sections": [
 						{
 							"heading": "",
+							"text": "No unit yet: a design from Lawrence's line-art batch (art/lineart_fullres/assassin.png, finished, unwired; no idle sprite). The classes sound fun enough that the player should probably get them."
+						}
+					],
+					"source": "Class tree notes"
+				}
+			],
+			"class": "thief",
+			"clips": {
+				"art/sprites/characters/thief/attack.png": {
+					"art_bounds": {
+						"bottom": 77,
+						"left": 48,
+						"right": 80,
+						"top": 58
+					},
+					"fps": 10,
+					"frame_durations_ms": [
+						100,
+						100,
+						100,
+						100,
+						100,
+						500
+					],
+					"hit_frame": 4
+				},
+				"art/sprites/characters/thief/idle.png": {
+					"art_bounds": {
+						"bottom": 77,
+						"left": 48,
+						"right": 80,
+						"top": 58
+					},
+					"frame_durations_ms": [
+						100
+					]
+				}
+			},
+			"crop": {
+				"atlas": "art/lineart_fullres/assassin.png",
+				"height": 900,
+				"width": 900,
+				"x": 1050,
+				"y": 1350
+			},
+			"id": "thief",
+			"name": "Thief",
+			"requirements": [
+				{
+					"candidates": [
+						{
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/idle0.png"
+						},
+						{
+							"convention": true,
+							"declared": true,
+							"path": "art/sprites/characters/thief/idle.png"
+						}
+					],
+					"id": "idle",
+					"needed": true,
+					"tier": "orange"
+				},
+				{
+					"candidates": [
+						{
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/idle0.png"
+						},
+						{
+							"convention": true,
+							"declared": true,
+							"path": "art/sprites/characters/thief/idle.png"
+						}
+					],
+					"id": "idle_animation",
+					"min_frames": 2,
+					"needed": true,
+					"tier": "orange"
+				},
+				{
+					"candidates": [
+						{
+							"convention": false,
+							"declared": true,
+							"path": "art/lineart_fullres/assassin.png",
+							"rename_to": "art/lineart_fullres/thief.png"
+						},
+						{
+							"convention": true,
+							"declared": false,
+							"path": "art/lineart_fullres/thief.png"
+						}
+					],
+					"id": "line_art",
+					"needed": true,
+					"tier": "orange"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "melee",
+							"convention": false,
+							"declared": true,
+							"path": "art/sprites/characters/thief/attack.png",
+							"rename_to": "art/sprites/characters/thief/melee.png"
+						},
+						{
+							"clip": "melee",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/melee.png"
+						},
+						{
+							"clip": "melee_physical",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/melee_physical.png"
+						},
+						{
+							"clip": "melee_special",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/melee_special.png"
+						}
+					],
+					"id": "melee",
+					"needed": true,
+					"tier": "yellow"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "ranged",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/ranged.png"
+						},
+						{
+							"clip": "ranged_physical",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/ranged_physical.png"
+						},
+						{
+							"clip": "ranged_special",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/ranged_special.png"
+						}
+					],
+					"id": "ranged",
+					"needed": false,
+					"tier": "yellow"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "melee_physical",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/melee_physical.png"
+						},
+						{
+							"clip": "melee",
+							"convention": false,
+							"declared": true,
+							"path": "art/sprites/characters/thief/attack.png",
+							"rename_to": "art/sprites/characters/thief/melee.png"
+						},
+						{
+							"clip": "melee",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/melee.png"
+						}
+					],
+					"id": "melee_physical",
+					"needed": true,
+					"tier": "green"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "melee_special",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/melee_special.png"
+						},
+						{
+							"clip": "melee",
+							"convention": false,
+							"declared": true,
+							"path": "art/sprites/characters/thief/attack.png",
+							"rename_to": "art/sprites/characters/thief/melee.png"
+						},
+						{
+							"clip": "melee",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/melee.png"
+						}
+					],
+					"id": "melee_special",
+					"needed": false,
+					"tier": "green"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "ranged_physical",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/ranged_physical.png"
+						},
+						{
+							"clip": "ranged",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/ranged.png"
+						}
+					],
+					"id": "ranged_physical",
+					"needed": false,
+					"tier": "green"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "ranged_special",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/ranged_special.png"
+						},
+						{
+							"clip": "ranged",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/ranged.png"
+						}
+					],
+					"id": "ranged_special",
+					"needed": false,
+					"tier": "green"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "cast",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/cast.png"
+						}
+					],
+					"id": "cast",
+					"needed": false,
+					"tier": "green"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "hurt",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/hurt.png"
+						}
+					],
+					"id": "hurt",
+					"needed": true,
+					"tier": "green"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "dodge",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/dodge.png"
+						}
+					],
+					"id": "dodge",
+					"needed": true,
+					"tier": "green"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "death",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/death.png"
+						}
+					],
+					"id": "death",
+					"needed": true,
+					"tier": "green"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "crit_melee",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/crit_melee.png"
+						}
+					],
+					"id": "crit_melee",
+					"needed": true,
+					"tier": "extra"
+				},
+				{
+					"candidates": [
+						{
+							"clip": "crit_ranged",
+							"convention": true,
+							"declared": false,
+							"path": "art/sprites/characters/thief/crit_ranged.png"
+						}
+					],
+					"id": "crit_ranged",
+					"needed": false,
+					"tier": "extra"
+				}
+			],
+			"tree": {
+				"class": "thief",
+				"promotions": [
+					{
+						"art": "palette",
+						"class": "assassin",
+						"promotions": [
+							{
+								"art": "palette",
+								"class": "hitman"
+							},
+							{
+								"art": "palette",
+								"class": "fixer"
+							}
+						]
+					},
+					{
+						"art": "palette",
+						"class": "kleptomaniac",
+						"promotions": [
+							{
+								"art": "palette",
+								"class": "highwayman"
+							},
+							{
+								"art": "palette",
+								"class": "infiltrator"
+							}
+						]
+					}
+				]
+			},
+			"variants": [
+				{
+					"class": "assassin",
+					"clips": {},
+					"id": "thief_assassin",
+					"requirements": [
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/idle.png"
+								}
+							],
+							"id": "idle",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/idle.png"
+								}
+							],
+							"id": "idle_animation",
+							"min_frames": 2,
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/lineart_fullres/thief_assassin.png"
+								}
+							],
+							"id": "line_art",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/melee.png"
+								},
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/melee_physical.png"
+								},
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/melee_special.png"
+								}
+							],
+							"id": "melee",
+							"needed": true,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/ranged.png"
+								},
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/ranged_physical.png"
+								},
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/ranged_special.png"
+								}
+							],
+							"id": "ranged",
+							"needed": false,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/melee_physical.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/melee.png"
+								}
+							],
+							"id": "melee_physical",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/melee_special.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/melee.png"
+								}
+							],
+							"id": "melee_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/ranged_physical.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/ranged.png"
+								}
+							],
+							"id": "ranged_physical",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/ranged_special.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/ranged.png"
+								}
+							],
+							"id": "ranged_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "cast",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/cast.png"
+								}
+							],
+							"id": "cast",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "hurt",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/hurt.png"
+								}
+							],
+							"id": "hurt",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "dodge",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/dodge.png"
+								}
+							],
+							"id": "dodge",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "death",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/death.png"
+								}
+							],
+							"id": "death",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/crit_melee.png"
+								}
+							],
+							"id": "crit_melee",
+							"needed": true,
+							"tier": "extra"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_assassin/crit_ranged.png"
+								}
+							],
+							"id": "crit_ranged",
+							"needed": false,
+							"tier": "extra"
+						}
+					]
+				},
+				{
+					"class": "kleptomaniac",
+					"clips": {},
+					"id": "thief_kleptomaniac",
+					"requirements": [
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/idle.png"
+								}
+							],
+							"id": "idle",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/idle.png"
+								}
+							],
+							"id": "idle_animation",
+							"min_frames": 2,
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/lineart_fullres/thief_kleptomaniac.png"
+								}
+							],
+							"id": "line_art",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/melee.png"
+								},
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/melee_physical.png"
+								},
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/melee_special.png"
+								}
+							],
+							"id": "melee",
+							"needed": true,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/ranged.png"
+								},
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/ranged_physical.png"
+								},
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/ranged_special.png"
+								}
+							],
+							"id": "ranged",
+							"needed": false,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/melee_physical.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/melee.png"
+								}
+							],
+							"id": "melee_physical",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/melee_special.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/melee.png"
+								}
+							],
+							"id": "melee_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/ranged_physical.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/ranged.png"
+								}
+							],
+							"id": "ranged_physical",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/ranged_special.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/ranged.png"
+								}
+							],
+							"id": "ranged_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "cast",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/cast.png"
+								}
+							],
+							"id": "cast",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "hurt",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/hurt.png"
+								}
+							],
+							"id": "hurt",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "dodge",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/dodge.png"
+								}
+							],
+							"id": "dodge",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "death",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/death.png"
+								}
+							],
+							"id": "death",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/crit_melee.png"
+								}
+							],
+							"id": "crit_melee",
+							"needed": true,
+							"tier": "extra"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_kleptomaniac/crit_ranged.png"
+								}
+							],
+							"id": "crit_ranged",
+							"needed": false,
+							"tier": "extra"
+						}
+					]
+				},
+				{
+					"class": "hitman",
+					"clips": {},
+					"id": "thief_hitman",
+					"requirements": [
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/idle.png"
+								}
+							],
+							"id": "idle",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/idle.png"
+								}
+							],
+							"id": "idle_animation",
+							"min_frames": 2,
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/lineart_fullres/thief_hitman.png"
+								}
+							],
+							"id": "line_art",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/melee.png"
+								},
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/melee_physical.png"
+								},
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/melee_special.png"
+								}
+							],
+							"id": "melee",
+							"needed": true,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/ranged.png"
+								},
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/ranged_physical.png"
+								},
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/ranged_special.png"
+								}
+							],
+							"id": "ranged",
+							"needed": false,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/melee_physical.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/melee.png"
+								}
+							],
+							"id": "melee_physical",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/melee_special.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/melee.png"
+								}
+							],
+							"id": "melee_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/ranged_physical.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/ranged.png"
+								}
+							],
+							"id": "ranged_physical",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/ranged_special.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/ranged.png"
+								}
+							],
+							"id": "ranged_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "cast",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/cast.png"
+								}
+							],
+							"id": "cast",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "hurt",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/hurt.png"
+								}
+							],
+							"id": "hurt",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "dodge",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/dodge.png"
+								}
+							],
+							"id": "dodge",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "death",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/death.png"
+								}
+							],
+							"id": "death",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/crit_melee.png"
+								}
+							],
+							"id": "crit_melee",
+							"needed": true,
+							"tier": "extra"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_hitman/crit_ranged.png"
+								}
+							],
+							"id": "crit_ranged",
+							"needed": false,
+							"tier": "extra"
+						}
+					]
+				},
+				{
+					"class": "fixer",
+					"clips": {},
+					"id": "thief_fixer",
+					"requirements": [
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/idle.png"
+								}
+							],
+							"id": "idle",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/idle.png"
+								}
+							],
+							"id": "idle_animation",
+							"min_frames": 2,
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/lineart_fullres/thief_fixer.png"
+								}
+							],
+							"id": "line_art",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/melee.png"
+								},
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/melee_physical.png"
+								},
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/melee_special.png"
+								}
+							],
+							"id": "melee",
+							"needed": true,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/ranged.png"
+								},
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/ranged_physical.png"
+								},
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/ranged_special.png"
+								}
+							],
+							"id": "ranged",
+							"needed": false,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/melee_physical.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/melee.png"
+								}
+							],
+							"id": "melee_physical",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/melee_special.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/melee.png"
+								}
+							],
+							"id": "melee_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/ranged_physical.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/ranged.png"
+								}
+							],
+							"id": "ranged_physical",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/ranged_special.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/ranged.png"
+								}
+							],
+							"id": "ranged_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "cast",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/cast.png"
+								}
+							],
+							"id": "cast",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "hurt",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/hurt.png"
+								}
+							],
+							"id": "hurt",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "dodge",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/dodge.png"
+								}
+							],
+							"id": "dodge",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "death",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/death.png"
+								}
+							],
+							"id": "death",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/crit_melee.png"
+								}
+							],
+							"id": "crit_melee",
+							"needed": true,
+							"tier": "extra"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_fixer/crit_ranged.png"
+								}
+							],
+							"id": "crit_ranged",
+							"needed": false,
+							"tier": "extra"
+						}
+					]
+				},
+				{
+					"class": "highwayman",
+					"clips": {},
+					"id": "thief_highwayman",
+					"requirements": [
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/idle.png"
+								}
+							],
+							"id": "idle",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/idle.png"
+								}
+							],
+							"id": "idle_animation",
+							"min_frames": 2,
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/lineart_fullres/thief_highwayman.png"
+								}
+							],
+							"id": "line_art",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/melee.png"
+								},
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/melee_physical.png"
+								},
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/melee_special.png"
+								}
+							],
+							"id": "melee",
+							"needed": true,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/ranged.png"
+								},
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/ranged_physical.png"
+								},
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/ranged_special.png"
+								}
+							],
+							"id": "ranged",
+							"needed": false,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/melee_physical.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/melee.png"
+								}
+							],
+							"id": "melee_physical",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/melee_special.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/melee.png"
+								}
+							],
+							"id": "melee_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/ranged_physical.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/ranged.png"
+								}
+							],
+							"id": "ranged_physical",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/ranged_special.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/ranged.png"
+								}
+							],
+							"id": "ranged_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "cast",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/cast.png"
+								}
+							],
+							"id": "cast",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "hurt",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/hurt.png"
+								}
+							],
+							"id": "hurt",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "dodge",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/dodge.png"
+								}
+							],
+							"id": "dodge",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "death",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/death.png"
+								}
+							],
+							"id": "death",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/crit_melee.png"
+								}
+							],
+							"id": "crit_melee",
+							"needed": true,
+							"tier": "extra"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_highwayman/crit_ranged.png"
+								}
+							],
+							"id": "crit_ranged",
+							"needed": false,
+							"tier": "extra"
+						}
+					]
+				},
+				{
+					"class": "infiltrator",
+					"clips": {},
+					"id": "thief_infiltrator",
+					"requirements": [
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/idle.png"
+								}
+							],
+							"id": "idle",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/idle0.png"
+								},
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/idle.png"
+								}
+							],
+							"id": "idle_animation",
+							"min_frames": 2,
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"convention": true,
+									"declared": false,
+									"path": "art/lineart_fullres/thief_infiltrator.png"
+								}
+							],
+							"id": "line_art",
+							"needed": true,
+							"tier": "orange"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/melee.png"
+								},
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/melee_physical.png"
+								},
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/melee_special.png"
+								}
+							],
+							"id": "melee",
+							"needed": true,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/ranged.png"
+								},
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/ranged_physical.png"
+								},
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/ranged_special.png"
+								}
+							],
+							"id": "ranged",
+							"needed": false,
+							"tier": "yellow"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/melee_physical.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/melee.png"
+								}
+							],
+							"id": "melee_physical",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "melee_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/melee_special.png"
+								},
+								{
+									"clip": "melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/melee.png"
+								}
+							],
+							"id": "melee_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_physical",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/ranged_physical.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/ranged.png"
+								}
+							],
+							"id": "ranged_physical",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "ranged_special",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/ranged_special.png"
+								},
+								{
+									"clip": "ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/ranged.png"
+								}
+							],
+							"id": "ranged_special",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "cast",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/cast.png"
+								}
+							],
+							"id": "cast",
+							"needed": false,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "hurt",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/hurt.png"
+								}
+							],
+							"id": "hurt",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "dodge",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/dodge.png"
+								}
+							],
+							"id": "dodge",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "death",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/death.png"
+								}
+							],
+							"id": "death",
+							"needed": true,
+							"tier": "green"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_melee",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/crit_melee.png"
+								}
+							],
+							"id": "crit_melee",
+							"needed": true,
+							"tier": "extra"
+						},
+						{
+							"candidates": [
+								{
+									"clip": "crit_ranged",
+									"convention": true,
+									"declared": false,
+									"path": "art/sprites/characters/thief_infiltrator/crit_ranged.png"
+								}
+							],
+							"id": "crit_ranged",
+							"needed": false,
+							"tier": "extra"
+						}
+					]
+				}
+			]
+		},
+		{
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
 							"text": "Thumps is a siamese twin with gigantism. Like Pierre, there are just a lot of this guy, and the narrative does not explain why - don't worry about it.\n\nHe's essentially the ogre of the  peasantry - not quite as fearsome as an ogre, but with passives which play off his dual heads/personality. He can't be as easily ganged up on because he can look both ways, simultaneously.\n\nFrom the same village as the Traveller: a monstrosity they took in as their own. They were kind to him, but he still caught shit for being different. Mostly heartwarming, with darker details. Simple-minded; utilitarian about the occult. Colossus here is the max tank.\n\nKit (Heavy): lots of small hits, each its own roll, so his bad aim still lands something; crowding him feeds him (Outburst, Tantrum); the right head smashes, the left head's glowing stones help (Lighten, Burden, Lift)."
 						}
 					],
@@ -36831,6 +38835,12 @@ window.ART_DASHBOARD_DATA = {
 					]
 				},
 				"art/sprites/characters/traveller/melee.png": {
+					"art_bounds": {
+						"bottom": 63,
+						"left": 36,
+						"right": 56,
+						"top": 18
+					},
 					"fps": 10,
 					"frame_durations_ms": [
 						500,
@@ -36843,23 +38853,32 @@ window.ART_DASHBOARD_DATA = {
 						150,
 						150
 					],
-					"hit_frame": 3
+					"hit_frame": 3,
+					"hit_marker": true
 				},
 				"art/sprites/characters/traveller/ranged.png": {
+					"art_bounds": {
+						"bottom": 63,
+						"left": 36,
+						"right": 56,
+						"top": 18
+					},
 					"fps": 10,
 					"frame_durations_ms": [
 						500,
 						150,
 						150,
 						150,
-						150,
+						100,
+						100,
 						75,
 						150,
 						150,
 						150,
 						150
 					],
-					"hit_frame": 5
+					"hit_frame": 7,
+					"hit_marker": true
 				}
 			},
 			"crop": {
@@ -39792,44 +41811,6 @@ window.ART_DASHBOARD_DATA = {
 							{
 								"art": "palette",
 								"class": "spy"
-							}
-						]
-					}
-				]
-			}
-		},
-		{
-			"id": "thief",
-			"name": "Thief",
-			"notes": "No unit yet: a design from Lawrence's line-art batch (art/lineart_fullres/assassin.png, finished, unwired; no idle sprite). The classes sound fun enough that the player should probably get them.",
-			"tree": {
-				"class": "thief",
-				"promotions": [
-					{
-						"art": "palette",
-						"class": "assassin",
-						"promotions": [
-							{
-								"art": "palette",
-								"class": "hitman"
-							},
-							{
-								"art": "palette",
-								"class": "fixer"
-							}
-						]
-					},
-					{
-						"art": "palette",
-						"class": "kleptomaniac",
-						"promotions": [
-							{
-								"art": "palette",
-								"class": "highwayman"
-							},
-							{
-								"art": "palette",
-								"class": "infiltrator"
 							}
 						]
 					}
