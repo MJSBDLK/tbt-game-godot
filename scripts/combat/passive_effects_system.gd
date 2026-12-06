@@ -129,15 +129,29 @@ func recompute_faction(units: Array[Unit]) -> void:
 
 
 ## A hit by `killer` just defeated `fallen`: every live unit on the fallen's side
-## gets its passives' on_ally_defeated (Grudge). Called by CombatExchange.execute_single_hit
+## gets its passives' on_ally_defeated (Grudge), every live unit on the other
+## side on_foe_defeated (Sadist). Called by CombatExchange.execute_single_hit
 ## while the fallen still holds its tile, so handlers can measure distance to it.
 func notify_defeated_by(fallen: Unit, killer: Unit) -> void:
 	assert(fallen != null and fallen.is_defeated(), "notify_defeated_by: the fallen unit must be defeated")
 	for unit: Unit in _every_unit():
-		if unit == fallen or not _is_live(unit) or unit.faction != fallen.faction:
+		if unit == fallen or not _is_live(unit):
 			continue
 		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
-			handler.on_ally_defeated(unit, fallen, killer)
+			if unit.faction == fallen.faction:
+				handler.on_ally_defeated(unit, fallen, killer)
+			else:
+				handler.on_foe_defeated(unit, fallen, killer)
+
+
+## The battle is about to begin: every live unit's passives get at_battle_start
+## (Swagger). Called by TurnManager.initialize_battle, never on a resumed save.
+func notify_battle_started() -> void:
+	for unit: Unit in _every_unit():
+		if not _is_live(unit):
+			continue
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+			handler.at_battle_start(unit)
 
 
 ## `unit` just fell, by any cause: its own passives get on_defeated (Dead Weight).

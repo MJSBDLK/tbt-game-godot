@@ -2665,3 +2665,11 @@ add them back as bugs." Verbatim, under the todo.md section each sat in.
 	up, any exit but a walk ends her turn), Discipline (Grounding's ally shield
 	with a 2-tile reach), Footwork (Moonwalk's step on a dodged melee swing,
 	not on a missed counter), Fieldcraft (DamageCalculator.terrain_adjust).
+
+# Archived 2026-12-06: Bandit kit built
+
+- [x] Bandit kit: building (built 2026-12-06, branch rqd--demo-kits)
+	Live on his whole schedule. Boot Knife (onHit.selfCleanse), Sadist
+	(on_foe_defeated), Uncouth (a hit-chance rule, UncouthPassive.drags_down),
+	Splurge (crit_multiplier hook + BROKE, spent by its holder's next attack in
+	CombatExchange.run), Swagger (at_battle_start + a once-per-battle knock-off).

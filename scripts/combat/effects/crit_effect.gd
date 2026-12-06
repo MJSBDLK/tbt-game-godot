@@ -35,8 +35,19 @@ func modify_damage(ctx: CombatHitContext) -> void:
 		should_crit = _roll_crit(attacker, ctx.move.crit_chance)
 
 	if should_crit:
-		ctx.damage = roundi(ctx.damage * DamageCalculator.CRIT_MULTIPLIER)
+		ctx.damage = roundi(ctx.damage * _crit_multiplier(attacker))
 		ctx.is_crit = true
+
+
+## DamageCalculator.CRIT_MULTIPLIER, unless one of the attacker's passives
+## says more (Splurge).
+static func _crit_multiplier(attacker: Node2D) -> float:
+	var multiplier: float = DamageCalculator.CRIT_MULTIPLIER
+	if attacker == null:
+		return multiplier
+	for handler: CombatEffect in PassiveRegistry.get_handlers_for(attacker.get("character_data"), attacker):
+		multiplier = maxf(multiplier, handler.crit_multiplier())
+	return multiplier
 
 
 func on_hit(ctx: CombatHitContext) -> void:

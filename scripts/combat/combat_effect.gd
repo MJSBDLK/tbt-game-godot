@@ -35,11 +35,18 @@
 ##                 passives: the status can't land, and the passive's name
 ##                 pops up over the target. (Airborne, Level Head.)
 ##   Crits       — prevents_crits, from CritEffect.modify_damage on the defender. (Wary.)
+##                 crit_multiplier, from the same place on the attacker: the
+##                 highest answer replaces DamageCalculator.CRIT_MULTIPLIER. (Splurge.)
 ##   Terrain     — terrain_cost_relief, from GridManager._scaled_tile_cost, which
 ##                 every movement range, route and path cost goes through. (Pathfinder.)
 ##   Ally falls  — on_ally_defeated, from PassiveEffectsSystem.notify_defeated_by,
 ##                 which CombatExchange.execute_single_hit calls after a killing hit; runs
 ##                 for every live unit on the fallen's side. (Grudge.)
+##                 on_foe_defeated, from the same place, for every live unit
+##                 on the other side. (Sadist.)
+##   Battle      — at_battle_start, from PassiveEffectsSystem.notify_battle_started,
+##                 which TurnManager.initialize_battle calls before the first
+##                 phase (never on a resumed save). (Swagger.)
 ##   Own fall    — on_defeated, from PassiveEffectsSystem on Unit.unit_defeated:
 ##                 any cause of death, while the fallen still holds its tile.
 ##                 (Dead Weight.)
@@ -209,6 +216,13 @@ func shields_ally_from(_owner: Unit, _ally: Unit, _effect_type_name: String, _di
 	return false
 
 
+## Crits: what the owner's crits multiply damage by, or 0 for no say (the
+## default, DamageCalculator.CRIT_MULTIPLIER). Asked of the attacker's passives
+## by CritEffect.modify_damage. (Splurge: 3.)
+func crit_multiplier() -> float:
+	return 0.0
+
+
 ## Statuses: does this passive stop `effect_type_name` landing on its own owner,
 ## `unit`? Asked by StatusEffectSystem.apply_status_effect_by_name.
 ## (Airborne, Level Head.)
@@ -221,6 +235,19 @@ func resists_status(_unit: Unit, _effect_type_name: String) -> bool:
 ## Kills by DoT, scheduled strikes and collisions have no killer and don't fire.
 ## (Grudge.)
 func on_ally_defeated(_unit: Unit, _fallen: Unit, _killer: Unit) -> void:
+	pass
+
+
+## Battle start: `unit` (this passive's owner) is about to fight its first
+## phase. Not on a resumed save, whose statuses already carry it. (Swagger.)
+func at_battle_start(_unit: Unit) -> void:
+	pass
+
+
+## Foe falls: `fallen`, on the other side from `unit`, was just defeated by
+## `killer`'s hit, and still holds its tile. Same dispatch and limits as
+## on_ally_defeated. (Sadist.)
+func on_foe_defeated(_unit: Unit, _fallen: Unit, _killer: Unit) -> void:
 	pass
 
 

@@ -114,6 +114,9 @@ var damaging_moves_this_turn: int = 0
 # Stabilize's once-per-battle save, spent. A unit lives one battle, so nothing
 # resets it. Not saved.
 var ally_save_spent: bool = false
+# Swagger's battle-start Rallied, knocked off by the first exchange that hits
+# this unit. Once per battle, like the save above. Not saved.
+var swagger_spent: bool = false
 # Who started an exchange against this unit since its last turn refresh. A unit
 # is only attacked on the other side's phase, so this holds exactly the current
 # turn's attackers. Filled by PassiveEffectsSystem.notify_attacking; Follow

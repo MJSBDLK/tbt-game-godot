@@ -1622,6 +1622,21 @@
 			"chance": 0.4
 		}
 	},
+	"Boot Knife": {
+		"description": "A knife from the boot, thrown. A hit frees the user from Rooted.",
+		"abbrevName": "Boot Knf",
+		"range": 2,
+		"basePower": 3,
+		"accuracy": 90,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"onHit": {
+			"selfCleanse": [
+				"Rooted"
+			]
+		}
+	},
 	"Poker": {
 		"description": "A hot iron. He's done this before.",
 		"abbrevName": "Poker",

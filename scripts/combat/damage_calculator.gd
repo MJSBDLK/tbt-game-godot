@@ -19,6 +19,8 @@ extends RefCounted
 ## crit roll) multiplies the hit by this. Started at 1.5 in playtest, bumped to 2.0
 ## (1.5 felt weak). Applied in CritEffect.modify_damage — single source of truth.
 const CRIT_MULTIPLIER: float = 2.0
+## BROKE (left by Splurge): the holder's hits deal this share.
+const BROKE_DAMAGE_SCALE: float = 0.5
 
 ## The Slippery boost: what every swing at its holder loses to hit.
 const SLIPPERY_ACCURACY: int = -25
@@ -171,13 +173,14 @@ static func calculate_damage(attacker: Node2D, defender: Node2D, move: Move) -> 
 	# A multi-hit move splits one hit's damage between its hits: the formula
 	# counts the attack stat once, so unsplit hits would multiply it. Bugle's
 	# flat +1 lands after the split, on every hit.
+	var broke_scale: float = BROKE_DAMAGE_SCALE if StatusEffectSystem.get_effect_stacks(attacker, "BROKE") > 0 else 1.0
 	var final_damage := maxi(1, roundi(base_damage * type_multiplier * stab_multiplier * bellows_scale * attack_terrain
-			/ float(move.hits)))
+			* broke_scale / float(move.hits)))
 	var bugle := bugle_bonus(defender, move)
 	final_damage += bugle
 
-	DebugConfig.log_combat("DamageCalc: atk=%d + power=%d - def=%d(x%.2f) = %d * type=%.2f * stab=%.2f * bellows=%.2f * atkterrain=%.2f / hits=%d + bugle=%d -> %d" % [
-		attack_stat, move.base_power, defense_stat, defense_terrain, base_damage, type_multiplier, stab_multiplier, bellows_scale, attack_terrain, move.hits, bugle, final_damage])
+	DebugConfig.log_combat("DamageCalc: atk=%d + power=%d - def=%d(x%.2f) = %d * type=%.2f * stab=%.2f * bellows=%.2f * atkterrain=%.2f * broke=%.2f / hits=%d + bugle=%d -> %d" % [
+		attack_stat, move.base_power, defense_stat, defense_terrain, base_damage, type_multiplier, stab_multiplier, bellows_scale, attack_terrain, broke_scale, move.hits, bugle, final_damage])
 
 	return final_damage
 
@@ -293,6 +296,10 @@ static func hit_chance_pct(attacker: Node2D, defender: Node2D, move: Move) -> in
 	ctx.accuracy = move.accuracy + stat_contribution - defender_data.passive_bonus_avoid
 	if StatusEffectSystem.get_effect_stacks(defender, "SLIPPERY") > 0:
 		ctx.accuracy += SLIPPERY_ACCURACY
+	# Uncouth reaches whoever stands next to its owner, friend or foe, so it's a
+	# rule here, not a handler: neither combatant need carry it.
+	if UncouthPassive.drags_down(attacker):
+		ctx.accuracy += UncouthPassive.ACCURACY
 
 	# Run passive accuracy/avoid modifiers. Both combatants' handlers participate;
 	# each gates on the relevant unit (attacker for accuracy, defender for avoid).

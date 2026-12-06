@@ -371,6 +371,20 @@ func can_unit_act(unit: Node2D) -> bool:
 
 
 ## Get the current stack count for an effect on a unit. Returns 0 if not present.
+## The statuses `unit` holds that its next attack spends (tick_trigger
+## "on_attack": BROKE). CombatExchange.run removes them once the attack is over.
+func spent_on_attack(unit: Node2D) -> Array[String]:
+	var names: Array[String] = []
+	var effects: Variant = unit.get("active_status_effects")
+	if effects == null:
+		return names
+	for effect: StatusEffect in effects:
+		var config: StatusEffectData = _default_configs.get(effect.effect_type_name, null)
+		if config != null and config.tick_trigger == "on_attack":
+			names.append(effect.effect_type_name)
+	return names
+
+
 func get_effect_stacks(unit: Node2D, effect_type_name: String) -> int:
 	if unit == null:
 		return 0

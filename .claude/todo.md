@@ -230,10 +230,8 @@ Observations with nothing to do go in "Claude FYI" below.
 	Melee and ranged are drawn (exported, not wired into napdawg.json yet).
 	Still to come: lifting the earth (cast: every support move).
 - [ ] Ma'am: a cast clip for her support moves (Lawrence)
-- [u] Bandit kit: building (demo, rqd--demo-kits)
-	Built: every move but Boot Knife; Salty, Cutthroat, Greed. Left: Boot
-	Knife (a self-cleanse), Sadist, Uncouth, Splurge (crit multiplier plus a
-	BROKE status), Swagger.
+- [ ] BROKE status icon (Lawrence): broke_0000.png is a placeholder cracked
+	coin in the 6x6 palette. Splurge's cost is invisible without it.
 - [u] Page kit (Ogre Squire): building (demo, rqd--demo-kits)
 	Built: every move but Vigil; Pious. Left: Runt, Dutiful, Vigil (free
 	attack on approach plus a move pick), Underdog, Earnest (ranged swap

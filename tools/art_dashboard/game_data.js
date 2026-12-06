@@ -107,9 +107,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "ranged",
-						"description": "Simple/Physical p3 r2 acc90, a hit frees the user from Rooted (needs self-cleanse). \"A knife from the boot, thrown. Handy when someone has you pinned.\" Narrow. Dead weight until he's Rooted, then his way out. → Bandit (kit)",
+						"description": "A knife from the boot, thrown. A hit frees the user from Rooted.",
 						"kit": true,
 						"name": "Boot Knife",
 						"special": false
@@ -187,8 +187,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Impetuous"
 					},
 					{
-						"built": false,
-						"description": "when a foe falls within 3 tiles of the owner, every foe within 2 tiles of it is SHOCKED for a turn. Shaken's mirror. Choice: pull wounded units away from it.",
+						"built": true,
+						"description": "When a foe falls within 3 tiles, every foe within 2 tiles of it is Shocked for a turn.",
 						"kit": false,
 						"name": "Sadist"
 					},
@@ -205,8 +205,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Cutthroat"
 					},
 					{
-						"built": false,
-						"description": "every unit next to the owner, friend or foe, has -10 accuracy. An aura like Glib's. Choice: where he stands. Alone among foes he's hard to hit; packed in with allies he drags them down. → Bandit (10)",
+						"built": true,
+						"description": "Every unit next to it, friend or foe, has -10 accuracy.",
 						"kit": false,
 						"name": "Uncouth"
 					},
@@ -223,14 +223,14 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Greed"
 					},
 					{
-						"built": false,
-						"description": "the owner's crits do triple damage, then its next attack is at half power (BROKE, a new status gone after one attack). Feast and famine. Needs a crit multiplier hook. Choice: when to cash the crit; foes strike back while he's broke. → Bandit (17)",
+						"built": true,
+						"description": "Crits do triple damage, then it deals half damage until its next attack is over.",
 						"kit": false,
 						"name": "Splurge"
 					},
 					{
-						"built": false,
-						"description": "the owner starts each battle Rallied 4 stacks; the first hit it takes knocks the rest off. Choice, for foes: hit him first, with anything. → Bandit (20)",
+						"built": true,
+						"description": "Starts each battle Rallied. The first hit it takes knocks it off.",
 						"kit": false,
 						"name": "Swagger"
 					}
@@ -13554,6 +13554,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 60,
 						"top": 18
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						500,
 						200,
@@ -13823,7 +13824,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_goblin/ranged.png"
 						},
 						{
@@ -13892,7 +13893,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_goblin/ranged.png"
 						}
 					],
@@ -13911,7 +13912,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_goblin/ranged.png"
 						}
 					],
@@ -21778,6 +21779,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 57,
 						"top": 34
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						500,
 						150,
@@ -21807,6 +21809,7 @@ window.ART_DASHBOARD_DATA = {
 						"right": 57,
 						"top": 34
 					},
+					"fps": 10,
 					"frame_durations_ms": [
 						500,
 						150,
@@ -21964,8 +21967,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Studied"
 					},
 					{
-						"built": false,
-						"description": "when a foe falls within 3 tiles of the owner, every foe within 2 tiles of it is SHOCKED for a turn. Shaken's mirror. Choice: pull wounded units away from it.",
+						"built": true,
+						"description": "When a foe falls within 3 tiles, every foe within 2 tiles of it is Shocked for a turn.",
 						"kit": false,
 						"name": "Sadist"
 					},
@@ -22055,7 +22058,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/napdawg/melee.png"
 						},
 						{
@@ -22080,7 +22083,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/napdawg/ranged.png"
 						},
 						{
@@ -22111,7 +22114,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/napdawg/melee.png"
 						}
 					],
@@ -22130,7 +22133,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/napdawg/melee.png"
 						}
 					],
@@ -22149,7 +22152,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/napdawg/ranged.png"
 						}
 					],
@@ -22168,7 +22171,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "ranged",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/napdawg/ranged.png"
 						}
 					],

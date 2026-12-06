@@ -97,8 +97,6 @@ Each needs parser + combat support before the moves that want it can ship.
   crosses walls, water and volcanoes like a flier. Updraft.
 - **Pact** — a status pairing two units that can't attack each other until it
   ends. Parley.
-- **Self-cleanse** — an onHit cleanse that clears the user, not the target
-  (`selfEffect` only applies a status). Boot Knife: a hit frees him from Rooted.
 - One needs-list line was never finished: "attack which …". Kept so it isn't
   mistaken for a deletion.
 
@@ -352,9 +350,9 @@ Each needs parser + combat support before the moves that want it can ship.
 + Shank — [shipped] Simple/Physical p3 r1 acc95, Bleed 50%. "A dirty stab that starts
   the bleeding." Spread wide: the early move most bladed enemies learn.
   Choice: open a wound or hit harder with something else. → Bandit (kit)
-+ Boot Knife — Simple/Physical p3 r2 acc90, a hit frees the user from Rooted
-  (needs self-cleanse). "A knife from the boot, thrown. Handy when someone has
-  you pinned." Narrow. Dead weight until he's Rooted, then his way out.
++ Boot Knife — [shipped] Simple/Physical p3 r2 acc90, a hit frees the user
+  from Rooted (onHit.selfCleanse). "A knife from the boot, thrown. Handy when
+  someone has you pinned." Narrow. Dead weight until he's Rooted, then his way out.
   → Bandit (kit)
 + Shiv — [shipped] Simple/Physical p2 r1 acc100, Vulnerable 40%. "Quick and sure. Softens
   a target up." Choice: the sure hit that sets up an ally's bigger one.
@@ -605,7 +603,7 @@ Outburst, Panic, Pathfinder, Press On, Protector, Regenerator, Reliable,
 Shaken, Stellar, Still Standing, Stonewall, Tag Along, Temper, Thick Skin,
 Wary, Waste Not, Triage, Hang Back, Skittish, Slapdash, Stabilize, Scamper, Slippery,
 Fight Dirty, Level Head, Ruthless, Airborne, Thrill, Salty, Cutthroat, Greed, Studied, Petulant, Pious,
-Discipline, Footwork, Fieldcraft, Stride.
+Discipline, Footwork, Fieldcraft, Stride, Sadist, Uncouth, Splurge, Swagger.
 Maximum is a stat-calc rule, not a handler, and an endgame ability with very narrow distribution: keep it off early schedules.
 Descriptions live in data/passives.json.
 
@@ -748,6 +746,22 @@ Descriptions live in data/passives.json.
 + Fieldcraft — terrain bonuses on the owner count half again as much;
   penalties stay as they are. Reckless's upside without its downside. Choice:
   where she stands. → Skulk (Ma'am, 20)
++ Sadist — when a foe falls to a hit within 3 tiles of the owner, every foe
+  within 2 tiles of where it fell is SHOCKED for a turn. Shaken's mirror.
+  Choice: pull wounded units away from it. → Princeling (Napdawg, 8),
+  Bandit (3)
++ Uncouth — every unit next to the owner, friend or foe, has -10 accuracy; two
+  Uncouth neighbours are still -10. A hit-chance rule, so the preview shows
+  it. Choice: where he stands. Alone among foes he's hard to hit; packed in
+  with allies he drags them down. → Bandit (10)
++ Splurge — the owner's crits do triple damage, then it's BROKE: half damage
+  until its next attack is over (a support cast doesn't spend it). BROKE takes
+  the debuff slot, replacing what's there. Feast and famine. Choice: when to
+  cash the crit; foes strike back while he's broke. → Bandit (17)
++ Swagger — the owner starts each battle Rallied 4 stacks; the first exchange
+  that lands a hit on it knocks the rest off, after the counters. Once: an
+  ally's Rally later stays. Choice, for foes: hit him first, with anything.
+  → Bandit (20)
 
 ### In data/passives.json, no handler yet
 
@@ -785,9 +799,6 @@ Descriptions live in data/passives.json.
   on it hit that ally instead (the one nearest the attacker). Area moves get
   through. Choice: peel its men off first, or bring an area move. Cover's
   redirect, read from the target's side.
-+ Sadist — when a foe falls within 3 tiles of the owner, every foe within 2
-  tiles of it is SHOCKED for a turn. Shaken's mirror. Choice: pull wounded
-  units away from it.
 + Blame — a debuff aimed at the owner lands on an ally next to it instead.
   Entourage's twin for statuses (needs a status redirect hook).
 + Dread — allies within 2 tiles of the owner count as brave (CombatPredicates.
@@ -799,21 +810,6 @@ Descriptions live in data/passives.json.
 + Prepared — the owner starts each battle with a crit banked, as if it had
   used Focus. Choice: who takes the opener. A candidate for Ma'am's tier 3
   (Hitman, shared with the Thief's tree).
-
-### Wanted — Bandit
-
-Sadist is the Princeling's (above); the Bandit learns it too (3).
-
-+ Uncouth — every unit next to the owner, friend or foe, has -10 accuracy. An
-  aura like Glib's. Choice: where he stands. Alone among foes he's hard to
-  hit; packed in with allies he drags them down. → Bandit (10)
-+ Splurge — the owner's crits do triple damage, then its next attack is at
-  half power (BROKE, a new status gone after one attack). Feast and famine.
-  Needs a crit multiplier hook. Choice: when to cash the crit; foes strike
-  back while he's broke. → Bandit (17)
-+ Swagger — the owner starts each battle Rallied 4 stacks; the first hit it
-  takes knocks the rest off. Choice, for foes: hit him first, with anything.
-  → Bandit (20)
 
 ### Wanted — Page (Ogre Squire)
 

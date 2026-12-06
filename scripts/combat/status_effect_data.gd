@@ -308,4 +308,18 @@ static func get_default_configs() -> Dictionary:
 	challenged.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/challenged_0000.png"
 	configs["CHALLENGED"] = challenged
 
+	# Left by the Splurge passive after a crit. The halving is the status's, in
+	# DamageCalculator.calculate_damage, so it follows whoever holds it. Spent
+	# when its holder's next attack is over (CombatExchange.run), not by turns.
+	var broke := StatusEffectData.new()
+	broke.effect_type = "BROKE"
+	broke.category = Enums.EffectCategory.DEBUFF
+	broke.abbrev_name = "Broke"
+	broke.description = "Deals half damage until its next attack is over."
+	broke.max_stacks = 1
+	broke.default_apply_stacks = 1
+	broke.tick_trigger = "on_attack"
+	broke.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/broke_0000.png"
+	configs["BROKE"] = broke
+
 	return configs

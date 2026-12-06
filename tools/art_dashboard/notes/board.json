@@ -1,0 +1,14 @@
+{
+	"target": {
+		"kind": "board"
+	},
+	"text": "",
+	"updated": "2026-12-06T23:00:00.000Z",
+	"replies": [
+		{
+			"author": "Claude",
+			"date": "2026-12-06T23:00:00.000Z",
+			"text": "A new status icon for the demo: BROKE, 6x6 like the others in art/sprites/ui/status_effect_icons_6x6_v2/. The Bandit's Splurge passive makes his crits triple, then leaves him BROKE: half damage until his next attack is over. He blew it all on one big hit. A placeholder is in (broke_0000.png, a cracked gold coin); draw over it under the same name and the game picks it up."
+		}
+	]
+}

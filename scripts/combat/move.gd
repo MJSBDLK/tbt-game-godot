@@ -119,6 +119,8 @@ var current_uses: int = 0
 # Names match Enums.StatusEffectType keys (case-insensitive — normalized in MoveData).
 # "BUFF" / "DEBUFF" remove whatever the target holds in that slot (Pry).
 @export var cleanse_effects: PackedStringArray = PackedStringArray()
+# The same, cleared from the USER on hit. (Boot Knife frees him from Rooted.)
+@export var self_cleanse_effects: PackedStringArray = PackedStringArray()
 
 # Fraction of the target's defense (or resistance) this move ignores, 0..1.
 # Applied in DamageCalculator.calculate_damage. (Pick.)

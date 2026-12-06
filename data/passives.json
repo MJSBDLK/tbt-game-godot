@@ -270,5 +270,21 @@
 	"Stride": {
 		"abbrevName": "Stride",
 		"description": "After it drops a foe, it moves again with the movement it has left."
+	},
+	"Sadist": {
+		"abbrevName": "Sadist",
+		"description": "When a foe falls within 3 tiles, every foe within 2 tiles of it is Shocked for a turn."
+	},
+	"Uncouth": {
+		"abbrevName": "Uncouth",
+		"description": "Every unit next to it, friend or foe, has -10 accuracy."
+	},
+	"Splurge": {
+		"abbrevName": "Splurge",
+		"description": "Crits do triple damage, then it deals half damage until its next attack is over."
+	},
+	"Swagger": {
+		"abbrevName": "Swagger",
+		"description": "Starts each battle Rallied. The first hit it takes knocks it off."
 	}
 }

@@ -44,8 +44,8 @@ static func gather(ctx: CombatHitContext) -> Array[CombatEffect]:
 	if not move.scheduled_effect.is_empty():
 		effects.append(ScheduleEffectHandler.new())
 
-	# On-hit cleanse (every hit).
-	if not move.cleanse_effects.is_empty():
+	# On-hit cleanse (every hit), of the target or the user.
+	if not move.cleanse_effects.is_empty() or not move.self_cleanse_effects.is_empty():
 		effects.append(CleanseEffect.new())
 
 	# One random payload per cast (Rummage). First hit only, like afflictions.

@@ -43,7 +43,14 @@ static func is_fight_running() -> bool:
 static func run(attacker: Unit, defender: Unit, attacker_move: Move,
 		presenter: CombatPresenter = null) -> void:
 	_fighters.append(attacker)
+	# Statuses its attack spends (BROKE) are named first, so one picked up
+	# during this attack waits for the next. A support cast isn't an attack.
+	var spent_by_this_attack: Array[String] = []
+	if attacker_move != null and attacker_move.damage_type != Enums.DamageType.SUPPORT:
+		spent_by_this_attack = StatusEffectSystem.spent_on_attack(attacker)
 	await _run_combat_sequence(attacker, defender, attacker_move, presenter)
+	for effect_type_name: String in spent_by_this_attack:
+		StatusEffectSystem.remove_status_effect(attacker, effect_type_name)
 	# Swings the exchange set off (Lookout) play once it has closed.
 	await PassiveEffectsSystem.run_reaction_swings(presenter)
 	_fighters.erase(attacker)

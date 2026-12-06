@@ -61,22 +61,20 @@ and most of what they list as pending is built.
    the build is missing.
 
    **Built:** batch 1 (24 data moves and 11 passives on existing hooks), then
-   Ma'am's last four. She's live on her schedule. What's left, with the level
-   each is learned at:
+   the rest of Ma'am's and the Bandit's kits. Both are live on their
+   schedules. What's left, with the level each is learned at:
    - **Pica:** Sticky Fingers (kit), Pickpocket (3), Gust (7), Fencing
-     Lessons (10), Updraft (11), Parley (14), Catch Me (17), Stride (20).
-   - **Bandit:** Boot Knife (kit), Sadist (3), Uncouth (10), Splurge (17),
-     Swagger (20).
-   - **Napdawg:** Entourage (kit), Favor (7), Sadist (8), Blame (10),
+     Lessons (10), Updraft (11), Parley (14), Catch Me (17). Her Stride (20)
+     is built.
+   - **Napdawg:** Entourage (kit), Favor (7), Blame (10),
      Upheaval (11), Decimate (16), Retreat (19), Dread (20).
    - **Ogre Squire:** Runt (3), Dutiful (5), Vigil (11), Underdog (15),
      Earnest (17), Backbone (20).
 
-   Build order from here: the Bandit, Pica, the Ogre Squire, then Napdawg.
+   Build order from here: Pica, the Ogre Squire, then Napdawg.
    Underdog and Fencing Lessons need to know a swing is a counter: the swing
    already carries a `counter` flag (Footwork), so it only needs to reach the
-   hit context. Uncouth is an aura that reaches foes, and today's auras
-   reach only allies.
+   hit context.
 5. **Onboarding.** With no story, mission 1 and the UI do the teaching: a
    small first map, and todo §2 ("What can I click?"). Friends and family will
    have RQD to ask. Itch players won't.
