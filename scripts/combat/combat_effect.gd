@@ -17,6 +17,8 @@
 ##   Stat auras  — apply_stat_aura, from PassiveEffectsSystem.recompute
 ##                 (fires on turn start / movement / defeat).
 ##   Pathfinding — passes_through_units, from GridManager._tile_blocks_passage.
+##                 steps_diagonally, from GridManager.steps_diagonally: the
+##                 range floods and A* add the 4 diagonals. (Scamper.)
 ##   Targeting   — extra_attack_range, from MoveTargeting.effective_attack_range
 ##                 (additive range bonus; tiles past base range need a clear reach
 ##                 via GridGeometry.reach_is_clear). (Extendo.)
@@ -39,13 +41,24 @@
 ##                 (Dead Weight.)
 ##   Exchange    — after_attacked, from PassiveEffectsSystem.notify_attacked, once
 ##                 per exchange after the counters, when the attacker landed a hit
-##                 and both still stand. Awaitable. (Big Gut.) after_attacking,
+##                 and both still stand. Awaitable. (Big Gut, Skittish.) after_attacking,
 ##                 from notify_attacking right after it, on the ATTACKER's
 ##                 passives: hit or miss, kill or not, the attacker still
 ##                 standing. (Moonwalk.) ally_attack_answer, from notify_attacked
 ##                 after the defender's own answer, on every live ally of the
 ##                 defender: an answer queues a reaction swing that plays after
 ##                 the exchange closes (run_reaction_swings). (Lookout.)
+##   Misses      — strays_on_miss, from CombatExchange.execute_single_hit's miss
+##                 path on the striker's passives: the miss lands on a random
+##                 neighbour of the target as a sure hit (_stray_hit). (Slapdash.)
+##   Last save   — save_ally_from_fall, from CombatEffectPipeline.run_modify_damage
+##                 (after every modify_damage) through PassiveEffectsSystem.
+##                 ally_saver_for, on each live ally of a defender the hit would
+##                 drop. (Stabilize.)
+##   Heals       — modify_heal, from DamageCalculator.calculate_heal_amount on the
+##                 healer's passives, so the preview shows it too. (Triage.)
+##   Turn end    — on_turn_end, from TurnManager._process_passive_turn_end as each
+##                 side's phase closes. (Hang Back.)
 ##   Hit count   — prevents_bonus_hits, from DamageCalculator.calculate_attack_count
 ##                 on the defender's passives. (Thick Skin.) extra_volley_hits,
 ##                 from DamageCalculator.volley_hits on the attacker's, for a
@@ -123,6 +136,13 @@ func apply_stat_aura(_unit: Unit, _faction_units: Array[Unit]) -> void:
 ## e.g. Jury Rig). Distinct from apply_stat_aura, which only writes stat bonuses.
 func on_turn_start(_unit: Unit, _allies: Array[Unit]) -> void:
 	pass
+
+
+## Pathfinding: can this passive's owner step diagonally, even between two units
+## standing corner to corner? Queried by GridManager.steps_diagonally for every
+## movement range and path. (Scamper.)
+func steps_diagonally() -> bool:
+	return false
 
 
 ## Pathfinding: does this passive let its owner move THROUGH enemy-occupied tiles?
@@ -216,6 +236,32 @@ func after_attacking(_unit: Unit, _target: Unit, _target_cell: Vector2i, _move: 
 ## (Lookout.)
 func ally_attack_answer(_unit: Unit, _attacker: Unit, _ally: Unit, _move: Move) -> String:
 	return ""
+
+
+## Misses: does a single-target swing this passive's owner misses from 2+
+## tiles land on a random unit next to the target instead, friends included?
+## (Slapdash.)
+func strays_on_miss() -> bool:
+	return false
+
+
+## Last-ditch save: a hit is about to drop `ally`, on `unit`'s side (`unit` is
+## this passive's owner, never `ally` itself). True = the hit leaves `ally` at
+## 1 HP, and the owner's save is SPENT: a true answer costs what it costs.
+## (Stabilize.)
+func save_ally_from_fall(_unit: Unit, _ally: Unit) -> bool:
+	return false
+
+
+## Heals: the heal `healer` (this passive's owner) lands on `target`, before
+## the target's own reducers (Laceration). Returns the new amount. (Triage.)
+func modify_heal(_healer: Node2D, _target: Node2D, amount: int) -> int:
+	return amount
+
+
+## Turn end: `unit`'s side just finished its phase. (Hang Back.)
+func on_turn_end(_unit: Unit) -> void:
+	pass
 
 
 ## Hit count: do foes get only one hit on this passive's owner per attack,

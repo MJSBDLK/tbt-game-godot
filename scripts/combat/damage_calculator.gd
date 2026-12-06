@@ -418,7 +418,11 @@ static func apply_healing_reduction(target: Node2D, raw_amount: int) -> int:
 ## Both the combat preview panel and CombatExchange._execute_heal_hit route through this so
 ## the preview is guaranteed to match what actually lands.
 static func calculate_heal_amount(caster: Node2D, target: Node2D, move: Move) -> int:
-	return apply_healing_reduction(target, move_heal_output(caster, move))
+	var output := move_heal_output(caster, move)
+	if caster != null:
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(caster.get("character_data"), caster):
+			output = handler.modify_heal(caster, target, output)
+	return apply_healing_reduction(target, output)
 
 
 ## Check if defender can counter-attack the attacker from where everyone

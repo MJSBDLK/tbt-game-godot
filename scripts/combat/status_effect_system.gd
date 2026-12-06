@@ -84,6 +84,15 @@ func apply_status_effect_by_name(caster: Node2D, target: Node2D, effect_type_nam
 			effect_type_name, target.get("unit_name")])
 		return false
 
+	# Charm: a debuff someone else aims at a Warded unit fails and spends the
+	# ward. A unit's own rider (Arm Twist roots the user) is a cost it chose.
+	if config.category == Enums.EffectCategory.DEBUFF and caster != target \
+			and get_effect_stacks(target, "WARDED") > 0:
+		remove_status_effect(target, "WARDED")
+		DebugConfig.log_status("StatusEffectSystem: %s on %s fails; the ward is spent" % [
+			effect_type_name, target.get("unit_name")])
+		return false
+
 	if stacks_to_apply <= 0:
 		stacks_to_apply = config.default_apply_stacks
 	if config.category == Enums.EffectCategory.DEBUFF and _lightens_debuffs(target):

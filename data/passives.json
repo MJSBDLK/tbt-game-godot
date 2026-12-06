@@ -182,5 +182,29 @@
 	"Regenerator": {
 		"abbrevName": "Regenerator",
 		"description": "Recovers 8% of max HP at the start of each turn"
+	},
+	"Triage": {
+		"abbrevName": "Triage",
+		"description": "This unit's heals on an ally below half HP heal double"
+	},
+	"Hang Back": {
+		"abbrevName": "Hang Back",
+		"description": "Ending a turn without attacking heals this unit 25% of its max HP. Heals and other support moves don't count as attacking"
+	},
+	"Skittish": {
+		"abbrevName": "Skittish",
+		"description": "When a hit leaves this unit standing, it steps 1 tile away from the attacker"
+	},
+	"Stabilize": {
+		"abbrevName": "Stabilize",
+		"description": "Once per battle, an ally within 2 tiles that a hit would drop is left at 1 HP instead"
+	},
+	"Slapdash": {
+		"abbrevName": "Slapdash",
+		"description": "When this unit misses a single target from 2 or more tiles away, the attack lands on a random unit next to the target instead, friends included"
+	},
+	"Scamper": {
+		"abbrevName": "Scamper",
+		"description": "This unit can step diagonally, even between two units standing corner to corner"
 	}
 }

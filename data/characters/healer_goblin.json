@@ -1,7 +1,7 @@
 {
 	"characterId": "healer_goblin",
 	"characterName": "Goblin Healer",
-	"primaryType": "Gentry",
+	"primaryType": "Monster",
 	"secondaryType": "None",
 	"currentClass": "Mage",
 	"specialization": "None",
@@ -18,6 +18,12 @@
 		"cast": {
 			"path": "res://art/sprites/characters/healer_goblin/cast.png",
 			"frames": 14,
+			"fps": 10,
+			"hit_frame": 6
+		},
+		"melee": {
+			"path": "res://art/sprites/characters/healer_goblin/melee.png",
+			"frames": 12,
 			"fps": 10,
 			"hit_frame": 6
 		}

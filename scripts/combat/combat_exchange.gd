@@ -105,6 +105,8 @@ static func _run_combat_sequence(attacker: Unit, defender: Unit, attacker_move: 
 	# Count this move use for the turn (Impetuous reads it). Counters go through
 	# execute_single_hit, not here, so they don't count.
 	attacker.attacks_this_turn += 1
+	if attacker_move.damage_type != Enums.DamageType.SUPPORT:
+		attacker.damaging_moves_this_turn += 1
 	DebugConfig.log_combat("Combat: %s (move=%s) vs %s" % [attacker.unit_name, attacker_move.move_name, defender.unit_name])
 	await presenter.open(attacker, defender, attacker_move)
 
@@ -408,8 +410,9 @@ static func execute_volley(striker: Unit, target: Unit, move: Move, apply_status
 ## CombatPresenter); null means "whatever the map does" — direct callers
 ## (tests, the AoE pass's fallback) never need to care. `splash`: an area's
 ## splash cell (AreaShape), half damage; its caller passes apply_status false.
+## `sure`: no hit roll, it lands (a Slapdash stray).
 static func execute_single_hit(striker: Unit, target: Unit, move: Move, apply_status: bool,
-		presenter: CombatPresenter = null, splash: bool = false) -> void:
+		presenter: CombatPresenter = null, splash: bool = false, sure: bool = false) -> void:
 	if presenter == null:
 		# A lone hit is not an exchange — never the scene (tests, AoE victims).
 		presenter = MapPresenter.new()
@@ -424,10 +427,11 @@ static func execute_single_hit(striker: Unit, target: Unit, move: Move, apply_st
 	# so the swing reads as a swing-and-dodge rather than "nothing happened."
 	# Move usage is NOT refunded on miss — RD style.
 	var hit_pct := DamageCalculator.hit_chance_pct(striker, target, move)
-	if GameRng.randi() % 100 >= hit_pct:
+	if not sure and GameRng.randi() % 100 >= hit_pct:
 		striker.missed_last_swing = true
 		await presenter.miss(striker, target, move)
 		DebugConfig.log_combat("Miss: %s -> %s (hit %d%%)" % [striker.unit_name, target.unit_name, hit_pct])
+		await _stray_hit(striker, target, move, apply_status, presenter)
 		return
 
 	# Build the combat context + gather effect handlers, then run damage modifiers
@@ -615,6 +619,40 @@ static func _execute_area_hit(caster: Unit, victim: Unit, move: Move, tier: int,
 		presenter: CombatPresenter) -> void:
 	var splash := tier == AreaShape.SPLASH
 	await execute_single_hit(caster, victim, move, not splash, presenter, splash)
+	if victim.is_defeated():
+		await victim.handle_defeat(presenter)
+
+
+## Slapdash: `striker` just missed `target` with a single-target swing from 2+
+## tiles; with a strays_on_miss passive, the throw lands on a random unit next
+## to the target instead, friends included, as a sure hit. The swing at the
+## target still counts as a miss (missed_last_swing), so the target's
+## after_attacked answers (Big Gut, Skittish) don't fire for a hit it never took.
+static func _stray_hit(striker: Unit, target: Unit, move: Move, apply_status: bool,
+		presenter: CombatPresenter) -> void:
+	if move.has_area() or striker.current_tile == null or target.current_tile == null:
+		return
+	if absi(striker.current_tile.grid_x - target.current_tile.grid_x) \
+			+ absi(striker.current_tile.grid_y - target.current_tile.grid_y) < 2:
+		return
+	if not PassiveRegistry.get_handlers_for(striker.character_data, striker).any(
+			func(handler: CombatEffect) -> bool: return handler.strays_on_miss()):
+		return
+	var neighbors: Array[Unit] = []
+	for offset: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		var tile := GridManager.get_tile(target.current_tile.grid_x + offset.x,
+				target.current_tile.grid_y + offset.y)
+		if tile != null and tile.current_unit is Unit and tile.current_unit != striker \
+				and not (tile.current_unit as Unit).is_defeated():
+			neighbors.append(tile.current_unit as Unit)
+	if neighbors.is_empty():
+		return
+	var victim: Unit = GameRng.pick_random(neighbors)
+	assert(victim != target and victim != striker, "Slapdash: a stray lands on a neighbour")
+	presenter.callout(striker, "SLAPDASH", GameColors.TEXT_SECONDARY)
+	DebugConfig.log_combat("Slapdash: %s's miss lands on %s" % [striker.unit_name, victim.unit_name])
+	await execute_single_hit(striker, victim, move, apply_status, presenter, false, true)
+	striker.missed_last_swing = true
 	if victim.is_defeated():
 		await victim.handle_defeat(presenter)
 

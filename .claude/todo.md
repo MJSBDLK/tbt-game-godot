@@ -244,6 +244,13 @@ Observations with nothing to do go in "Claude FYI" below.
 - [ ] Area shapes: Lawrence's eyes
 	The chip glyph (F6 gallery: Coolant, Burst, Roar) and the aimed footprint
 	(aim Coolant or Shockwave). AreaFootprintRenderer is his restyle surface.
+- [ ] Herbalist kit (Goblin Healer): built, not wired (battles still equip
+	from healer_goblin.json's old pool, per the top-12 rule). Open:
+	- Lawrence: a throw clip (Lob and Fumes play the claw swipe meanwhile),
+	  a Monster element icon and chip ramp (fallback colours now), the
+	  Warded icon (placeholder cord-and-pendant minted), and diagonal foot
+	  tracks (a Scamper step draws its dominant axis).
+	- Eyeball Scamper in a real battle: the range, the arrow, the AI.
 - [ ] 
 
 # Claude FYI

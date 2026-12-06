@@ -178,6 +178,31 @@ func get_neighbors(tile: Tile) -> Array[Tile]:
 	return neighbors
 
 
+## The tiles a walk can step to from `tile`: the 4 orthogonal neighbours, plus
+## the 4 diagonals when `diagonal` (steps_diagonally: Scamper), even between
+## two units standing corner to corner. A diagonal step costs its tile, like
+## any other. Zones of control and other adjacency stay get_neighbors.
+func get_step_neighbors(tile: Tile, diagonal: bool) -> Array[Tile]:
+	var neighbors := get_neighbors(tile)
+	if not diagonal:
+		return neighbors
+	for direction: Vector2i in [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, -1), Vector2i(-1, 1)]:
+		var neighbor := get_tile(tile.grid_x + direction.x, tile.grid_y + direction.y)
+		if neighbor != null:
+			neighbors.append(neighbor)
+	return neighbors
+
+
+## Does `unit` walk diagonally too? Read once per flood or path, not per step.
+func steps_diagonally(unit: Node2D) -> bool:
+	if unit == null:
+		return false
+	for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.get("character_data"), unit):
+		if handler.steps_diagonally():
+			return true
+	return false
+
+
 # =============================================================================
 # MOVEMENT RANGE — BFS FLOOD FILL
 # =============================================================================
@@ -201,6 +226,7 @@ func get_movement_range(unit: Node2D) -> Array[Tile]:
 
 	var zone := get_zone_of_control(unit)
 	var leash := leash_tiles(unit)
+	var diagonal := steps_diagonally(unit)
 	var tile_costs: Dictionary = {}  # Dictionary<Tile, int>
 	var tiles_to_check: Array[Tile] = []
 
@@ -212,7 +238,7 @@ func get_movement_range(unit: Node2D) -> Array[Tile]:
 		if check_tile != current_tile and zone.has(check_tile):
 			continue
 		var current_cost: int = tile_costs[check_tile]
-		var neighbors := get_neighbors(check_tile)
+		var neighbors := get_step_neighbors(check_tile, diagonal)
 
 		for neighbor: Tile in neighbors:
 			if not neighbor.can_unit_move_to(unit_type):
@@ -381,6 +407,7 @@ func get_remaining_movement_range(unit: Node2D) -> Array[Tile]:
 	if start_tile != origin and zone.has(start_tile):
 		return valid_tiles
 	var leash := leash_tiles(unit)
+	var diagonal := steps_diagonally(unit)
 
 	var tile_costs: Dictionary = {}
 	var tiles_to_check: Array[Tile] = []
@@ -393,7 +420,7 @@ func get_remaining_movement_range(unit: Node2D) -> Array[Tile]:
 		if check_tile != origin and zone.has(check_tile):
 			continue
 		var current_cost: int = tile_costs[check_tile]
-		var neighbors := get_neighbors(check_tile)
+		var neighbors := get_step_neighbors(check_tile, diagonal)
 
 		for neighbor: Tile in neighbors:
 			if not neighbor.can_unit_move_to(unit_type):
@@ -728,6 +755,7 @@ func find_path(start_tile: Tile, target_tile: Tile, unit: Node2D) -> Array[Tile]
 		origin = start_tile
 	var zone := get_zone_of_control(unit)
 	var leash := leash_tiles(unit)
+	var diagonal := steps_diagonally(unit)
 
 	var open_list: Array[PathNode] = []
 	var closed_set: Dictionary = {}  # Dictionary<Tile, bool>
@@ -735,7 +763,7 @@ func find_path(start_tile: Tile, target_tile: Tile, unit: Node2D) -> Array[Tile]
 
 	var start_node := PathNode.new(start_tile)
 	start_node.cost_from_start = 0
-	start_node.estimated_cost_to_goal = _manhattan_distance(start_tile, target_tile)
+	start_node.estimated_cost_to_goal = _step_estimate(start_tile, target_tile, diagonal)
 	open_list.append(start_node)
 	node_map[start_tile] = start_node
 
@@ -758,7 +786,7 @@ func find_path(start_tile: Tile, target_tile: Tile, unit: Node2D) -> Array[Tile]
 		if current_node.tile != origin and zone.has(current_node.tile):
 			continue
 
-		var neighbors := get_neighbors(current_node.tile)
+		var neighbors := get_step_neighbors(current_node.tile, diagonal)
 		for neighbor: Tile in neighbors:
 			if not neighbor.can_unit_move_to(unit_type) or closed_set.has(neighbor):
 				continue
@@ -779,7 +807,7 @@ func find_path(start_tile: Tile, target_tile: Tile, unit: Node2D) -> Array[Tile]
 			var neighbor_node: PathNode
 			if not node_map.has(neighbor):
 				neighbor_node = PathNode.new(neighbor)
-				neighbor_node.estimated_cost_to_goal = _manhattan_distance(neighbor, target_tile)
+				neighbor_node.estimated_cost_to_goal = _step_estimate(neighbor, target_tile, diagonal)
 				neighbor_node.cost_from_start = 999999
 				node_map[neighbor] = neighbor_node
 				open_list.append(neighbor_node)
@@ -814,6 +842,14 @@ func calculate_path_cost(path: Array[Tile], unit: Node2D = null) -> int:
 
 func _manhattan_distance(tile_a: Tile, tile_b: Tile) -> int:
 	return absi(tile_a.grid_x - tile_b.grid_x) + absi(tile_a.grid_y - tile_b.grid_y)
+
+
+## A*'s estimate of the steps left, never above the real cost (every step
+## costs at least 1): Chebyshev for a diagonal walker, Manhattan otherwise.
+func _step_estimate(tile_a: Tile, tile_b: Tile, diagonal: bool) -> int:
+	if diagonal:
+		return maxi(absi(tile_a.grid_x - tile_b.grid_x), absi(tile_a.grid_y - tile_b.grid_y))
+	return _manhattan_distance(tile_a, tile_b)
 
 
 func _retrace_path(start_node: PathNode, end_node: PathNode) -> Array[Tile]:

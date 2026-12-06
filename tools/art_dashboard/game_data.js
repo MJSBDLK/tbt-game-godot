@@ -147,9 +147,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p4 r1 acc85, Bleed 100%. \"A serrated edge. The wound won't close on its own.\" Cut's harder, shakier twin (p2 acc95). → Bandit (11)",
+						"description": "A serrated edge. The wound won't close on its own.",
 						"kit": false,
 						"name": "Jagged Blade",
 						"special": false
@@ -13228,7 +13228,42 @@ window.ART_DASHBOARD_DATA = {
 			]
 		},
 		{
-			"background": [],
+			"background": [
+				{
+					"sections": [
+						{
+							"heading": "",
+							"text": "Herbalist kit: a goblin who's jank at everything but healing. He heals first (First Aid, Poultice, Splash, Cure-All with 2 uses), lobs poison (Lob, Fumes) and hangs charms (Charm). Scratch and Mob are his Monster STAB; Mob lands the real Bugle. He scares easily (Skittish, Panic, Shaken) but can't read his odds (Bravery), and he scampers (Scamper, diagonally). Plant, surgery and real magic wait for tiers 2 and 3."
+						}
+					],
+					"source": "Class tree notes"
+				},
+				{
+					"sections": [
+						{
+							"heading": "In a line",
+							"text": "He's a goblin - so not particularly bright, everything he does is jank, but he has an unlikely gift for healing arts. He just gets it. He's utterly prodigious for a goblin, so much that he'd be an above-average student in a presigious education institution dealing in apothecary or thaumaturgy."
+						},
+						{
+							"heading": "How do they fight?",
+							"text": "He probably uses jagged, crude sharp things. Not really a fighter. He's mostly a healer, but can make tinctures and poisons he might lob like a hand grenade for a ranged attack"
+						},
+						{
+							"heading": "How do they help or hinder without hitting?",
+							"text": "He'll have access to really good healing tech. The more powerful heals need super restricted usage, like 1-3, for balance. So the answer to your question is \"all of the above\"\n(The question: tonics that buff, cures for poison or burns, one patient up close or a splash on everyone, friends and foes alike, and side effects or misfires.)"
+						},
+						{
+							"heading": "How do they react when they...",
+							"text": "He's not used to getting hit and isn't a soldier, so he's prone to panic/fear"
+						},
+						{
+							"heading": "Additional Details",
+							"text": "Let's lean into the goblin theme. Goblins scamper, they're not very bright, they're an odd combination of brave because they don't understand their odds of survival might be low, but they do scare fairly easily. Combat wise they're kinda shit, but fearsome in numbers. Low-tech. Probably superstitious, might dabble in the occult but deep understanding of magic probably eludes them"
+						}
+					],
+					"source": "Brief"
+				}
+			],
 			"class": "mage",
 			"clips": {
 				"art/sprites/characters/healer_goblin/cast.png": {
@@ -13276,6 +13311,30 @@ window.ART_DASHBOARD_DATA = {
 						1000,
 						1000
 					]
+				},
+				"art/sprites/characters/healer_goblin/melee.png": {
+					"art_bounds": {
+						"bottom": 63,
+						"left": 34,
+						"right": 60,
+						"top": 18
+					},
+					"fps": 10,
+					"frame_durations_ms": [
+						500,
+						100,
+						100,
+						100,
+						100,
+						100,
+						75,
+						100,
+						200,
+						100,
+						100,
+						100
+					],
+					"hit_frame": 6
 				}
 			},
 			"crop": {
@@ -13286,6 +13345,162 @@ window.ART_DASHBOARD_DATA = {
 				"y": 1656
 			},
 			"id": "healer_goblin",
+			"moveset": {
+				"moves": [
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Patches up a wounded ally and stems any bleeding.",
+						"kit": true,
+						"name": "First Aid",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A flask of something nasty, lobbed. May poison the target.",
+						"kit": true,
+						"name": "Lob",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A panicked swipe of the claws, then a scramble back.",
+						"kit": false,
+						"name": "Scratch",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "Chewed herbs, slapped on the wound. Heals a little each turn.",
+						"kit": false,
+						"name": "Poultice",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "He's fairly sure what's in it. Strength, speed or toughness for an ally, pushing out whatever buff they had.",
+						"kit": false,
+						"name": "Tonic",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "Goes in with the crowd and marks the target for the pile-on: heraldic attacks hit it harder.",
+						"kit": false,
+						"name": "Mob",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "ranged",
+						"description": "A flask that bursts into a green cloud. Everyone in it chokes, friends too, and may be poisoned.",
+						"kit": false,
+						"name": "Fumes",
+						"special": true
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A lucky charm, tied on an ally. The next debuff aimed at them fails. It works more often than it should.",
+						"kit": false,
+						"name": "Charm",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A healing tincture, thrown. Whoever's standing close gets some, friend or foe.",
+						"kit": false,
+						"name": "Splash",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "It actually works. Nobody knows why, him least of all. A big heal that clears a debuff too.",
+						"kit": false,
+						"name": "Cure-All",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "cast",
+						"description": "A swig of something bitter. Clears poison and burns.",
+						"kit": false,
+						"name": "Antidote",
+						"special": false
+					},
+					{
+						"built": true,
+						"clip": "melee",
+						"description": "A serrated edge. The wound won't close on its own.",
+						"kit": false,
+						"name": "Jagged Blade",
+						"special": false
+					}
+				],
+				"passives": [
+					{
+						"built": true,
+						"description": "This unit's heals on an ally below half HP heal double",
+						"kit": true,
+						"name": "Triage"
+					},
+					{
+						"built": true,
+						"description": "Ending a turn without attacking heals this unit 25% of its max HP. Heals and other support moves don't count as attacking",
+						"kit": false,
+						"name": "Hang Back"
+					},
+					{
+						"built": true,
+						"description": "When a hit leaves this unit standing, it steps 1 tile away from the attacker",
+						"kit": false,
+						"name": "Skittish"
+					},
+					{
+						"built": true,
+						"description": "When this unit misses a single target from 2 or more tiles away, the attack lands on a random unit next to the target instead, friends included",
+						"kit": false,
+						"name": "Slapdash"
+					},
+					{
+						"built": true,
+						"description": "Below half HP this unit moves 1 tile farther, but can't use support moves",
+						"kit": false,
+						"name": "Panic"
+					},
+					{
+						"built": true,
+						"description": "When an ally within 3 tiles falls, this unit is Shocked for a turn",
+						"kit": false,
+						"name": "Shaken"
+					},
+					{
+						"built": true,
+						"description": "This unit counts as brave: challenged by Roar rather than rattled, and passed over by Shriek of the Damned. Courage without Chivalric's weaknesses — or its resistances.",
+						"kit": false,
+						"name": "Bravery"
+					},
+					{
+						"built": true,
+						"description": "Once per battle, an ally within 2 tiles that a hit would drop is left at 1 HP instead",
+						"kit": false,
+						"name": "Stabilize"
+					},
+					{
+						"built": true,
+						"description": "This unit can step diagonally, even between two units standing corner to corner",
+						"kit": false,
+						"name": "Scamper"
+					}
+				]
+			},
 			"name": "Goblin Healer",
 			"requirements": [
 				{
@@ -13340,7 +13555,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_goblin/melee.png"
 						},
 						{
@@ -13396,7 +13611,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_goblin/melee.png"
 						}
 					],
@@ -13415,7 +13630,7 @@ window.ART_DASHBOARD_DATA = {
 						{
 							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/healer_goblin/melee.png"
 						}
 					],

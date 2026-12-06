@@ -109,6 +109,11 @@ var scheduled_effects: Array[Dictionary] = []
 # count — only combats this unit starts). Drives Impetuous (+20% on the 1st, then
 # -10% per use after). Counts every move use, attack or support.
 var attacks_this_turn: int = 0
+# The damaging share of attacks_this_turn: a heal isn't an attack (Hang Back).
+var damaging_moves_this_turn: int = 0
+# Stabilize's once-per-battle save, spent. A unit lives one battle, so nothing
+# resets it. Not saved.
+var ally_save_spent: bool = false
 # Who started an exchange against this unit since its last turn refresh. A unit
 # is only attacked on the other side's phase, so this holds exactly the current
 # turn's attackers. Filled by PassiveEffectsSystem.notify_attacking; Follow
@@ -344,6 +349,7 @@ func initialize(starting_tile: Tile) -> void:
 	can_move = true
 	pending_crit = false
 	attacks_this_turn = 0
+	damaging_moves_this_turn = 0
 	attacked_this_turn_by.clear()
 	reaction_swing_spent = false
 	is_selected = false
@@ -713,6 +719,7 @@ func refresh_unit() -> void:
 	can_act = true
 	can_move = true
 	attacks_this_turn = 0
+	damaging_moves_this_turn = 0
 	attacked_this_turn_by.clear()
 	reaction_swing_spent = false
 	_start_tile_before_move = current_tile
@@ -1082,6 +1089,9 @@ func award_heal_xp(target: Unit, amount: int) -> void:
 	if faction != Enums.UnitFaction.PLAYER:
 		return
 	if character_data == null or amount <= 0:
+		return
+	# Splash heals foes standing in its burst: that teaches nothing.
+	if target != null and target.faction != faction:
 		return
 	var target_data: CharacterData = target.character_data if target != null else null
 	_grant_combat_xp(CombatXpCalculator.compute_heal_xp(character_data, target_data))

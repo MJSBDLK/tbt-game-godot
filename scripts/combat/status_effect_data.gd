@@ -125,6 +125,19 @@ static func get_default_configs() -> Dictionary:
 	covered.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/covered_0000.png"
 	configs["COVERED"] = covered
 
+	# Charm's ward. StatusEffectSystem.apply_status_effect_by_name spends it on
+	# the next debuff someone else aims at this unit. 1 stack, cast on the
+	# charmer's turn: it guards through the other side's phase, then lapses.
+	var warded := StatusEffectData.new()
+	warded.effect_type = "WARDED"
+	warded.category = Enums.EffectCategory.BUFF
+	warded.abbrev_name = "Warded"
+	warded.description = "The next debuff aimed at this unit fails, and the charm is spent."
+	warded.max_stacks = 1
+	warded.default_apply_stacks = 1
+	warded.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/warded_0000.png"
+	configs["WARDED"] = warded
+
 	# =========================================================================
 	# DEBUFFS
 	# =========================================================================

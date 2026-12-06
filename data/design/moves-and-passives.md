@@ -261,6 +261,17 @@ Each needs parser + combat support before the moves that want it can ship.
 + Grav Hook — [shipped — Gravity/Special p3 r3, displace 2] // A tether of collapsing space that reels the target in.
 + Slingshot — [shipped — Gravity/Special p3 r2, displace 3] // Flings the target along a gravity assist — clean over anyone in the way.
 
+### Monster/Physical
++ Scratch — [shipped — Monster/Physical p3 r1 acc95, displace 1 self away from
+  the target] // A panicked swipe of the claws, then a scramble back. The first
+  Monster move, Slash's recoil on claws. Choice: no counter from a reach-1 foe,
+  but room for it to follow. → Herbalist (Goblin Healer, 2)
++ Mob — [shipped — Monster/Physical p2 r1 acc95, Bugle 100%] // Goes in with
+  the crowd and marks the target for the pile-on. The real Bugle, from a
+  Monster move: Swarm hits harder and Bugles half the time, Mob always does.
+  Choice: Bugle takes the debuff slot, so it's Mob or Poison on a foe.
+  → Herbalist (Goblin Healer, 9)
+
 ### Occult/Physical
 + Leech — [shipped — Occult/Physical p6 r1]
 + Pinprick — p3
@@ -328,9 +339,9 @@ Each needs parser + combat support before the moves that want it can ship.
 + Shiv — Simple/Physical p2 r1 acc100, Vulnerable 40%. "Quick and sure. Softens
   a target up." Choice: the sure hit that sets up an ally's bigger one.
   → Bandit (2)
-+ Jagged Blade — Simple/Physical p4 r1 acc85, Bleed 100%. "A serrated edge.
-  The wound won't close on its own." Cut's harder, shakier twin (p2 acc95).
-  → Bandit (11)
++ Jagged Blade — [shipped — Simple/Physical p4 r1 acc85, Bleed 100%] // A
+  serrated edge. The wound won't close on its own. Cut's harder, shakier twin
+  (p2 acc95). → Bandit (11), Herbalist (Goblin Healer, extra)
 + Elbows — [shipped — Simple/Physical p3 r0 aoe1 foes, self-cast: hits every foe next to the user, no counters] // Throws his elbows around when he's crowded.
 + Arm Twist — [shipped — Simple/Physical p3 r1 acc90, Rooted 100% on the target and 1 stack on the user (onHit `selfEffect`)] // Twists an arm and holds on; neither of them goes anywhere.
 + Toss — [shipped — Simple/Physical p2 r1 acc90, displace 2 toward the user, fall_through: lands on the user's far side, or nowhere] // Pulls one foe through the line, alone among the user's friends.
@@ -416,6 +427,38 @@ Each needs parser + combat support before the moves that want it can ship.
 + Lighten — [shipped — Simple/Support p0 r1 ally or self, clears the debuff slot (cleanse "Debuff"), 8 uses] // A glowing stone, touched to a friend. Cast clip: the stone.
 + Burden — [shipped — Simple/Support p0 r1 foe, Gravity 3 stacks, 8 uses] // A glowing stone that weighs a foe down. Takes the one debuff slot, so it fights Maul's Subversion.
 + Lift — [shipped — Simple/Support p0 r1 ally (not self), Toss's throw on a friend: 2 toward the user, fall_through] // Sets a friend down on the user's far side.
++ Lob — [shipped — Simple/Special p3 r3 acc85, Poison 50%] // A flask of
+  something nasty, lobbed. The first move to apply Poison. Narrow: flask
+  throwers. Choice: Poison ticks for four turns but takes the foe's one debuff
+  slot. → Herbalist (Goblin Healer, kit)
++ Fumes — [shipped — Simple/Special p2 r2 acc90, area diamond(1) on friends and
+  foes, Poison 40%, 8 uses] // A flask that bursts into a green cloud. Lob's
+  grenade: less reach, a crowd. Choice: where it lands so the cloud misses
+  friends. → Herbalist (Goblin Healer, 11)
++ Poultice — [shipped — Simple/Support p0 r1 ally or self, Regen 4 stacks, 15
+  uses] // Chewed herbs, slapped on the wound. Bloom's Regen, on someone else.
+  Choice: Regen takes the buff slot, so it's Poultice, Tonic or Charm on an
+  ally. → Herbalist (Goblin Healer, 4)
++ Tonic — [shipped — Simple/Support p0 r1 ally (not self), one of Rallied 2,
+  Hasted 2 or Fortified 2, each `replaces` (onHit `oneOf`), 15 uses] // He's
+  fairly sure what's in it. Choice: it pushes out the ally's buff, a gamble on
+  anyone already buffed. → Herbalist (Goblin Healer, 7)
++ Charm — [shipped — Simple/Support p0 r1 ally (not self), Warded 1 stack, 15
+  uses] // A lucky charm, tied on. The next debuff someone else aims at the ally
+  fails and spends it (StatusEffectSystem); it takes the buff slot. Choice:
+  who's about to be cursed. → Herbalist (Goblin Healer, 14)
++ Splash — [shipped — Simple/Support p2 r2, heals a diamond(1) on friends and
+  foes, 8 uses] // A healing tincture, thrown. Healing a foe pays no XP.
+  Choice: patch a cluster from range, unless a foe stands in it.
+  → Herbalist (Goblin Healer, 16)
++ Cure-All — [shipped — Simple/Support p13 r1 ally or self, heals and clears the
+  debuff slot, 2 uses] // It actually works. Nobody knows why, him least of
+  all. A full heal early on. Choice: which crisis gets one of the two.
+  → Herbalist (Goblin Healer, 19)
++ Antidote — [shipped — Simple/Support p0 r1 ally or self, clears Poison and
+  Burn, 30 uses] // A swig of something bitter. Lighten clears any debuff but
+  has 8 uses; First Aid already clears Bleed. → Herbalist (Goblin Healer, extra)
+
 
 ### Void/Physical
 + Blink
@@ -458,18 +501,21 @@ before proposing it. Add every new passive to both lists when it lands.
 - Owner attacks: first attack each turn — Impetuous, Impulsive. On a foe that's
   debuffed — Fight Dirty; below half HP — Ruthless, Cutthroat; weak to it —
   Studied; an ally already hit — Follow Through. After any attack — Moonwalk.
-- Owner misses: Temper, Salty, Petulant.
+- Owner misses: Temper, Salty, Petulant, Slapdash (a ranged attack).
 - Owner crits: Gloat, Splurge.
 - Owner drops a foe: Press On, Waste Not, Greed, Stride, Gloat.
 - Owner is attacked or hit: Big Gut, Still Standing, Swagger, Thick Skin,
   Wary, Flippant, Low Profile, Bellows, Entourage, Pious, Runt (by a bigger
-  foe), Underdog (countered by a bigger foe).
+  foe), Underdog (countered by a bigger foe), Skittish (a hit it survives).
 - Owner is missed: Footwork.
 - Owner falls: Dead Weight.
 - An ally attacks: Dutiful.
-- An ally is attacked: Protector, Lookout, Earnest.
+- An ally is attacked: Protector, Lookout, Earnest, Stabilize (a hit that would
+  drop it).
+- Owner heals: Triage (an ally below half HP).
 - Someone falls nearby: Shaken, Grudge, Sadist.
 - Turn start: Regenerator, Jury Rig, Stolon, Anti-Gravity.
+- Turn end: Hang Back (if the owner didn't attack).
 - Battle start: Swagger, Prepared.
 - A foe moves near: Stonewall, Tag Along, Zone Control.
 - Owner's HP: Panic (below half), Turgor (above 80%), Still Standing (full).
@@ -478,7 +524,7 @@ before proposing it. Add every new passive to both lists when it lands.
 - A status aimed at the owner: Level Head, Hardy, Grateful, Blame, Maximum,
   Cavalier, Anti-Gravity, Bravery.
 - Movement and terrain: Ghost, Pathfinder, Reckless, Fieldcraft, On Duty,
-  Extendo.
+  Extendo, Scamper.
 - Every move choice: Capricious.
 - Every roll: Reliable, Clover.
 
@@ -491,8 +537,10 @@ before proposing it. Add every new passive to both lists when it lands.
 - Crits: banks one — Salty, Prepared; bigger — Splurge; blocks them — Wary.
 - Toughness: Close Ranks, Loner, Glib, Competitive, Turgor, Thick Skin,
   Still Standing, Flippant, Pious (Occult), Backbone (allies borrow his
-  Defense). Less of it: Runt (bigger foes hit harder).
-- Healing: Regenerator, Jury Rig, Stolon. Move uses back: Waste Not.
+  Defense), Stabilize (an ally left at 1 HP). Less of it: Runt (bigger foes
+  hit harder).
+- Healing: Regenerator, Jury Rig, Stolon, Hang Back (the owner), Triage (his
+  heals, doubled). Move uses back: Waste Not.
 - A buff on the owner: Press On, Swagger, Greed (stolen).
 - Blocks or eases a status: Shocked — Level Head, Grounding (allies).
   Challenged — Level Head, Discipline (allies). Debuffs shorter — Hardy,
@@ -504,10 +552,12 @@ before proposing it. Add every new passive to both lists when it lands.
 - A status on own side (flaws): Shaken (self), Petulant (an ally).
 - Redirects: Protector (ranged shots onto the owner), Entourage (attacks off
   the owner onto an ally), Blame (debuffs onto an ally), Earnest (swaps in and
-  takes an ally's attack).
+  takes an ally's attack), Slapdash (a missed throw onto a unit next to the
+  target).
 - A free swing: Lookout, Zone Control, Dutiful (joins an ally's attack).
 - The owner moves: Moonwalk, Footwork, Stride, Tag Along, Panic, Ghost,
-  Pathfinder, Runt (through bigger foes), Earnest. Held in place: On Duty.
+  Pathfinder, Runt (through bigger foes), Earnest, Skittish (away from a hit),
+  Scamper (diagonally). Held in place: On Duty.
 - Foes move or stop: Big Gut, Stonewall.
 - Terrain counts for more: Reckless (both ways), Fieldcraft (bonuses only).
   More reach: Extendo.
@@ -521,7 +571,7 @@ Grounding, Grudge, Hardy, Impetuous, Impulsive, Jury Rig, Loner, Lookout, Low
 Profile, Moonwalk, On Duty,
 Outburst, Panic, Pathfinder, Press On, Protector, Regenerator, Reliable,
 Shaken, Stellar, Still Standing, Stonewall, Tag Along, Temper, Thick Skin,
-Wary, Waste Not. Maximum is a stat-calc rule, not a handler, and an endgame
+Wary, Waste Not, Triage, Hang Back, Skittish, Slapdash, Stabilize, Scamper. Maximum is a stat-calc rule, not a handler, and an endgame
 ability with very narrow distribution: keep it off early schedules.
 Descriptions live in data/passives.json.
 
@@ -589,6 +639,29 @@ Descriptions live in data/passives.json.
 + Capricious — can't use the same move twice in a row. Wanted, not built: Void
   can't lock its moves, the obscure upside of a flaw (it was going to switch
   anyway).
++ Triage — the owner's heals on an ally below half HP heal double (modify_heal,
+  so the preview shows it). Choice: heal the scratch now, or wait for half and
+  heal twice as much, if they live that long. → Herbalist (Goblin Healer, kit)
++ Hang Back — a turn the owner ends without a damaging move heals it 25% of max
+  HP; heals and other support casts aren't attacks (on_turn_end). Choice:
+  throw something or stay fresh; it keeps him above Panic's line.
+  → Herbalist (Goblin Healer, 3)
++ Skittish — when a hit leaves the owner standing, it steps 1 tile straight
+  away from the attacker (Big Gut's hook, after the counters; not when the tile
+  is taken). Choice: hard to pin in melee, but every hit pulls him off his
+  patients. → Herbalist (Goblin Healer, 5)
++ Slapdash — a single-target swing the owner misses from 2+ tiles lands on a
+  random unit next to the target instead, friends included, as a sure hit
+  (CombatExchange._stray_hit). A drawback with a niche. Choice: throw into a
+  crowd of foes, never at a foe next to a friend. → Herbalist (Goblin Healer, 8)
++ Stabilize — once per battle, an ally within 2 tiles of the owner that a hit
+  would drop is left at 1 HP, after every other modifier (Still Standing saves
+  first). Choice, for foes: finish them twice; for him, where to stand.
+  → Herbalist (Goblin Healer, 17)
++ Scamper — the owner can step diagonally, even through the gap between two
+  units standing corner to corner; a diagonal step costs its tile like any
+  other. Zones of control and reach stay orthogonal. Choice: a corner in the
+  enemy line is his way in or out. → Herbalist (Goblin Healer, 20)
 
 ### In data/passives.json, no handler yet
 
@@ -610,7 +683,8 @@ Descriptions live in data/passives.json.
 + Physical attacks from adjacent spaces against this unit have a chance to
   cause … (the line was never finished)
 + 10% chance to heal each adjacent unit's status at the end of each turn
-+ Recovers HP when ending its turn without attacking — playtest, 25% to start
++ Recovers HP when ending its turn without attacking — playtest, 25% to start;
+  shipped as Hang Back (support casts don't count as attacking)
 + Heals status effects when healing on a healing tile
 + Ignores the enemy's stat buffs (Cavalier is the mirror: own attacking stats
   can't be buffed or debuffed)

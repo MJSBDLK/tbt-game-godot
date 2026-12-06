@@ -87,6 +87,7 @@ enum StatusEffectType {
 	VULNERABLE,       # -% resistance
 	# Appended, not filed under Buffs, so the values above never shift.
 	COVERED,          # Buff: attacks on this unit hit its bodyguard (source_unit) instead
+	WARDED,           # Buff: the next debuff aimed at this unit fails, spending it (Charm)
 }
 
 enum TerrainStatus {

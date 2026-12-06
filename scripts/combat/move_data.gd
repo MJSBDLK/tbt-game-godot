@@ -34,7 +34,7 @@
 ##                            on_blocked: stop|bonus_damage|swap|fall_through,
 ##                            save: {contest, margin}}
 ##                 scheduled: {effect, delay, marker, stacks, + effect params}
-##                 oneOf: one picked per cast: {healPct} or {effect, stacks}
+##                 oneOf: one picked per cast: {healPct} or {effect, stacks, replaces}
 ##   animationClip / animationStyle                   "" / auto
 class_name MoveData
 extends RefCounted
@@ -184,7 +184,8 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 					move.random_payloads.append({"heal_pct": float(entry["healPct"])})
 				else:
 					move.random_payloads.append({"effect": String(entry["effect"]).to_upper(),
-							"stacks": int(entry.get("stacks", 0))})
+							"stacks": int(entry.get("stacks", 0)),
+							"replaces": bool(entry.get("replaces", false))})
 		var self_effect_data: Variant = on_hit_data.get("selfEffect", null)
 		if self_effect_data is Dictionary:
 			assert(self_effect_data.has("effect"), "MoveData: '%s' selfEffect needs an effect" % move_name)

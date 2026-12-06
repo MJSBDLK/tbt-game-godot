@@ -238,6 +238,18 @@ func notify_walked(mover: Unit, tiles: Array) -> void:
 
 
 ## Both sides' units as TurnManager tracks them; empty outside a battle.
+## The ally whose passive saves `defender` from a hit that would drop it
+## (save_ally_from_fall: Stabilize), its save now spent; null when no one can.
+func ally_saver_for(defender: Unit) -> Unit:
+	for unit: Unit in _every_unit():
+		if unit == defender or not _is_live(unit) or unit.faction != defender.faction:
+			continue
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+			if handler.save_ally_from_fall(unit, defender):
+				return unit
+	return null
+
+
 func _every_unit() -> Array[Unit]:
 	var everyone: Array[Unit] = []
 	var turn_manager: Node = get_node_or_null("/root/TurnManager")

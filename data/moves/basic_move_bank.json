@@ -1267,5 +1267,184 @@
 				"on_blocked": "fall_through"
 			}
 		}
+	},
+
+	"Lob": {
+		"description": "A flask of something nasty, lobbed. May poison the target.",
+		"abbrevName": "Lob",
+		"range": 3,
+		"basePower": 3,
+		"accuracy": 85,
+		"damageType": "Special",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Poison",
+			"chance": 0.5
+		}
+	},
+
+	"Fumes": {
+		"description": "A flask that bursts into a green cloud. Everyone in it chokes, friends too, and may be poisoned.",
+		"abbrevName": "Fumes",
+		"range": 2,
+		"area": "diamond(1)",
+		"aoeAffects": "all",
+		"basePower": 2,
+		"accuracy": 90,
+		"usagesOffset": -22,
+		"damageType": "Special",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Poison",
+			"chance": 0.4
+		}
+	},
+
+	"Scratch": {
+		"description": "A panicked swipe of the claws, then a scramble back.",
+		"abbrevName": "Scratch",
+		"range": 1,
+		"basePower": 3,
+		"accuracy": 95,
+		"damageType": "Physical",
+		"elementType": "Monster",
+		"targetType": "Single",
+		"onHit": {
+			"displace": {
+				"subject": "self",
+				"vector": "away_from_target",
+				"distance": 1
+			}
+		}
+	},
+
+	"Mob": {
+		"description": "Goes in with the crowd and marks the target for the pile-on: heraldic attacks hit it harder.",
+		"abbrevName": "Mob",
+		"range": 1,
+		"basePower": 2,
+		"accuracy": 95,
+		"damageType": "Physical",
+		"elementType": "Monster",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Bugle",
+			"chance": 1.0
+		}
+	},
+
+	"Poultice": {
+		"description": "Chewed herbs, slapped on the wound. Heals a little each turn.",
+		"abbrevName": "Poultice",
+		"range": 1,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -15,
+		"damageType": "Support",
+		"elementType": "Simple",
+		"targetType": "Ally",
+		"statusEffect": {
+			"effect": "Regen",
+			"chance": 1.0,
+			"stacks": 4
+		}
+	},
+
+	"Tonic": {
+		"description": "He's fairly sure what's in it. Strength, speed or toughness for an ally, pushing out whatever buff they had.",
+		"abbrevName": "Tonic",
+		"range": 1,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -15,
+		"damageType": "Support",
+		"elementType": "Simple",
+		"targetType": "AllyNotSelf",
+		"onHit": {
+			"oneOf": [
+				{"effect": "Rallied", "stacks": 2, "replaces": true},
+				{"effect": "Hasted", "stacks": 2, "replaces": true},
+				{"effect": "Fortified", "stacks": 2, "replaces": true}
+			]
+		}
+	},
+
+	"Splash": {
+		"description": "A healing tincture, thrown. Whoever's standing close gets some, friend or foe.",
+		"abbrevName": "Splash",
+		"range": 2,
+		"area": "diamond(1)",
+		"aoeAffects": "all",
+		"basePower": 2,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Simple",
+		"targetType": "Ally",
+		"heal": true
+	},
+
+	"Cure-All": {
+		"description": "It actually works. Nobody knows why, him least of all. A big heal that clears a debuff too.",
+		"abbrevName": "Cure-All",
+		"range": 1,
+		"basePower": 13,
+		"accuracy": 100,
+		"usagesOffset": -3,
+		"damageType": "Support",
+		"elementType": "Simple",
+		"targetType": "Ally",
+		"heal": true,
+		"onHit": {
+			"cleanse": ["Debuff"]
+		}
+	},
+
+	"Antidote": {
+		"description": "A swig of something bitter. Clears poison and burns.",
+		"abbrevName": "Antidote",
+		"range": 1,
+		"basePower": 0,
+		"accuracy": 100,
+		"damageType": "Support",
+		"elementType": "Simple",
+		"targetType": "Ally",
+		"onHit": {
+			"cleanse": ["Poison", "Burn"]
+		}
+	},
+
+	"Jagged Blade": {
+		"description": "A serrated edge. The wound won't close on its own.",
+		"abbrevName": "Jagged",
+		"range": 1,
+		"basePower": 4,
+		"accuracy": 85,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Bleed",
+			"chance": 1.0
+		}
+	},
+
+	"Charm": {
+		"description": "A lucky charm, tied on an ally. The next debuff aimed at them fails. It works more often than it should.",
+		"abbrevName": "Charm",
+		"range": 1,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -15,
+		"damageType": "Support",
+		"elementType": "Simple",
+		"targetType": "AllyNotSelf",
+		"statusEffect": {
+			"effect": "Warded",
+			"chance": 1.0,
+			"stacks": 1
+		}
 	}
 }

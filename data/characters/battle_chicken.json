@@ -1,8 +1,8 @@
 {
 	"characterId": "battle_chicken",
 	"characterName": "Battle Chicken",
-	"primaryType": "None",
-	"secondaryType": "None",
+	"primaryType": "Chivalric",
+	"secondaryType": "Air",
 	"currentClass": "Enigma",
 	"specialization": "None",
 	"sprite": {
