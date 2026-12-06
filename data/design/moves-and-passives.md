@@ -849,7 +849,7 @@ Flippant (shipped) and Stride (Skulk's, above) are hers too.
   held: every later swing at it loses 25 accuracy (the combat scene's hit %
   shows it). The penalty is the boost's, so a thief who steals it is the
   slippery one. Choice, for foes: who swings first, since only the first gets
-  full odds. Being built on rqd--hidden. → Pirate (Pica, 15)
+  full odds. Built; unverified in play. → Pirate (Pica, 15)
 + Catch Me — a foe the owner hits from outside that foe's reach is Challenged
   by her for a turn: it has to come after her. Slippery is the escape: the
   bait gets full odds, everyone after it -25. Choice: draw the dangerous one off her friends.

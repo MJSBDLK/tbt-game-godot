@@ -206,5 +206,9 @@
 	"Scamper": {
 		"abbrevName": "Scamper",
 		"description": "This unit can step diagonally, even between two units standing corner to corner"
+	},
+	"Slippery": {
+		"abbrevName": "Slippery",
+		"description": "After the first foe attacks this unit each turn, hit or miss, it's Slippery until its next turn, replacing its boost: later swings at it lose 25 accuracy"
 	}
 }

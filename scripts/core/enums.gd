@@ -88,6 +88,7 @@ enum StatusEffectType {
 	# Appended, not filed under Buffs, so the values above never shift.
 	COVERED,          # Buff: attacks on this unit hit its bodyguard (source_unit) instead
 	WARDED,           # Buff: the next debuff aimed at this unit fails, spending it (Charm)
+	SLIPPERY,         # Buff: swings at this unit lose accuracy (DamageCalculator.SLIPPERY_ACCURACY)
 }
 
 enum TerrainStatus {

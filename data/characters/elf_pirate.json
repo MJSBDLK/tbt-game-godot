@@ -65,6 +65,7 @@
 		"Focus"
 	],
 	"basePoolPassives": [
+		"Slippery",
 		"Cavalier",
 		"Flippant",
 		"Impulsive",

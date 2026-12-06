@@ -138,6 +138,20 @@ static func get_default_configs() -> Dictionary:
 	warded.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/warded_0000.png"
 	configs["WARDED"] = warded
 
+	# Handed out by the Slippery passive (as Bellows hands out Bellows). The
+	# penalty is the boost's, in DamageCalculator.hit_chance_pct, so a thief who
+	# steals it is the slippery one. 1 stack: gone when the holder's side starts
+	# its next turn.
+	var slippery := StatusEffectData.new()
+	slippery.effect_type = "SLIPPERY"
+	slippery.category = Enums.EffectCategory.BUFF
+	slippery.abbrev_name = "Slippery"
+	slippery.description = "Swings at this unit lose 25 accuracy."
+	slippery.max_stacks = 1
+	slippery.default_apply_stacks = 1
+	slippery.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/slippery_0000.png"
+	configs["SLIPPERY"] = slippery
+
 	# =========================================================================
 	# DEBUFFS
 	# =========================================================================

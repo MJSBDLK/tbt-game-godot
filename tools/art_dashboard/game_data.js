@@ -5712,8 +5712,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Thrill"
 					},
 					{
-						"built": false,
-						"description": "after the first foe attacks the owner on an enemy turn, hit or miss, it gets the Slippery boost until its next turn, replacing the boost it held: every later swing at it loses 25 accuracy (the combat scene's hit % shows it). The penalty is the boost's, so a thief who steals it is the slippery one. Choice, for foes: who swings first, since only the first gets full odds. Being built on rqd--hidden. → Pirate (Pica, 15)",
+						"built": true,
+						"description": "After the first foe attacks this unit each turn, hit or miss, it's Slippery until its next turn, replacing its boost: later swings at it lose 25 accuracy",
 						"kit": false,
 						"name": "Slippery"
 					},

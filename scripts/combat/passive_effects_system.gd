@@ -198,6 +198,18 @@ func run_reaction_swings(presenter: CombatPresenter = null) -> void:
 		await CombatExchange.reaction_swing(unit, target, swing.callout, presenter)
 
 
+## `attacker` swung at `defender` this exchange, hit or miss, and both still
+## stand: the defender's passives get after_engaged (Slippery). Called by
+## CombatExchange._run_offensive_exchange just before notify_attacking records
+## the attacker, so an empty attacked_this_turn_by means the first foe.
+func notify_engaged(defender: Unit, attacker: Unit) -> void:
+	assert(not defender.is_defeated() and not attacker.is_defeated(),
+			"notify_engaged: only an exchange both survived gets an answer")
+	var first_this_turn: bool = defender.attacked_this_turn_by.is_empty()
+	for handler: CombatEffect in PassiveRegistry.get_handlers_for(defender.character_data, defender):
+		handler.after_engaged(defender, attacker, first_this_turn)
+
+
 ## `attacker` swung at `target` this exchange, hit or miss, and still stands
 ## after the counters and the defender's answer: the attacker's passives get
 ## after_attacking (Moonwalk). `target_cell` is where the target stands, or

@@ -48,6 +48,10 @@
 ##                 after the defender's own answer, on every live ally of the
 ##                 defender: an answer queues a reaction swing that plays after
 ##                 the exchange closes (run_reaction_swings). (Lookout.)
+##                 after_engaged, from notify_engaged just before
+##                 notify_attacking, on the DEFENDER's passives: hit or miss,
+##                 both standing, told whether this is the first foe to swing at
+##                 the owner this turn. (Slippery.)
 ##   Misses      — strays_on_miss, from CombatExchange.execute_single_hit's miss
 ##                 path on the striker's passives: the miss lands on a random
 ##                 neighbour of the target as a sure hit (_stray_hit). (Slapdash.)
@@ -225,6 +229,13 @@ func after_attacked(_unit: Unit, _attacker: Unit, _move: Move, _presenter: Comba
 ## dispatcher awaits it. (Moonwalk.)
 func after_attacking(_unit: Unit, _target: Unit, _target_cell: Vector2i, _move: Move,
 		_presenter: CombatPresenter) -> void:
+	pass
+
+
+## Exchange over: foe `attacker` swung at `unit` (this passive's owner), hit or
+## miss, and both still stand. `first_this_turn`: no foe had swung at the owner
+## yet this turn. (Slippery.)
+func after_engaged(_unit: Unit, _attacker: Unit, _first_this_turn: bool) -> void:
 	pass
 
 

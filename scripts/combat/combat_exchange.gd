@@ -296,6 +296,7 @@ static func _run_offensive_exchange(attacker: Unit, defender: Unit, attacker_mov
 		# The attacker's own answer (Moonwalk) comes last, hit or miss. The bounce
 		# is a displacement, so re-check that both still stand.
 		if not attacker.is_defeated() and not defender.is_defeated():
+			PassiveEffectsSystem.notify_engaged(defender, attacker)
 			var defender_cell := Vector2i(defender.current_tile.grid_x, defender.current_tile.grid_y)
 			await PassiveEffectsSystem.notify_attacking(attacker, defender, defender_cell,
 					attacker_move, presenter)

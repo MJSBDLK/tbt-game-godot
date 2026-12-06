@@ -70,6 +70,7 @@ static func _ensure_initialized() -> void:
 	_handlers["Stabilize"] = StabilizePassive.new()
 	_handlers["Slapdash"] = SlapdashPassive.new()
 	_handlers["Scamper"] = ScamperPassive.new()
+	_handlers["Slippery"] = SlipperyPassive.new()
 	# NB: Maximum has no handler — it's a stat-calc rule (the clamp in
 	# StatusEffectSystem._recalculate_stat_modifiers reads has_maximum_protection),
 	# not a dispatchable effect. Stellar above just sets the maximum_from_aura flag.
