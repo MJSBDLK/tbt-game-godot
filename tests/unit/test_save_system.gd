@@ -117,8 +117,10 @@ func test_unknown_saved_move_is_dropped_not_fatal() -> void:
 	var save: Dictionary = character.to_save_dict()
 	save["equipped_moves"] = [{"name": "Move That Got Deleted In A Rebalance", "current_uses": 3}]
 	character.apply_save_dict(_json_round_trip(save))
-	assert_eq(character.equipped_moves.size(), 0,
-		"a move no longer in the bank drops with a warning instead of crashing the load")
+	for move: Move in character.equipped_moves:
+		assert_ne(move.move_name, "Move That Got Deleted In A Rebalance",
+			"a move no longer in the bank drops with a warning instead of crashing the load")
+	assert_gt(character.equipped_moves.size(), 0, "and the empty slots refill from what it knows")
 
 
 # =============================================================================

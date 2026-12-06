@@ -2648,3 +2648,11 @@ add them back as bugs." Verbatim, under the todo.md section each sat in.
 	the footprint while aiming (shove-only cells azure); the chip glyph draws
 	X/dot cells, a solid silhouette past 5x3. Coolant hoses three abreast.
 	Shove arrows keep the move's red (RQD).
+
+# Archived 2026-12-06: Grunt kit taught
+
+- [x] Grunt kit: nothing teaches schedules yet (taught 2026-12-06, branch
+	rqd--schedules)
+	Learnset deals each class schedule onto levels and swaps a character's
+	placeholder pools for it once every entry is built. The ~12 tests that
+	load grunt.json as a dummy kept passing on Bravery.

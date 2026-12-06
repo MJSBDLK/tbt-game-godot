@@ -47,11 +47,9 @@ const STAT_ROWS: Array = [
 ]
 
 const MOVE_SLOT_COUNT: int = 4
-## Four, matching the engine's actual cap (equipped_passives is "Max 4" and
-## shipped rosters use slots 2+). intermission.md §8's class-schedule question
-## (1-2 unlocked per class) is still open — when that schedule exists, LOCKED
-## slots render inert; the COUNT stays 4. Was 2, which made Ernesto's bank
-## unequippable past his second passive (F5 bug, RQD 2026-08-11).
+## Four rows always; the ones past Learnset.passive_slots(level) (one through
+## tier 1, two from the first promotion) render inert, so the grid's shape
+## never changes as a unit grows.
 const PASSIVE_SLOT_COUNT: int = 4
 const CAP_BAR_HEIGHT: int = 3
 const ICON_SIZE: int = 10
@@ -716,19 +714,29 @@ func _build_passive_grid() -> void:
 	margin.add_child(grid)
 	_stack.add_child(margin)
 
+	var open_slots: int = Learnset.passive_slots(_character.level)
 	for i: int in PASSIVE_SLOT_COUNT:
 		var passive_name: String = ""
 		if i < _character.equipped_passives.size() and _character.equipped_passives[i] != null:
 			passive_name = str(_character.equipped_passives[i])
 		var empty: bool = passive_name == ""
-		var slot := slot_button(_is_selected("passive", i))
+		var locked: bool = i >= open_slots
+		var slot := slot_button(_is_selected("passive", i) and not locked)
 		slot.custom_minimum_size = Vector2(0, 14)
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		slot.pressed.connect(_pick.bind("passive", i))
+		if locked:
+			slot.disabled = true
+		else:
+			slot.pressed.connect(_pick.bind("passive", i))
 
-		var name_label: GlowLabel = muted_label("— empty —") if empty \
-				else GlowLabel.styled(passive_name, UIManager.font_8px, 8,
-						GameColors.TEXT_PRIMARY, GameColors.TEXT_PRIMARY_GLOW)
+		var name_label: GlowLabel
+		if locked:
+			name_label = muted_label(locked_passive_text(i))
+		elif empty:
+			name_label = muted_label("— empty —")
+		else:
+			name_label = GlowLabel.styled(passive_name, UIManager.font_8px, 8,
+					GameColors.TEXT_PRIMARY, GameColors.TEXT_PRIMARY_GLOW)
 		name_label.clip_text = true
 		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		name_label.nudge_baseline_down(1)
@@ -799,6 +807,13 @@ func _build_injury_row() -> void:
 ## border + wash when selected — the same vocabulary as the rail cards.
 ## PUBLIC STATIC (RQD 2026-08-11): the battle-side UnitDetailPanel builds its
 ## move/passive rows from these same helpers, so the two venues can't drift.
+## What a locked passive slot says: when it opens, if anything opens it yet.
+static func locked_passive_text(slot_index: int) -> String:
+	if slot_index < Learnset.passive_slots(Learnset.FIRST_PROMOTION_LEVEL):
+		return "Opens at %d" % Learnset.FIRST_PROMOTION_LEVEL
+	return "Locked"
+
+
 static func slot_button(selected: bool) -> Button:
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE

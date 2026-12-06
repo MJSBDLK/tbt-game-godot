@@ -1,6 +1,7 @@
 ## Balance guards for the enemy pool's opening loadouts (RQD 2026-08-21, todo
-## #2). A character's first four pool moves / passives are what auto-equips
-## (CharacterDataLoader), so "what's in the opening four" IS the level-1 enemy.
+## #2). A character on its placeholder pool equips the pool's first four moves
+## verbatim (Learnset.fit_equipment), so "what's in the opening four" IS the
+## level-1 enemy. None of these four has a class schedule yet.
 ##
 ## What drove these: the mage template (Pyro, Keener, Phoenix Pirate — and
 ## Plant Cultist, same sheet, not in today's pool) shipped Spc 9 / 70% growth
@@ -55,8 +56,8 @@ func test_no_mage_template_enemy_opens_with_an_eleven_power_move() -> void:
 
 
 func test_the_opening_four_is_what_actually_equips() -> void:
-	# The guard above only means something while the loader equips the first
-	# four pool moves verbatim. If that rule changes, so must the guard.
+	# The guard above only means something while a placeholder pool equips its
+	# first four moves verbatim. If that rule changes, so must the guard.
 	var pyro := CharacterDataLoader.load_character("res://data/characters/pyro.json")
 	assert_not_null(pyro)
 	assert_eq(pyro.equipped_moves.size(), OPENING_SLOTS)

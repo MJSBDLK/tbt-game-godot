@@ -334,6 +334,9 @@ func _create_unit(json_path: String, faction: Enums.UnitFaction, tile: Tile,
 	_units_container.add_child(unit)
 	unit.initialize(tile)
 	_auto_level_unit(unit, difficulty)
+	if faction == Enums.UnitFaction.ENEMY:
+		# §9: a random 4 of what its level taught, so two level-12 Bandits differ.
+		Learnset.roll_enemy_loadout(unit.character_data)
 	unit.auto_assign_first_usable_move()
 
 	if faction == Enums.UnitFaction.ENEMY:

@@ -1640,7 +1640,7 @@ func _apply_random_debug_passives() -> void:
 	if pool.is_empty():
 		pool = all_passives.duplicate()
 	pool.shuffle()
-	var count := randi_range(1, mini(4, pool.size()))
+	var count := randi_range(1, mini(Learnset.passive_slots(character_data.level), pool.size()))
 	character_data.equipped_passives.clear()
 	for i: int in range(count):
 		character_data.equipped_passives.append(pool[i])

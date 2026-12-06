@@ -130,20 +130,21 @@ Observations with nothing to do go in "Claude FYI" below.
   `Assets/Docs/Design/terrain-system.md` rule (-1 cost if Ath > Con, -2 if
   Ath >= 2x Con, min 1) with agility in place of athleticism. Athleticism
   keeps only multi-hit, which RQD calls strong already; find it other uses?
-- [ ] Grunt kit: nothing teaches schedules yet
-	In-game Grunts still spawn with grunt.json's placeholder pool (Bonk, Klunk,
-	Flame Strike, Shock; Impetuous, Reliable, Protector, Reckless). Swapping it
-	for the schedule shifts ~12 tests that load grunt.json as a dummy (Reliable
-	makes their hits land).
+- [ ] Bonk: a slot, or always there?
+	Learnset gives Bonk a slot only when a unit knows fewer than four real
+	moves, so most units past level 4 lose it, and a unit that runs every move
+	dry has nothing left to swing. Pokemon's Struggle needs no slot. Keep it a
+	slot (moves running dry stays a real cost), or make it always available?
 - [ ] Grunt kit: a cast clip for Lawrence
 	Steady, Brace and Haul fall back to the melee thrust, so he stabs the ally
 	he's helping. The pose question in notes/briefs/grunt.md is still blank.
 - [ ] Grunt: spear or bill?
 	Hook Swipe (level 4) only fits a bill; a spear wants something else there.
 - [ ] Traveller kit: he isn't a Peasant in the game yet
-	The schedule lives on peasant.json (the tree's base), but traveller.json
-	says `currentClass: Mercenary` and Peasant has no `Enums.CharacterClass`
-	entry. Fix both when schedules start being taught (the Grunt item above).
+	He learns Peasant's schedule (Learnset finds trees by file name), but
+	traveller.json says `currentClass: Mercenary` and Peasant has no
+	`Enums.CharacterClass` entry, so his stat caps and his sheet's class line
+	are a Mercenary's.
 - [ ] Traveller kit: a cast clip for Lawrence
 	Melee and ranged are wired (hit frames 3 and 5, picked by eye). No cast
 	clip yet, so First Aid, Lantern and Rummage play the melee swing; the
@@ -271,9 +272,11 @@ up to # Claude.
   misfire used to pay it; that stopped too.
 - Grateful can't stretch Cover: Covered holds one stack, so the extra stack
   has nowhere to go (I said otherwise while brainstorming).
-- Thumps still spawns with his placeholder pool (Megaton Punch and friends),
-  like the Grunt: nothing teaches schedules yet. So does Napdawg (Backstab,
-  Feint, Sidearm, Volley).
+- Class schedules are live for Ernesto, Max, the Grunt, the Traveller,
+  Squash, the Healer Goblin and Thumps, and through shared classes for
+  Berzerker, Grasker and the Ogre. Ma'am, the Bandit, the Ogre Squire, Pica,
+  Napdawg and the Knight keep their placeholder pools until every move and
+  passive in their schedule is built; each switches on its own then.
 
 # BUGZ
 - [ ] There's no visual feedback on the map for the Protector passive. Let's talk about this one because it will be easy to confuse the player.

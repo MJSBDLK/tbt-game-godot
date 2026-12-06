@@ -2,7 +2,9 @@
 ## When a player unit levels during battle, this pops a stats-exclusive cut
 ## of the detail panel: ident line, then the shared LevelUpStatBlock revealing
 ## the stats that grew one beat at a time (each with its ding), the stat-up
-## badge punching in on the beat after, then a CONTINUE prompt.
+## badge punching in on the beat after, one LEARNED line per move or passive
+## the new levels taught (Learnset), each on a beat of its own, then a
+## CONTINUE prompt.
 ##
 ## Since 2026-09-09 this is the ONLY level-up screen: the post-battle
 ## LevelUpReportPanel (and the bEXP screen behind it) were removed, and what
@@ -69,6 +71,7 @@ var _character: CharacterData = null
 var _before: Dictionary = {}
 var _block: LevelUpStatBlock = null
 var _badge: GlowLabel = null
+var _learned_lines: Array[GlowLabel] = []
 var _prompt: GlowLabel = null
 var _prompt_tween: Tween = null
 var _finished: bool = false
@@ -91,6 +94,16 @@ static func grown_stats(before: Dictionary, character: CharacterData) -> Array[S
 
 static func stat_ups_gained(before: Dictionary, character: CharacterData) -> int:
 	return LevelUpStatBlock.stat_ups_gained(before, character)
+
+
+## What the levels since `before` taught, moves then passives.
+static func learned_names(before: Dictionary, character: CharacterData) -> Array[String]:
+	var taught: Dictionary = Learnset.learned_between(character.schedule,
+			int(before.get("level", character.level)), character.level)
+	var names: Array[String] = []
+	names.append_array(taught.moves)
+	names.append_array(taught.passives)
+	return names
 
 
 func present(character: CharacterData, before: Dictionary) -> void:
@@ -186,6 +199,15 @@ func _build() -> void:
 		_badge.visible = not Settings.ui_motion_enabled
 		column.add_child(_badge)
 
+	# A new toy never arrives silently: SUCCESS, growth's color.
+	for learned_name: String in learned_names(_before, _character):
+		var line := GlowLabel.styled("LEARNED %s" % learned_name.to_upper(),
+				UIManager.font_8px, 8, GameColors.TEXT_SUCCESS, GameColors.TEXT_SUCCESS_GLOW)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.visible = not Settings.ui_motion_enabled
+		column.add_child(line)
+		_learned_lines.append(line)
+
 	# The prompt wears INFO like the level line — it points at the next
 	# thing. Not SUCCESS (growth's color; the prompt isn't a gain), not a §14
 	# lit border (the whole panel is the press target, like a dialogue box).
@@ -201,8 +223,8 @@ func _run_reveal() -> void:
 		await _block.play_reveal()
 		if phase != Phase.REVEALING:
 			return  # skipped mid-reveal — _skip_to_armed owns the rest
-		if _badge != null:
-			await _punch_badge()
+		for label: GlowLabel in ([_badge] if _badge != null else []) + _learned_lines:
+			await _punch(label)
 			if phase != Phase.REVEALING:
 				return
 		await get_tree().create_timer(BREATH_SECONDS).timeout
@@ -211,16 +233,17 @@ func _run_reveal() -> void:
 	_arm()
 
 
-## The badge lands after the last "+1", one more step up the staircase.
-func _punch_badge() -> void:
-	_badge.visible = true
+## The badge, then each LEARNED line, lands after the last "+1", one more
+## step up the staircase each.
+func _punch(label: GlowLabel) -> void:
+	label.visible = true
 	_block.play_ding()
-	_badge.pivot_offset = _badge.size / 2.0
-	_badge.scale = Vector2(0.4, 0.4)
+	label.pivot_offset = label.size / 2.0
+	label.scale = Vector2(0.4, 0.4)
 	var tween := create_tween()
-	tween.tween_property(_badge, "scale", Vector2(1.15, 1.15), BADGE_PUNCH_SECONDS * 0.55) \
+	tween.tween_property(label, "scale", Vector2(1.15, 1.15), BADGE_PUNCH_SECONDS * 0.55) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_badge, "scale", Vector2.ONE, BADGE_PUNCH_SECONDS * 0.45)
+	tween.tween_property(label, "scale", Vector2.ONE, BADGE_PUNCH_SECONDS * 0.45)
 	await tween.finished
 
 
@@ -234,9 +257,9 @@ func _skip_to_armed() -> void:
 func _show_everything() -> void:
 	if _block != null:
 		_block.abort_reveal()
-	if _badge != null:
-		_badge.visible = true
-		_badge.scale = Vector2.ONE
+	for label: GlowLabel in ([_badge] if _badge != null else []) + _learned_lines:
+		label.visible = true
+		label.scale = Vector2.ONE
 
 
 func _arm() -> void:

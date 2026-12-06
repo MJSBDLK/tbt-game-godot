@@ -17,10 +17,13 @@ static func load_character(json_path: String) -> CharacterData:
 
 	var character := _parse_character_json(json_result as Dictionary)
 
+	if character == null:
+		return null
 	# Fall back to deriving character_id from the JSON filename if not declared.
-	if character != null and character.character_id == "":
+	if character.character_id == "":
 		character.character_id = _derive_id_from_path(json_path)
-
+	# Trees are keyed by the JSON's file name, not characterId (elfPirate).
+	Learnset.adopt(character, _derive_id_from_path(json_path))
 	return character
 
 
@@ -111,27 +114,12 @@ static func _parse_character_json(data: Dictionary) -> CharacterData:
 	character.constitution = int(physical.get("constitution", 5))
 	character.carry = int(physical.get("carry", 8))
 
-	# Move pool (string names for later lookup)
-	var move_names: Array = data.get("basePoolMoves", [])
-	for move_name: Variant in move_names:
+	# Placeholder pools: what a character knows until its class schedule is all
+	# built (Learnset.adopt replaces them then, and does the equipping).
+	for move_name: Variant in data.get("basePoolMoves", []):
 		character.base_pool_moves.append(str(move_name))
-
-	# Passive pool
-	var passive_names: Array = data.get("basePoolPassives", [])
-	for passive_name: Variant in passive_names:
+	for passive_name: Variant in data.get("basePoolPassives", []):
 		character.base_pool_passives.append(str(passive_name))
-
-	# Equip moves from pool (up to 4)
-	for i: int in range(mini(move_names.size(), 4)):
-		var move := MoveData.get_move(str(move_names[i]))
-		if move != null:
-			character.equipped_moves.append(move)
-
-	# Equip passives from pool (up to 4) — mirrors the move auto-equip so
-	# units arrive with their first few passives slotted instead of empty.
-	# Players reorder/swap via the prep-screen picker.
-	for i: int in range(mini(passive_names.size(), 4)):
-		character.equipped_passives.append(str(passive_names[i]))
 
 	return character
 
