@@ -241,7 +241,7 @@ static func _run_offensive_exchange(attacker: Unit, defender: Unit, attacker_mov
 			defender.assigned_move.consume_use()
 			defender_counter_paid = true
 			await presenter.breath(HIT_DELAY)
-			await execute_volley(defender, attacker, defender.assigned_move, true, presenter)
+			await execute_volley(defender, attacker, defender.assigned_move, true, presenter, true)
 			if attacker.is_defeated():
 				await attacker.handle_defeat(presenter)
 				return false
@@ -285,7 +285,7 @@ static func _run_offensive_exchange(attacker: Unit, defender: Unit, attacker_mov
 				defender.assigned_move.consume_use()
 				defender_counter_paid = true
 			await presenter.breath(HIT_DELAY)
-			await execute_volley(defender, attacker, defender.assigned_move, false, presenter)
+			await execute_volley(defender, attacker, defender.assigned_move, false, presenter, true)
 
 	if attacker.is_defeated():
 		await attacker.handle_defeat(presenter)
@@ -386,9 +386,10 @@ static func capricious_post_combat_reroll(combatant: Unit) -> void:
 ## hits (Pound's two, plus Outburst's), each with its own hit roll.
 ## `apply_status` holds for every hit of the swing, so each rolls its own crit
 ## and secondary. Stops early once the target falls or a hit's shove takes it
-## out of reach. Returns whether any hit landed.
+## out of reach. `counter`: the defender answering (see execute_single_hit).
+## Returns whether any hit landed.
 static func execute_volley(striker: Unit, target: Unit, move: Move, apply_status: bool,
-		presenter: CombatPresenter) -> bool:
+		presenter: CombatPresenter, counter: bool = false) -> bool:
 	var hits := DamageCalculator.volley_hits(striker, move)
 	assert(hits >= 1, "'%s' swings %d hits" % [move.move_name, hits])
 	var landed := false
@@ -398,7 +399,7 @@ static func execute_volley(striker: Unit, target: Unit, move: Move, apply_status
 					or not DamageCalculator.is_within_attack_range(striker, target, move):
 				break
 			await presenter.hold(VOLLEY_HIT_GAP)
-		await execute_single_hit(striker, target, move, apply_status, presenter)
+		await execute_single_hit(striker, target, move, apply_status, presenter, false, false, counter)
 		# missed_last_swing is the striker's own roll, set by every hit.
 		landed = landed or not striker.missed_last_swing
 	return landed
@@ -411,9 +412,12 @@ static func execute_volley(striker: Unit, target: Unit, move: Move, apply_status
 ## CombatPresenter); null means "whatever the map does" — direct callers
 ## (tests, the AoE pass's fallback) never need to care. `splash`: an area's
 ## splash cell (AreaShape), half damage; its caller passes apply_status false.
-## `sure`: no hit roll, it lands (a Slapdash stray).
+## `sure`: no hit roll, it lands (a Slapdash stray). `counter`: the defender
+## answering the attacker's swing; a missed counter doesn't count as a dodge
+## (after_dodging), so the attacker's own swing never walks it away (Footwork).
 static func execute_single_hit(striker: Unit, target: Unit, move: Move, apply_status: bool,
-		presenter: CombatPresenter = null, splash: bool = false, sure: bool = false) -> void:
+		presenter: CombatPresenter = null, splash: bool = false, sure: bool = false,
+		counter: bool = false) -> void:
 	if presenter == null:
 		# A lone hit is not an exchange — never the scene (tests, AoE victims).
 		presenter = MapPresenter.new()
@@ -433,6 +437,8 @@ static func execute_single_hit(striker: Unit, target: Unit, move: Move, apply_st
 		await presenter.miss(striker, target, move)
 		DebugConfig.log_combat("Miss: %s -> %s (hit %d%%)" % [striker.unit_name, target.unit_name, hit_pct])
 		await _stray_hit(striker, target, move, apply_status, presenter)
+		if not counter:
+			await PassiveEffectsSystem.notify_dodged(target, striker, move, presenter)
 		return
 
 	# Build the combat context + gather effect handlers, then run damage modifiers

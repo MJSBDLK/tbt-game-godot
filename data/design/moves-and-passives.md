@@ -91,9 +91,6 @@ Each needs parser + combat support before the moves that want it can ship.
 - **Caster-free self-cast status** — a self-cast AoE whose flat status skips
   the caster (today it lands on the caster too; Roar dodges it with a
   conditional). Upheaval.
-- **Post-attack move** — after the unit drops a foe, it moves again with
-  whatever movement it has left (Fire Emblem's Canto, gated on the kill).
-  Stride.
 - **Side pick when aiming** — after picking the target, the player picks which
   side it's pushed to, the landing tile shown. Gust.
 - **Borrowed flight** — a status the terrain rules read as Air: the unit
@@ -607,7 +604,8 @@ Profile, Moonwalk, On Duty,
 Outburst, Panic, Pathfinder, Press On, Protector, Regenerator, Reliable,
 Shaken, Stellar, Still Standing, Stonewall, Tag Along, Temper, Thick Skin,
 Wary, Waste Not, Triage, Hang Back, Skittish, Slapdash, Stabilize, Scamper, Slippery,
-Fight Dirty, Level Head, Ruthless, Airborne, Thrill, Salty, Cutthroat, Greed, Studied, Petulant, Pious.
+Fight Dirty, Level Head, Ruthless, Airborne, Thrill, Salty, Cutthroat, Greed, Studied, Petulant, Pious,
+Discipline, Footwork, Fieldcraft, Stride.
 Maximum is a stat-calc rule, not a handler, and an endgame ability with very narrow distribution: keep it off early schedules.
 Descriptions live in data/passives.json.
 
@@ -734,6 +732,22 @@ Descriptions live in data/passives.json.
   shows it). The penalty is the boost's, so a thief who steals it is the
   slippery one. Choice, for foes: who swings first, since only the first gets
   full odds. Built; unverified in play. → Pirate (Pica, 15)
++ Stride — after the owner drops a foe on its own turn, it moves again with
+  what's left of its movement (Fire Emblem's Canto, gated on the kill). Pick a
+  tile and it walks there; any other choice ends its turn where it stands.
+  Choice: the kill that opens a way out. Wanted wide on mounted units. The AI
+  doesn't stride. → Skulk (Ma'am, 13), Pirate (Pica, 20)
++ Discipline — allies within 2 tiles of the owner can't be Challenged. Level
+  Head's crew-side twin; Shocked stays Grounding's. Grounding's ally shield
+  with a 2-tile reach. → Skulk (Ma'am, 15)
++ Footwork — when a foe's melee swing misses the owner, it steps 1 tile away
+  from the attacker (Moonwalk's step, on a dodge), which ends the attacker's
+  follow-up swings, and her own melee counter with them. A missed counter
+  doesn't count. Choice, for foes: don't swing at her with a shaky move.
+  → Skulk (Ma'am, 17)
++ Fieldcraft — terrain bonuses on the owner count half again as much;
+  penalties stay as they are. Reckless's upside without its downside. Choice:
+  where she stands. → Skulk (Ma'am, 20)
 
 ### In data/passives.json, no handler yet
 
@@ -782,20 +796,6 @@ Descriptions live in data/passives.json.
 
 ### Wanted — Skulk (Ma'am)
 
-+ Stride — after the owner drops a foe, it moves again with what's left of
-  its movement. Choice: the kill that opens a way out. Wanted wide on mounted
-  units. (needs post-attack move) → Skulk (Ma'am, 13)
-+ Discipline — allies within 2 tiles of the owner can't be Challenged. Level
-  Head's crew-side twin; Shocked stays Grounding's. Grounding's
-  shields_neighbor_from reaches next door only, so 2 tiles widens it.
-  → Skulk (Ma'am, 15)
-+ Footwork — when a melee attack misses the owner, it steps 1 tile away from
-  the attacker (Moonwalk's step, on a dodge), which ends the attacker's
-  follow-up swings. Choice, for foes: don't swing at her with a shaky move.
-  → Skulk (Ma'am, 17)
-+ Fieldcraft — terrain bonuses on the owner count half again as much;
-  penalties stay as they are. Reckless's upside without its downside. Choice:
-  where she stands. → Skulk (Ma'am, 20)
 + Prepared — the owner starts each battle with a crit banked, as if it had
   used Focus. Choice: who takes the opener. A candidate for Ma'am's tier 3
   (Hitman, shared with the Thief's tree).
@@ -838,7 +838,7 @@ Sadist is the Princeling's (above); the Bandit learns it too (3).
 
 ### Wanted — Pirate (Pica)
 
-Flippant (shipped) and Stride (Skulk's, above) are hers too.
+Flippant and Stride (both shipped) are hers too.
 
 + Sticky Fingers — at the start of the owner's turn, if it has no buff, it
   takes the buff of a unit next to it: a foe first, then an ally; ties go to

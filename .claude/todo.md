@@ -229,10 +229,7 @@ Observations with nothing to do go in "Claude FYI" below.
 - [ ] Napdawg kit: clips for Lawrence
 	Melee and ranged are drawn (exported, not wired into napdawg.json yet).
 	Still to come: lifting the earth (cast: every support move).
-- [u] Ma'am kit: building (demo, rqd--demo-kits)
-	All her moves are built, plus Fight Dirty, Level Head and Ruthless. Left:
-	Stride (a post-attack move), Discipline, Footwork, Fieldcraft. No cast
-	clip yet for her support moves.
+- [ ] Ma'am: a cast clip for her support moves (Lawrence)
 - [u] Bandit kit: building (demo, rqd--demo-kits)
 	Built: every move but Boot Knife; Salty, Cutthroat, Greed. Left: Boot
 	Knife (a self-cleanse), Sadist, Uncouth, Splurge (crit multiplier plus a

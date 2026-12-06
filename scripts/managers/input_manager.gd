@@ -96,6 +96,11 @@ func select_unit(unit: Unit) -> void:
 func deselect_unit() -> void:
 	if _selected_unit == null:
 		return
+	# Every way out of a Stride but the walk itself (Escape, a press outside the
+	# range, another unit) passes here, and stays put.
+	if _selected_unit.striding:
+		_selected_unit.set_acted()
+		TurnManager.check_end_player_turn.call_deferred()
 	_selected_unit.set_selected(false)
 	_selected_unit.clear_waypoints()
 	GridManager.clear_movement_range()
@@ -531,16 +536,19 @@ func _handle_movement_planning_press(clicked_tile: Tile) -> void:
 		# Opt-in (Settings, default off): new players kept attacking enemies they
 		# meant to inspect. Disabled, the click falls through to show-unit-info
 		# and attacks go through the action menu's explicit target step.
-		if Settings.click_to_attack_enabled \
-				and _selected_unit != null and clicked_unit.faction != _selected_unit.faction:
+		if Settings.click_to_attack_enabled and _selected_unit != null \
+				and not _selected_unit.striding and clicked_unit.faction != _selected_unit.faction:
 			if not clicked_unit.is_defeated() and _selected_unit.assigned_move != null:
 				if MoveTargeting.can_target(_selected_unit, clicked_unit, _selected_unit.assigned_move):
 					_execute_direct_combat(clicked_unit)
 					return
 
-		# Click own selected unit → action menu (act in place)
+		# Click own selected unit → action menu (act in place); mid-Stride, stay put.
 		if clicked_unit == _selected_unit:
-			_show_action_menu_for_unit(_selected_unit)
+			if _selected_unit.striding:
+				_finish_unit_action()
+			else:
+				_show_action_menu_for_unit(_selected_unit)
 			return
 
 		# Click different player unit → switch selection
@@ -815,6 +823,10 @@ func _execute_movement() -> void:
 		return
 	GridManager.clear_movement_range()
 	await _selected_unit.execute_planned_movement()
+	if _selected_unit.striding:
+		await _selected_unit.play_deferred_walk()
+		_finish_unit_action()
+		return
 	_unit_has_moved = true
 	var cam := _get_camera()
 	if cam:
@@ -845,7 +857,7 @@ func _execute_direct_combat(target: Unit) -> void:
 	if cam:
 		cam.center_on((_selected_unit.global_position + target.global_position) / 2.0)
 	await _selected_unit.execute_combat_sequence(target, _selected_unit.assigned_move)
-	_finish_unit_action()
+	_stride_or_finish(target)
 
 
 func _execute_attack(target: Unit) -> void:
@@ -883,7 +895,23 @@ func _execute_attack(target: Unit) -> void:
 	if ui_manager != null:
 		ui_manager.refresh()
 
-	_finish_unit_action()
+	_stride_or_finish(target)
+
+
+## After the player's attack: a Stride kill reopens movement planning with what's
+## left (the walk that led here is final now); otherwise the unit is done.
+func _stride_or_finish(target: Unit) -> void:
+	var unit := _selected_unit
+	if not StridePassive.earned(unit, target):
+		_finish_unit_action()
+		return
+	_unit_has_moved = false
+	deselect_unit()
+	unit.commit_walk()
+	unit.striding = true
+	unit.spawn_text_callout("STRIDE", GameColors.TEXT_SECONDARY)
+	GameStateManager.clear_state_stack()
+	select_unit(unit)
 
 
 func _finish_unit_action() -> void:

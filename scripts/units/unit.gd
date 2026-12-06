@@ -122,6 +122,12 @@ var attacked_this_turn_by: Array[Unit] = []
 # A swing outside its own turn (Lookout) already taken since its last refresh:
 # once per enemy turn.
 var reaction_swing_spent: bool = false
+# Movement walked since the turn began, in MOVEMENT_SCALE units: a Stride move
+# spends what's left. Zero again once the unit acts or undoes its walk.
+var movement_spent_this_turn: int = 0
+# After a Stride kill the unit may move again with what's left, and nothing
+# else; every other way out ends its turn (InputManager.deselect_unit).
+var striding: bool = false
 # Did this unit's last swing (attack or counter) miss? Set and cleared per hit
 # roll in CombatExchange.execute_single_hit; Temper reads it. Not saved: a reload forgets it.
 var missed_last_swing: bool = false
@@ -422,16 +428,17 @@ func add_waypoint(target_tile: Tile) -> bool:
 	var path_cost := GridManager.calculate_path_cost(path, self)
 	var cumulative_cost := get_total_planned_movement_cost() + path_cost
 
-	if cumulative_cost > max_movement_range:
+	var budget: int = max_movement_range - movement_spent_this_turn
+	if cumulative_cost > budget:
 		DebugConfig.log_unit_move("Unit '%s': Can't afford waypoint at %s (cost %d > %d)" % [
-			unit_name, target_tile.get_coordinates(), cumulative_cost, max_movement_range])
+			unit_name, target_tile.get_coordinates(), cumulative_cost, budget])
 		return false
 
 	var waypoint := Waypoint.new(target_tile, cumulative_cost)
 	planned_waypoints.append(waypoint)
 
 	DebugConfig.log_unit_move("Unit '%s': Waypoint at %s (cost %d/%d)" % [
-		unit_name, target_tile.get_coordinates(), cumulative_cost, max_movement_range])
+		unit_name, target_tile.get_coordinates(), cumulative_cost, budget])
 
 	if _path_visualizer != null and _path_visualizer.has_method("update_path"):
 		_path_visualizer.call("update_path", self)
@@ -474,6 +481,7 @@ func execute_planned_movement() -> void:
 		return
 
 	_start_tile_before_move = current_tile
+	movement_spent_this_turn += get_total_planned_movement_cost()
 
 	var full_path := _build_full_path()
 
@@ -576,6 +584,7 @@ func cancel_movement() -> void:
 
 	# Drop the un-committed walk so the undone move leaves no foot tracks.
 	_pending_track_tiles = []
+	movement_spent_this_turn = 0
 	planned_waypoints.clear()
 	if _path_visualizer != null and _path_visualizer.has_method("clear_arrows"):
 		_path_visualizer.call("clear_arrows")
@@ -722,23 +731,33 @@ func refresh_unit() -> void:
 	damaging_moves_this_turn = 0
 	attacked_this_turn_by.clear()
 	reaction_swing_spent = false
+	movement_spent_this_turn = 0
+	striding = false
 	_start_tile_before_move = current_tile
 	_apply_active_look()
 
 
 func set_acted() -> void:
+	can_act = false
+	striding = false
+	commit_walk()
+	movement_spent_this_turn = 0
+	_apply_acted_look()
+
+
+## The walk becomes final: no undo back to the start (cancel_movement), its foot
+## tracks lay, and path_traversed tells the listeners. On acting, and when a
+## Stride kill locks the walk in before the second one.
+func commit_walk() -> void:
 	# Deferred walk: every commit path awaits play_deferred_walk() first —
 	# committing with a staged walk would lay foot tracks under a sprite that
 	# never walks them.
 	assert(_deferred_walk_path.is_empty(),
-			"set_acted with a staged walk pending — play_deferred_walk() must run first")
-	can_act = false
+			"commit_walk with a staged walk pending — play_deferred_walk() must run first")
 	_start_tile_before_move = null
-	# Move is now committed — lay the foot tracks captured during the walk.
 	if _pending_track_tiles.size() > 1:
 		path_traversed.emit(self, _pending_track_tiles)
 	_pending_track_tiles = []
-	_apply_acted_look()
 
 
 # =============================================================================

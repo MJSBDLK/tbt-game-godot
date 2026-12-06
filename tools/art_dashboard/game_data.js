@@ -5724,8 +5724,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Catch Me"
 					},
 					{
-						"built": false,
-						"description": "after the owner drops a foe, it moves again with what's left of its movement. Choice: the kill that opens a way out. Wanted wide on mounted units. (needs post-attack move) → Skulk (Ma'am, 13)",
+						"built": true,
+						"description": "After it drops a foe, it moves again with the movement it has left.",
 						"kit": false,
 						"name": "Stride"
 					}
@@ -19799,26 +19799,26 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Ruthless"
 					},
 					{
-						"built": false,
-						"description": "after the owner drops a foe, it moves again with what's left of its movement. Choice: the kill that opens a way out. Wanted wide on mounted units. (needs post-attack move) → Skulk (Ma'am, 13)",
+						"built": true,
+						"description": "After it drops a foe, it moves again with the movement it has left.",
 						"kit": false,
 						"name": "Stride"
 					},
 					{
-						"built": false,
-						"description": "allies within 2 tiles of the owner can't be Challenged. Level Head's crew-side twin; Shocked stays Grounding's. Grounding's shields_neighbor_from reaches next door only, so 2 tiles widens it. → Skulk (Ma'am, 15)",
+						"built": true,
+						"description": "Allies within 2 tiles can't be Challenged.",
 						"kit": false,
 						"name": "Discipline"
 					},
 					{
-						"built": false,
-						"description": "when a melee attack misses the owner, it steps 1 tile away from the attacker (Moonwalk's step, on a dodge), which ends the attacker's follow-up swings. Choice, for foes: don't swing at her with a shaky move. → Skulk (Ma'am, 17)",
+						"built": true,
+						"description": "When a melee attack misses it, it steps 1 tile back from the attacker.",
 						"kit": false,
 						"name": "Footwork"
 					},
 					{
-						"built": false,
-						"description": "terrain bonuses on the owner count half again as much; penalties stay as they are. Reckless's upside without its downside. Choice: where she stands. → Skulk (Ma'am, 20)",
+						"built": true,
+						"description": "Terrain bonuses count half again. Penalties don't.",
 						"kit": false,
 						"name": "Fieldcraft"
 					}

@@ -13,6 +13,11 @@ signal status_effect_applied(unit: Node2D, effect_type_name: String)
 signal status_effect_removed(unit: Node2D, effect_type_name: String)
 signal status_damage_dealt(unit: Node2D, damage: int, effect_type_name: String)
 
+## How far around a status's target the ally-shield scan looks, in Manhattan
+## tiles: the widest shields_ally_from reach (Discipline's 2). A wider shield
+## raises this, or the scan never asks it.
+const ALLY_SHIELD_SCAN_TILES: int = 2
+
 var _default_configs: Dictionary = {}
 
 
@@ -79,9 +84,7 @@ func apply_status_effect_by_name(caster: Node2D, target: Node2D, effect_type_nam
 		DebugConfig.log_error("StatusEffectSystem: Target has no active_status_effects")
 		return false
 
-	if _shielded_by_a_neighbor(target, effect_type_name):
-		DebugConfig.log_status("StatusEffectSystem: %s can't land on %s (an ally next to it shields it)" % [
-			effect_type_name, target.get("unit_name")])
+	if _shielded_by_an_ally(target, effect_type_name):
 		return false
 	if _resisted_by_own_passive(target, effect_type_name):
 		return false
@@ -178,23 +181,32 @@ func _lightens_debuffs(target: Node2D) -> bool:
 	return false
 
 
-## Grounding: an ally on one of the four tiles next to the target has a passive
-## that stops this status. A target off the grid has no neighbors.
-func _shielded_by_a_neighbor(target: Node2D, effect_type_name: String) -> bool:
+## Grounding, Discipline: an ally near the target has a passive that stops this
+## status. Its name pops up over the target. A target off the grid has no allies
+## near it.
+func _shielded_by_an_ally(target: Node2D, effect_type_name: String) -> bool:
 	if not target is Unit or (target as Unit).current_tile == null:
 		return false
 	var unit := target as Unit
-	for offset: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		var tile := GridManager.get_tile(unit.current_tile.grid_x + offset.x,
-				unit.current_tile.grid_y + offset.y) as Tile
-		if tile == null or not tile.current_unit is Unit:
-			continue
-		var neighbor := tile.current_unit as Unit
-		if neighbor.is_defeated() or neighbor.faction != unit.faction or neighbor.character_data == null:
-			continue
-		for handler: CombatEffect in PassiveRegistry.get_handlers_for(neighbor.character_data, neighbor):
-			if handler.shields_neighbor_from(neighbor, unit, effect_type_name):
-				return true
+	for dx: int in range(-ALLY_SHIELD_SCAN_TILES, ALLY_SHIELD_SCAN_TILES + 1):
+		for dy: int in range(-ALLY_SHIELD_SCAN_TILES, ALLY_SHIELD_SCAN_TILES + 1):
+			var distance: int = absi(dx) + absi(dy)
+			if distance == 0 or distance > ALLY_SHIELD_SCAN_TILES:
+				continue
+			var tile := GridManager.get_tile(unit.current_tile.grid_x + dx,
+					unit.current_tile.grid_y + dy) as Tile
+			if tile == null or not tile.current_unit is Unit:
+				continue
+			var ally := tile.current_unit as Unit
+			if ally.is_defeated() or ally.faction != unit.faction or ally.character_data == null:
+				continue
+			for handler: CombatEffect in PassiveRegistry.get_handlers_for(ally.character_data, ally):
+				if handler.shields_ally_from(ally, unit, effect_type_name, distance):
+					var passive_name: String = PassiveRegistry.name_of(handler)
+					DebugConfig.log_status("StatusEffectSystem: %s can't land on %s (%s's %s)" % [
+						effect_type_name, unit.unit_name, ally.unit_name, passive_name])
+					unit.spawn_text_callout(passive_name.to_upper(), GameColors.TEXT_SECONDARY)
+					return true
 	return false
 
 

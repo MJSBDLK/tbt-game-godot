@@ -2656,3 +2656,12 @@ add them back as bugs." Verbatim, under the todo.md section each sat in.
 	Learnset deals each class schedule onto levels and swaps a character's
 	placeholder pools for it once every entry is built. The ~12 tests that
 	load grunt.json as a dummy kept passing on Bravery.
+
+# Archived 2026-12-06: Ma'am kit built
+
+- [x] Ma'am kit: building (built 2026-12-06, branch rqd--demo-kits)
+	Every move and passive on the Skulk schedule is built and she's live on
+	it. The last four: Stride (a post-attack move: the remaining range lights
+	up, any exit but a walk ends her turn), Discipline (Grounding's ally shield
+	with a 2-tile reach), Footwork (Moonwalk's step on a dodged melee swing,
+	not on a missed counter), Fieldcraft (DamageCalculator.terrain_adjust).

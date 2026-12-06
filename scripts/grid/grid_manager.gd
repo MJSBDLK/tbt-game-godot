@@ -390,7 +390,8 @@ func get_remaining_movement_range(unit: Node2D) -> Array[Tile]:
 	var unit_type: String = _get_unit_type(unit)
 
 	var used_movement: int = unit.call("get_total_planned_movement_cost")
-	var remaining_movement := max_movement - used_movement
+	var spent: Variant = unit.get("movement_spent_this_turn")
+	var remaining_movement: int = max_movement - used_movement - (spent as int if spent is int else 0)
 	if remaining_movement <= 0:
 		return valid_tiles
 
@@ -453,8 +454,10 @@ func display_movement_range(unit: Node2D) -> void:
 	clear_movement_range()
 
 	var planned_waypoints: Array = unit.get("planned_waypoints")
+	var spent: Variant = unit.get("movement_spent_this_turn")
 	var movement_tiles: Array[Tile]
-	if planned_waypoints.size() > 0:
+	# A plan on the board, or a walk already taken (Stride): flood what's left.
+	if planned_waypoints.size() > 0 or (spent is int and spent > 0):
 		movement_tiles = get_remaining_movement_range(unit)
 	else:
 		movement_tiles = get_movement_range(unit)

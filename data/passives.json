@@ -254,5 +254,21 @@
 	"Pious": {
 		"abbrevName": "Pious",
 		"description": "Resistance to Occult counts twice."
+	},
+	"Discipline": {
+		"abbrevName": "Disciplin",
+		"description": "Allies within 2 tiles can't be Challenged."
+	},
+	"Footwork": {
+		"abbrevName": "Footwork",
+		"description": "When a melee attack misses it, it steps 1 tile back from the attacker."
+	},
+	"Fieldcraft": {
+		"abbrevName": "Fieldcrft",
+		"description": "Terrain bonuses count half again. Penalties don't."
+	},
+	"Stride": {
+		"abbrevName": "Stride",
+		"description": "After it drops a foe, it moves again with the movement it has left."
 	}
 }

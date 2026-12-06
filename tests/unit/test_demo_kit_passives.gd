@@ -1,7 +1,7 @@
-## The demo cast's passives that fit the existing hooks: Fight Dirty, Level
-## Head, Ruthless (Ma'am), Airborne, Thrill (Pica), Salty, Cutthroat, Greed
-## (Bandit), Studied, Petulant (Napdawg) and Pious (Ogre Squire). Specs in
-## data/design/moves-and-passives.md.
+## The demo cast's passives: Fight Dirty, Level Head, Ruthless, Discipline,
+## Footwork (Ma'am), Airborne, Thrill (Pica), Salty, Cutthroat, Greed (Bandit),
+## Studied, Petulant (Napdawg) and Pious (Ogre Squire). Fieldcraft is pure math
+## in test_terrain_combat. Specs in data/design/moves-and-passives.md.
 ##
 ## Passive owners that swing field on the ENEMY side: a player-side kill could
 ## level them up, and the level-up panel waits for a press that never comes.
@@ -173,6 +173,23 @@ func test_level_head_cant_be_challenged_or_shocked() -> void:
 	assert_true(StatusEffectSystem.apply_status_effect_by_name(owner, owner, "ROOTED", 1))
 
 
+func test_discipline_keeps_allies_within_two_tiles_from_being_challenged() -> void:
+	_open_row(5)
+	var owner := _unit(Enums.UnitFaction.PLAYER, 0, ["Discipline"])
+	var near := _unit(Enums.UnitFaction.PLAYER, 2)
+	var far := _unit(Enums.UnitFaction.PLAYER, 3)
+	var foe := _unit(Enums.UnitFaction.ENEMY, 4)
+	assert_false(StatusEffectSystem.apply_status_effect_by_name(foe, near, "CHALLENGED", 1))
+	assert_true(StatusEffectSystem.apply_status_effect_by_name(foe, far, "CHALLENGED", 1), "3 tiles is past her reach")
+	assert_true(StatusEffectSystem.apply_status_effect_by_name(foe, owner, "CHALLENGED", 1), "she isn't covered herself")
+	assert_true(StatusEffectSystem.apply_status_effect_by_name(foe, near, "SHOCKED", 1), "only Challenged")
+
+
+func test_the_shield_scan_reaches_every_shield() -> void:
+	assert_true(DisciplinePassive.REACH_TILES <= StatusEffectSystem.ALLY_SHIELD_SCAN_TILES,
+			"a shield wider than the scan is never asked")
+
+
 func test_a_void_locked_resistance_lets_the_status_through() -> void:
 	_open_row(1)
 	var owner := _unit(Enums.UnitFaction.PLAYER, 0, ["Airborne"])
@@ -230,6 +247,24 @@ func test_petulant_shocks_an_ally_next_to_it_after_a_miss() -> void:
 	assert_eq(_stacks(foe, "SHOCKED"), 0, "an ally, never the foe")
 
 
+func test_footwork_steps_back_from_a_missed_melee_swing() -> void:
+	_open_row(3)
+	var foe := _unit(Enums.UnitFaction.ENEMY, 0)
+	var owner := _unit(Enums.UnitFaction.PLAYER, 1, ["Footwork"])
+	await foe.execute_combat_sequence(owner, _poke(-500), RecordingPresenter.new())
+	assert_eq(owner.current_tile, GridManager.get_tile(2, 0), "one tile straight back")
+
+
+func test_footwork_holds_its_ground_when_its_own_attack_is_countered() -> void:
+	_open_row(3)
+	var owner := _unit(Enums.UnitFaction.ENEMY, 1, ["Footwork"])
+	var foe := _unit(Enums.UnitFaction.PLAYER, 0)
+	foe.assigned_move = _poke(-500)
+	await owner.execute_combat_sequence(foe, _poke(500), RecordingPresenter.new())
+	assert_lt(foe.current_hp, foe.character_data.max_hp, "her swing landed")
+	assert_eq(owner.current_tile, GridManager.get_tile(1, 0), "a missed counter isn't a dodge")
+
+
 func test_greed_takes_the_fallen_foes_buff() -> void:
 	_open_row(2)
 	var owner := _unit(Enums.UnitFaction.ENEMY, 0, ["Greed"])
@@ -243,7 +278,13 @@ func test_greed_takes_the_fallen_foes_buff() -> void:
 
 func test_every_new_passive_is_registered() -> void:
 	for passive_name: String in ["Fight Dirty", "Level Head", "Ruthless", "Airborne", "Thrill",
-			"Salty", "Cutthroat", "Greed", "Studied", "Petulant", "Pious"]:
+			"Salty", "Cutthroat", "Greed", "Studied", "Petulant", "Pious", "Discipline",
+			"Footwork", "Fieldcraft"]:
 		assert_not_null(PassiveRegistry.get_handler(passive_name), passive_name)
 		assert_eq(PassiveRegistry.name_of(PassiveRegistry.get_handler(passive_name)), passive_name)
 		assert_true(PassiveData.get_passive(passive_name) != null, "%s has a passives.json entry" % passive_name)
+
+
+func test_maam_is_live_on_her_schedule() -> void:
+	assert_false(Learnset.live_schedule("maam").is_empty(),
+			"every move and passive on the Skulk schedule is built")

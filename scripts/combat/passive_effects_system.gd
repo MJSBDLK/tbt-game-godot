@@ -229,6 +229,16 @@ func notify_attacking(attacker: Unit, target: Unit, target_cell: Vector2i, move:
 		await handler.after_attacking(attacker, target, target_cell, move, presenter)
 
 
+## `striker`'s swing at `unit` missed, and it wasn't a counter (CombatExchange.
+## execute_single_hit): each of the unit's passives gets after_dodging (Footwork).
+func notify_dodged(unit: Unit, striker: Unit, move: Move, presenter: CombatPresenter) -> void:
+	if unit.is_defeated() or striker.is_defeated() or unit.character_data == null:
+		return
+	for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+		@warning_ignore("redundant_await")
+		await handler.after_dodging(unit, striker, move, presenter)
+
+
 ## `mover` committed a walk that started on `tiles[0]` (Unit.path_traversed,
 ## fired by set_acted): every live foe that stood next to that start and
 ## isn't next to the mover now gets on_foe_walked_away (Tag Along). Positions

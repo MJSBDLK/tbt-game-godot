@@ -28,8 +28,9 @@
 ##   Statuses    — lightens_debuffs / deepens_buffs, from StatusEffectSystem.
 ##                 apply_status_effect_by_name (debuffs land a stack lighter,
 ##                 buffs a stack heavier, on the owner). (Hardy, Grateful.)
-##                 shields_neighbor_from, from the same place on each ally next
-##                 to the target: a status can't land at all. (Grounding.)
+##                 shields_ally_from, from the same place on each ally within
+##                 reach of the target: a status can't land at all, and the
+##                 passive's name pops up over the target. (Grounding, Discipline.)
 ##                 resists_status, from the same place on the target's own
 ##                 passives: the status can't land, and the passive's name
 ##                 pops up over the target. (Airborne, Level Head.)
@@ -58,6 +59,9 @@
 ##   Misses      — strays_on_miss, from CombatExchange.execute_single_hit's miss
 ##                 path on the striker's passives: the miss lands on a random
 ##                 neighbour of the target as a sure hit (_stray_hit). (Slapdash.)
+##                 after_dodging, from the same miss path through
+##                 PassiveEffectsSystem.notify_dodged, on the TARGET's passives,
+##                 unless the swing was a counter. (Footwork.)
 ##   Last save   — save_ally_from_fall, from CombatEffectPipeline.run_modify_damage
 ##                 (after every modify_damage) through PassiveEffectsSystem.
 ##                 ally_saver_for, on each live ally of a defender the hit would
@@ -198,9 +202,10 @@ func deepens_buffs() -> bool:
 
 
 ## Statuses: does this passive's owner stop `effect_type_name` (e.g. "SHOCKED")
-## landing on `neighbor`, an ally on an orthogonally adjacent tile? Asked of each
-## such ally by StatusEffectSystem.apply_status_effect_by_name. (Grounding.)
-func shields_neighbor_from(_owner: Unit, _neighbor: Unit, _effect_type_name: String) -> bool:
+## landing on `ally`, `distance` tiles away (Manhattan)? Asked of each ally within
+## StatusEffectSystem.ALLY_SHIELD_SCAN_TILES of the target. (Grounding: 1,
+## Discipline: 2.)
+func shields_ally_from(_owner: Unit, _ally: Unit, _effect_type_name: String, _distance: int) -> bool:
 	return false
 
 
@@ -239,6 +244,14 @@ func after_attacked(_unit: Unit, _attacker: Unit, _move: Move, _presenter: Comba
 ## dispatcher awaits it. (Moonwalk.)
 func after_attacking(_unit: Unit, _target: Unit, _target_cell: Vector2i, _move: Move,
 		_presenter: CombatPresenter) -> void:
+	pass
+
+
+## A foe's swing at `unit` (this passive's owner) just missed, and it wasn't a
+## counter to the owner's own attack. Both still stand. Runs before the foe's
+## next swing, which is range-checked again. May be a coroutine; the exchange
+## awaits it. (Footwork.)
+func after_dodging(_unit: Unit, _striker: Unit, _move: Move, _presenter: CombatPresenter) -> void:
 	pass
 
 

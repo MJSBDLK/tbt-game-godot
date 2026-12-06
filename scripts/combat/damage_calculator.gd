@@ -55,20 +55,25 @@ const BUGLE_BONUS_DAMAGE: int = 1
 #
 # Reckless ("Increased terrain bonuses and penalties") doubles the DEVIATION from
 # neutral (1.0) of the multipliers tied to the Reckless unit's OWN tile: good
-# terrain helps it twice as much, bad terrain hurts it twice as much. It's a
-# calculator rule (like Bellows above and the Maximum/Cavalier stat clamps), not
-# a CombatEffect handler, precisely because it must be visible in the preview.
+# terrain helps it twice as much, bad terrain hurts it twice as much. Fieldcraft
+# is the bonus half only, at half again. Both are calculator rules (like Bellows
+# above and the Maximum/Cavalier stat clamps), not CombatEffect handlers,
+# precisely because they must be visible in the preview.
 
 ## How hard Reckless leans on terrain. 2.0 = "double the bonus AND the penalty".
 const RECKLESS_TERRAIN_FACTOR: float = 2.0
+## How hard Fieldcraft leans on a terrain BONUS. 1.5 = "half again"; penalties stay.
+const FIELDCRAFT_BONUS_FACTOR: float = 1.5
 
 
-## Push a terrain multiplier's distance from neutral out by RECKLESS_TERRAIN_FACTOR
-## when the owning unit is Reckless: 1.3 → 1.6, 0.9 → 0.8. Identity otherwise.
-static func reckless_adjust(multiplier: float, is_reckless: bool) -> float:
-	if not is_reckless:
-		return multiplier
-	return 1.0 + (multiplier - 1.0) * RECKLESS_TERRAIN_FACTOR
+## A terrain multiplier as its own unit feels it. Reckless pushes its distance
+## from neutral out both ways (1.3 → 1.6, 0.9 → 0.8); Fieldcraft pushes a bonus
+## out (1.3 → 1.45) and leaves a penalty alone. They stack. Identity with neither.
+static func terrain_adjust(multiplier: float, is_reckless: bool, has_fieldcraft: bool = false) -> float:
+	var factor: float = RECKLESS_TERRAIN_FACTOR if is_reckless else 1.0
+	if has_fieldcraft and multiplier > 1.0:
+		factor *= FIELDCRAFT_BONUS_FACTOR
+	return 1.0 + (multiplier - 1.0) * factor
 
 
 ## The terrain multiplier a unit gets from its current tile for one property,
@@ -141,20 +146,22 @@ static func calculate_damage(attacker: Node2D, defender: Node2D, move: Move) -> 
 	var bellows_scale := bellows_multiplier(attacker, move)
 
 	# Terrain: the attacker's tile scales outgoing damage; the defender's tile
-	# scales its defense stat. Reckless on either side doubles its own terrain's
-	# deviation from neutral. See the TERRAIN COMBAT MULTIPLIERS block above.
-	var attack_terrain := reckless_adjust(
+	# scales its defense stat. Reckless or Fieldcraft on either side leans on its
+	# own terrain. See the TERRAIN COMBAT MULTIPLIERS block above.
+	var attack_terrain := terrain_adjust(
 			terrain_multiplier_for(attacker, &"get_attack_multiplier_for_unit"),
-			attacker_data.has_equipped_passive("Reckless"))
+			attacker_data.has_equipped_passive("Reckless"),
+			attacker_data.has_equipped_passive("Fieldcraft"))
 	# Style split: some terrains defend differently against melee vs ranged
 	# (Crater). The style multiplier layers onto the base one, and both share
-	# the defender's Reckless amplification since they're the same tile's gift.
+	# the defender's Reckless/Fieldcraft lean since they're the same tile's gift.
 	var style_defense_getter: StringName = &"get_defense_vs_ranged_multiplier_for_unit" \
 			if move.is_ranged_style() else &"get_defense_vs_melee_multiplier_for_unit"
-	var defense_terrain := reckless_adjust(
+	var defense_terrain := terrain_adjust(
 			terrain_multiplier_for(defender, &"get_defense_multiplier_for_unit")
 					* terrain_multiplier_for(defender, style_defense_getter),
-			defender_data.has_equipped_passive("Reckless"))
+			defender_data.has_equipped_passive("Reckless"),
+			defender_data.has_equipped_passive("Fieldcraft"))
 	# Defense-pierce (Pick): the move ignores a share of the defending stat.
 	var effective_defense := roundi(defense_stat * defense_terrain * (1.0 - move.defense_pierce_pct))
 
@@ -293,12 +300,13 @@ static func hit_chance_pct(attacker: Node2D, defender: Node2D, move: Move) -> in
 		handler.modify_accuracy(ctx)
 
 	# Terrain avoid: the defender's tile makes it harder to hit. A 1.2 avoid
-	# multiplier means ~20% fewer hits land; Reckless on the defender amplifies it.
-	# Treated as a linear dodge and floored at 0, so a Reckless dodge-terrain stack
-	# can drive hit chance to 0 but never invert into a hit-chance bonus.
-	var avoid_terrain := reckless_adjust(
+	# multiplier means ~20% fewer hits land; Reckless or Fieldcraft on the defender
+	# amplifies it. Treated as a linear dodge and floored at 0, so a Reckless
+	# dodge-terrain stack can drive hit chance to 0 but never invert into a bonus.
+	var avoid_terrain := terrain_adjust(
 			terrain_multiplier_for(defender, &"get_avoid_multiplier_for_unit"),
-			defender_data.has_equipped_passive("Reckless"))
+			defender_data.has_equipped_passive("Reckless"),
+			defender_data.has_equipped_passive("Fieldcraft"))
 	ctx.accuracy *= maxf(0.0, 2.0 - avoid_terrain)
 
 	return clampi(roundi(ctx.accuracy), 0, 100)

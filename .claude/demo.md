@@ -60,9 +60,9 @@ and most of what they list as pending is built.
    Every entry is already spec'd in data/design/moves-and-passives.md; only
    the build is missing.
 
-   **Batch 1 is built:** 24 data moves and 11 passives on existing hooks.
-   What's left, with the level each is learned at:
-   - **Ma'am:** Stride (13), Discipline (15), Footwork (17), Fieldcraft (20).
+   **Built:** batch 1 (24 data moves and 11 passives on existing hooks), then
+   Ma'am's last four. She's live on her schedule. What's left, with the level
+   each is learned at:
    - **Pica:** Sticky Fingers (kit), Pickpocket (3), Gust (7), Fencing
      Lessons (10), Updraft (11), Parley (14), Catch Me (17), Stride (20).
    - **Bandit:** Boot Knife (kit), Sadist (3), Uncouth (10), Splurge (17),
@@ -72,9 +72,10 @@ and most of what they list as pending is built.
    - **Ogre Squire:** Runt (3), Dutiful (5), Vigil (11), Underdog (15),
      Earnest (17), Backbone (20).
 
-   Build order from here: Ma'am, the Bandit, Pica, the Ogre Squire, then
-   Napdawg. Underdog and Fencing Lessons need the hit context to know a swing
-   is a counter. Uncouth is an aura that reaches foes, and today's auras
+   Build order from here: the Bandit, Pica, the Ogre Squire, then Napdawg.
+   Underdog and Fencing Lessons need to know a swing is a counter: the swing
+   already carries a `counter` flag (Footwork), so it only needs to reach the
+   hit context. Uncouth is an aura that reaches foes, and today's auras
    reach only allies.
 5. **Onboarding.** With no story, mission 1 and the UI do the teaching: a
    small first map, and todo §2 ("What can I click?"). Friends and family will
