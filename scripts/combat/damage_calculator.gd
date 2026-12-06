@@ -237,6 +237,9 @@ static func get_stab_multiplier(attacker: Node2D, move: Move) -> float:
 ## their modify_accuracy hook — see PassiveRegistry. Each handler checks the ctx
 ## for the relevant unit, so both combatants' passives can run in one pass.
 const RELIABLE_ACCURACY_BONUS: int = 50
+## "Can't miss" (Ruthless, Studied): far above the 100 clamp, so a later
+## penalty (Slippery, dodge terrain) can't bring it back under.
+const CERTAIN_HIT_ACCURACY: float = 1000.0
 const LOW_PROFILE_AVOID_BONUS: int = 25
 const SKILL_AGILITY_WEIGHT: float = 1.5
 ## Extra weight on a DEFENDER's edge (agility above the attacker's skill); 1.0 is

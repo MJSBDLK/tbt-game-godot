@@ -30,6 +30,9 @@
 ##                 buffs a stack heavier, on the owner). (Hardy, Grateful.)
 ##                 shields_neighbor_from, from the same place on each ally next
 ##                 to the target: a status can't land at all. (Grounding.)
+##                 resists_status, from the same place on the target's own
+##                 passives: the status can't land, and the passive's name
+##                 pops up over the target. (Airborne, Level Head.)
 ##   Crits       — prevents_crits, from CritEffect.modify_damage on the defender. (Wary.)
 ##   Terrain     — terrain_cost_relief, from GridManager._scaled_tile_cost, which
 ##                 every movement range, route and path cost goes through. (Pathfinder.)
@@ -201,6 +204,13 @@ func shields_neighbor_from(_owner: Unit, _neighbor: Unit, _effect_type_name: Str
 	return false
 
 
+## Statuses: does this passive stop `effect_type_name` landing on its own owner,
+## `unit`? Asked by StatusEffectSystem.apply_status_effect_by_name.
+## (Airborne, Level Head.)
+func resists_status(_unit: Unit, _effect_type_name: String) -> bool:
+	return false
+
+
 ## Ally falls: `fallen`, on `unit`'s side, was just defeated by `killer`'s hit.
 ## Dispatched per live ally of the fallen by PassiveEffectsSystem.notify_defeated_by.
 ## Kills by DoT, scheduled strikes and collisions have no killer and don't fire.
@@ -334,3 +344,12 @@ func extra_attack_range(_move: Move) -> int:
 ## to take the hit instead of the target. (Protector: unconditional.)
 func intercepts_attack(_interceptor: Unit, _attacker: Unit, _target: Unit, _move: Move) -> bool:
 	return false
+
+
+## True when `unit` has `passive_name` equipped. The pipeline pools BOTH
+## combatants' passives, so a per-hit handler asks which side carries it.
+static func owner_has(unit: Node2D, passive_name: String) -> bool:
+	if unit == null:
+		return false
+	var data: Variant = unit.get("character_data")
+	return data != null and data.has_equipped_passive(passive_name)

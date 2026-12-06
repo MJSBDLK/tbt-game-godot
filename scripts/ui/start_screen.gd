@@ -28,23 +28,14 @@ const CAMPAIGN_MISSIONS: Array[String] = [
 	"res://scenes/battle/maps/test_map_02.tscn",
 	"res://scenes/battle/maps/test_map_03.tscn",
 ]
-# Pool of pre-established characters who can join mid-campaign. One is picked
-# at random per mission boundary so replays vary. As the roster grows past the
-# campaign length, this naturally avoids duplicates within a run (we filter
-# already-rostered chars in _build_recruit_list).
+# Pool of pre-established characters who can join mid-campaign: the demo's
+# recruits (.claude/demo.md). Each boundary offers up to RECRUIT_OFFER_COUNT
+# not yet recruited. The picker doesn't filter against the starting squad, so
+# no starter belongs here.
 const RECRUIT_POOL: Array[String] = [
-	"res://data/characters/grasker.json",
-	"res://data/characters/gravity_captain.json",
 	"res://data/characters/ogre_squire.json",
-	# elf_pirate is now in SquadManager.DEFAULT_ROSTER_PATHS (starting squad),
-	# so it's deliberately omitted here — the recruit picker doesn't filter
-	# against the bootstrapped roster, and re-offering an already-owned unit
-	# would burn a recruit slot.
-	"res://data/characters/desert_sniper.json",
+	"res://data/characters/elf_pirate.json",
 	"res://data/characters/healer_goblin.json",
-	"res://data/characters/healer_plant.json",
-	"res://data/characters/plant_cultist.json",
-	"res://data/characters/robot.json",
 ]
 const GAME_TITLE: String = "ATTITUDE CONTROL"
 const COLUMN_LEFT_MARGIN: int = 28

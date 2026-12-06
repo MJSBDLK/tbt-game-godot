@@ -343,15 +343,14 @@ func test_squad_readout_shows_the_cap_only_when_there_is_one() -> void:
 
 
 func test_the_bootstrap_order_is_the_story_order() -> void:
-	# RQD 2026-08-10: squad order is the order these people joined — Ma'am,
-	# Ernesto, Max, Elf Pirate. It's the rail's default readout (1, 2, 3…)
-	# and what spawn position derives from, so it is CANON, not an accident
-	# of which JSON got listed first.
+	# Squad order is the order these people joined. It's the rail's default
+	# readout (1, 2, 3…) and what spawn position derives from, so it is CANON,
+	# not an accident of which JSON got listed first.
 	var paths: Array[String] = SquadManager.DEFAULT_ROSTER_PATHS
 	assert_string_contains(paths[0], "maam")
 	assert_string_contains(paths[1], "ernesto")
 	assert_string_contains(paths[2], "spaceman")
-	assert_string_contains(paths[3], "elf_pirate")
+	assert_eq(paths.size(), 3, "the demo's starting squad; Pica is a recruit")
 
 
 # =============================================================================

@@ -99,9 +99,9 @@ window.ART_DASHBOARD_DATA = {
 			"moveset": {
 				"moves": [
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p3 r1 acc95, Bleed 50%. \"A dirty stab that starts the bleeding.\" Spread wide: the early move most bladed enemies learn. Choice: open a wound or hit harder with something else. → Bandit (kit)",
+						"description": "A dirty stab that starts the bleeding.",
 						"kit": true,
 						"name": "Shank",
 						"special": false
@@ -115,33 +115,33 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p2 r1 acc100, Vulnerable 40%. \"Quick and sure. Softens a target up.\" Choice: the sure hit that sets up an ally's bigger one. → Bandit (2)",
+						"description": "Quick and sure. Softens a target up.",
 						"kit": false,
 						"name": "Shiv",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back (Compressed Air's self-recoil), so a foe with reach 1 can't counter. \"A quick slash, then a step back out of reach.\" Choice: deny the counter, but give the foe room to follow. → Skulk (Ma'am, kit)",
+						"description": "A quick slash, then a step back out of reach.",
 						"kit": false,
 						"name": "Slash",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Fire/Physical p2 r1 acc90, Burn 100%. \"A hot iron. He's done this before.\" Burn cuts physical attack, so it's the answer to a bruiser, not a damage move. Choice: weaken the hitter or hurt the target. → Bandit (7)",
+						"description": "A hot iron. He's done this before.",
 						"kit": false,
 						"name": "Poker",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p6 r1 acc90, crit 20%. \"The knife finds the gap.\" Gives up a status for the crit. Choice: Stab for damage, Shank for the wound. → Bandit (9)",
+						"description": "The knife finds the gap. A good chance to crit.",
 						"kit": false,
 						"name": "Stab",
 						"special": false
@@ -155,25 +155,25 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Fire/Physical p3 r1 acc90, displace 1 (Constitution contest, like Shove), Burn 30%. \"A torch waved in the face. People back off from fire.\" Choice: clear a foe off a tile or off a wounded friend. → Bandit (14)",
+						"description": "A torch waved in the face. People back off from fire: pushes the target back a tile, and may burn it.",
 						"kit": false,
 						"name": "Brandish",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p2 r1 acc90, Rooted 100%, 8 uses. \"A low cut at the legs. The target can't move on its next turn.\" Choice: which foe must not move next turn; 8 uses make it a pick, not a habit. → Skulk (Ma'am, 2)",
+						"description": "A low cut at the legs. The target can't move on its next turn.",
 						"kit": false,
 						"name": "Hamstring",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p9 r1 acc85, Vulnerable 1 turn on the user (onHit `selfEffect`, like Arm Twist). \"Both feet, all in. He lands on his back.\" Choice: the big hit that leaves him open to the reply. → Bandit (19)",
+						"description": "Both feet, all in. He lands on his back, open to the reply.",
 						"kit": false,
 						"name": "Dropkick",
 						"special": false
@@ -193,14 +193,14 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Sadist"
 					},
 					{
-						"built": false,
-						"description": "when the owner misses, it banks a crit, as Focus does: its next damaging hit does double. Temper's miss flag (Unit.missed_last_swing). Temper is the small, immediate version; Salty waits for the hit. Choice, for foes: his miss is a warning, so get clear before his next swing. → Bandit (5)",
+						"built": true,
+						"description": "A miss banks a crit: the next damaging hit does double.",
 						"kit": false,
 						"name": "Salty"
 					},
 					{
-						"built": false,
-						"description": "+25% damage against a foe below half HP. Ruthless's damage twin. Choice: pull the wounded out of his reach. → Bandit (8)",
+						"built": true,
+						"description": "+25% damage against a foe below half HP.",
 						"kit": false,
 						"name": "Cutthroat"
 					},
@@ -217,8 +217,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Impulsive"
 					},
 					{
-						"built": false,
-						"description": "when the owner drops a foe, it takes that foe's buff, stacks and all (Shake Down's steal, on Press On's kill hook). Choice: don't let him finish a buffed unit. → Bandit (15)",
+						"built": true,
+						"description": "Dropping a foe takes its buff, stacks and all.",
 						"kit": false,
 						"name": "Greed"
 					},
@@ -5594,9 +5594,9 @@ window.ART_DASHBOARD_DATA = {
 			"moveset": {
 				"moves": [
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back (Compressed Air's self-recoil), so a foe with reach 1 can't counter. \"A quick slash, then a step back out of reach.\" Choice: deny the counter, but give the foe room to follow. → Skulk (Ma'am, kit)",
+						"description": "A quick slash, then a step back out of reach.",
 						"kit": true,
 						"name": "Slash",
 						"special": false
@@ -5610,17 +5610,17 @@ window.ART_DASHBOARD_DATA = {
 						"special": true
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "ranged",
-						"description": "Simple/Physical p1 r2 acc95, Shocked 60%. \"A fistful of sand, from up on the carpet.\" Unfair. Choice: blunt the one chasing her. → Pirate (Pica, 2)",
+						"description": "A fistful of sand, from up on the carpet. The target may struggle to aim.",
 						"kit": false,
 						"name": "Sand",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "ranged",
-						"description": "Air/Special p2 r2 acc90, takes the target's buff (onHit `steal`, as Shake Down). \"A flick of wind, and it's hers.\" Shake Down's steal from 2 tiles off. → Pirate (Pica, 4)",
+						"description": "A flick of wind, and it's hers: takes the target's buff.",
 						"kit": false,
 						"name": "Snatch",
 						"special": true
@@ -5634,9 +5634,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": true
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "ranged",
-						"description": "Air/Physical p5 r2 acc85. \"A diving pass with the cutlass, off the carpet.\" Out of a reach-1 foe's counter. Choice: hit from where it can't hit back. → Pirate (Pica, 9)",
+						"description": "A diving pass with the cutlass, off the carpet.",
 						"kit": false,
 						"name": "Swoop",
 						"special": false
@@ -5658,9 +5658,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "cast",
-						"description": "Support r1 ally (not self): blows the ally 2 tiles away from the user (displace 2). \"A gust at a friend's back.\" Haul and Pull Back pull; this pushes. Choice: pop a friend out of a pocket. → Pirate (Pica, 16)",
+						"description": "A gust at a friend's back: blows the ally 2 tiles away from the user.",
 						"kit": false,
 						"name": "Tailwind",
 						"special": false
@@ -5694,8 +5694,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Flippant"
 					},
 					{
-						"built": false,
-						"description": "Rooted doesn't land on the owner. Choice: she's the one to send against hooks, holds and vines. → Pirate (Pica, 8)",
+						"built": true,
+						"description": "Can't be Rooted.",
 						"kit": false,
 						"name": "Airborne"
 					},
@@ -5706,8 +5706,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Fencing Lessons"
 					},
 					{
-						"built": false,
-						"description": "with 2 or more foes next to the owner at the start of its turn, it moves 2 tiles farther. Choice: dive in on purpose for the big escape; for foes, kill her there or don't crowd her. → Pirate (Pica, 13)",
+						"built": true,
+						"description": "Moves 2 tiles farther while 2 or more foes are next to it.",
 						"kit": false,
 						"name": "Thrill"
 					},
@@ -18603,9 +18603,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p2 r1 acc95, Challenged 100% for a turn: the target's next attack has to come at the user. \"A shield to the face. Now it's looking at him.\" Spread wide: any unit with a shield. Choice: drag a hitter off a wounded friend. → Page (Ogre Squire, kit)",
+						"description": "A shield to the face. Now it's looking at him: its next attack has to come at the user.",
 						"kit": true,
 						"name": "Shield Bash",
 						"special": false
@@ -18627,17 +18627,17 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "ranged",
-						"description": "Simple/Physical p2 r3 acc90. \"A stone from the sling.\" Reach without power. Spread wide: any slinger. Choice: chip in without leaving his post. → Page (Ogre Squire, 7)",
+						"description": "A stone from the sling.",
 						"kit": false,
 						"name": "Sling",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "ranged",
-						"description": "Simple/Physical p2 r2 acc90, displace 1 (Constitution contest, like Shove). \"Holds a foe off at the pole's length.\" A polearm move. Choice: keep a foe off a friend. → Page (Ogre Squire, 9)",
+						"description": "Holds a foe off at the pole's length, pushing it back a tile.",
 						"kit": false,
 						"name": "Fend",
 						"special": false
@@ -18667,9 +18667,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p8 r1 acc75. \"A big overhead chop. He's still learning to land it.\" Choice: the big hit or the sure one. → Page (Ogre Squire, 19)",
+						"description": "A big overhead chop. He's still learning to land it.",
 						"kit": false,
 						"name": "Chop",
 						"special": false
@@ -18701,8 +18701,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Press On"
 					},
 					{
-						"built": false,
-						"description": "the owner's resistance to Occult counts twice. Choice: he's the one to send at the occultists. → Page (Ogre Squire, 10)",
+						"built": true,
+						"description": "Resistance to Occult counts twice.",
 						"kit": false,
 						"name": "Pious"
 					},
@@ -19687,9 +19687,9 @@ window.ART_DASHBOARD_DATA = {
 			"moveset": {
 				"moves": [
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back (Compressed Air's self-recoil), so a foe with reach 1 can't counter. \"A quick slash, then a step back out of reach.\" Choice: deny the counter, but give the foe room to follow. → Skulk (Ma'am, kit)",
+						"description": "A quick slash, then a step back out of reach.",
 						"kit": true,
 						"name": "Slash",
 						"special": false
@@ -19703,25 +19703,25 @@ window.ART_DASHBOARD_DATA = {
 						"special": true
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p2 r1 acc90, Rooted 100%, 8 uses. \"A low cut at the legs. The target can't move on its next turn.\" Choice: which foe must not move next turn; 8 uses make it a pick, not a habit. → Skulk (Ma'am, 2)",
+						"description": "A low cut at the legs. The target can't move on its next turn.",
 						"kit": false,
 						"name": "Hamstring",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "cast",
-						"description": "Support r3 ally (not self): the ally moves 2 tiles toward the user (Grav Hook's pull on a friend), 8 uses. \"Orders an ally to fall back to the user.\" Haul keeps its niche: an ally already alongside. Choice: who to pull out, and where she stands to be the safe spot. → Skulk (Ma'am, 4)",
+						"description": "Orders an ally to fall back: it moves 2 tiles toward the user.",
 						"kit": false,
 						"name": "Pull Back",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "ranged",
-						"description": "Simple/Special p4 r3 acc90, 2 hits: they split one hit's damage, and each rolls its own hit and crit. \"Two quick shots from the service pistol.\" Sidearm stays the one sure shot with Focused; Double Tap is two rolls against a foe that dodges. → Skulk (Ma'am, 7)",
+						"description": "Two quick shots from the service pistol. Each can hit or crit on its own.",
 						"kit": false,
 						"name": "Double Tap",
 						"special": true
@@ -19735,9 +19735,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p3 r1 acc90, Shocked 60%. \"Goes for the eyes. The target may struggle to aim.\" It takes the foe's one debuff slot, so it's Hamstring or Gouge on any given foe. → Skulk (Ma'am, 11)",
+						"description": "Goes for the eyes. The target may struggle to aim.",
 						"kit": false,
 						"name": "Gouge",
 						"special": false
@@ -19759,9 +19759,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p2 r1 acc95, Bleed 100%: the first move to apply Bleed (First Aid already cleanses it). \"A quick cut that keeps bleeding.\" Choice: cut and leave; the foe's side spends a turn on it, or it bleeds. → Skulk (Ma'am, 19)",
+						"description": "A quick cut that keeps bleeding.",
 						"kit": false,
 						"name": "Cut",
 						"special": false
@@ -19775,8 +19775,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Ghost"
 					},
 					{
-						"built": false,
-						"description": "the owner's physical hits deal +50% to a foe carrying a debuff. Choice: disable first, or hit the foe a crewmate already rattled. → Skulk (Ma'am, 3)",
+						"built": true,
+						"description": "+50% physical damage against a foe carrying a debuff.",
 						"kit": false,
 						"name": "Fight Dirty"
 					},
@@ -19787,14 +19787,14 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Low Profile"
 					},
 					{
-						"built": false,
-						"description": "Challenged and Shocked don't land on the owner. Choice: taunts and rattles are wasted on her, so she's the one to send at a Roar unit. Grounding's status check, turned on the owner. → Skulk (Ma'am, 8)",
+						"built": true,
+						"description": "Can't be Challenged or Shocked.",
 						"kit": false,
 						"name": "Level Head"
 					},
 					{
-						"built": false,
-						"description": "the owner's hits on a foe below half HP can't miss. Choice: the crew chips, she finishes; foes pull their wounded out of her reach. → Skulk (Ma'am, 10)",
+						"built": true,
+						"description": "Hits on a foe below half HP can't miss.",
 						"kit": false,
 						"name": "Ruthless"
 					},
@@ -21832,25 +21832,25 @@ window.ART_DASHBOARD_DATA = {
 			"moveset": {
 				"moves": [
 					{
-						"built": false,
+						"built": true,
 						"clip": "ranged",
-						"description": "p5 r2 acc90, takes the target's buff for the user (Shake Down's steal). A flip of the fingers. Choice: don't buff anyone in his reach.",
+						"description": "A flip of the fingers: takes the target's buff for the user.",
 						"kit": true,
 						"name": "Extort",
 						"special": true
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "cast",
-						"description": "Support r2, a foe and every foe next to it: Subversion 2 stacks, 8 uses. Choice: spread out or take it. Area `diamond(1)`.",
+						"description": "Sows dissent in a foe and every foe next to it.",
 						"kit": true,
 						"name": "Subversion",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "p6 r1 acc90, ignores 50% of defense. A rapier: it gets through armor, so the user's strength barely matters.",
+						"description": "A rapier: it gets through armor. Ignores half the target's defense.",
 						"kit": false,
 						"name": "Epée",
 						"special": false
@@ -21872,9 +21872,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "p3 r1 acc90, Void 50%. Flicks the weapon away: one of the target's moves is locked.",
+						"description": "Flicks the weapon away. One of the target's moves may be locked.",
 						"kit": false,
 						"name": "Disarm",
 						"special": false
@@ -21958,8 +21958,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Panic"
 					},
 					{
-						"built": false,
-						"description": "the owner's hits on a weakness (super effective) can't miss. Choice: read the type chart; wide coverage is what makes it pay.",
+						"built": true,
+						"description": "Hits on a weakness (super effective) can't miss.",
 						"kit": false,
 						"name": "Studied"
 					},
@@ -21976,8 +21976,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Blame"
 					},
 					{
-						"built": false,
-						"description": "after the owner misses, an ally next to it is SHOCKED for a turn. Fights Entourage: the men it hides behind are the ones it takes it out on.",
+						"built": true,
+						"description": "After a miss, an ally next to it is Shocked for a turn.",
 						"kit": false,
 						"name": "Petulant"
 					},
@@ -24267,9 +24267,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p2 r1 acc95, Challenged 100% for a turn: the target's next attack has to come at the user. \"A shield to the face. Now it's looking at him.\" Spread wide: any unit with a shield. Choice: drag a hitter off a wounded friend. → Page (Ogre Squire, kit)",
+						"description": "A shield to the face. Now it's looking at him: its next attack has to come at the user.",
 						"kit": true,
 						"name": "Shield Bash",
 						"special": false
@@ -24291,17 +24291,17 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "ranged",
-						"description": "Simple/Physical p2 r3 acc90. \"A stone from the sling.\" Reach without power. Spread wide: any slinger. Choice: chip in without leaving his post. → Page (Ogre Squire, 7)",
+						"description": "A stone from the sling.",
 						"kit": false,
 						"name": "Sling",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "ranged",
-						"description": "Simple/Physical p2 r2 acc90, displace 1 (Constitution contest, like Shove). \"Holds a foe off at the pole's length.\" A polearm move. Choice: keep a foe off a friend. → Page (Ogre Squire, 9)",
+						"description": "Holds a foe off at the pole's length, pushing it back a tile.",
 						"kit": false,
 						"name": "Fend",
 						"special": false
@@ -24331,9 +24331,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "melee",
-						"description": "Simple/Physical p8 r1 acc75. \"A big overhead chop. He's still learning to land it.\" Choice: the big hit or the sure one. → Page (Ogre Squire, 19)",
+						"description": "A big overhead chop. He's still learning to land it.",
 						"kit": false,
 						"name": "Chop",
 						"special": false
@@ -24365,8 +24365,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Press On"
 					},
 					{
-						"built": false,
-						"description": "the owner's resistance to Occult counts twice. Choice: he's the one to send at the occultists. → Page (Ogre Squire, 10)",
+						"built": true,
+						"description": "Resistance to Occult counts twice.",
 						"kit": false,
 						"name": "Pious"
 					},

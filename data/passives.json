@@ -210,5 +210,49 @@
 	"Slippery": {
 		"abbrevName": "Slippery",
 		"description": "After the first foe attacks this unit each turn, hit or miss, it's Slippery until its next turn, replacing its boost: later swings at it lose 25 accuracy"
+	},
+	"Fight Dirty": {
+		"abbrevName": "Fight Drt",
+		"description": "+50% physical damage against a foe carrying a debuff."
+	},
+	"Level Head": {
+		"abbrevName": "Level Hd",
+		"description": "Can't be Challenged or Shocked."
+	},
+	"Ruthless": {
+		"abbrevName": "Ruthless",
+		"description": "Hits on a foe below half HP can't miss."
+	},
+	"Airborne": {
+		"abbrevName": "Airborne",
+		"description": "Can't be Rooted."
+	},
+	"Thrill": {
+		"abbrevName": "Thrill",
+		"description": "Moves 2 tiles farther while 2 or more foes are next to it."
+	},
+	"Salty": {
+		"abbrevName": "Salty",
+		"description": "A miss banks a crit: the next damaging hit does double."
+	},
+	"Cutthroat": {
+		"abbrevName": "Cutthroat",
+		"description": "+25% damage against a foe below half HP."
+	},
+	"Greed": {
+		"abbrevName": "Greed",
+		"description": "Dropping a foe takes its buff, stacks and all."
+	},
+	"Studied": {
+		"abbrevName": "Studied",
+		"description": "Hits on a weakness (super effective) can't miss."
+	},
+	"Petulant": {
+		"abbrevName": "Petulant",
+		"description": "After a miss, an ally next to it is Shocked for a turn."
+	},
+	"Pious": {
+		"abbrevName": "Pious",
+		"description": "Resistance to Occult counts twice."
 	}
 }

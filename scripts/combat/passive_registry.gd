@@ -71,6 +71,17 @@ static func _ensure_initialized() -> void:
 	_handlers["Slapdash"] = SlapdashPassive.new()
 	_handlers["Scamper"] = ScamperPassive.new()
 	_handlers["Slippery"] = SlipperyPassive.new()
+	_handlers["Fight Dirty"] = FightDirtyPassive.new()
+	_handlers["Level Head"] = LevelHeadPassive.new()
+	_handlers["Ruthless"] = RuthlessPassive.new()
+	_handlers["Airborne"] = AirbornePassive.new()
+	_handlers["Thrill"] = ThrillPassive.new()
+	_handlers["Salty"] = SaltyPassive.new()
+	_handlers["Cutthroat"] = CutthroatPassive.new()
+	_handlers["Greed"] = GreedPassive.new()
+	_handlers["Studied"] = StudiedPassive.new()
+	_handlers["Petulant"] = PetulantPassive.new()
+	_handlers["Pious"] = PiousPassive.new()
 	# NB: Maximum has no handler — it's a stat-calc rule (the clamp in
 	# StatusEffectSystem._recalculate_stat_modifiers reads has_maximum_protection),
 	# not a dispatchable effect. Stellar above just sets the maximum_from_aura flag.
@@ -81,6 +92,13 @@ static func _ensure_initialized() -> void:
 static func get_handler(passive_name: String) -> CombatEffect:
 	_ensure_initialized()
 	return _handlers.get(passive_name, null)
+
+
+## The passive name a handler is registered under ("" for none).
+static func name_of(handler: CombatEffect) -> String:
+	_ensure_initialized()
+	var passive_name: Variant = _handlers.find_key(handler)
+	return "" if passive_name == null else str(passive_name)
 
 
 ## All coded handlers for a unit's equipped passives, deduped. Returns shared

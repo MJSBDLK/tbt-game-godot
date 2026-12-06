@@ -58,3 +58,21 @@ static func is_electric(unit: Node2D) -> bool:
 		return false
 	return data.effective_primary_type() == Enums.ElementalType.ELECTRIC \
 			or data.effective_secondary_type() == Enums.ElementalType.ELECTRIC
+
+
+## Below half its max HP. (Ruthless, Cutthroat.)
+static func is_below_half_hp(unit: Node2D) -> bool:
+	if not unit is Unit or (unit as Unit).character_data == null:
+		return false
+	return (unit as Unit).current_hp * 2 < (unit as Unit).character_data.max_hp
+
+
+## Carries at least one debuff. (Fight Dirty.)
+static func carries_debuff(unit: Node2D) -> bool:
+	var effects: Variant = unit.get("active_status_effects") if unit != null else null
+	if effects == null:
+		return false
+	for effect: StatusEffect in effects:
+		if effect.category == Enums.EffectCategory.DEBUFF:
+			return true
+	return false

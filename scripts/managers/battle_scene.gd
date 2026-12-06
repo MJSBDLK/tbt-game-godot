@@ -10,29 +10,18 @@ extends Node2D
 @export_group("Visuals")
 @export var show_vignette: bool = true
 
-## Random enemy pool. Each spawn picks from this list uniformly. Duplicates
-## weight the odds (e.g. grunt appears twice → 2x chance). Placeholder until a
-## per-map enemy composition system replaces this.
+## Random enemy pool: the demo's enemies (.claude/demo.md). Each spawn picks
+## from this list uniformly; duplicates weight the odds (Grunt and Bandit are
+## the rank and file). Placeholder until each map gets its own lineup.
 @export var enemy_spawn_pool: Array[String] = [
 	"res://data/characters/grunt.json",
 	"res://data/characters/grunt.json",
 	"res://data/characters/bandit.json",
 	"res://data/characters/bandit.json",
-	"res://data/characters/napdawg.json",
-	"res://data/characters/ogre.json",
-	"res://data/characters/berzerker.json",
-	"res://data/characters/bugler_chivalric.json",
-	"res://data/characters/bugler_gentry.json",
-	"res://data/characters/flamethrower_phoenix.json",
-	"res://data/characters/ice_archer.json",
-	"res://data/characters/knight.json",
-	"res://data/characters/pierre.json",
-	"res://data/characters/plant_urchin.json",
-	"res://data/characters/pyro.json",
+	"res://data/characters/traveller.json",
 	"res://data/characters/squash.json",
 	"res://data/characters/thumps.json",
-	"res://data/characters/traveller.json",
-	"res://data/characters/keener.json",
+	"res://data/characters/napdawg.json",
 ]
 
 var _unit_scene: PackedScene = preload("res://scenes/battle/unit.tscn")

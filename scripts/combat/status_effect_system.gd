@@ -83,6 +83,8 @@ func apply_status_effect_by_name(caster: Node2D, target: Node2D, effect_type_nam
 		DebugConfig.log_status("StatusEffectSystem: %s can't land on %s (an ally next to it shields it)" % [
 			effect_type_name, target.get("unit_name")])
 		return false
+	if _resisted_by_own_passive(target, effect_type_name):
+		return false
 
 	# Charm: a debuff someone else aims at a Warded unit fails and spends the
 	# ward. A unit's own rider (Arm Twist roots the user) is a cost it chose.
@@ -193,6 +195,22 @@ func _shielded_by_a_neighbor(target: Node2D, effect_type_name: String) -> bool:
 		for handler: CombatEffect in PassiveRegistry.get_handlers_for(neighbor.character_data, neighbor):
 			if handler.shields_neighbor_from(neighbor, unit, effect_type_name):
 				return true
+	return false
+
+
+## A passive on the target itself that stops this status (Airborne, Level
+## Head). Its name pops up over the target, so the player sees why.
+func _resisted_by_own_passive(target: Node2D, effect_type_name: String) -> bool:
+	if not target is Unit or (target as Unit).character_data == null:
+		return false
+	var unit := target as Unit
+	for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+		if handler.resists_status(unit, effect_type_name):
+			var passive_name: String = PassiveRegistry.name_of(handler)
+			DebugConfig.log_status("StatusEffectSystem: %s can't land on %s (%s)" % [
+				effect_type_name, unit.unit_name, passive_name])
+			unit.spawn_text_callout(passive_name.to_upper(), GameColors.TEXT_SECONDARY)
+			return true
 	return false
 
 

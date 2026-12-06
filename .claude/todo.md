@@ -222,30 +222,30 @@ Observations with nothing to do go in "Claude FYI" below.
 	You flagged it might confuse players. A cheap aid if it does: when a
 	planned move leaves his side, the preview draws his step (a ghost arrow
 	on him). He calls "TAG ALONG" when he steps.
-- [ ] Napdawg kit: locked, not built
-	Princeling's schedule (data/classes/pool/princeling.json). Data only:
-	Extort, Epée, Disarm, Ice Pick. Small: Subversion (`"area":
-	"diamond(1)"`, the aim paints it), Upheaval (its Rooted lands on him
-	too), Favor (steal in reverse), Studied, Sadist, Petulant, Dread,
-	Capricious's Void immunity.
-	Bigger: Entourage (Cover's redirect from the target's side), Blame (a
-	status redirect), Decimate (one victim, the rest buffed), Retreat (a
-	ranged swap). Say go and I'll build them.
+- [u] Napdawg kit: building (demo, rqd--demo-kits)
+	Built: Extort, Epée, Disarm, Subversion, Studied, Petulant. Left:
+	Entourage, Favor, Sadist, Blame, Upheaval, Decimate, Retreat, Dread.
+	Order and engine needs: .claude/demo.md step 4.
 - [ ] Napdawg kit: clips for Lawrence
 	Melee and ranged are drawn (exported, not wired into napdawg.json yet).
 	Still to come: lifting the earth (cast: every support move).
-- [ ] Ma'am kit: landed, not built
-	Specs: the "→ Skulk" rows in moves-and-passives.md. Stride is the big
-	one (needs a post-attack move). No cast clip yet for her support moves.
-- [ ] Bandit kit: landed, not built
-	Specs: the "→ Bandit" rows in moves-and-passives.md. Splurge is the big
-	one (crit multiplier plus a BROKE status); Boot Knife needs a self-cleanse.
-- [ ] Page kit (Ogre Squire): landed, not built
-	Specs: the "→ Page" rows in moves-and-passives.md. Big ones: Earnest
-	(ranged swap before the hit) and Vigil (free attack on approach plus a
-	move pick). No cast clip yet: the board asks for kneeling at the sword.
-- [ ] Pirate kit (Pica): landed, not built
-	Specs: the "→ Pirate" rows in moves-and-passives.md. Slippery is built
+- [u] Ma'am kit: building (demo, rqd--demo-kits)
+	All her moves are built, plus Fight Dirty, Level Head and Ruthless. Left:
+	Stride (a post-attack move), Discipline, Footwork, Fieldcraft. No cast
+	clip yet for her support moves.
+- [u] Bandit kit: building (demo, rqd--demo-kits)
+	Built: every move but Boot Knife; Salty, Cutthroat, Greed. Left: Boot
+	Knife (a self-cleanse), Sadist, Uncouth, Splurge (crit multiplier plus a
+	BROKE status), Swagger.
+- [u] Page kit (Ogre Squire): building (demo, rqd--demo-kits)
+	Built: every move but Vigil; Pious. Left: Runt, Dutiful, Vigil (free
+	attack on approach plus a move pick), Underdog, Earnest (ranged swap
+	before the hit), Backbone. No cast clip yet: the board asks for
+	kneeling at the sword.
+- [u] Pirate kit (Pica): building (demo, rqd--demo-kits)
+	Built: Slash, Sand, Snatch, Swoop, Tailwind; Airborne, Thrill. Left:
+	Sticky Fingers, Pickpocket, Gust, Fencing Lessons, Updraft, Parley,
+	Catch Me, Stride. Slippery is built
 	(first in her old pool, so battles equip it) but unverified in play: end a
 	turn with 2+ enemies reaching Pica; "SLIPPERY" floats after the first swing
 	and the second's hit % reads 25 lower. Also needs: Gust's side pick, Updraft's borrowed flight, Parley's pact, Cyclone's respec, and a cast
@@ -253,8 +253,7 @@ Observations with nothing to do go in "Claude FYI" below.
 - [ ] Area shapes: Lawrence's eyes
 	The chip glyph (F6 gallery: Coolant, Burst, Roar) and the aimed footprint
 	(aim Coolant or Shockwave). AreaFootprintRenderer is his restyle surface.
-- [ ] Herbalist kit (Goblin Healer): built, not wired (battles still equip
-	from healer_goblin.json's old pool, per the top-12 rule). Open:
+- [ ] Herbalist kit (Goblin Healer): built and live (Learnset). Open:
 	- His ranged clip is drawn, not wired (Lob and Fumes swipe until then).
 	  Lawrence: a Monster element icon and chip ramp (fallback colours now), the
 	  Warded icon (placeholder cord-and-pendant minted), and diagonal foot
