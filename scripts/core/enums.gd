@@ -281,9 +281,9 @@ enum TurnPhase {
 }
 
 enum AIBehaviorType {
-	AGGRESSIVE,
-	TACTICAL,
-	DEFENSIVE,
+	AGGRESSIVE,       # Fights by its personality (EnemyTactics)
+	TACTICAL,         # Same as AGGRESSIVE for now
+	DEFENSIVE,        # Holds its ground until something is in reach (EnemyAI.choose)
 }
 
 enum TargetType {

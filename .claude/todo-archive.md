@@ -2708,3 +2708,12 @@ add them back as bugs." Verbatim, under the todo.md section each sat in.
 	Parley (onHit pact: PACT on the user naming the foe, MoveTargeting refuses
 	single-target moves between them), Gust (displace `sideways`; the side pick
 	lives in AttackTargeting, InputManager steps back through it).
+
+# Archived 2026-12-06: enemy AI casts support moves
+
+- [x] Cast support moves (built 2026-12-06, branch rqd--ai)
+	EnemyAI's old attack picker skipped every Support move and every
+	self-cast. EnemyTactics scores them all in HP (ActionValue: statuses by
+	STATUS_VALUE, heals, cleanses, steals, area victims, Decimate); a cast
+	worth nothing is never chosen. Shoves are still worth nothing (open item
+	under "Note on AI in general").

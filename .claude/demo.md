@@ -57,9 +57,10 @@ and most of what they list as pending is built.
    - **The end card.** `campaign_complete_screen` becomes "thanks for
      playing", plus where to send feedback.
 4. **Kits for the cast.** Done on rqd--demo-kits: every demo character is
-   live on its schedule. One gap for play: the AI never casts support moves,
-   so an enemy Napdawg fights with his damaging moves only (todo "Cast
-   support moves").
+   live on its schedule.
+   - **The AI pass** (rqd--ai). Enemies score every option (EnemyTactics) and
+     fight by a personality rolled from a small pool, so they cast their
+     support moves too. Open items are in todo "Note on AI in general".
 5. **Onboarding.** With no story, mission 1 and the UI do the teaching: a
    small first map, and todo §2 ("What can I click?"). Friends and family will
    have RQD to ask. Itch players won't.

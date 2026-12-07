@@ -164,6 +164,8 @@ func _resume_from_snapshot(battle: Dictionary) -> void:
 					Enums.AIBehaviorType.AGGRESSIVE)) as Enums.AIBehaviorType
 			unit = _create_unit_from_data(character, faction, tile, behavior)
 			unit.character_json_path = json_path
+			(unit.get_node("EnemyAI") as EnemyAI).personality = \
+					EnemyPersonality.named(str(entry.get("ai_personality", "")))
 
 		SaveManager.apply_unit_state(unit, entry)
 		if faction == Enums.UnitFaction.PLAYER:

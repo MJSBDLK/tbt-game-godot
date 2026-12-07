@@ -225,11 +225,9 @@ Observations with nothing to do go in "Claude FYI" below.
 	You flagged it might confuse players. A cheap aid if it does: when a
 	planned move leaves his side, the preview draws his step (a ghost arrow
 	on him). He calls "TAG ALONG" when he steps.
-- [ ] Napdawg in play (demo): his kit is live, but the AI never casts support
-	moves, so as an enemy he only ever uses his damaging ones; Subversion,
-	Favor, Upheaval, Decimate and Retreat wait on "Cast support moves" (AI
-	rework). Entourage and Blame want eyes: the forecast should show the
-	redirect onto his man.
+- [ ] Napdawg in play (demo): the AI pass (rqd--ai) casts his support moves,
+	but not Favor (giving a buff away isn't valued yet). Entourage and Blame
+	want eyes: the forecast should show the redirect onto his man.
 - [ ] Napdawg: a cast clip for his support moves (Lawrence; the board asks).
 - [ ] Ma'am: a cast clip for her support moves (Lawrence)
 - [ ] Status icons (Lawrence): BROKE (Splurge), ALOFT (Updraft), PACT (Parley)
@@ -367,16 +365,21 @@ up to # Claude.
   - [ ] We should discuss dynamic difficulty scaling, as well. This would be especially easy to implement near-imperceptibly in our game
 - [ ] Note on AI in general - this needs a complete rework. I want the AI to be smart. We're not there yet - I want to get the systems in a good place first. But this is a high priority task, when the time comes.
 	Moving up the list, right after a solid set of class kits (more moves = more material for the AI work).
-	- [ ] Cast support moves
-		EnemyAI._pick_attack_move skips every Support move, so buffs, cleanses
-		and shoves on allies do nothing on enemies (the Grunt's Steady, Brace
-		and Haul; a Grunt that draws all three fields one attack plus Bonk).
-		Squash adds Staredown and Cover, and Elbows: a self-cast fails
-		can_target against a foe, so the AI never picks it either. Thumps adds
-		Lighten, Burden and Lift, and Tantrum (a self-cast, like Elbows); his
-		Grateful needs allies that cast. Napdawg is the one it hurts most: half
-		his tier-1 moves are support casts, and the brief's "fearsome support
-		kit" is all in them.
+	Scorer built on rqd--ai: EnemyTactics scores every (stand, move, target)
+	in HP (ActionValue), weighed by a personality rolled from the character's
+	pool. What's left:
+	- [ ] Personality pools: a first draft in each demo enemy's JSON
+		("personalities"; presets in data/ai/personalities.json). RQD to review.
+	- [ ] Show the personality on the unit (detail panel): waits on the
+		unit_detail_panel split.
+	- [ ] Displacement is worth nothing to the scorer yet: the AI never casts a
+		pure shove on an ally (Haul, Lift, Pull Back, Tailwind), and swings
+		Shove or Gust for the damage alone.
+	- [ ] Team plans: weigh whole-side strategies and pick one (Fable session?).
+		EnemyTactics.pick is the seam; today each unit picks alone, in turn.
+	- [ ] Difficulty: a setting that sets EnemyAI.pick_margin (0 = always the best).
+	- [ ] Dev overlay: each enemy's top options on the map (the `ai` debug flag
+		logs the top 3 today).
 - [ ] Victory screen popping up needs more dopamine - discuss
   (Mockup session, HTML first.)
 - [ ] Mix the audio so every bus sounds right at 80% — the default for all
