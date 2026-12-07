@@ -15,9 +15,8 @@
 ## That bends §14's one-CTA-on-screen rule on purpose: it's one invitation,
 ## and the board is paused under a modal question while it runs.
 ##
-## The outline is the sprite's frame when it starts. Map idles are one still
-## frame today; an animated idle has to hold its frame while this runs, or the
-## rings trace a pose the sprite has already left.
+## The outline is the sprite's frame when it starts, so IdleLoop holds the
+## frame while this node is on the sprite.
 class_name SilhouetteCallToAction
 extends Node2D
 
@@ -26,8 +25,7 @@ const NODE_NAME: String = "SilhouetteCallToAction"
 ## Art pixels at or above this alpha are the silhouette.
 const OPAQUE_ALPHA: float = 0.5
 
-## Frame key → rings (see rings_for). A unit's idle frame never changes, so
-## every warning after the first is free.
+## Frame key → rings (see rings_for). Each idle frame pays once.
 static var _ring_cache: Dictionary = {}
 
 var _rings: Array[PackedVector2Array] = []
