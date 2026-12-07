@@ -47,8 +47,8 @@ class Option:
 static func options_for(unit: Unit, personality: EnemyPersonality) -> Array[Option]:
 	var origin: Tile = unit.current_tile
 	assert(origin != null, "EnemyTactics: %s isn't on the board" % unit.unit_name)
-	var foes := _live_side(unit, false)
-	var allies := _live_side(unit, true)
+	var foes := live_side(unit, false)
+	var allies := live_side(unit, true)
 	var danger := danger_map(unit, foes)
 	var challenger := MoveTargeting.active_challenger(unit)
 	var stands: Array[Tile] = [origin]
@@ -215,7 +215,9 @@ static func _candidates(unit: Unit, move: Move, foes: Array[Unit], allies: Array
 	return allies if move.targets_allies() else foes
 
 
-static func _live_side(unit: Unit, same_side: bool) -> Array[Unit]:
+## The live units on the board on `unit`'s side (`same_side`, itself included)
+## or the other.
+static func live_side(unit: Unit, same_side: bool) -> Array[Unit]:
 	var everyone: Array[Unit] = []
 	everyone.append_array(TurnManager.get_player_units())
 	everyone.append_array(TurnManager.get_enemy_units())

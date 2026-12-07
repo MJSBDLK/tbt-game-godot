@@ -50,8 +50,10 @@ and most of what they list as pending is built.
      clip tail's idle restore has to resume it, and the call-to-action
      silhouette has to hold a frame while it runs (its header flags this).
      The fidgets (`idle1` and up) stay unplayed.
-   - **Per-map lineups.** Each map gets its own enemies in place of the
-     global random pool.
+   - **Per-map lineups.** Done on rqd--ai: who stands on each enemy spawn,
+     and their order (charge, hold, guard), is in `mission_manifest.json`.
+     Map 3 fields 14 enemies against your 5 (about 2.8 each, against the
+     ~1.5 estimate): the playtest decides whether to thin it.
    - **Maps and levels.** The campaign is already `test_map_01`–`03`.
      `CampaignManager.CHARACTER_START_LEVELS` puts Ma'am at 11.
    - **The end card.** `campaign_complete_screen` becomes "thanks for

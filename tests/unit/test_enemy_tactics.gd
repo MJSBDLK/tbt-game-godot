@@ -383,7 +383,7 @@ func test_staging_puts_the_unit_back() -> void:
 
 
 # =============================================================================
-# ORDERS
+# ORDERS (EnemyAI.choose)
 # =============================================================================
 
 func test_a_challenged_enemy_goes_only_for_the_challenger() -> void:
@@ -401,19 +401,64 @@ func test_a_challenged_enemy_goes_only_for_the_challenger() -> void:
 	assert_eq(EnemyTactics.pick(options, 0.0).target, challenger)
 
 
-func test_defensive_holds_until_something_is_in_reach() -> void:
-	_open_grid(8, 1)
-	var enemy := _unit(Enums.UnitFaction.ENEMY, 0, 0, [_attack("Bonk", 5)])
+func _ai(unit: Unit, order: Enums.AIBehaviorType, ward_key: String = "") -> EnemyAI:
 	var ai := EnemyAI.new()
-	ai.behavior_type = Enums.AIBehaviorType.DEFENSIVE
+	ai.name = "EnemyAI"
+	ai.behavior_type = order
+	ai.ward_key = ward_key
 	ai.personality = EnemyPersonality.named("steady")
 	ai.pick_margin = 0.0
-	enemy.add_child(ai)
+	unit.add_child(ai)
+	return ai
+
+
+func _napdawg_at(x: int, y: int) -> Unit:
+	var ward := _unit(Enums.UnitFaction.ENEMY, x, y)
+	ward.character_json_path = "res://data/characters/napdawg.json"
+	return ward
+
+
+func test_hold_waits_until_a_foe_steps_into_its_danger_zone() -> void:
+	# Walk 3, swing 1: its danger zone reaches 4 tiles.
+	_open_grid(8, 1)
+	var enemy := _unit(Enums.UnitFaction.ENEMY, 0, 0, [_attack("Bonk", 5)])
+	var ai := _ai(enemy, Enums.AIBehaviorType.HOLD)
 	_unit(Enums.UnitFaction.PLAYER, 7, 0)
-	assert_eq(_cell(ai.choose().stand), Vector2i(0, 0), "nobody in reach: it holds")
-	var near := _unit(Enums.UnitFaction.PLAYER, 3, 0)
+	assert_eq(_cell(ai.choose().stand), Vector2i(0, 0), "nobody in its zone: it holds")
+	var near := _unit(Enums.UnitFaction.PLAYER, 4, 0)
 	var choice := ai.choose()
-	assert_eq(choice.target, near, "a foe in reach: it moves up and swings")
+	assert_eq(choice.target, near, "a foe in its zone: it moves up and swings")
+
+
+func test_a_guard_stays_near_its_ward() -> void:
+	_open_grid(10, 3)
+	_napdawg_at(0, 1)
+	var guard := _unit(Enums.UnitFaction.ENEMY, 1, 1, [_attack("Bonk", 5)])
+	_unit(Enums.UnitFaction.PLAYER, 9, 1)
+	assert_eq(_cell(_ai(guard, Enums.AIBehaviorType.CHARGE).choose().stand), Vector2i(4, 1),
+			"precondition: a charger walks its full 3")
+	guard.get_node("EnemyAI").free()
+	assert_eq(_cell(_ai(guard, Enums.AIBehaviorType.GUARD, "napdawg").choose().stand), Vector2i(2, 1),
+			"a guard goes as far as 2 from him")
+
+
+func test_a_guard_far_from_its_ward_heads_back() -> void:
+	_open_grid(10, 3)
+	_napdawg_at(0, 1)
+	var guard := _unit(Enums.UnitFaction.ENEMY, 8, 1, [_attack("Bonk", 5)])
+	_unit(Enums.UnitFaction.PLAYER, 9, 0)
+	assert_eq(_cell(_ai(guard, Enums.AIBehaviorType.GUARD, "napdawg").choose().stand), Vector2i(5, 1),
+			"as close to him as its walk gets it")
+
+
+func test_with_its_ward_fallen_a_guard_charges() -> void:
+	_open_grid(10, 3)
+	var ward := _napdawg_at(0, 1)
+	ward.current_hp = 0
+	ward.is_defeated_flag = true
+	var guard := _unit(Enums.UnitFaction.ENEMY, 1, 1, [_attack("Bonk", 5)])
+	_unit(Enums.UnitFaction.PLAYER, 9, 1)
+	assert_eq(_cell(_ai(guard, Enums.AIBehaviorType.GUARD, "napdawg").choose().stand), Vector2i(4, 1))
 
 
 # =============================================================================
@@ -438,15 +483,17 @@ func test_every_pool_names_a_real_preset() -> void:
 			assert_true(presets.has(str(key)), "%s names personality '%s'" % [file_name, key])
 
 
-func test_the_personality_survives_the_save() -> void:
+func test_the_personality_and_ward_survive_the_save() -> void:
 	_open_grid(2, 1)
 	var enemy := _unit(Enums.UnitFaction.ENEMY, 0, 0, [_attack("Bonk", 5)])
 	var ai := EnemyAI.new()
 	ai.name = "EnemyAI"
 	ai.personality = EnemyPersonality.named("ruthless")
 	enemy.add_child(ai)
+	ai.ward_key = "napdawg"
 	var entry: Dictionary = SaveManager._unit_to_save_dict(enemy)
 	assert_eq(str(entry["ai_personality"]), "ruthless")
+	assert_eq(str(entry["ai_ward"]), "napdawg", "a guard remembers whom it guards")
 	var restored := EnemyPersonality.named(str(entry["ai_personality"]))
 	assert_eq(restored.finisher, ai.personality.finisher)
 

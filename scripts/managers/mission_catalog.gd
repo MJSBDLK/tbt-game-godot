@@ -1,6 +1,6 @@
-## Per-mission metadata + the bEXP income table. Static lookup, not an
-## autoload — SquadManager asks it for award lines at battle end and (later)
-## the mission-info UI asks it for par display.
+## Per-mission metadata: the bEXP income table, and who the enemy fields
+## (lineup_for). Static lookup, not an autoload — SquadManager asks it for
+## award lines at battle end, BattleScene for the lineup at spawn.
 ##
 ## Doctrine ([.claude/mission_objectives.md](../../.claude/mission_objectives.md),
 ## amended 2026-08-03): bEXP income = coarse end-of-mission turn bands plus
@@ -45,6 +45,14 @@ const DEFAULT_OBJECTIVE: Dictionary = {
 # Per-map manifest keys "above_par_bexp" / "dawdle_bexp" override these.
 const ABOVE_PAR_BEXP: int = 150
 const NO_DAWDLING_BEXP: int = 75
+
+const CHARACTERS_DIR: String = "res://data/characters/"
+## The order words a lineup entry may give (EnemyAI.choose applies them).
+const ORDERS: Dictionary = {
+	"charge": Enums.AIBehaviorType.CHARGE,
+	"guard": Enums.AIBehaviorType.GUARD,
+	"hold": Enums.AIBehaviorType.HOLD,
+}
 
 static var _manifest_cache: Dictionary = {}
 static var _manifest_loaded: bool = false
@@ -103,6 +111,32 @@ static func briefing_objectives(scene_path: String) -> Array:
 	if declared.is_empty():
 		return [DEFAULT_OBJECTIVE]
 	return declared
+
+
+## Who stands on each painted enemy spawn, and their order: the manifest's
+## "enemies" list. The map's SpawnTileLayer owns where (and the difficulty
+## bucket); a spawn with no entry draws from BattleScene.enemy_spawn_pool.
+##   {"at": [x, y], "character": "grunt", "order": "hold"}
+##   {"at": [x, y], "character": "grunt", "order": "guard", "guard": "napdawg"}
+## `at` is the game-grid cell (Y-up); order defaults to charge; a guard names
+## the character it keeps close to. {Vector2i: {json_path, order, ward}}.
+static func lineup_for(scene_path: String) -> Dictionary:
+	_ensure_loaded()
+	var lineup: Dictionary = {}
+	var mission: Dictionary = _manifest_cache.get(scene_path, {})
+	for raw: Variant in mission.get("enemies", []) as Array:
+		var entry: Dictionary = raw
+		var at: Array = entry.get("at", [])
+		var order_word: String = str(entry.get("order", "charge"))
+		var json_path: String = CHARACTERS_DIR + str(entry.get("character", "")) + ".json"
+		var ward: String = str(entry.get("guard", ""))
+		assert(at.size() == 2, "MissionCatalog: an enemy in %s has no \"at\": [x, y]" % scene_path)
+		assert(ORDERS.has(order_word), "MissionCatalog: unknown order '%s' in %s" % [order_word, scene_path])
+		assert(FileAccess.file_exists(json_path), "MissionCatalog: no character at %s" % json_path)
+		assert((ward != "") == (order_word == "guard"),
+				"MissionCatalog: a guard names whom it guards, and only a guard does (%s)" % scene_path)
+		lineup[Vector2i(int(at[0]), int(at[1]))] = {"json_path": json_path, "order": ORDERS[order_word], "ward": ward}
+	return lineup
 
 
 static func total_of(lines: Array[Dictionary]) -> int:

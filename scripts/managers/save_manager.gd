@@ -509,8 +509,9 @@ func _unit_to_save_dict(unit: Unit) -> Dictionary:
 				if unit.character_data != null else {}
 		var enemy_ai: Node = unit.get_node_or_null("EnemyAI")
 		entry["ai_behavior"] = enemy_ai.behavior_type if enemy_ai != null \
-				else Enums.AIBehaviorType.AGGRESSIVE
+				else Enums.AIBehaviorType.CHARGE
 		entry["ai_personality"] = enemy_ai.personality.key if enemy_ai != null else ""
+		entry["ai_ward"] = enemy_ai.ward_key if enemy_ai != null else ""
 	return entry
 
 

@@ -370,8 +370,8 @@ up to # Claude.
 	pool. What's left:
 	- [ ] Personality pools: a first draft in each demo enemy's JSON
 		("personalities"; presets in data/ai/personalities.json). RQD to review.
-	- [ ] Show the personality on the unit (detail panel): waits on the
-		unit_detail_panel split.
+	- [ ] Show the personality and the map's order (hold, guard) on the unit
+		(detail panel): waits on the unit_detail_panel split.
 	- [ ] Displacement is worth nothing to the scorer yet: the AI never casts a
 		pure shove on an ally (Haul, Lift, Pull Back, Tailwind), and swings
 		Shove or Gust for the damage alone.

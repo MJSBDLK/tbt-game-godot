@@ -6,9 +6,11 @@ class_name EnemyAI
 extends Node
 
 
-## The map's order for this unit. DEFENSIVE holds its ground until something
-## is in reach; the others fight by their personality alone.
-@export var behavior_type: Enums.AIBehaviorType = Enums.AIBehaviorType.AGGRESSIVE
+## How far a GUARD strays from the ally it guards, in tiles.
+const GUARD_REACH: int = 2
+
+## The map's order for this unit (MissionCatalog.lineup_for); choose applies it.
+@export var behavior_type: Enums.AIBehaviorType = Enums.AIBehaviorType.CHARGE
 @export var think_delay: float = 0.3
 @export var move_delay: float = 0.5
 @export var attack_delay: float = 0.5
@@ -17,6 +19,8 @@ extends Node
 var personality: EnemyPersonality = null
 ## EnemyTactics.pick's margin: 0 always takes the best option.
 var pick_margin: float = EnemyTactics.NORMAL_MARGIN
+## GUARD: the character it keeps close to, by its JSON's name ("napdawg").
+var ward_key: String = ""
 
 var _unit: Unit = null
 
@@ -86,14 +90,7 @@ func _act() -> void:
 ## The option this unit takes from where it stands, by its personality and
 ## the map's order. Waiting where it stands is always an option.
 func choose() -> EnemyTactics.Option:
-	var options := EnemyTactics.options_for(_unit, personality)
-	if behavior_type == Enums.AIBehaviorType.DEFENSIVE \
-			and not options.any(func(option: EnemyTactics.Option) -> bool: return option.move != null):
-		var holding: Array[EnemyTactics.Option] = []
-		for option: EnemyTactics.Option in options:
-			if option.stand == _unit.current_tile:
-				holding.append(option)
-		options = holding
+	var options := _within_orders(EnemyTactics.options_for(_unit, personality))
 	var choice := EnemyTactics.pick(options, pick_margin)
 	if DebugConfig.ai:
 		options.sort_custom(func(a: EnemyTactics.Option, b: EnemyTactics.Option) -> bool: return a.score > b.score)
@@ -101,6 +98,62 @@ func choose() -> EnemyTactics.Option:
 			DebugConfig.log_ai("  option: %s" % options[index].describe())
 		DebugConfig.log_ai("  chose: %s" % choice.describe())
 	return choice
+
+
+## The options the map's order allows. HOLD: where it stands, until a foe is
+## inside its danger zone (the red the threat overlay shows). GUARD: within
+## GUARD_REACH of its ward, or as close as it can get; with no ward, it charges.
+func _within_orders(options: Array[EnemyTactics.Option]) -> Array[EnemyTactics.Option]:
+	match behavior_type:
+		Enums.AIBehaviorType.HOLD:
+			if not _a_foe_is_in_its_danger_zone():
+				return _standing_near(options, _unit.current_tile, 0)
+		Enums.AIBehaviorType.GUARD:
+			var ward := _ward()
+			if ward != null:
+				return _standing_near(options, ward.current_tile, GUARD_REACH)
+	return options
+
+
+## The options standing within `reach` tiles of `center`; when none does,
+## those standing closest to it.
+static func _standing_near(options: Array[EnemyTactics.Option], center: Tile,
+		reach: int) -> Array[EnemyTactics.Option]:
+	var closest: int = -1
+	for option: EnemyTactics.Option in options:
+		var distance := _tiles_between(option.stand, center)
+		if closest < 0 or distance < closest:
+			closest = distance
+	var limit: int = maxi(reach, closest)
+	var near: Array[EnemyTactics.Option] = []
+	for option: EnemyTactics.Option in options:
+		if _tiles_between(option.stand, center) <= limit:
+			near.append(option)
+	return near
+
+
+static func _tiles_between(a: Tile, b: Tile) -> int:
+	return absi(a.grid_x - b.grid_x) + absi(a.grid_y - b.grid_y)
+
+
+func _a_foe_is_in_its_danger_zone() -> bool:
+	var zone: Dictionary = ThreatCalculator.threatened_cells(_unit)
+	for foe: Unit in EnemyTactics.live_side(_unit, false):
+		if zone.has(Vector2i(foe.current_tile.grid_x, foe.current_tile.grid_y)):
+			return true
+	return false
+
+
+## The live ally it guards: the nearest whose character is `ward_key`.
+func _ward() -> Unit:
+	var ward: Unit = null
+	for ally: Unit in EnemyTactics.live_side(_unit, true):
+		if ally == _unit or ally.character_json_path.get_file().get_basename() != ward_key:
+			continue
+		if ward == null or _tiles_between(ally.current_tile, _unit.current_tile) \
+				< _tiles_between(ward.current_tile, _unit.current_tile):
+			ward = ally
+	return ward
 
 
 func _walk_to(tile: Tile) -> void:
