@@ -21867,9 +21867,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": true
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "cast",
-						"description": "Support r2 ally (not self): gives the user's buff to the ally, stacks and all. Extort a foe's buff, Favor it to a champion. (needs give)",
+						"description": "Hands his buff to a champion, stacks and all. It replaces whatever buff the ally had.",
 						"kit": false,
 						"name": "Favor",
 						"special": false
@@ -21883,9 +21883,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "cast",
-						"description": "Support r0 aoe2 foes: Rooted 1 stack, 8 uses. The ground rises around the user. Choice: stand beyond 2 tiles or come all the way in. (needs caster-free self-cast status)",
+						"description": "The ground rises around the user. Every foe within 2 tiles is Rooted for a turn.",
 						"kit": false,
 						"name": "Upheaval",
 						"special": false
@@ -21899,17 +21899,17 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "cast",
-						"description": "Support r0 aoe2 allies: one picked at random loses 25% of its max HP, the rest are Rallied 3 stacks; 5 uses. The Roman punishment. (needs split payload)",
+						"description": "The old punishment. One ally within 2 tiles, picked at random, loses a quarter of its max HP; it can fall. The rest are Rallied.",
 						"kit": false,
 						"name": "Decimate",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "cast",
-						"description": "Support r3 ally (not self): the user and the ally swap tiles, 8 uses. Finish him in one turn or he puts a man in his spot.",
+						"description": "Swaps places with an ally up to 3 tiles away. Finish him in one turn or he puts a man in his spot.",
 						"kit": false,
 						"name": "Retreat",
 						"special": false
@@ -21949,8 +21949,8 @@ window.ART_DASHBOARD_DATA = {
 				],
 				"passives": [
 					{
-						"built": false,
-						"description": "while an ally stands next to the owner, single-target attacks on it hit that ally instead (the one nearest the attacker). Area moves get through. Choice: peel its men off first, or bring an area move. Cover's redirect, read from the target's side.",
+						"built": true,
+						"description": "While an ally stands next to it, single-target attacks on it hit that ally instead (the one nearest the attacker).",
 						"kit": true,
 						"name": "Entourage"
 					},
@@ -21973,8 +21973,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Sadist"
 					},
 					{
-						"built": false,
-						"description": "a debuff aimed at the owner lands on an ally next to it instead. Entourage's twin for statuses (needs a status redirect hook).",
+						"built": true,
+						"description": "A debuff a foe aims at it lands on an ally next to it instead (the one nearest that foe).",
 						"kit": false,
 						"name": "Blame"
 					},
@@ -21997,8 +21997,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Capricious"
 					},
 					{
-						"built": false,
-						"description": "allies within 2 tiles of the owner count as brave (CombatPredicates. is_brave): Roar challenges them instead of rattling them, Shriek passes them over. Narrow.",
+						"built": true,
+						"description": "Allies within 2 tiles of it count as brave: Roar challenges them instead of shocking them, and Shriek passes them over.",
 						"kit": false,
 						"name": "Dread"
 					}

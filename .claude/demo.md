@@ -56,17 +56,10 @@ and most of what they list as pending is built.
      `CampaignManager.CHARACTER_START_LEVELS` puts Ma'am at 11.
    - **The end card.** `campaign_complete_screen` becomes "thanks for
      playing", plus where to send feedback.
-4. **Kits for the cast.** Every demo character goes live on its schedule.
-   Every entry is already spec'd in data/design/moves-and-passives.md; only
-   the build is missing.
-
-   **Built:** batch 1 (24 data moves and 11 passives on existing hooks), then
-   the rest of Ma'am's, the Bandit's, Pica's and the Ogre Squire's kits. All
-   four are live on their schedules. What's left, with the level each is
-   learned at:
-   - **Napdawg:** Entourage (kit), Favor (7), Blame (10),
-     Upheaval (11), Decimate (16), Retreat (19), Dread (20). Retreat's ranged
-     swap can reuse `DisplacementSystem.swap_places` (Earnest's).
+4. **Kits for the cast.** Done on rqd--demo-kits: every demo character is
+   live on its schedule. One gap for play: the AI never casts support moves,
+   so an enemy Napdawg fights with his damaging moves only (todo "Cast
+   support moves").
 5. **Onboarding.** With no story, mission 1 and the UI do the teaching: a
    small first map, and todo §2 ("What can I click?"). Friends and family will
    have RQD to ask. Itch players won't.

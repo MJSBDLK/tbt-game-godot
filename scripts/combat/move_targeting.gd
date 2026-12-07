@@ -40,7 +40,13 @@ static func is_valid_target(target: Unit, attacker: Unit, move: Move) -> bool:
 	else:
 		if target.faction == attacker.faction:
 			return false
-	return move.has_meaningful_effect_on(target)
+	if not move.has_meaningful_effect_on(target):
+		return false
+	# What the user brings: something to give (Favor), a swap the ground allows (Retreat).
+	for slot: String in move.give_slots:
+		if not CombatPredicates.carries(attacker, CleanseEffect.SLOT_NAMES[slot]):
+			return false
+	return not move.swaps_places or DisplacementSystem.can_swap(attacker, target)
 
 
 ## Returns every tile within `move`'s effective range whose occupant is a valid,
@@ -187,7 +193,8 @@ static func covering_bodyguard(unit: Unit) -> Unit:
 
 
 ## The unit an attack actually lands on. A COVERED target's bodyguard (Cover)
-## takes any single-target attack while standing next to it. Otherwise, if a
+## takes any single-target attack while standing next to it; next, an
+## Entourage target's nearest ally beside it does. Otherwise, if a
 ## ranged offensive shot from
 ## `attacker` at `intended` passes over an ally of `intended` that body-blocks
 ## (Protector), the NEAREST such bodyguard takes the hit instead. Returns
@@ -211,6 +218,10 @@ static func resolve_actual_target(attacker: Unit, intended: Unit, move: Move) ->
 	var bodyguard := covering_bodyguard(intended)
 	if bodyguard != null and bodyguard != attacker:
 		return bodyguard
+	# Entourage: the target hides behind an ally next to it.
+	var shield := EntouragePassive.shield_for(intended, attacker)
+	if shield != null:
+		return shield
 
 	var from := Vector2i(attacker.current_tile.grid_x, attacker.current_tile.grid_y)
 	var to := Vector2i(intended.current_tile.grid_x, intended.current_tile.grid_y)

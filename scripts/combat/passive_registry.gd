@@ -99,6 +99,9 @@ static func _ensure_initialized() -> void:
 	_handlers["Underdog"] = UnderdogPassive.new()
 	_handlers["Earnest"] = EarnestPassive.new()
 	_handlers["Backbone"] = BackbonePassive.new()
+	_handlers["Entourage"] = EntouragePassive.new()
+	_handlers["Blame"] = BlamePassive.new()
+	_handlers["Dread"] = DreadPassive.new()
 	# NB: Maximum has no handler — it's a stat-calc rule (the clamp in
 	# StatusEffectSystem._recalculate_stat_modifiers reads has_maximum_protection),
 	# not a dispatchable effect. Stellar above just sets the maximum_from_aura flag.

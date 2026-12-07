@@ -2674,6 +2674,17 @@ add them back as bugs." Verbatim, under the todo.md section each sat in.
 	Splurge (crit_multiplier hook + BROKE, spent by its holder's next attack in
 	CombatExchange.run), Swagger (at_battle_start + a once-per-battle knock-off).
 
+# Archived 2026-12-06: Napdawg kit built
+
+- [x] Napdawg kit: building (built 2026-12-06, branch rqd--demo-kits)
+	Live on his whole schedule. Entourage (MoveTargeting.resolve_actual_target,
+	after Cover), Blame (StatusEffectSystem redirects a foe's debuff before the
+	shield checks), Dread (CombatPredicates.is_brave), Favor (onHit `give`,
+	StealEffect in reverse), Retreat (onHit `swap`, SwapEffect on swap_places),
+	Upheaval (statusEffect target `area` skips the caster), Decimate
+	(`decimate`: one victim loses a share of max HP, the rest take the payload).
+	The demo cast's kits are all built.
+
 # Archived 2026-12-06: Ogre Squire kit built
 
 - [x] Page kit (Ogre Squire): building (built 2026-12-06, branch rqd--demo-kits)

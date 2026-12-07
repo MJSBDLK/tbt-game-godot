@@ -1636,6 +1636,73 @@
 			"replaces": true
 		}
 	},
+	"Favor": {
+		"description": "Hands his buff to a champion, stacks and all. It replaces whatever buff the ally had.",
+		"abbrevName": "Favor",
+		"range": 2,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Gentry",
+		"targetType": "AllyNotSelf",
+		"onHit": {
+			"give": ["Buff"]
+		}
+	},
+	"Upheaval": {
+		"description": "The ground rises around the user. Every foe within 2 tiles is Rooted for a turn.",
+		"abbrevName": "Upheaval",
+		"range": 0,
+		"area": "diamond(2)",
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Gentry",
+		"targetType": "Self",
+		"aoeAffects": "enemies",
+		"statusEffect": {
+			"effect": "Rooted",
+			"chance": 1.0,
+			"stacks": 1,
+			"target": "area"
+		}
+	},
+	"Decimate": {
+		"description": "The old punishment. One ally within 2 tiles, picked at random, loses a quarter of its max HP; it can fall. The rest are Rallied.",
+		"abbrevName": "Decimate",
+		"range": 0,
+		"area": "diamond(2)",
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -25,
+		"damageType": "Support",
+		"elementType": "Gentry",
+		"targetType": "Self",
+		"aoeAffects": "allies",
+		"decimate": 0.25,
+		"statusEffect": {
+			"effect": "Rallied",
+			"chance": 1.0,
+			"stacks": 3,
+			"target": "area"
+		}
+	},
+	"Retreat": {
+		"description": "Swaps places with an ally up to 3 tiles away. Finish him in one turn or he puts a man in his spot.",
+		"abbrevName": "Retreat",
+		"range": 3,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Gentry",
+		"targetType": "AllyNotSelf",
+		"onHit": {
+			"swap": true
+		}
+	},
 	"Vigil": {
 		"description": "Kneels at the planted sword and keeps watch. Until the user's next turn, the first foe that ends a move within reach of its assigned move takes a swing of it first. Takes the user's buff slot.",
 		"abbrevName": "Vigil",

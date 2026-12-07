@@ -78,6 +78,9 @@ var current_uses: int = 0
 # If true, the status effect applies to the caster instead of the move's target.
 # This is how rider buffs work — a damage move that buffs the user on hit.
 @export var status_effect_self_target: bool = false
+# A self-cast area's status is for the units around the caster, never the
+# caster itself (statusEffect target "area"). (Upheaval, Decimate.)
+@export var status_effect_area_only: bool = false
 
 # Conditional-by-target status (Phase 4). Alternative to the flat status fields
 # above — the applied effect depends on a predicate evaluated per TARGET.
@@ -146,6 +149,16 @@ var displace_side: int = 0
 # Status slots ("BUFF" / "DEBUFF") whose contents move from the target to the
 # user on hit, stacks and all. Applied by StealEffect. (Shake Down.)
 @export var steal_slots: PackedStringArray = PackedStringArray()
+# The reverse: these slots move from the user to the target. (Favor.)
+@export var give_slots: PackedStringArray = PackedStringArray()
+
+# On hit, the user and the target trade tiles, at any distance. Applied by
+# SwapEffect. (Retreat.)
+@export var swaps_places: bool = false
+
+# A self-cast area: one unit in it, picked at random, loses this share of its
+# max HP; the rest take the move's payload. 0 = none. (Decimate.)
+@export var decimate_share: float = 0.0
 
 # On hit, the user and the target make a pact: until the user's next turn
 # neither can aim at the other. Applied by PactEffect. (Parley.)

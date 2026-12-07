@@ -28,11 +28,10 @@ static func evaluate(predicate: String, unit: Node2D) -> bool:
 
 ## The fear-cluster keystone: brave units are challenged by Roar (CHALLENGED
 ## instead of SHOCKED) and immune to Shriek of the Damned. Brave = Chivalric
-## PRIMARY type (per the Phase 4 spec — a Chivalric secondary isn't enough) or
-## the Bravery passive, which grants the mechanical courage without the type's
-## weaknesses/resistances. Uses effective_primary_type, so Crystallization
-## stripping the type strips the courage with it — the passive is the way to
-## be brave that nothing can take from you.
+## PRIMARY type (a Chivalric secondary isn't enough), the Bravery passive
+## (the courage without the type's weaknesses/resistances), or an ally's Dread
+## within 2 tiles. Uses effective_primary_type, so Crystallization stripping
+## the type strips the courage with it; Bravery is the one nothing can take.
 static func is_brave(unit: Node2D) -> bool:
 	if unit == null:
 		return false
@@ -44,7 +43,7 @@ static func is_brave(unit: Node2D) -> bool:
 	for handler: CombatEffect in PassiveRegistry.get_handlers_for(data, unit):
 		if handler.grants_bravery():
 			return true
-	return false
+	return DreadPassive.steels(unit)
 
 
 ## Lightning doesn't bother the already-charged: ELECTRIC on EITHER effective

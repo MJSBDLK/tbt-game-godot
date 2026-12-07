@@ -56,13 +56,17 @@ static func gather(ctx: CombatHitContext) -> Array[CombatEffect]:
 	if not move.self_rider.is_empty():
 		effects.append(SelfRiderEffect.new())
 
-	# The target's status slot moves to the user (Shake Down). Every hit.
-	if not move.steal_slots.is_empty():
+	# A status slot moves between user and target (Shake Down, Favor). Every hit.
+	if not move.steal_slots.is_empty() or not move.give_slots.is_empty():
 		effects.append(StealEffect.new())
 
 	# The user and the target make a pact (Parley). First hit only.
 	if move.makes_pact:
 		effects.append(PactEffect.new())
+
+	# The user and the target trade tiles (Retreat). First hit only.
+	if move.swaps_places:
+		effects.append(SwapEffect.new())
 
 	# On-hit displacement (heals don't displace; support applications MAY —
 	# that's how a Roar-knockback style shove would ride a support cast).

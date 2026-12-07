@@ -610,13 +610,30 @@ static func _execute_area_applications(caster: Unit, primary: Unit, move: Move,
 		var epicenter: Tile = primary.current_tile if primary != null else caster.current_tile
 		await _execute_random_area_hits(caster, epicenter, move, presenter)
 		return
+	var decimated: Unit = null
+	if move.decimate_share > 0.0 and not victims.is_empty():
+		var standing: Array = victims.keys()
+		decimated = standing[GameRng.randi() % standing.size()]
+		await _decimate(caster, decimated, move, presenter)
 	# Untyped: a victim read before the swing is checked before it's used.
 	for victim: Variant in victims:
 		if caster.is_defeated():
 			return
-		if victim == primary or not is_instance_valid(victim) or (victim as Unit).is_defeated():
+		if victim == primary or victim == decimated or not is_instance_valid(victim) \
+				or (victim as Unit).is_defeated():
 			continue
 		await _execute_area_hit(caster, victim, move, victims[victim], presenter)
+
+
+## Decimate: `victim` loses the move's share of its max HP, no roll, no
+## defense. It can drop it.
+static func _decimate(caster: Unit, victim: Unit, move: Move, presenter: CombatPresenter) -> void:
+	var loss: int = maxi(1, ceili(victim.character_data.max_hp * move.decimate_share))
+	DebugConfig.log_combat("Decimate: %s loses %d HP to %s" % [victim.unit_name, loss, caster.unit_name])
+	victim.take_damage(loss, {"element": move.element_type, "damage_type": move.damage_type, "name": move.move_name})
+	presenter.show_damage(caster, victim, loss, "", 1.0)
+	if victim.is_defeated():
+		await victim.handle_defeat(presenter)
 
 
 ## Tantrum: each hit of the swing lands on one unit picked at random from
@@ -684,7 +701,7 @@ static func _stray_hit(striker: Unit, target: Unit, move: Move, apply_status: bo
 ## its own caster).
 static func self_cast_has_self_payload(move: Move) -> bool:
 	return move.heals \
-			or move.status_effect_type != Enums.StatusEffectType.NONE \
+			or (move.status_effect_type != Enums.StatusEffectType.NONE and not move.status_effect_area_only) \
 			or not move.cleanse_effects.is_empty() \
 			or not move.random_payloads.is_empty() \
 			or move.displace_distance > 0

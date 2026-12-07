@@ -82,12 +82,6 @@ Each needs parser + combat support before the moves that want it can ship.
 - **Indirect damage** as a category — for the immunity passive.
 - **Free attack on approach** — Zone Control. Vigil's VigilWatch is the
   piece, but it only answers the AI's walks.
-- **Give** — `steal` in reverse: the user's buff slot moves to the target. Favor.
-- **Split payload** — one unit in the area takes one effect, the rest another.
-  Decimate.
-- **Caster-free self-cast status** — a self-cast AoE whose flat status skips
-  the caster (today it lands on the caster too; Roar dodges it with a
-  conditional). Upheaval.
 - One needs-list line was never finished: "attack which …". Kept so it isn't
   mistaken for a deletion.
 
@@ -230,10 +224,10 @@ Each needs parser + combat support before the moves that want it can ship.
 + Provoke
 + Scheme
 + Subversion — [shipped] Support r2, a foe and every foe next to it: Subversion 2 stacks, 8 uses. Choice: spread out or take it. Area `diamond(1)`.
-+ Favor — Support r2 ally (not self): gives the user's buff to the ally, stacks and all. Extort a foe's buff, Favor it to a champion. (needs give)
-+ Upheaval — Support r0 aoe2 foes: Rooted 1 stack, 8 uses. The ground rises around the user. Choice: stand beyond 2 tiles or come all the way in. (needs caster-free self-cast status)
-+ Decimate — Support r0 aoe2 allies: one picked at random loses 25% of its max HP, the rest are Rallied 3 stacks; 5 uses. The Roman punishment. (needs split payload)
-+ Retreat — Support r3 ally (not self): the user and the ally swap tiles, 8 uses. Finish him in one turn or he puts a man in his spot.
++ Favor — [shipped — onHit `give`] Support r2 ally (not self): gives the user's buff to the ally, stacks and all, replacing the ally's; 8 uses. Needs a buff to give. Extort a foe's buff, Favor it to a champion.
++ Upheaval — [shipped — statusEffect target `area`: skips the caster] Support r0 aoe2 foes: Rooted 1 stack, 8 uses. The ground rises around the user. Choice: stand beyond 2 tiles or come all the way in.
++ Decimate — [shipped — `decimate` 0.25, Rallied target `area`] Support r0 aoe2 allies: one picked at random loses 25% of its max HP (it can fall), the rest are Rallied 3 stacks; the user isn't. 5 uses. The Roman punishment.
++ Retreat — [shipped — onHit `swap`] Support r3 ally (not self): the user and the ally swap tiles, 8 uses. Finish him in one turn or he puts a man in his spot.
 + Focus — [shipped — Gentry/Support p0 r0, Critical 100% self] // A breath of concentration. Sharpens the user's next strike.
 
 ### Heraldic/Physical
@@ -806,6 +800,18 @@ Descriptions live in data/passives.json.
   gives. Grows with his stats. Choice: put the fragile ones beside him.
   → Page (Ogre Squire, 20)
 
++ Entourage — while an ally stands next to the owner, single-target attacks
+  on it hit that ally instead (the one nearest the attacker). Area moves get
+  through; the forecast shows the redirect. Choice: peel its men off first,
+  or bring an area move. Cover's redirect, read from the target's side.
+  → Princeling (Napdawg, kit)
++ Blame — a debuff a foe aims at the owner lands on an ally next to it
+  instead (the one nearest that foe). Entourage's twin for statuses.
+  → Princeling (Napdawg, 10)
++ Dread — allies within 2 tiles of the owner count as brave (CombatPredicates.
+  is_brave): Roar challenges them instead of rattling them, Shriek passes them
+  over. Narrow. → Princeling (Napdawg, 20)
+
 ### In data/passives.json, no handler yet
 
 + Cavalier — attacking stats cannot be buffed or debuffed by moves
@@ -835,18 +841,6 @@ Descriptions live in data/passives.json.
   turn, whereupon the passive is disabled for the rest of the fight
 + [Ernesto] ranged attacks hit everything between him and the target for
   reduced damage (including friendly units?)
-
-### Wanted — Princeling (Napdawg)
-
-+ Entourage — while an ally stands next to the owner, single-target attacks
-  on it hit that ally instead (the one nearest the attacker). Area moves get
-  through. Choice: peel its men off first, or bring an area move. Cover's
-  redirect, read from the target's side.
-+ Blame — a debuff aimed at the owner lands on an ally next to it instead.
-  Entourage's twin for statuses (needs a status redirect hook).
-+ Dread — allies within 2 tiles of the owner count as brave (CombatPredicates.
-  is_brave): Roar challenges them instead of rattling them, Shriek passes them
-  over. Narrow.
 
 ### Wanted — Skulk (Ma'am)
 

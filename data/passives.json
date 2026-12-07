@@ -322,5 +322,17 @@
 	"Backbone": {
 		"abbrevName": "Backbone",
 		"description": "Allies next to it use its Defense when it's higher than theirs."
+	},
+	"Entourage": {
+		"abbrevName": "Entourage",
+		"description": "While an ally stands next to it, single-target attacks on it hit that ally instead (the one nearest the attacker)."
+	},
+	"Blame": {
+		"abbrevName": "Blame",
+		"description": "A debuff a foe aims at it lands on an ally next to it instead (the one nearest that foe)."
+	},
+	"Dread": {
+		"abbrevName": "Dread",
+		"description": "Allies within 2 tiles of it count as brave: Roar challenges them instead of shocking them, and Shriek passes them over."
 	}
 }

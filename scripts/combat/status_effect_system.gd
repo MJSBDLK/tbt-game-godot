@@ -79,6 +79,14 @@ func apply_status_effect_by_name(caster: Node2D, target: Node2D, effect_type_nam
 		DebugConfig.log_error("StatusEffectSystem: Unknown effect type '%s'" % effect_type_name)
 		return false
 
+	if config.category == Enums.EffectCategory.DEBUFF:
+		var scapegoat: Unit = BlamePassive.scapegoat_for(caster, target)
+		if scapegoat != null:
+			DebugConfig.log_status("StatusEffectSystem: %s blames %s for %s" % [
+				target.get("unit_name"), scapegoat.unit_name, effect_type_name])
+			target.spawn_text_callout(BlamePassive.CALLOUT, GameColors.TEXT_SECONDARY)
+			target = scapegoat
+
 	var active_effects: Array = target.get("active_status_effects")
 	if active_effects == null:
 		DebugConfig.log_error("StatusEffectSystem: Target has no active_status_effects")

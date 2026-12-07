@@ -225,13 +225,12 @@ Observations with nothing to do go in "Claude FYI" below.
 	You flagged it might confuse players. A cheap aid if it does: when a
 	planned move leaves his side, the preview draws his step (a ghost arrow
 	on him). He calls "TAG ALONG" when he steps.
-- [u] Napdawg kit: building (demo, rqd--demo-kits)
-	Built: Extort, Epée, Disarm, Subversion, Studied, Petulant, Sadist. Left:
-	Entourage, Favor, Blame, Upheaval, Decimate, Retreat, Dread.
-	Order and engine needs: .claude/demo.md step 4.
-- [ ] Napdawg kit: clips for Lawrence
-	Melee and ranged are drawn (exported, not wired into napdawg.json yet).
-	Still to come: lifting the earth (cast: every support move).
+- [ ] Napdawg in play (demo): his kit is live, but the AI never casts support
+	moves, so as an enemy he only ever uses his damaging ones; Subversion,
+	Favor, Upheaval, Decimate and Retreat wait on "Cast support moves" (AI
+	rework). Entourage and Blame want eyes: the forecast should show the
+	redirect onto his man.
+- [ ] Napdawg: a cast clip for his support moves (Lawrence; the board asks).
 - [ ] Ma'am: a cast clip for her support moves (Lawrence)
 - [ ] Status icons (Lawrence): BROKE (Splurge), ALOFT (Updraft), PACT (Parley)
 	and VIGIL (Vigil) are placeholders in the 6x6 folder. The board note says
