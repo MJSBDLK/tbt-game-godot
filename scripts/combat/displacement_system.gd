@@ -615,6 +615,54 @@ static func _commit(plan: DisplacePlan) -> void:
 			unit.move_to_tile(destination)
 		DebugConfig.log_combat("DisplacementSystem: %s displaced to [%d,%d]" % [
 				unit.unit_name, destination.grid_x, destination.grid_y])
+	# Positional auras (Backbone) follow the new places before the next hit.
+	PassiveEffectsSystem.recompute_all()
+
+
+## `first` and `second` can trade tiles: each can stand on the other's ground
+## and stays inside any leash.
+static func can_swap(first: Node2D, second: Node2D) -> bool:
+	var first_cell := _cell_of(first)
+	var second_cell := _cell_of(second)
+	var first_tile: Tile = first.get("current_tile")
+	var second_tile: Tile = second.get("current_tile")
+	if first_tile == null or second_tile == null:
+		return false
+	return second_tile.can_unit_move_to(GridManager.get_unit_type(first)) \
+			and first_tile.can_unit_move_to(GridManager.get_unit_type(second)) \
+			and GridManager.displacement_allows(first, second_cell) \
+			and GridManager.displacement_allows(second, first_cell)
+
+
+## `first` and `second` trade tiles at any distance, each sliding tile by tile
+## (across, then along). Check can_swap first. (Earnest.)
+static func swap_places(first: Node2D, second: Node2D, presenter: CombatPresenter) -> void:
+	assert(can_swap(first, second), "swap_places: %s and %s can't trade tiles" % [first.unit_name, second.unit_name])
+	var first_tile: Tile = first.get("current_tile")
+	var second_tile: Tile = second.get("current_tile")
+	var plan := DisplacePlan.new()
+	plan.movers.append({"unit": first, "path": _steps_between(first_tile, second_tile),
+			"start_step": 0, "start": _cell_of(first)})
+	plan.movers.append({"unit": second, "path": _steps_between(second_tile, first_tile),
+			"start_step": 0, "start": _cell_of(second)})
+	_commit(plan)
+	await presenter.displace(plan)
+
+
+## The tiles from `from` to `to`, `to` included: x first, then y. A gap in the
+## board jumps straight to `to`.
+static func _steps_between(from: Tile, to: Tile) -> Array[Tile]:
+	var steps: Array[Tile] = []
+	var cell := Vector2i(from.grid_x, from.grid_y)
+	var goal := Vector2i(to.grid_x, to.grid_y)
+	while cell != goal:
+		if cell.x != goal.x:
+			cell.x += signi(goal.x - cell.x)
+		else:
+			cell.y += signi(goal.y - cell.y)
+		var tile: Tile = GridManager.get_tile(cell.x, cell.y) as Tile
+		steps.append(tile if tile != null else to)
+	return steps
 
 
 static func _apply_collisions(plan: DisplacePlan, caster: Node2D, target: Node2D,

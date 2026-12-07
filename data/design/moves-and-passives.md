@@ -80,12 +80,9 @@ Each needs parser + combat support before the moves that want it can ship.
   reads per-terrain immunity lists; nothing applies one to a tile. Wanted by
   Sunflower's rain clause, Pod, Soar's ignore clause, and two immunity passives.
 - **Indirect damage** as a category — for the immunity passive.
-- **Free attack on approach** — Zone Control; Vigil, which also needs a pick of
-  the move to watch with after choosing it.
+- **Free attack on approach** — Zone Control. Vigil's VigilWatch is the
+  piece, but it only answers the AI's walks.
 - **Give** — `steal` in reverse: the user's buff slot moves to the target. Favor.
-- **Ranged swap** — the user and a unit up to N tiles away trade tiles
-  (Switcheroo's swap only reaches 1). Retreat; Earnest, which also swaps in
-  before the hit lands.
 - **Split payload** — one unit in the area takes one effect, the rest another.
   Decimate.
 - **Caster-free self-cast status** — a self-cast AoE whose flat status skips
@@ -153,11 +150,12 @@ Each needs parser + combat support before the moves that want it can ship.
 + Wrath
 + Vigilance
 + Fortify — [shipped — Chivalric/Support p0 r0, Fortified 100% self] // Plants the feet and braces for incoming damage.
-+ Vigil — Support r0 self: on watch until the user's next turn. The first foe
-  that ends a move within reach of the move the user picks to watch with
-  (default: the one equipped) takes a swing of it before it acts (needs free
-  attack on approach). "Kneels at the planted sword and keeps watch." The pick
-  sets the reach: Sling watches 3 tiles but hits weakly. Choice: guard a lane
++ Vigil — [shipped — Chivalric/Support r0 self, VIGIL 1 stack, takes the buff
+  slot, 8 uses] On watch until the user's next turn. The first foe that ends
+  a move within reach of the user's assigned move takes a swing of it before
+  it acts (VigilWatch, after the AI's walk). "Kneels at the planted sword and
+  keeps watch." The pick is Assign, before the cast, and it sets the reach:
+  Sling watches 3 tiles but hits weakly. Choice: guard a lane
   instead of attacking; for foes, go around or take the swing. Zone Control is
   the always-on version for a later tier. → Page (Ogre Squire, 11)
 
@@ -235,7 +233,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Favor — Support r2 ally (not self): gives the user's buff to the ally, stacks and all. Extort a foe's buff, Favor it to a champion. (needs give)
 + Upheaval — Support r0 aoe2 foes: Rooted 1 stack, 8 uses. The ground rises around the user. Choice: stand beyond 2 tiles or come all the way in. (needs caster-free self-cast status)
 + Decimate — Support r0 aoe2 allies: one picked at random loses 25% of its max HP, the rest are Rallied 3 stacks; 5 uses. The Roman punishment. (needs split payload)
-+ Retreat — Support r3 ally (not self): the user and the ally swap tiles, 8 uses. Finish him in one turn or he puts a man in his spot. (needs ranged swap)
++ Retreat — Support r3 ally (not self): the user and the ally swap tiles, 8 uses. Finish him in one turn or he puts a man in his spot.
 + Focus — [shipped — Gentry/Support p0 r0, Critical 100% self] // A breath of concentration. Sharpens the user's next strike.
 
 ### Heraldic/Physical
@@ -786,6 +784,28 @@ Descriptions live in data/passives.json.
   is the escape: the bait gets full odds, everyone after it -25. Choice: draw
   the dangerous one off her friends. → Pirate (Pica, 17)
 
++ Runt — foes bigger than the owner (higher Constitution) deal +25% damage to
+  it, but it moves through their tiles: slips between their legs. A damage
+  rule, so the preview shows it. A drawback with a niche. Choice: worth
+  equipping when a big unit holds a choke point. → Page (Ogre Squire, 3)
++ Dutiful — once per the owner's side's turn, when an ally attacks a foe within
+  the owner's reach and both stand, the owner joins in with a swing (Lookout's
+  short exchange, on offense; the two share one swing a turn). Choice: line
+  attacks up so he can join. → Page (Ogre Squire, 5)
++ Underdog — a counter from a foe bigger than the owner (higher Constitution)
+  gets -25 accuracy: a sure 95 becomes a risky 70. The forecast shows it.
+  Choice: send him at the big ones, at a risk, not for free.
+  → Page (Ogre Squire, 15)
++ Earnest — once per enemy turn, when an ally within 2 tiles is attacked by a
+  single-target move, the owner trades places with it and takes the attack,
+  even when it'll drop him. The forecast doesn't predict it. Earnest to a
+  fault. Choice: for foes, bait him off his post; for his side, who stands
+  near him. → Page (Ogre Squire, 17)
++ Backbone — allies next to the owner use its Defense when it's higher than
+  theirs (levelled Defense, buffs aside); of two Backbones, the stronger
+  gives. Grows with his stats. Choice: put the fragile ones beside him.
+  → Page (Ogre Squire, 20)
+
 ### In data/passives.json, no handler yet
 
 + Cavalier — attacking stats cannot be buffed or debuffed by moves
@@ -833,27 +853,6 @@ Descriptions live in data/passives.json.
 + Prepared — the owner starts each battle with a crit banked, as if it had
   used Focus. Choice: who takes the opener. A candidate for Ma'am's tier 3
   (Hitman, shared with the Thief's tree).
-
-### Wanted — Page (Ogre Squire)
-
-+ Runt — foes bigger than the owner (higher Constitution) deal +25% damage to
-  it, but it moves through their tiles: slips between their legs. A drawback
-  with a niche. Choice: worth equipping when a big unit holds a choke point.
-  → Page (Ogre Squire, 3)
-+ Dutiful — once per the owner's side's turn, when an ally attacks a foe within
-  the owner's reach, the owner joins in with a swing (Lookout's short
-  exchange, on offense). Choice: line attacks up so he can join.
-  → Page (Ogre Squire, 5)
-+ Underdog — a counter from a foe bigger than the owner (higher Constitution)
-  gets -25 accuracy: a sure 95 becomes a risky 70. Choice: send him at the big
-  ones, at a risk, not for free. → Page (Ogre Squire, 15)
-+ Earnest — once per enemy turn, when an ally within 2 tiles is attacked, the
-  owner trades places with it and takes the attack, even when it'll drop him
-  (needs ranged swap). Earnest to a fault. Choice: for foes, bait him off his
-  post; for his side, who stands near him. → Page (Ogre Squire, 17)
-+ Backbone — allies next to the owner use its Defense when it's higher than
-  theirs. Grows with his stats. Choice: put the fragile ones beside him.
-  → Page (Ogre Squire, 20)
 
 ### Wanted — Plant Healer tree (Lawrence's list)
 

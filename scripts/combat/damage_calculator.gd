@@ -174,13 +174,14 @@ static func calculate_damage(attacker: Node2D, defender: Node2D, move: Move) -> 
 	# counts the attack stat once, so unsplit hits would multiply it. Bugle's
 	# flat +1 lands after the split, on every hit.
 	var broke_scale: float = BROKE_DAMAGE_SCALE if StatusEffectSystem.get_effect_stacks(attacker, "BROKE") > 0 else 1.0
+	var runt_scale: float = RuntPassive.damage_scale(attacker, defender)
 	var final_damage := maxi(1, roundi(base_damage * type_multiplier * stab_multiplier * bellows_scale * attack_terrain
-			* broke_scale / float(move.hits)))
+			* broke_scale * runt_scale / float(move.hits)))
 	var bugle := bugle_bonus(defender, move)
 	final_damage += bugle
 
-	DebugConfig.log_combat("DamageCalc: atk=%d + power=%d - def=%d(x%.2f) = %d * type=%.2f * stab=%.2f * bellows=%.2f * atkterrain=%.2f * broke=%.2f / hits=%d + bugle=%d -> %d" % [
-		attack_stat, move.base_power, defense_stat, defense_terrain, base_damage, type_multiplier, stab_multiplier, bellows_scale, attack_terrain, broke_scale, move.hits, bugle, final_damage])
+	DebugConfig.log_combat("DamageCalc: atk=%d + power=%d - def=%d(x%.2f) = %d * type=%.2f * stab=%.2f * bellows=%.2f * atkterrain=%.2f * broke=%.2f * runt=%.2f / hits=%d + bugle=%d -> %d" % [
+		attack_stat, move.base_power, defense_stat, defense_terrain, base_damage, type_multiplier, stab_multiplier, bellows_scale, attack_terrain, broke_scale, runt_scale, move.hits, bugle, final_damage])
 
 	return final_damage
 
@@ -273,7 +274,8 @@ static func skill_agility_edge(skill: int, agility: int,
 	return edge
 
 
-static func hit_chance_pct(attacker: Node2D, defender: Node2D, move: Move) -> int:
+## `counter`: the defender answering the exchange's attacker (Underdog reads it).
+static func hit_chance_pct(attacker: Node2D, defender: Node2D, move: Move, counter := false) -> int:
 	if move == null:
 		return 100
 	if attacker == null or defender == null:
@@ -290,6 +292,7 @@ static func hit_chance_pct(attacker: Node2D, defender: Node2D, move: Move) -> in
 	ctx.attacker = attacker
 	ctx.defender = defender
 	ctx.move = move
+	ctx.is_counter = counter
 	# Dedicated avoid channel (aura-written, e.g. Glib) — separate from agility so
 	# it stays a flat dodge the stat term doesn't rescale. Conditional per-hit
 	# avoid (Low Profile) still rides modify_accuracy below.

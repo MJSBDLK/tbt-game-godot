@@ -67,6 +67,15 @@ static func is_below_half_hp(unit: Node2D) -> bool:
 	return (unit as Unit).current_hp * 2 < (unit as Unit).character_data.max_hp
 
 
+## `unit` is bigger than `than`: higher Constitution. (Runt, Underdog.)
+static func is_bigger(unit: Node2D, than: Node2D) -> bool:
+	var unit_data: Variant = unit.get("character_data") if unit != null else null
+	var than_data: Variant = than.get("character_data") if than != null else null
+	if unit_data == null or than_data == null:
+		return false
+	return unit_data.constitution > than_data.constitution
+
+
 ## Holds something in its `category` slot. (Fight Dirty: a debuff; Sticky
 ## Fingers: a buff.)
 static func carries(unit: Node2D, category: Enums.EffectCategory) -> bool:

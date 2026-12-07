@@ -16,7 +16,7 @@
 ##     • on_kill           (reserved — Waste Not, etc.)
 ##   Stat auras  — apply_stat_aura, from PassiveEffectsSystem.recompute
 ##                 (fires on turn start / movement / defeat).
-##   Pathfinding — passes_through_units, from GridManager._tile_blocks_passage.
+##   Pathfinding — passes_through, from GridManager._tile_blocks_passage. (Ghost, Runt.)
 ##                 steps_diagonally, from GridManager.steps_diagonally: the
 ##                 range floods and A* add the 4 diagonals. (Scamper.)
 ##   Targeting   — extra_attack_range, from MoveTargeting.effective_attack_range
@@ -59,6 +59,9 @@
 ##                 after the defender's own answer, on every live ally of the
 ##                 defender: an answer queues a reaction swing that plays after
 ##                 the exchange closes (run_reaction_swings). (Lookout.)
+##                 ally_attack_join, from the end of notify_attacking when both
+##                 still stand, on every live ally of the ATTACKER: an answer
+##                 queues a reaction swing at the target the same way. (Dutiful.)
 ##                 after_engaged, from notify_engaged just before
 ##                 notify_attacking, on the DEFENDER's passives: hit or miss,
 ##                 both standing, told whether this is the first foe to swing at
@@ -163,9 +166,10 @@ func steps_diagonally() -> bool:
 	return false
 
 
-## Pathfinding: does this passive let its owner move THROUGH enemy-occupied tiles?
-## Queried by GridManager._tile_blocks_passage on the mover's own passives. (Ghost.)
-func passes_through_units() -> bool:
+## Pathfinding: does this passive let its owner move THROUGH the tile of
+## `occupant`, a foe? Queried by GridManager._tile_blocks_passage on the mover's
+## own passives. (Ghost: anyone; Runt: bigger foes.)
+func passes_through(_owner: Node2D, _occupant: Node2D) -> bool:
 	return false
 
 
@@ -296,6 +300,13 @@ func after_engaged(_unit: Unit, _attacker: Unit, _first_this_turn: bool) -> void
 ## re-checks range then). "" = no swing. A pure check; spend nothing here.
 ## (Lookout.)
 func ally_attack_answer(_unit: Unit, _attacker: Unit, _ally: Unit, _move: Move) -> String:
+	return ""
+
+
+## Exchange over: `ally`, on `unit`'s side, attacked `foe`, and both still
+## stand. A non-empty answer is the callout for `unit`'s own swing at the foe,
+## queued and played like ally_attack_answer's. A pure check. (Dutiful.)
+func ally_attack_join(_unit: Unit, _ally: Unit, _foe: Unit, _move: Move) -> String:
 	return ""
 
 

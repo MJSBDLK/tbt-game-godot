@@ -103,6 +103,11 @@ static func _run_combat_sequence(attacker: Unit, defender: Unit, attacker_move: 
 	# our own ally and nothing redirects). Single point that covers player + AI.
 	if not is_ally_move:
 		defender = MoveTargeting.resolve_actual_target(attacker, defender, attacker_move)
+		# Earnest: an ally of the target trades places with it and takes the attack.
+		var earnest: Unit = EarnestPassive.steps_in_for(attacker, defender, attacker_move)
+		if earnest != null:
+			await EarnestPassive.step_in(earnest, defender)
+			defender = earnest
 
 	# The presentation is chosen once, AFTER the combatants are final.
 	if presenter == null:
@@ -438,7 +443,7 @@ static func execute_single_hit(striker: Unit, target: Unit, move: Move, apply_st
 	# Hit roll. Miss path plays the approach but skips damage/flash/popup/status
 	# so the swing reads as a swing-and-dodge rather than "nothing happened."
 	# Move usage is NOT refunded on miss — RD style.
-	var hit_pct := DamageCalculator.hit_chance_pct(striker, target, move)
+	var hit_pct := DamageCalculator.hit_chance_pct(striker, target, move, counter)
 	if not sure and GameRng.randi() % 100 >= hit_pct:
 		striker.missed_last_swing = true
 		await presenter.miss(striker, target, move)

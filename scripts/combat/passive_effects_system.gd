@@ -189,7 +189,7 @@ func notify_attacked(defender: Unit, attacker: Unit, move: Move, presenter: Comb
 				break
 
 
-## The reaction swings queued by notify_attacked during the exchange that just
+## The reaction swings queued by notify_attacked and notify_attacking during the exchange that just
 ## closed, in order. Each re-checks that both still stand, the owner's swing is
 ## unspent and the foe is still in range (a bounce or a step back may have
 ## moved it), then spends it. Awaited by Unit.execute_combat_sequence after
@@ -241,6 +241,17 @@ func notify_attacking(attacker: Unit, target: Unit, target_cell: Vector2i, move:
 	for handler: CombatEffect in PassiveRegistry.get_handlers_for(attacker.character_data, attacker):
 		@warning_ignore("redundant_await")
 		await handler.after_attacking(attacker, target, target_cell, move, presenter)
+	# The attacker's allies may join in (Dutiful), after the exchange closes.
+	if attacker.is_defeated() or target.is_defeated():
+		return
+	for unit: Unit in _every_unit():
+		if unit == attacker or not _is_live(unit) or unit.faction != attacker.faction:
+			continue
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+			var callout: String = handler.ally_attack_join(unit, attacker, target, move)
+			if callout != "":
+				_reaction_swings.append({"unit": unit, "target": target, "callout": callout})
+				break
 
 
 ## `striker`'s swing at `unit` missed, and it wasn't a counter (CombatExchange.
@@ -273,7 +284,6 @@ func notify_walked(mover: Unit, tiles: Array) -> void:
 	recompute_all()
 
 
-## Both sides' units as TurnManager tracks them; empty outside a battle.
 ## The ally whose passive saves `defender` from a hit that would drop it
 ## (save_ally_from_fall: Stabilize), its save now spent; null when no one can.
 func ally_saver_for(defender: Unit) -> Unit:
@@ -286,6 +296,7 @@ func ally_saver_for(defender: Unit) -> Unit:
 	return null
 
 
+## Both sides' units as TurnManager tracks them; empty outside a battle.
 func _every_unit() -> Array[Unit]:
 	var everyone: Array[Unit] = []
 	var turn_manager: Node = get_node_or_null("/root/TurnManager")

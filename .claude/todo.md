@@ -106,6 +106,9 @@ Things Claude found while working on something else that need doing — not
 asked for, not yet acted on. RQD triages (promote, answer, or strike);
 Claude deletes an entry once it's fixed or moved into a real section.
 Observations with nothing to do go in "Claude FYI" below.
+- [ ] .gitignore's `export/` (the build folder) also hides
+  addons/AsepriteWizard/export/, so a fresh clone or worktree gets a broken
+  AsepriteWizard (parse error on load). Make it `/export/` and add the folder.
 - [ ] Twinkle lab: the published artifact
   (https://claude.ai/artifact/6KnNAarmzsRbTbwdXvD9FE) still runs the pre-fix
   shader; republish it before sending Lawrence the link. The three presets
@@ -223,20 +226,20 @@ Observations with nothing to do go in "Claude FYI" below.
 	planned move leaves his side, the preview draws his step (a ghost arrow
 	on him). He calls "TAG ALONG" when he steps.
 - [u] Napdawg kit: building (demo, rqd--demo-kits)
-	Built: Extort, Epée, Disarm, Subversion, Studied, Petulant. Left:
-	Entourage, Favor, Sadist, Blame, Upheaval, Decimate, Retreat, Dread.
+	Built: Extort, Epée, Disarm, Subversion, Studied, Petulant, Sadist. Left:
+	Entourage, Favor, Blame, Upheaval, Decimate, Retreat, Dread.
 	Order and engine needs: .claude/demo.md step 4.
 - [ ] Napdawg kit: clips for Lawrence
 	Melee and ranged are drawn (exported, not wired into napdawg.json yet).
 	Still to come: lifting the earth (cast: every support move).
 - [ ] Ma'am: a cast clip for her support moves (Lawrence)
-- [ ] Status icons (Lawrence): BROKE (Splurge), ALOFT (Updraft) and PACT
-	(Parley) are placeholders in the 6x6 folder. The board note says what each is.
-- [u] Page kit (Ogre Squire): building (demo, rqd--demo-kits)
-	Built: every move but Vigil; Pious. Left: Runt, Dutiful, Vigil (free
-	attack on approach plus a move pick), Underdog, Earnest (ranged swap
-	before the hit), Backbone. No cast clip yet: the board asks for
-	kneeling at the sword.
+- [ ] Status icons (Lawrence): BROKE (Splurge), ALOFT (Updraft), PACT (Parley)
+	and VIGIL (Vigil) are placeholders in the 6x6 folder. The board note says
+	what each is.
+- [ ] Ogre Squire in play (demo): Earnest's swap slide and Dutiful's join want
+	eyes. Vigil watches with the assigned move (set it with Assign first) and
+	only enemy walks set it off. The forecast doesn't predict Earnest's swap.
+	No cast clip yet: the board asks for kneeling at the sword.
 - [ ] Pica in play (demo): Slippery is unverified: end a turn with 2+ enemies
 	reaching her; "SLIPPERY" floats after the first swing and the second's hit
 	% reads 25 lower. Gust's side pick wants eyes with mouse, pad and touch.

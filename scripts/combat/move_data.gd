@@ -18,6 +18,7 @@
 ##                 damageType: Physical | Special | Support
 ##   hits          swings per use, damage split between them  default: 1
 ##   randomTargets self-cast AoE: each hit picks one unit in the area
+##   watch         true: casting it keeps the assigned move (Vigil)
 ##   usagesOffset  added to the PP tier derived from basePower
 ##                 (≤3→30, ≤7→15, ≤11→8, else 5), clamped 1..99
 ##   heal          true → heals (caster.special + basePower) instead of damaging
@@ -123,6 +124,7 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 	move.hits = int(data.get("hits", 1))
 	assert(move.hits >= 1, "MoveData: '%s' hits must be 1 or more" % move_name)
 	move.random_targets = bool(data.get("randomTargets", false))
+	move.keeps_watch = bool(data.get("watch", false))
 
 	# PP from power tier + optional offset
 	var base_pp := Move.calculate_max_uses_from_power(move.base_power)

@@ -92,6 +92,7 @@ enum StatusEffectType {
 	BROKE,            # Debuff: half damage until its holder's next attack is over (Splurge)
 	ALOFT,            # Buff: moves like a flier (Updraft); GridManager reads it as Air
 	PACT,             # Buff: it and its partner (source_unit) can't aim at each other (Parley)
+	VIGIL,            # Buff: on watch, swings at the first foe that walks into reach (VigilWatch)
 }
 
 enum TerrainStatus {

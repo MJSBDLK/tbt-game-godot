@@ -125,6 +125,8 @@ var attacked_this_turn_by: Array[Unit] = []
 # A swing outside its own turn (Lookout) already taken since its last refresh:
 # once per enemy turn.
 var reaction_swing_spent: bool = false
+# Earnest already stepped in for an ally since its last refresh: once per enemy turn.
+var earnest_spent: bool = false
 # Movement walked since the turn began, in MOVEMENT_SCALE units: a Stride move
 # spends what's left. Zero again once the unit acts or undoes its walk.
 var movement_spent_this_turn: int = 0
@@ -361,6 +363,7 @@ func initialize(starting_tile: Tile) -> void:
 	damaging_moves_this_turn = 0
 	attacked_this_turn_by.clear()
 	reaction_swing_spent = false
+	earnest_spent = false
 	is_selected = false
 
 	DebugConfig.log_unit_init("Unit '%s' at %s | faction=%s type=%s HP=%d move=%d" % [
@@ -734,6 +737,7 @@ func refresh_unit() -> void:
 	damaging_moves_this_turn = 0
 	attacked_this_turn_by.clear()
 	reaction_swing_spent = false
+	earnest_spent = false
 	movement_spent_this_turn = 0
 	striding = false
 	_start_tile_before_move = current_tile

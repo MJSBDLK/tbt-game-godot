@@ -151,6 +151,10 @@ var displace_side: int = 0
 # neither can aim at the other. Applied by PactEffect. (Parley.)
 @export var makes_pact: bool = false
 
+# A watch cast: picking it from the menu leaves the assigned move alone, since
+# that's the move the watch swings with. (Vigil.)
+@export var keeps_watch: bool = false
+
 # Scheduled effect (Phase 4): something happens N turns AFTER this move hits.
 # Normalized by MoveData from JSON onHit.scheduled into:
 #   { "effect": String,        # ScheduledEffects handler name ("chain_lightning_strike")

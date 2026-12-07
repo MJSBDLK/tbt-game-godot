@@ -5,5 +5,5 @@ class_name GhostPassive
 extends CombatEffect
 
 
-func passes_through_units() -> bool:
+func passes_through(_owner: Node2D, _occupant: Node2D) -> bool:
 	return true

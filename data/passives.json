@@ -302,5 +302,25 @@
 	"Catch Me": {
 		"abbrevName": "Catch Me",
 		"description": "A foe it hits from outside that foe's reach is Challenged by it for a turn."
+	},
+	"Runt": {
+		"abbrevName": "Runt",
+		"description": "Foes bigger than it deal it 25% more damage, but it moves through their tiles."
+	},
+	"Dutiful": {
+		"abbrevName": "Dutiful",
+		"description": "Once per its side's turn, when an ally attacks a foe within its reach, it joins in with a swing."
+	},
+	"Underdog": {
+		"abbrevName": "Underdog",
+		"description": "Counters from foes bigger than it have -25 accuracy."
+	},
+	"Earnest": {
+		"abbrevName": "Earnest",
+		"description": "Once per enemy turn, when an ally within 2 tiles is attacked, it trades places with the ally and takes the attack."
+	},
+	"Backbone": {
+		"abbrevName": "Backbone",
+		"description": "Allies next to it use its Defense when it's higher than theirs."
 	}
 }

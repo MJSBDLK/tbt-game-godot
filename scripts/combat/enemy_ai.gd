@@ -73,6 +73,9 @@ func _act() -> void:
 
 	if _pick_attack_move(target) == null:
 		await _move_toward_target(target)
+		await VigilWatch.answer_approach(_unit)
+		if _unit.is_defeated():
+			return
 		# The walk can fall short of the chosen target yet end beside another
 		# player unit: swing at whoever's in reach rather than stand idle. Not
 		# when challenged — the challenge names the only legal target.

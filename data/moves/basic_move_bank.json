@@ -1636,6 +1636,25 @@
 			"replaces": true
 		}
 	},
+	"Vigil": {
+		"description": "Kneels at the planted sword and keeps watch. Until the user's next turn, the first foe that ends a move within reach of its assigned move takes a swing of it first. Takes the user's buff slot.",
+		"abbrevName": "Vigil",
+		"range": 0,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Chivalric",
+		"targetType": "Self",
+		"watch": true,
+		"statusEffect": {
+			"effect": "Vigil",
+			"chance": 1.0,
+			"stacks": 1,
+			"replaces": true,
+			"target": "self"
+		}
+	},
 	"Parley": {
 		"description": "Talks terms, rather too well for a pirate. Until the user's next turn, the user and that foe can't attack each other. Takes the user's buff slot.",
 		"abbrevName": "Parley",

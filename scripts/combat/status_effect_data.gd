@@ -178,6 +178,18 @@ static func get_default_configs() -> Dictionary:
 	pact.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/pact_0000.png"
 	configs["PACT"] = pact
 
+	# Vigil's watch, spent by VigilWatch on the first foe that walks into reach.
+	# 1 stack, cast on the holder's own side: gone when its next turn starts.
+	var vigil := StatusEffectData.new()
+	vigil.effect_type = "VIGIL"
+	vigil.category = Enums.EffectCategory.BUFF
+	vigil.abbrev_name = "Vigil"
+	vigil.description = "On watch: the first foe that ends a move within reach of its assigned move takes a swing of it."
+	vigil.max_stacks = 1
+	vigil.default_apply_stacks = 1
+	vigil.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/vigil_0000.png"
+	configs["VIGIL"] = vigil
+
 	# =========================================================================
 	# DEBUFFS
 	# =========================================================================

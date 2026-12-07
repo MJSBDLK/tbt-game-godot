@@ -308,7 +308,7 @@ func _tile_blocks_passage(tile: Tile, moving_unit: Node2D) -> bool:
 	var character_data: Variant = moving_unit.get("character_data")
 	if character_data != null:
 		for handler: CombatEffect in PassiveRegistry.get_handlers_for(character_data, moving_unit):
-			if handler.passes_through_units():
+			if handler.passes_through(moving_unit, tile.current_unit):
 				return false
 	return true
 

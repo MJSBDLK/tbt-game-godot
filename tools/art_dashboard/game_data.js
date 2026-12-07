@@ -18644,9 +18644,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "cast",
-						"description": "Support r0 self: on watch until the user's next turn. The first foe that ends a move within reach of the move the user picks to watch with (default: the one equipped) takes a swing of it before it acts (needs free attack on approach). \"Kneels at the planted sword and keeps watch.\" The pick sets the reach: Sling watches 3 tiles but hits weakly. Choice: guard a lane instead of attacking; for foes, go around or take the swing. Zone Control is the always-on version for a later tier. → Page (Ogre Squire, 11)",
+						"description": "Kneels at the planted sword and keeps watch. Until the user's next turn, the first foe that ends a move within reach of its assigned move takes a swing of it first. Takes the user's buff slot.",
 						"kit": false,
 						"name": "Vigil",
 						"special": false
@@ -18684,14 +18684,14 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Regenerator"
 					},
 					{
-						"built": false,
-						"description": "foes bigger than the owner (higher Constitution) deal +25% damage to it, but it moves through their tiles: slips between their legs. A drawback with a niche. Choice: worth equipping when a big unit holds a choke point. → Page (Ogre Squire, 3)",
+						"built": true,
+						"description": "Foes bigger than it deal it 25% more damage, but it moves through their tiles.",
 						"kit": false,
 						"name": "Runt"
 					},
 					{
-						"built": false,
-						"description": "once per the owner's side's turn, when an ally attacks a foe within the owner's reach, the owner joins in with a swing (Lookout's short exchange, on offense). Choice: line attacks up so he can join. → Page (Ogre Squire, 5)",
+						"built": true,
+						"description": "Once per its side's turn, when an ally attacks a foe within its reach, it joins in with a swing.",
 						"kit": false,
 						"name": "Dutiful"
 					},
@@ -18714,20 +18714,20 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Thick Skin"
 					},
 					{
-						"built": false,
-						"description": "a counter from a foe bigger than the owner (higher Constitution) gets -25 accuracy: a sure 95 becomes a risky 70. Choice: send him at the big ones, at a risk, not for free. → Page (Ogre Squire, 15)",
+						"built": true,
+						"description": "Counters from foes bigger than it have -25 accuracy.",
 						"kit": false,
 						"name": "Underdog"
 					},
 					{
-						"built": false,
-						"description": "once per enemy turn, when an ally within 2 tiles is attacked, the owner trades places with it and takes the attack, even when it'll drop him (needs ranged swap). Earnest to a fault. Choice: for foes, bait him off his post; for his side, who stands near him. → Page (Ogre Squire, 17)",
+						"built": true,
+						"description": "Once per enemy turn, when an ally within 2 tiles is attacked, it trades places with the ally and takes the attack.",
 						"kit": false,
 						"name": "Earnest"
 					},
 					{
-						"built": false,
-						"description": "allies next to the owner use its Defense when it's higher than theirs. Grows with his stats. Choice: put the fragile ones beside him. → Page (Ogre Squire, 20)",
+						"built": true,
+						"description": "Allies next to it use its Defense when it's higher than theirs.",
 						"kit": false,
 						"name": "Backbone"
 					}
@@ -21909,7 +21909,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": false,
 						"clip": "cast",
-						"description": "Support r3 ally (not self): the user and the ally swap tiles, 8 uses. Finish him in one turn or he puts a man in his spot. (needs ranged swap)",
+						"description": "Support r3 ally (not self): the user and the ally swap tiles, 8 uses. Finish him in one turn or he puts a man in his spot.",
 						"kit": false,
 						"name": "Retreat",
 						"special": false
@@ -24310,9 +24310,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "cast",
-						"description": "Support r0 self: on watch until the user's next turn. The first foe that ends a move within reach of the move the user picks to watch with (default: the one equipped) takes a swing of it before it acts (needs free attack on approach). \"Kneels at the planted sword and keeps watch.\" The pick sets the reach: Sling watches 3 tiles but hits weakly. Choice: guard a lane instead of attacking; for foes, go around or take the swing. Zone Control is the always-on version for a later tier. → Page (Ogre Squire, 11)",
+						"description": "Kneels at the planted sword and keeps watch. Until the user's next turn, the first foe that ends a move within reach of its assigned move takes a swing of it first. Takes the user's buff slot.",
 						"kit": false,
 						"name": "Vigil",
 						"special": false
@@ -24350,14 +24350,14 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Regenerator"
 					},
 					{
-						"built": false,
-						"description": "foes bigger than the owner (higher Constitution) deal +25% damage to it, but it moves through their tiles: slips between their legs. A drawback with a niche. Choice: worth equipping when a big unit holds a choke point. → Page (Ogre Squire, 3)",
+						"built": true,
+						"description": "Foes bigger than it deal it 25% more damage, but it moves through their tiles.",
 						"kit": false,
 						"name": "Runt"
 					},
 					{
-						"built": false,
-						"description": "once per the owner's side's turn, when an ally attacks a foe within the owner's reach, the owner joins in with a swing (Lookout's short exchange, on offense). Choice: line attacks up so he can join. → Page (Ogre Squire, 5)",
+						"built": true,
+						"description": "Once per its side's turn, when an ally attacks a foe within its reach, it joins in with a swing.",
 						"kit": false,
 						"name": "Dutiful"
 					},
@@ -24380,20 +24380,20 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Thick Skin"
 					},
 					{
-						"built": false,
-						"description": "a counter from a foe bigger than the owner (higher Constitution) gets -25 accuracy: a sure 95 becomes a risky 70. Choice: send him at the big ones, at a risk, not for free. → Page (Ogre Squire, 15)",
+						"built": true,
+						"description": "Counters from foes bigger than it have -25 accuracy.",
 						"kit": false,
 						"name": "Underdog"
 					},
 					{
-						"built": false,
-						"description": "once per enemy turn, when an ally within 2 tiles is attacked, the owner trades places with it and takes the attack, even when it'll drop him (needs ranged swap). Earnest to a fault. Choice: for foes, bait him off his post; for his side, who stands near him. → Page (Ogre Squire, 17)",
+						"built": true,
+						"description": "Once per enemy turn, when an ally within 2 tiles is attacked, it trades places with the ally and takes the attack.",
 						"kit": false,
 						"name": "Earnest"
 					},
 					{
-						"built": false,
-						"description": "allies next to the owner use its Defense when it's higher than theirs. Grows with his stats. Choice: put the fragile ones beside him. → Page (Ogre Squire, 20)",
+						"built": true,
+						"description": "Allies next to it use its Defense when it's higher than theirs.",
 						"kit": false,
 						"name": "Backbone"
 					}

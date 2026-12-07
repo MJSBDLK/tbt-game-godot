@@ -2674,6 +2674,19 @@ add them back as bugs." Verbatim, under the todo.md section each sat in.
 	Splurge (crit_multiplier hook + BROKE, spent by its holder's next attack in
 	CombatExchange.run), Swagger (at_battle_start + a once-per-battle knock-off).
 
+# Archived 2026-12-06: Ogre Squire kit built
+
+- [x] Page kit (Ogre Squire): building (built 2026-12-06, branch rqd--demo-kits)
+	Live on his whole schedule. "Bigger" is higher Constitution
+	(CombatPredicates.is_bigger). Runt (passes_through now names the
+	occupant; a damage_scale rule in calculate_damage), Underdog
+	(modify_accuracy on is_counter; hit_chance_pct takes `counter`), Backbone
+	(stat aura, the stronger of two gives), Dutiful (ally_attack_join from
+	notify_attacking, shares reaction_swing_spent with Lookout), Earnest
+	(DisplacementSystem.swap_places as a map beat before the fight opens),
+	Vigil (VIGIL + VigilWatch after the AI's walk; `watch` keeps the
+	assigned move). Every displacement now recomputes auras.
+
 # Archived 2026-12-06: Pica kit built
 
 - [x] Pirate kit (Pica): building (built 2026-12-06, branch rqd--demo-kits)
