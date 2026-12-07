@@ -60,6 +60,10 @@ static func gather(ctx: CombatHitContext) -> Array[CombatEffect]:
 	if not move.steal_slots.is_empty():
 		effects.append(StealEffect.new())
 
+	# The user and the target make a pact (Parley). First hit only.
+	if move.makes_pact:
+		effects.append(PactEffect.new())
+
 	# On-hit displacement (heals don't displace; support applications MAY —
 	# that's how a Roar-knockback style shove would ride a support cast).
 	if not ctx.is_heal and move.displace_distance > 0:

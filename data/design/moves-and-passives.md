@@ -91,12 +91,6 @@ Each needs parser + combat support before the moves that want it can ship.
 - **Caster-free self-cast status** — a self-cast AoE whose flat status skips
   the caster (today it lands on the caster too; Roar dodges it with a
   conditional). Upheaval.
-- **Side pick when aiming** — after picking the target, the player picks which
-  side it's pushed to, the landing tile shown. Gust.
-- **Borrowed flight** — a status the terrain rules read as Air: the unit
-  crosses walls, water and volcanoes like a flier. Updraft.
-- **Pact** — a status pairing two units that can't attack each other until it
-  ends. Parley.
 - One needs-list line was never finished: "attack which …". Kept so it isn't
   mistaken for a deletion.
 
@@ -115,9 +109,14 @@ Each needs parser + combat support before the moves that want it can ship.
 + Cyclone — [shipped — Air/Special p8 r2] — respec wanted: acc85, displace 3 (Constitution contest). Her
   first big push: clear a foe off a point, or into a wall. Tempest's
   bigger one is Tornado. → Pirate (Pica, 19)
-+ Gust — Air/Special p3 r2 acc95, pushes the target 1 tile sideways, to the
-  side the player picks while aiming (needs side pick when aiming);
-  Constitution contest. "An offhand flick of wind." Spread wide: any Air
++ Gust — [shipped — Air/Special p3 r2 acc95, displace 1 `sideways`, save:
+  the user's Special against the target's Con + Str, ties push] Pushes the
+  target 1 tile sideways: after the target, the aim moves to the two tiles
+  beside it, each previewed; Back returns to the targets. The AI and counters
+  take the open side. Weak on purpose (RQD): both sides level, so Pica blows
+  over about the bottom third of the cast at any level (11 of 37 on expected
+  stats at 5, 7 and 12: casters and critters; of the demo cast, Napdawg, the
+  Keener and the Healer Goblin). The margin is the playtest knob. "An offhand flick of wind." Spread wide: any Air
   caster. Choice: move a foe off a lane or a choke point. → Pirate (Pica, 7)
 + Snatch — [shipped] Air/Special p2 r2 acc90, takes the target's buff (onHit `steal`,
   as Shake Down). "A flick of wind, and it's hers." Shake Down's steal from
@@ -126,9 +125,12 @@ Each needs parser + combat support before the moves that want it can ship.
 + Tailwind — [shipped] Support r1 ally (not self): blows the ally 2 tiles away from the
   user (displace 2). "A gust at a friend's back." Haul and Pull Back pull;
   this pushes. Choice: pop a friend out of a pocket. → Pirate (Pica, 16)
-+ Updraft — Support r1 ally (not self): until the end of its next turn, the
-  ally moves like a flier, over walls, water and volcanoes (needs borrowed
-  flight). "Wind under a friend's feet." Choice: a shortcut the map didn't
++ Updraft — [shipped — Air/Support r1 ally (not self), Aloft 2 stacks
+  (replaces the ally's buff), 8 uses] Until the end of its next turn, the
+  ally moves like a flier, over walls, water and volcanoes: GridManager reads
+  an Aloft unit as Air. It stays up while over ground it can't stand on, so
+  it's never dropped in a lake (watch for hopping water to water in
+  playtest). "Wind under a friend's feet." Choice: a shortcut the map didn't
   offer. → Pirate (Pica, 11)
 + Vacuum — p11, pull then knockback 2 — net 1-tile pull.
 + Vortex — p7, splash radius 1 at 50% damage.
@@ -448,8 +450,10 @@ Each needs parser + combat support before the moves that want it can ship.
 + Lighten — [shipped — Simple/Support p0 r1 ally or self, clears the debuff slot (cleanse "Debuff"), 8 uses] // A glowing stone, touched to a friend. Cast clip: the stone.
 + Burden — [shipped — Simple/Support p0 r1 foe, Gravity 3 stacks, 8 uses] // A glowing stone that weighs a foe down. Takes the one debuff slot, so it fights Maul's Subversion.
 + Lift — [shipped — Simple/Support p0 r1 ally (not self), Toss's throw on a friend: 2 toward the user, fall_through] // Sets a friend down on the user's far side.
-+ Parley — Support r2 foe: until the user's next turn, the user and that foe
-  can't attack each other (needs pact). "Talks terms, rather too well for a
++ Parley — [shipped — Simple/Support r2 foe, onHit `pact`, 8 uses] Until the
+  user's next turn, the user and that foe can't aim single-target moves at
+  each other (area moves still land). The user holds the Pact, so it takes
+  her buff slot. "Talks terms, rather too well for a
   pirate." Choice: shelve one threat to deal with another. → Pirate (Pica,
   14)
 + Lob — [shipped — Simple/Special p3 r3 acc85, Poison 50%] // A flask of
@@ -603,7 +607,8 @@ Outburst, Panic, Pathfinder, Press On, Protector, Regenerator, Reliable,
 Shaken, Stellar, Still Standing, Stonewall, Tag Along, Temper, Thick Skin,
 Wary, Waste Not, Triage, Hang Back, Skittish, Slapdash, Stabilize, Scamper, Slippery,
 Fight Dirty, Level Head, Ruthless, Airborne, Thrill, Salty, Cutthroat, Greed, Studied, Petulant, Pious,
-Discipline, Footwork, Fieldcraft, Stride, Sadist, Uncouth, Splurge, Swagger.
+Discipline, Footwork, Fieldcraft, Stride, Sadist, Uncouth, Splurge, Swagger,
+Sticky Fingers, Pickpocket, Fencing Lessons, Catch Me.
 Maximum is a stat-calc rule, not a handler, and an endgame ability with very narrow distribution: keep it off early schedules.
 Descriptions live in data/passives.json.
 
@@ -763,6 +768,24 @@ Descriptions live in data/passives.json.
   ally's Rally later stays. Choice, for foes: hit him first, with anything.
   → Bandit (20)
 
++ Sticky Fingers — at the start of the owner's turn, if it has no buff, it
+  takes the buff of a unit next to it: a foe first, then an ally; ties go to
+  the first neighbour checked, north, east, south, west. Choice: park a
+  buffed foe away from her, or a buffed friend beside her to hand it over.
+  → Pirate (Pica, kit)
++ Pickpocket — when a melee attack misses the owner, it takes the attacker's
+  buff. Choice, for foes: don't swing at her with a buffed unit unless it's
+  sure to hit. → Pirate (Pica, 3)
++ Fencing Lessons — the owner's counters have a 30% chance to crit (skill
+  scales it like a move's crit; Wary blocks it): the noble training slips out
+  when she's cornered. Choice, for foes: don't corner her
+  carelessly. → Pirate (Pica, 10)
++ Catch Me — a foe the owner hits from outside that foe's reach (no move it
+  could aim at her from where it stands) is Challenged by her for a turn: it
+  has to come after her. Her own attack's first hit, not a counter. Slippery
+  is the escape: the bait gets full odds, everyone after it -25. Choice: draw
+  the dangerous one off her friends. → Pirate (Pica, 17)
+
 ### In data/passives.json, no handler yet
 
 + Cavalier — attacking stats cannot be buffed or debuffed by moves
@@ -831,26 +854,6 @@ Descriptions live in data/passives.json.
 + Backbone — allies next to the owner use its Defense when it's higher than
   theirs. Grows with his stats. Choice: put the fragile ones beside him.
   → Page (Ogre Squire, 20)
-
-### Wanted — Pirate (Pica)
-
-Flippant and Stride (both shipped) are hers too.
-
-+ Sticky Fingers — at the start of the owner's turn, if it has no buff, it
-  takes the buff of a unit next to it: a foe first, then an ally; ties go to
-  the first neighbour checked, north, east, south, west. Choice: park a
-  buffed foe away from her, or a buffed friend beside her to hand it over.
-  → Pirate (Pica, kit)
-+ Pickpocket — when a melee attack misses the owner, it takes the attacker's
-  buff. Choice, for foes: don't swing at her with a buffed unit unless it's
-  sure to hit. → Pirate (Pica, 3)
-+ Fencing Lessons — the owner's counters have a 30% chance to crit: the noble
-  training slips out when she's cornered. Choice, for foes: don't corner her
-  carelessly. → Pirate (Pica, 10)
-+ Catch Me — a foe the owner hits from outside that foe's reach is Challenged
-  by her for a turn: it has to come after her. Slippery is the escape: the
-  bait gets full odds, everyone after it -25. Choice: draw the dangerous one off her friends.
-  → Pirate (Pica, 17)
 
 ### Wanted — Plant Healer tree (Lawrence's list)
 

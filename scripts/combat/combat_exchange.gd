@@ -457,6 +457,7 @@ static func execute_single_hit(striker: Unit, target: Unit, move: Move, apply_st
 	ctx.move = move
 	ctx.apply_status = apply_status
 	ctx.presenter = presenter
+	ctx.is_counter = counter
 	var effects := CombatEffectPipeline.gather(ctx)
 
 	ctx.base_damage = DamageCalculator.calculate_damage(striker, target, move)

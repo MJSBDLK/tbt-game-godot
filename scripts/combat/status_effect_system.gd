@@ -290,6 +290,10 @@ func process_turn_start_effects(unit: Node2D) -> void:
 
 		# Consume one stack
 		effect.stacks -= 1
+		# Borrowed flight never drops a unit where it couldn't stand (a lake, a
+		# wall): it stays up until it's over ground again.
+		if effect.stacks <= 0 and effect.effect_type_name == "ALOFT" and _over_ground_it_cant_stand_on(unit):
+			effect.stacks = 1
 		if effect.stacks <= 0:
 			effects_to_remove.append(effect)
 		else:
@@ -383,6 +387,11 @@ func spent_on_attack(unit: Node2D) -> Array[String]:
 		if config != null and config.tick_trigger == "on_attack":
 			names.append(effect.effect_type_name)
 	return names
+
+
+func _over_ground_it_cant_stand_on(unit: Node2D) -> bool:
+	var tile: Tile = unit.get("current_tile")
+	return tile != null and not tile.can_unit_move_to(GridManager.grounded_unit_type(unit))
 
 
 func get_effect_stacks(unit: Node2D, effect_type_name: String) -> int:

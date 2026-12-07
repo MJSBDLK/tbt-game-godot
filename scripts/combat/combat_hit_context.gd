@@ -45,3 +45,7 @@ var presenter: CombatPresenter = null
 # Skips crit + combat passives like heals do, but KEEPS displacement — a
 # support shove (Roar-knockback style) is legal. Set by CombatExchange._execute_support_hit.
 var is_support: bool = false
+
+# The defender answering the attacker's swing (CombatExchange.execute_single_hit's
+# `counter`). (Fencing Lessons, Catch Me.)
+var is_counter: bool = false

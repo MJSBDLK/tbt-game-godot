@@ -230,21 +230,17 @@ Observations with nothing to do go in "Claude FYI" below.
 	Melee and ranged are drawn (exported, not wired into napdawg.json yet).
 	Still to come: lifting the earth (cast: every support move).
 - [ ] Ma'am: a cast clip for her support moves (Lawrence)
-- [ ] BROKE status icon (Lawrence): broke_0000.png is a placeholder cracked
-	coin in the 6x6 palette. Splurge's cost is invisible without it.
+- [ ] Status icons (Lawrence): BROKE (Splurge), ALOFT (Updraft) and PACT
+	(Parley) are placeholders in the 6x6 folder. The board note says what each is.
 - [u] Page kit (Ogre Squire): building (demo, rqd--demo-kits)
 	Built: every move but Vigil; Pious. Left: Runt, Dutiful, Vigil (free
 	attack on approach plus a move pick), Underdog, Earnest (ranged swap
 	before the hit), Backbone. No cast clip yet: the board asks for
 	kneeling at the sword.
-- [u] Pirate kit (Pica): building (demo, rqd--demo-kits)
-	Built: Slash, Sand, Snatch, Swoop, Tailwind; Airborne, Thrill. Left:
-	Sticky Fingers, Pickpocket, Gust, Fencing Lessons, Updraft, Parley,
-	Catch Me, Stride. Slippery is built
-	(first in her old pool, so battles equip it) but unverified in play: end a
-	turn with 2+ enemies reaching Pica; "SLIPPERY" floats after the first swing
-	and the second's hit % reads 25 lower. Also needs: Gust's side pick, Updraft's borrowed flight, Parley's pact, Cyclone's respec, and a cast
-	clip from Lawrence.
+- [ ] Pica in play (demo): Slippery is unverified: end a turn with 2+ enemies
+	reaching her; "SLIPPERY" floats after the first swing and the second's hit
+	% reads 25 lower. Gust's side pick wants eyes with mouse, pad and touch.
+	Cyclone's respec is still open; her cast clip is on the board.
 - [ ] Area shapes: Lawrence's eyes
 	The chip glyph (F6 gallery: Coolant, Burst, Roar) and the aimed footprint
 	(aim Coolant or Shockwave). AreaFootprintRenderer is his restyle surface.

@@ -26,14 +26,16 @@
 ##                  conditional: {predicate, then: {...}, else: {...}}}
 ##   defensePierce share of defense/resistance ignored, 0..1  default: 0
 ##   onHit         {cleanse: [names], selfCleanse: [names], displace: {...},
-##                  scheduled: {...}, oneOf: [...], selfEffect: {...}, steal: [...]}
+##                  scheduled: {...}, oneOf: [...], selfEffect: {...}, steal: [...], pact}
 ##                 cleanse: status names, or "Buff" / "Debuff" for the whole slot
 ##                 selfCleanse: the same, cleared from the user (Boot Knife)
 ##                 selfEffect: {effect, stacks} the user takes on hit (Arm Twist)
 ##                 steal: "Buff" / "Debuff": that slot moves from target to user
+##                 pact: true: user and target can't attack each other until the
+##                       user's next turn (Parley)
 ##                 displace: {subject: target|self|others_in_shape, shape, distance, vector,
 ##                            on_blocked: stop|bonus_damage|swap|fall_through,
-##                            save: {contest, margin}}
+##                            save: {contest, against, margin}}
 ##                 scheduled: {effect, delay, marker, stacks, + effect params}
 ##                 oneOf: one picked per cast: {healPct} or {effect, stacks, replaces}
 ##   animationClip / animationStyle                   "" / auto
@@ -178,6 +180,7 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 			if save_data is Dictionary:
 				move.displace_contest_stat = String(save_data.get("contest", "constitution"))
 				move.displace_contest_margin = int(save_data.get("margin", 0))
+				move.displace_contest_against = PackedStringArray(save_data.get("against", []))
 		move.cleanse_effects = _upper_names(on_hit_data.get("cleanse", []))
 		move.self_cleanse_effects = _upper_names(on_hit_data.get("selfCleanse", []))
 		var one_of_data: Variant = on_hit_data.get("oneOf", null)
@@ -203,6 +206,7 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 				assert(CleanseEffect.SLOT_NAMES.has(slot),
 						"MoveData: '%s' steal takes \"Buff\" or \"Debuff\", not '%s'" % [move_name, entry])
 				move.steal_slots.append(slot)
+		move.makes_pact = bool(on_hit_data.get("pact", false))
 		var scheduled_data: Variant = on_hit_data.get("scheduled", null)
 		if scheduled_data is Dictionary:
 			# Everything that isn't schema plumbing rides through as a handler

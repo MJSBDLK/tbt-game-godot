@@ -12,5 +12,5 @@ const DAMAGE_BONUS_PCT: float = 50.0
 func modify_damage(ctx: CombatHitContext) -> void:
 	if ctx.move == null or ctx.move.damage_type != Enums.DamageType.PHYSICAL:
 		return
-	if owner_has(ctx.attacker, "Fight Dirty") and CombatPredicates.carries_debuff(ctx.defender):
+	if owner_has(ctx.attacker, "Fight Dirty") and CombatPredicates.carries(ctx.defender, Enums.EffectCategory.DEBUFF):
 		ctx.damage = maxi(1, roundi(ctx.damage * (1.0 + DAMAGE_BONUS_PCT / 100.0)))

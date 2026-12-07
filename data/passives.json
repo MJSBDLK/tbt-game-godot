@@ -286,5 +286,21 @@
 	"Swagger": {
 		"abbrevName": "Swagger",
 		"description": "Starts each battle Rallied. The first hit it takes knocks it off."
+	},
+	"Sticky Fingers": {
+		"abbrevName": "Sticky",
+		"description": "At the start of its turn, if it has no buff, it takes the buff of a unit next to it, a foe's first."
+	},
+	"Pickpocket": {
+		"abbrevName": "Pickpockt",
+		"description": "When a melee attack misses it, it takes the attacker's buff."
+	},
+	"Fencing Lessons": {
+		"abbrevName": "Fencing",
+		"description": "Its counters have a 30% chance to crit."
+	},
+	"Catch Me": {
+		"abbrevName": "Catch Me",
+		"description": "A foe it hits from outside that foe's reach is Challenged by it for a turn."
 	}
 }

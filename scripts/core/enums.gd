@@ -90,6 +90,8 @@ enum StatusEffectType {
 	WARDED,           # Buff: the next debuff aimed at this unit fails, spending it (Charm)
 	SLIPPERY,         # Buff: swings at this unit lose accuracy (DamageCalculator.SLIPPERY_ACCURACY)
 	BROKE,            # Debuff: half damage until its holder's next attack is over (Splurge)
+	ALOFT,            # Buff: moves like a flier (Updraft); GridManager reads it as Air
+	PACT,             # Buff: it and its partner (source_unit) can't aim at each other (Parley)
 }
 
 enum TerrainStatus {

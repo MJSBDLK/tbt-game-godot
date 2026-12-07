@@ -2673,3 +2673,14 @@ add them back as bugs." Verbatim, under the todo.md section each sat in.
 	(on_foe_defeated), Uncouth (a hit-chance rule, UncouthPassive.drags_down),
 	Splurge (crit_multiplier hook + BROKE, spent by its holder's next attack in
 	CombatExchange.run), Swagger (at_battle_start + a once-per-battle knock-off).
+
+# Archived 2026-12-06: Pica kit built
+
+- [x] Pirate kit (Pica): building (built 2026-12-06, branch rqd--demo-kits)
+	Live on her whole schedule. Sticky Fingers (turn start, StealEffect.take_slot),
+	Pickpocket (after_dodging), Fencing Lessons (CritEffect.try_crit on
+	CombatHitContext.is_counter), Catch Me (on_hit, CHALLENGED 2), Updraft
+	(ALOFT: GridManager reads it as Air, stays up over unstandable ground),
+	Parley (onHit pact: PACT on the user naming the foe, MoveTargeting refuses
+	single-target moves between them), Gust (displace `sideways`; the side pick
+	lives in AttackTargeting, InputManager steps back through it).

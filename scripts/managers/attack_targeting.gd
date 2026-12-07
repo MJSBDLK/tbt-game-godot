@@ -18,6 +18,14 @@ var tiles: Array[Tile] = []
 ## Touch only: the target a first tap armed; a second tap on it attacks.
 var armed_tile: Tile = null
 
+## A sideways push (Gust) asks which side once the target is picked. While it
+## asks, the target is locked and `tiles` are where it could land, so the
+## cursor, the hover forecast and touch's arm-then-attack work on them as they
+## do on targets; the side in the forecast is the side the swing takes.
+var locked_target: Unit = null
+var _landings: Dictionary = {}  # side (+1 / -1) -> Tile
+var _target_tiles: Array[Tile] = []
+
 
 func is_active() -> bool:
 	return attacker != null and move != null
@@ -28,20 +36,68 @@ func begin(attacking_unit: Unit, chosen_move: Move) -> void:
 	move = chosen_move
 	tiles = MoveTargeting.get_valid_target_tiles(attacking_unit, chosen_move)
 	armed_tile = null
+	locked_target = null
+	move.displace_side = 0
 
 
+## The move's displace_side stays as picked: the swing that follows reads it.
 func end() -> void:
 	attacker = null
 	move = null
 	tiles = []
 	armed_tile = null
+	locked_target = null
 
 
-## A tile holding a unit the move can hit.
+## A tile holding a unit the move can hit; while picking a side, a landing tile.
 func is_target_tile(tile: Tile) -> bool:
-	if not is_active() or tile == null or not tiles.has(tile) or tile.current_unit is not Unit:
+	if not is_active() or tile == null or not tiles.has(tile):
+		return false
+	if is_picking_side():
+		return true
+	if tile.current_unit is not Unit:
 		return false
 	return MoveTargeting.is_valid_target(tile.current_unit as Unit, attacker, move)
+
+
+func is_picking_side() -> bool:
+	return locked_target != null
+
+
+## Locks `tile`'s unit in and asks for the side: true when the move pushes
+## sideways and a side is on the board.
+func lock_target(tile: Tile) -> bool:
+	if move.displace_vector != "sideways" or move.displace_distance <= 0:
+		return false
+	var landings := DisplacementSystem.side_landings(attacker, tile.current_unit)
+	if landings.is_empty():
+		return false
+	locked_target = tile.current_unit as Unit
+	_landings = landings
+	_target_tiles = tiles
+	var landing_tiles: Array[Tile] = []
+	landing_tiles.assign(landings.values())
+	tiles = landing_tiles
+	armed_tile = null
+	return true
+
+
+## Back from the side pick to the targets.
+func unlock() -> void:
+	assert(is_picking_side(), "AttackTargeting.unlock: no target is locked")
+	locked_target = null
+	tiles = _target_tiles
+	armed_tile = null
+	move.displace_side = 0
+
+
+## Points the push at `tile`, one of the landing tiles.
+func choose_side(tile: Tile) -> bool:
+	var side: Variant = _landings.find_key(tile)
+	if side == null:
+		return false
+	move.displace_side = side
+	return true
 
 
 ## Touch has no hover to show the forecast before the press, so the tap that
@@ -71,6 +127,10 @@ func tap(tile: Tile) -> TargetTap:
 func forecast_for(tile: Tile) -> Dictionary:
 	if not is_target_tile(tile):
 		return {kind = Forecast.NONE}
+	if is_picking_side():
+		choose_side(tile)
+		return {kind = Forecast.ATTACK,
+				target = MoveTargeting.resolve_actual_target(attacker, locked_target, move)}
 	var target := tile.current_unit as Unit
 	if move.heals:
 		return {kind = Forecast.HEAL, target = target,

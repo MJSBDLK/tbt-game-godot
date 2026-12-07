@@ -131,10 +131,13 @@ static func can_target(attacker: Unit, target: Unit, move: Move) -> bool:
 			and attacker.current_tile.grid_y != target.current_tile.grid_y:
 		return false
 	# CHALLENGED: a single-target move at a foe may only go to the challenger,
-	# player side and AI alike. Area and self moves are free.
+	# player side and AI alike. PACT: never between the two parties, either way.
+	# Area and self moves are free of both.
 	if move.target_type == Enums.TargetType.SINGLE and not move.targets_allies() and not move.has_area():
 		var challenger := active_challenger(attacker)
 		if challenger != null and target != challenger:
+			return false
+		if pact_partner(attacker) == target or pact_partner(target) == attacker:
 			return false
 	return true
 
@@ -143,10 +146,19 @@ static func can_target(attacker: Unit, target: Unit, move: Move) -> bool:
 ## stamped at apply time, re-pointed when a new challenger restacks it), or null
 ## once the status runs out or the challenger falls.
 static func active_challenger(unit: Unit) -> Unit:
+	return _live_source(unit, "CHALLENGED")
+
+
+## The foe `unit` has a pact with (Parley; PACT's source_unit), or null.
+static func pact_partner(unit: Unit) -> Unit:
+	return _live_source(unit, "PACT")
+
+
+static func _live_source(unit: Unit, effect_type_name: String) -> Unit:
 	if unit == null:
 		return null
 	for effect: StatusEffect in unit.active_status_effects:
-		if effect.effect_type_name != "CHALLENGED" or effect.stacks <= 0:
+		if effect.effect_type_name != effect_type_name or effect.stacks <= 0:
 			continue
 		var source := effect.source_unit as Unit
 		if source != null and is_instance_valid(source) and not source.is_defeated():

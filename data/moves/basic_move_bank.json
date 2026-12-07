@@ -1551,6 +1551,31 @@
 			"chance": 0.6
 		}
 	},
+	"Gust": {
+		"description": "An offhand flick of wind. Pushes the target 1 tile sideways, to the side the user picks, unless its Constitution and Strength outweigh the user's Special.",
+		"abbrevName": "Gust",
+		"range": 2,
+		"basePower": 3,
+		"accuracy": 95,
+		"damageType": "Special",
+		"elementType": "Air",
+		"targetType": "Single",
+		"onHit": {
+			"displace": {
+				"distance": 1,
+				"vector": "sideways",
+				"save": {
+					"contest": "special",
+					"against": [
+						"constitution",
+						"strength"
+					],
+					"margin": -1
+				},
+				"on_blocked": "stop"
+			}
+		}
+	},
 	"Snatch": {
 		"description": "A flick of wind, and it's hers: takes the target's buff.",
 		"abbrevName": "Snatch",
@@ -1592,6 +1617,37 @@
 				"vector": "away_from_attacker",
 				"on_blocked": "stop"
 			}
+		}
+	},
+	"Updraft": {
+		"description": "Wind under a friend's feet. Until the end of its next turn, the ally moves like a flier, over walls, water and volcanoes.",
+		"abbrevName": "Updraft",
+		"range": 1,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Air",
+		"targetType": "AllyNotSelf",
+		"statusEffect": {
+			"effect": "Aloft",
+			"chance": 1.0,
+			"stacks": 2,
+			"replaces": true
+		}
+	},
+	"Parley": {
+		"description": "Talks terms, rather too well for a pirate. Until the user's next turn, the user and that foe can't attack each other. Takes the user's buff slot.",
+		"abbrevName": "Parley",
+		"range": 2,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"onHit": {
+			"pact": true
 		}
 	},
 	"Shank": {

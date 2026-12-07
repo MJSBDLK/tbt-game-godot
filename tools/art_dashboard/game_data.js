@@ -5626,9 +5626,9 @@ window.ART_DASHBOARD_DATA = {
 						"special": true
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "ranged",
-						"description": "Air/Special p3 r2 acc95, pushes the target 1 tile sideways, to the side the player picks while aiming (needs side pick when aiming); Constitution contest. \"An offhand flick of wind.\" Spread wide: any Air caster. Choice: move a foe off a lane or a choke point. → Pirate (Pica, 7)",
+						"description": "An offhand flick of wind. Pushes the target 1 tile sideways, to the side the user picks, unless its Constitution and Strength outweigh the user's Special.",
 						"kit": false,
 						"name": "Gust",
 						"special": true
@@ -5642,17 +5642,17 @@ window.ART_DASHBOARD_DATA = {
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "cast",
-						"description": "Support r1 ally (not self): until the end of its next turn, the ally moves like a flier, over walls, water and volcanoes (needs borrowed flight). \"Wind under a friend's feet.\" Choice: a shortcut the map didn't offer. → Pirate (Pica, 11)",
+						"description": "Wind under a friend's feet. Until the end of its next turn, the ally moves like a flier, over walls, water and volcanoes.",
 						"kit": false,
 						"name": "Updraft",
 						"special": false
 					},
 					{
-						"built": false,
+						"built": true,
 						"clip": "cast",
-						"description": "Support r2 foe: until the user's next turn, the user and that foe can't attack each other (needs pact). \"Talks terms, rather too well for a pirate.\" Choice: shelve one threat to deal with another. → Pirate (Pica, 14)",
+						"description": "Talks terms, rather too well for a pirate. Until the user's next turn, the user and that foe can't attack each other. Takes the user's buff slot.",
 						"kit": false,
 						"name": "Parley",
 						"special": false
@@ -5676,14 +5676,14 @@ window.ART_DASHBOARD_DATA = {
 				],
 				"passives": [
 					{
-						"built": false,
-						"description": "at the start of the owner's turn, if it has no buff, it takes the buff of a unit next to it: a foe first, then an ally; ties go to the first neighbour checked, north, east, south, west. Choice: park a buffed foe away from her, or a buffed friend beside her to hand it over. → Pirate (Pica, kit)",
+						"built": true,
+						"description": "At the start of its turn, if it has no buff, it takes the buff of a unit next to it, a foe's first.",
 						"kit": true,
 						"name": "Sticky Fingers"
 					},
 					{
-						"built": false,
-						"description": "when a melee attack misses the owner, it takes the attacker's buff. Choice, for foes: don't swing at her with a buffed unit unless it's sure to hit. → Pirate (Pica, 3)",
+						"built": true,
+						"description": "When a melee attack misses it, it takes the attacker's buff.",
 						"kit": false,
 						"name": "Pickpocket"
 					},
@@ -5700,8 +5700,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Airborne"
 					},
 					{
-						"built": false,
-						"description": "the owner's counters have a 30% chance to crit: the noble training slips out when she's cornered. Choice, for foes: don't corner her carelessly. → Pirate (Pica, 10)",
+						"built": true,
+						"description": "Its counters have a 30% chance to crit.",
 						"kit": false,
 						"name": "Fencing Lessons"
 					},
@@ -5718,8 +5718,8 @@ window.ART_DASHBOARD_DATA = {
 						"name": "Slippery"
 					},
 					{
-						"built": false,
-						"description": "a foe the owner hits from outside that foe's reach is Challenged by her for a turn: it has to come after her. Slippery is the escape: the bait gets full odds, everyone after it -25. Choice: draw the dangerous one off her friends. → Pirate (Pica, 17)",
+						"built": true,
+						"description": "A foe it hits from outside that foe's reach is Challenged by it for a turn.",
 						"kit": false,
 						"name": "Catch Me"
 					},

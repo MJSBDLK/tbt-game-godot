@@ -152,6 +152,32 @@ static func get_default_configs() -> Dictionary:
 	slippery.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/slippery_0000.png"
 	configs["SLIPPERY"] = slippery
 
+	# Updraft's borrowed flight: GridManager's terrain key reads Air while it's
+	# held. 2 stacks, cast on the holder's own side: through its next turn.
+	# StatusEffectSystem keeps it up while it's over ground it couldn't stand on.
+	var aloft := StatusEffectData.new()
+	aloft.effect_type = "ALOFT"
+	aloft.category = Enums.EffectCategory.BUFF
+	aloft.abbrev_name = "Aloft"
+	aloft.description = "Moves like a flier, over walls, water and volcanoes. Stays up while it's over ground it can't stand on."
+	aloft.max_stacks = 2
+	aloft.default_apply_stacks = 2
+	aloft.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/aloft_0000.png"
+	configs["ALOFT"] = aloft
+
+	# Parley's pact, held by the user; source_unit is the foe it's with.
+	# MoveTargeting.can_target refuses single-target moves between the two.
+	# 1 stack: gone when the user's side starts its next turn.
+	var pact := StatusEffectData.new()
+	pact.effect_type = "PACT"
+	pact.category = Enums.EffectCategory.BUFF
+	pact.abbrev_name = "Pact"
+	pact.description = "It and the foe it parleyed with can't attack each other."
+	pact.max_stacks = 1
+	pact.default_apply_stacks = 1
+	pact.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/pact_0000.png"
+	configs["PACT"] = pact
+
 	# =========================================================================
 	# DEBUFFS
 	# =========================================================================

@@ -468,7 +468,7 @@ func _handle_escape() -> void:
 
 	match state:
 		Enums.InputState.ATTACK_TARGETING:
-			cancel_attack_targeting()
+			_step_back_from_targeting()
 		Enums.InputState.UNIT_SELECTED, Enums.InputState.MOVEMENT_PLANNING:
 			_cancel_and_deselect()
 			state_manager.clear_state_stack()
@@ -597,9 +597,33 @@ func _handle_movement_planning_press(clicked_tile: Tile) -> void:
 ## click semantics; the keyboard path can only arrive with a valid tile.
 func _try_attack_tile(tile: Tile) -> void:
 	if not _targeting.is_target_tile(tile):
+		_step_back_from_targeting()
+		return
+	if _targeting.is_picking_side():
+		_targeting.choose_side(tile)
+		_execute_attack(_targeting.locked_target)
+	elif _targeting.lock_target(tile):
+		_relight_targets()
+	else:
+		_execute_attack(tile.current_unit as Unit)
+
+
+## One step back: from a side pick (Gust) to the targets, else out of targeting.
+func _step_back_from_targeting() -> void:
+	if not _targeting.is_picking_side():
 		cancel_attack_targeting()
 		return
-	_execute_attack(tile.current_unit as Unit)
+	_targeting.unlock()
+	_relight_targets()
+
+
+## The valid set changed (a side pick opened or closed): light it, re-aim.
+func _relight_targets() -> void:
+	_set_target_armed(false)
+	GridManager.clear_displacement_preview()
+	GridManager.display_attack_range(_targeting.tiles)
+	if InputSource.is_cursor_driven():
+		_adopt_initial_target()
 
 
 ## Touch: the first tap on a target arms it and shows the forecast, a second
@@ -612,7 +636,7 @@ func _tap_attack_tile(tile: Tile) -> void:
 			_update_combat_preview(tile)
 			_set_target_armed(true)
 		AttackTargeting.TargetTap.CANCEL:
-			cancel_attack_targeting()
+			_step_back_from_targeting()
 
 
 func _set_target_armed(armed: bool) -> void:
@@ -891,6 +915,7 @@ func _execute_attack(target: Unit) -> void:
 	# (the unit acted in place).
 	await attacker.play_deferred_walk()
 	await attacker.execute_combat_sequence(target, move)
+	move.displace_side = 0
 
 	if ui_manager != null:
 		ui_manager.refresh()

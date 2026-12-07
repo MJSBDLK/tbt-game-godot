@@ -67,12 +67,13 @@ static func is_below_half_hp(unit: Node2D) -> bool:
 	return (unit as Unit).current_hp * 2 < (unit as Unit).character_data.max_hp
 
 
-## Carries at least one debuff. (Fight Dirty.)
-static func carries_debuff(unit: Node2D) -> bool:
+## Holds something in its `category` slot. (Fight Dirty: a debuff; Sticky
+## Fingers: a buff.)
+static func carries(unit: Node2D, category: Enums.EffectCategory) -> bool:
 	var effects: Variant = unit.get("active_status_effects") if unit != null else null
 	if effects == null:
 		return false
 	for effect: StatusEffect in effects:
-		if effect.category == Enums.EffectCategory.DEBUFF:
+		if effect.category == category:
 			return true
 	return false

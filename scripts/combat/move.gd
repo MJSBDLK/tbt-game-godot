@@ -106,9 +106,16 @@ var current_uses: int = 0
 @export var displace_distance: int = 0
 @export var displace_subject: String = "target"  # target | self | others_in_shape
 @export var displace_shape: PackedStringArray = PackedStringArray(["1"])  # an AreaShape picture
-@export var displace_vector: String = ""  # away/toward_attacker, away/toward_target, away/toward_point, rotate_cw/ccw
+@export var displace_vector: String = ""  # away/toward_attacker, away/toward_target, away/toward_point, sideways, rotate_cw/ccw
+# A sideways push's side, +1 or -1 (DisplacementSystem.sideways_direction): the
+# player's pick while aiming (AttackTargeting), one swing's worth. 0 lets the
+# push take the open side (the AI, counters).
+var displace_side: int = 0
 @export var displace_contest_stat: String = ""  # "" = no save; else a CharacterData stat (constitution)
 @export var displace_contest_margin: int = 0  # displaced when caster.stat - subject.stat > margin
+# The subject's side of the contest, summed; empty = the same stat. (Gust:
+# the user's special against constitution + strength.)
+@export var displace_contest_against: PackedStringArray = PackedStringArray()
 @export var displace_on_blocked: String = "stop"  # stop | swap | bonus_damage | fall_through | push_chain
 
 # Healing. When true, the move heals the target instead of dealing damage.
@@ -139,6 +146,10 @@ var current_uses: int = 0
 # Status slots ("BUFF" / "DEBUFF") whose contents move from the target to the
 # user on hit, stacks and all. Applied by StealEffect. (Shake Down.)
 @export var steal_slots: PackedStringArray = PackedStringArray()
+
+# On hit, the user and the target make a pact: until the user's next turn
+# neither can aim at the other. Applied by PactEffect. (Parley.)
+@export var makes_pact: bool = false
 
 # Scheduled effect (Phase 4): something happens N turns AFTER this move hits.
 # Normalized by MoveData from JSON onHit.scheduled into:
