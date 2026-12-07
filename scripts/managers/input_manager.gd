@@ -830,7 +830,7 @@ func _execute_movement() -> void:
 	_unit_has_moved = true
 	var cam := _get_camera()
 	if cam:
-		cam.center_on(_get_post_move_camera_target(_selected_unit))
+		cam.center_on(CameraController.post_move_view(_selected_unit))
 	_camera_precentered = true
 	_show_action_menu_for_unit(_selected_unit)
 
@@ -949,29 +949,6 @@ func _show_action_menu_for_unit(unit: Unit) -> void:
 # =============================================================================
 # HELPERS
 # =============================================================================
-
-func _get_post_move_camera_target(unit: Unit) -> Vector2:
-	## After movement, pan to the bounding box center of the unit and all reachable targets.
-	## Falls back to the unit's own position if no targets are in range.
-	## Anchored on current_tile, not global_position: the sprite is still at
-	## the origin here (deferred walk) — the tile is where the plan (ghost,
-	## ranges, the action about to be chosen) lives.
-	var unit_anchor: Vector2 = unit.current_tile.global_position \
-			if unit.current_tile != null else unit.global_position
-	var positions: Array[Vector2] = [unit_anchor]
-	for move: Move in unit.get_usable_moves():
-		for tile: Tile in MoveTargeting.get_valid_target_tiles(unit, move):
-			if tile.current_unit != null:
-				positions.append(tile.current_unit.global_position)
-	if positions.size() == 1:
-		return unit.global_position
-	var min_pos := positions[0]
-	var max_pos := positions[0]
-	for pos: Vector2 in positions:
-		min_pos = min_pos.min(pos)
-		max_pos = max_pos.max(pos)
-	return (min_pos + max_pos) / 2.0
-
 
 func _get_ui_manager() -> Node:
 	return UIManager

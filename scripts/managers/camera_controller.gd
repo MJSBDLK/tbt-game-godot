@@ -336,6 +336,28 @@ func return_to_view(view: Dictionary) -> void:
 	_glide_to(view.position)
 
 
+## Where the view goes once `unit` has moved: the middle of the box around it
+## and every unit it can reach with a move, or the unit alone when nothing's in
+## range. Anchored on current_tile, not global_position: the sprite is still at
+## the origin here (deferred walk), and the tile is where the plan lives.
+static func post_move_view(unit: Unit) -> Vector2:
+	var unit_anchor: Vector2 = unit.current_tile.global_position \
+			if unit.current_tile != null else unit.global_position
+	var positions: Array[Vector2] = [unit_anchor]
+	for move: Move in unit.get_usable_moves():
+		for tile: Tile in MoveTargeting.get_valid_target_tiles(unit, move):
+			if tile.current_unit != null:
+				positions.append(tile.current_unit.global_position)
+	if positions.size() == 1:
+		return unit.global_position
+	var min_pos := positions[0]
+	var max_pos := positions[0]
+	for pos: Vector2 in positions:
+		min_pos = min_pos.min(pos)
+		max_pos = max_pos.max(pos)
+	return (min_pos + max_pos) / 2.0
+
+
 ## Puts every point inside `free_region` — screen px, the part of the view no
 ## panel covers — follow_margin_tiles clear of its edges. Moves as little as
 ## it can: not at all when they already show, a pan when a pan will do, and a
