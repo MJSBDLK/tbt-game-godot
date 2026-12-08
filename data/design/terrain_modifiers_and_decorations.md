@@ -491,7 +491,8 @@ gameplay, not for finding out what a tree looks like.
    (the grid is trimmed to their rect), **P** stamps for player deploy
    slots, **E** stamps for enemy spawns (see `.claude/spawn-system.md`).
 5. Add the scene to `data/missions/mission_manifest.json` so it appears
-   in map select (display name, par turns, dawdle turns).
+   in map select (display name, par turns, dawdle turns), with who stands
+   on each **E** (`"enemies"`: character and order; `MissionCatalog.lineup_for`).
 6. F5. `tools/diag/map_shot_probe.gd` screenshots any map from the CLI
    if you want a still to send around.
 

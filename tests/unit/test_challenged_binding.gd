@@ -100,12 +100,9 @@ func test_the_bond_breaks_when_the_challenger_falls() -> void:
 	assert_true(MoveTargeting.can_target(hero, other, _ranged_attack()))
 
 
-func test_the_ai_reads_the_same_challenger() -> void:
+func test_staredown_names_the_challenger() -> void:
 	_open_grid(5, 1)
 	var brute := _unit("brute", Enums.UnitFaction.ENEMY, 0)
 	var squash := _unit("squash", Enums.UnitFaction.PLAYER, 2)
 	StatusEffectSystem.apply_status_effect(squash, brute, MoveData.get_move("Staredown"))
-	var ai := EnemyAI.new()
-	autofree(ai)
-	ai._unit = brute
-	assert_eq(ai._active_challenger(), squash)
+	assert_eq(MoveTargeting.active_challenger(brute), squash)

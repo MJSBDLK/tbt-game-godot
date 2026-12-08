@@ -280,10 +280,12 @@ enum TurnPhase {
 	BATTLE_END,
 }
 
+## An enemy's order from the map (mission_manifest.json "enemies"); EnemyAI.choose
+## applies it. Saves store the int, so keep the values in place.
 enum AIBehaviorType {
-	AGGRESSIVE,
-	TACTICAL,
-	DEFENSIVE,
+	CHARGE,           # Fights by its personality alone
+	GUARD,            # Stays near the ally it guards (EnemyAI.GUARD_REACH)
+	HOLD,             # Stays put until a foe steps into its danger zone
 }
 
 enum TargetType {

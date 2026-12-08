@@ -3,18 +3,50 @@
     "display_name": "Test Map 01",
     "par_turns": 6,
     "dawdle_turns": 12,
-    "objectives": []
+    "objectives": [],
+    "enemies": [
+      {"at": [1, -1], "character": "bandit", "order": "charge"},
+      {"at": [3, -2], "character": "grunt", "order": "charge"},
+      {"at": [5, -4], "character": "grunt", "order": "charge"},
+      {"at": [-4, -3], "character": "bandit", "order": "hold"},
+      {"at": [-5, -2], "character": "grunt", "order": "hold"},
+      {"at": [-10, -3], "character": "squash", "order": "hold"}
+    ]
   },
   "res://scenes/battle/maps/test_map_02.tscn": {
     "display_name": "Test Map 02",
     "par_turns": 6,
     "dawdle_turns": 12,
-    "objectives": []
+    "objectives": [],
+    "enemies": [
+      {"at": [1, 3], "character": "thumps", "order": "charge"},
+      {"at": [-3, 2], "character": "grunt", "order": "charge"},
+      {"at": [6, 3], "character": "bandit", "order": "charge"},
+      {"at": [-7, 3], "character": "bandit", "order": "charge"},
+      {"at": [3, 5], "character": "traveller", "order": "charge"},
+      {"at": [-5, 4], "character": "grunt", "order": "hold"}
+    ]
   },
   "res://scenes/battle/maps/test_map_03.tscn": {
     "display_name": "Test Map 03",
     "par_turns": 8,
     "dawdle_turns": 16,
-    "objectives": []
+    "objectives": [],
+    "enemies": [
+      {"at": [4, -1], "character": "bandit", "order": "charge"},
+      {"at": [5, -3], "character": "bandit", "order": "charge"},
+      {"at": [9, 4], "character": "grunt", "order": "charge"},
+      {"at": [6, 8], "character": "traveller", "order": "charge"},
+      {"at": [1, 8], "character": "thumps", "order": "charge"},
+      {"at": [-6, 4], "character": "grunt", "order": "hold"},
+      {"at": [-4, 7], "character": "bandit", "order": "hold"},
+      {"at": [7, 11], "character": "squash", "order": "hold"},
+      {"at": [6, 13], "character": "grunt", "order": "hold"},
+      {"at": [6, 16], "character": "bandit", "order": "hold"},
+      {"at": [-3, 17], "character": "napdawg", "order": "hold"},
+      {"at": [-3, 13], "character": "thumps", "order": "guard", "guard": "napdawg"},
+      {"at": [1, 11], "character": "squash", "order": "guard", "guard": "napdawg"},
+      {"at": [-6, 13], "character": "grunt", "order": "guard", "guard": "napdawg"}
+    ]
   }
 }

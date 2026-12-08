@@ -4,7 +4,7 @@
 
 Visual, editor-paintable spawn system using a 4th TileMapLayer ("SpawnTileLayer") with stamp tiles.
 - **Player spawns**: Blue "P" tiles painted in the editor. Eventually players place units on these via a GUI.
-- **Enemy spawns**: Red "E" tiles painted in the editor. Eventually semi-random/procedural based on difficulty (design doc needed later).
+- **Enemy spawns**: Red "E" tiles painted in the editor, with a difficulty bucket. Who stands on each, and their order (charge, hold, guard), is the mission's lineup: `data/missions/mission_manifest.json` "enemies" (`MissionCatalog.lineup_for`). An unlisted E draws from `BattleScene.enemy_spawn_pool`.
 
 ## Implementation Status
 
@@ -20,7 +20,7 @@ Visual, editor-paintable spawn system using a 4th TileMapLayer ("SpawnTileLayer"
   - Does NOT modify `_build_grid()` — spawns are read separately by battle_scene
 - [x] **Wire spawn points into `battle_scene.gd`**
   - Added `@export var default_player_character` and `default_enemy_character` for tile-based spawns (tiles specify location + faction, not which character)
-  - Spawn priority: tile-based spawns > JSON map data > hardcoded fallback
+  - Spawn priority: tile-based spawns > hardcoded fallback
   - Finds TilemapGridBuilder via `_find_grid_builder()` (searches children, then siblings)
 - [x] **Update `tilemap_setup_wizard.gd`** — SpawnTileLayer added to generated scene tree
 - [x] **Paint spawn tiles on `test_map_01.tscn`**

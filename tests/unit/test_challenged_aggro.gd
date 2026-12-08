@@ -1,7 +1,7 @@
-## Phase 4 arc, part 3: CHALLENGED finally has teeth. Source tracking on
-## StatusEffect, the EnemyAI targeting lock, its release conditions, and the
-## challenger's save round-trip (grid cell → live unit via
-## SaveManager.resolve_status_sources).
+## CHALLENGED's source: the status remembers its caster, lets go when the
+## caster falls, and survives the save round-trip (grid cell → live unit via
+## SaveManager.resolve_status_sources). The AI's lock on the challenger is in
+## test_enemy_tactics.gd.
 extends GutTest
 
 
@@ -60,14 +60,6 @@ func _challenge(challenger: Unit, challenged: Unit) -> StatusEffect:
 	return null
 
 
-func _ai_for(unit: Unit) -> EnemyAI:
-	# Out-of-tree units never fire the AI's _ready, so bind the unit directly.
-	var ai := EnemyAI.new()
-	autofree(ai)
-	ai._unit = unit
-	return ai
-
-
 # =============================================================================
 # SOURCE TRACKING
 # =============================================================================
@@ -90,31 +82,15 @@ func test_restack_repoints_to_the_newest_challenger() -> void:
 
 
 # =============================================================================
-# THE AI LOCK
+# RELEASE
 # =============================================================================
-
-func test_challenged_ai_locks_onto_the_challenger() -> void:
-	_open_grid(0, 5, 0, 0)
-	var bait := _unit("bait", Enums.UnitFaction.PLAYER)
-	var challenger := _unit("roarer", Enums.UnitFaction.PLAYER)
-	var knight := _unit("knight", Enums.UnitFaction.ENEMY)
-	_place(knight, 0, 0)
-	_place(bait, 1, 0)        # adjacent AND wounded — the obvious pick
-	bait.current_hp = 3
-	_place(challenger, 5, 0)  # far and healthy
-	_challenge(challenger, knight)
-	var ai := _ai_for(knight)
-	assert_eq(ai._find_best_target(), challenger,
-		"the challenge overrides distance and blood-in-the-water scoring")
-
 
 func test_the_lock_releases_when_the_challenger_falls() -> void:
 	var challenger := _unit("roarer", Enums.UnitFaction.PLAYER)
 	var knight := _unit("knight", Enums.UnitFaction.ENEMY)
 	_challenge(challenger, knight)
 	challenger.current_hp = 0
-	var ai := _ai_for(knight)
-	assert_null(ai._active_challenger(), "a fallen challenger compels nothing")
+	assert_null(MoveTargeting.active_challenger(knight), "a fallen challenger compels nothing")
 
 
 # =============================================================================

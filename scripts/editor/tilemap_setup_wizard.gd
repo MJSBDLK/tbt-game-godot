@@ -1,11 +1,9 @@
 ## @tool EditorScript to create a new map scene with the correct node hierarchy.
 ## Run from Editor → Script → Run in Godot.
 ##
-## Creates:
-## 1. A new map scene in res://scenes/battle/maps/<map_name>.tscn
-## 2. A stub JSON file in res://data/maps/<map_name>.json
-##
-## After running, open the scene, paint tiles on the TileMapLayers, and edit the JSON.
+## Creates a new map scene in res://scenes/battle/maps/<map_name>.tscn. After
+## running, open the scene and paint tiles on the TileMapLayers; who stands on
+## each enemy spawn goes in data/missions/mission_manifest.json ("enemies").
 @tool
 extends EditorScript
 
@@ -14,22 +12,15 @@ func _run() -> void:
 	var map_name := "new_map"  # Change this before running
 
 	var scene_dir := "res://scenes/battle/maps/"
-	var data_dir := "res://data/maps/"
 	var scene_path := scene_dir + map_name + ".tscn"
-	var json_path := data_dir + map_name + ".json"
 
 	# Verify directories exist
 	if not DirAccess.dir_exists_absolute(scene_dir):
 		DirAccess.make_dir_recursive_absolute(scene_dir)
-	if not DirAccess.dir_exists_absolute(data_dir):
-		DirAccess.make_dir_recursive_absolute(data_dir)
 
 	# Check for existing files
 	if FileAccess.file_exists(scene_path):
 		printerr("TilemapSetupWizard: Scene already exists at '%s'" % scene_path)
-		return
-	if FileAccess.file_exists(json_path):
-		printerr("TilemapSetupWizard: JSON already exists at '%s'" % json_path)
 		return
 
 	# Build the scene tree
@@ -39,7 +30,6 @@ func _run() -> void:
 	var battle_scene_script := load("res://scripts/managers/battle_scene.gd")
 	if battle_scene_script != null:
 		root.set_script(battle_scene_script)
-		root.set("map_data_path", json_path)
 
 	# TilemapBuilder
 	var tilemap_builder := Node2D.new()
@@ -105,46 +95,8 @@ func _run() -> void:
 
 	root.queue_free()
 
-	# Create stub JSON
-	var json_content := {
-		"map_name": map_name.replace("_", " ").capitalize(),
-		"map_id": map_name,
-		"description": "New map — edit this description",
-		"scene_path": scene_path,
-		"grid_width": 10,
-		"grid_height": 10,
-		"recommended_level": 5,
-		"player_spawns": [
-			{
-				"grid_x": 1,
-				"grid_y": 2,
-				"character_json_path": "res://data/characters/spaceman.json",
-				"faction": "player"
-			}
-		],
-		"enemy_spawns": [
-			{
-				"grid_x": 8,
-				"grid_y": 2,
-				"character_json_path": "res://data/characters/grunt.json",
-				"faction": "enemy",
-				"ai_behavior": "aggressive"
-			}
-		]
-	}
-
-	var json_string := JSON.stringify(json_content, "\t")
-	var json_file := FileAccess.open(json_path, FileAccess.WRITE)
-	if json_file != null:
-		json_file.store_string(json_string)
-		json_file.close()
-	else:
-		printerr("TilemapSetupWizard: Failed to write JSON at '%s'" % json_path)
-		return
-
 	print("=== TilemapSetupWizard: Map created! ===")
 	print("Scene: %s" % scene_path)
-	print("JSON:  %s" % json_path)
 	print("")
 	print("Next steps:")
 	print("  1. Open the scene in the editor")
@@ -152,4 +104,5 @@ func _run() -> void:
 	print("  3. Paint modifiers on ModifierTileLayer (Tier 2, replaces floor)")
 	print("  4. Paint decorations on DecorationTileLayer (Tier 3, visual-only)")
 	print("  5. Paint spawn points on SpawnTileLayer (blue P = player, red E = enemy)")
-	print("  6. Run the scene to test")
+	print("  6. List who stands on each E in data/missions/mission_manifest.json (\"enemies\")")
+	print("  7. Run the scene to test")

@@ -1,4 +1,5 @@
 {
+	"personalities": ["cautious", "loyal"],
 	"characterId": "traveller",
 	"characterName": "Traveller",
 	"primaryType": "Simple",

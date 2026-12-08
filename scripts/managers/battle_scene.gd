@@ -10,9 +10,10 @@ extends Node2D
 @export_group("Visuals")
 @export var show_vignette: bool = true
 
-## Random enemy pool: the demo's enemies (.claude/demo.md). Each spawn picks
-## from this list uniformly; duplicates weight the odds (Grunt and Bandit are
-## the rank and file). Placeholder until each map gets its own lineup.
+## Random enemy pool for an enemy spawn the mission's lineup doesn't list
+## (MissionCatalog.lineup_for): dev maps, mostly. The demo's enemies
+## (.claude/demo.md); duplicates weight the odds (Grunt and Bandit are the
+## rank and file).
 @export var enemy_spawn_pool: Array[String] = [
 	"res://data/characters/grunt.json",
 	"res://data/characters/grunt.json",
@@ -161,9 +162,12 @@ func _resume_from_snapshot(battle: Dictionary) -> void:
 				continue
 			character.apply_save_dict(entry.get("character", {}))
 			var behavior: Enums.AIBehaviorType = int(entry.get("ai_behavior",
-					Enums.AIBehaviorType.AGGRESSIVE)) as Enums.AIBehaviorType
+					Enums.AIBehaviorType.CHARGE)) as Enums.AIBehaviorType
 			unit = _create_unit_from_data(character, faction, tile, behavior)
 			unit.character_json_path = json_path
+			var enemy_ai := unit.get_node("EnemyAI") as EnemyAI
+			enemy_ai.personality = EnemyPersonality.named(str(entry.get("ai_personality", "")))
+			enemy_ai.ward_key = str(entry.get("ai_ward", ""))
 
 		SaveManager.apply_unit_state(unit, entry)
 		if faction == Enums.UnitFaction.PLAYER:
@@ -231,8 +235,10 @@ func _spawn_units_from_tiles(positions: Array, faction: Enums.UnitFaction, chara
 				units.append(unit)
 		return units
 
-	# Enemy spawns: each entry is a Dictionary {position, difficulty}. Random
-	# JSON per tile from enemy_spawn_pool; difficulty drives auto-level bucket.
+	# Enemy spawns: each entry is a Dictionary {position, difficulty}; the
+	# difficulty drives the auto-level bucket. The mission's lineup names who
+	# stands there and their order; a spawn it doesn't list draws from the pool.
+	var lineup: Dictionary = MissionCatalog.lineup_for(scene_file_path)
 	for entry: Variant in positions:
 		var grid_pos: Vector2i = entry["position"]
 		var difficulty: Enums.EnemyDifficulty = entry.get("difficulty", Enums.EnemyDifficulty.DEFAULT)
@@ -240,11 +246,16 @@ func _spawn_units_from_tiles(positions: Array, faction: Enums.UnitFaction, chara
 		if tile == null:
 			push_warning("BattleScene: No tile at (%d, %d) for spawn" % [grid_pos.x, grid_pos.y])
 			continue
-		var json_path: String = character_path
-		if not enemy_spawn_pool.is_empty():
+		var listed: Dictionary = lineup.get(grid_pos, {})
+		var json_path: String = str(listed.get("json_path", character_path))
+		if listed.is_empty() and not enemy_spawn_pool.is_empty():
+			if not lineup.is_empty():
+				push_warning("BattleScene: enemy spawn %s isn't in %s's lineup" % [grid_pos, scene_file_path])
 			json_path = enemy_spawn_pool[GameRng.randi() % enemy_spawn_pool.size()]
-		var unit := _create_unit(json_path, faction, tile, Enums.AIBehaviorType.AGGRESSIVE, difficulty)
+		var order: Enums.AIBehaviorType = listed.get("order", Enums.AIBehaviorType.CHARGE)
+		var unit := _create_unit(json_path, faction, tile, order, difficulty)
 		if unit != null:
+			(unit.get_node("EnemyAI") as EnemyAI).ward_key = str(listed.get("ward", ""))
 			units.append(unit)
 	return units
 
@@ -315,7 +326,7 @@ func _refresh_vignette_knobs() -> void:
 ## controls which level band the enemy lands in. Without an active campaign
 ## (e.g. F6 directly on a map), the unit stays at level 1.
 func _create_unit(json_path: String, faction: Enums.UnitFaction, tile: Tile,
-		ai_behavior: Enums.AIBehaviorType = Enums.AIBehaviorType.AGGRESSIVE,
+		ai_behavior: Enums.AIBehaviorType = Enums.AIBehaviorType.CHARGE,
 		difficulty: Enums.EnemyDifficulty = Enums.EnemyDifficulty.DEFAULT) -> Unit:
 	var unit: Unit = _unit_scene.instantiate() as Unit
 	unit.character_json_path = json_path
@@ -387,7 +398,7 @@ func _auto_level_unit(unit: Unit, difficulty: Enums.EnemyDifficulty = Enums.Enem
 ## path used for player units). The CharacterData reference is shared with the
 ## roster so any mid-mission state mutations (XP gain, injury queue) persist.
 func _create_unit_from_data(character_data: CharacterData, faction: Enums.UnitFaction, tile: Tile,
-		ai_behavior: Enums.AIBehaviorType = Enums.AIBehaviorType.AGGRESSIVE) -> Unit:
+		ai_behavior: Enums.AIBehaviorType = Enums.AIBehaviorType.CHARGE) -> Unit:
 	var unit: Unit = _unit_scene.instantiate() as Unit
 	unit.character_data = character_data
 	unit.faction = faction
