@@ -18,8 +18,13 @@ var aggression: float = 1.0
 var caution: float = 1.0
 ## Statuses, heals and cleanses.
 var support: float = 1.0
-## A chance to drop a foe.
+## A chance to drop a foe, or a share in dropping the side's mark.
 var finisher: float = 1.0
+## Forms up with its pack before crossing into the foes' reach (EnemyPlan).
+## False: it goes the moment it can, alone if it must.
+var waits_for_pack: bool = true
+## Commits to a strike a phase after it began, not with the rest.
+var trails_charge: bool = false
 
 static var _presets: Dictionary = {}
 
@@ -39,6 +44,8 @@ static func named(preset_key: String) -> EnemyPersonality:
 	personality.caution = float(data.get("caution", 1.0))
 	personality.support = float(data.get("support", 1.0))
 	personality.finisher = float(data.get("finisher", 1.0))
+	personality.waits_for_pack = bool(data.get("waits_for_the_pack", true))
+	personality.trails_charge = bool(data.get("trails_the_charge", false))
 	return personality
 
 

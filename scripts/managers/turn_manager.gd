@@ -17,6 +17,12 @@ signal battle_started(player_units: Array[Unit])
 ## with auto-end on, the state ends the phase before anything could fire.
 signal player_phase_spent()
 
+## The enemy plan's callouts (_announce_plan), and the beat each one holds.
+const PLAN_CUE_MARKED: String = "MARKED"
+const PLAN_CUE_FORM_UP: String = "FORM UP"
+const PLAN_CUE_CHARGE: String = "CHARGE"
+const PLAN_CUE_SECONDS: float = 0.6
+
 var current_phase: Enums.TurnPhase = Enums.TurnPhase.PLAYER_PHASE
 var turn_count: int = 0
 
@@ -24,6 +30,8 @@ var _player_units: Array[Unit] = []
 var _enemy_units: Array[Unit] = []
 var _is_processing_phase: bool = false
 var _battle_ended: bool = false
+## The enemy side's plan from its last phase: the next one keeps its mark.
+var _enemy_plan: EnemyPlan = null
 
 
 # =============================================================================
@@ -34,6 +42,7 @@ func initialize_battle(player_units: Array[Unit], enemy_units: Array[Unit]) -> v
 	_player_units = player_units
 	_enemy_units = enemy_units
 	_battle_ended = false
+	_enemy_plan = null
 	turn_count = 0
 	DebugConfig.log_turn("TurnManager: Battle initialized — %d players, %d enemies" % [
 		_player_units.size(), _enemy_units.size()])
@@ -67,6 +76,7 @@ func resume_battle(player_units: Array[Unit], enemy_units: Array[Unit],
 	_player_units = player_units
 	_enemy_units = enemy_units
 	_battle_ended = false
+	_enemy_plan = null
 	_is_processing_phase = false
 	turn_count = saved_turn_count
 	current_phase = Enums.TurnPhase.PLAYER_PHASE
@@ -260,14 +270,25 @@ func start_enemy_phase() -> void:
 # ENEMY AI EXECUTION
 # =============================================================================
 
+## The side plans once (EnemyPlan), then each unit takes its whole turn in the
+## plan's order, on the real board: later units see what the earlier ones did.
+## The plan reads one unit a frame, so a big side thinks without a hitch.
 func _process_enemy_phase() -> void:
+	var last_plan := _enemy_plan
+	_enemy_plan = EnemyPlan.new()
 	for unit: Unit in _enemy_units:
+		_enemy_plan.observe(unit)
+		await get_tree().process_frame
+	_enemy_plan.decide(last_plan, EnemyTactics.NORMAL_MARGIN)
+	DebugConfig.log_ai("AI plan: %s" % _enemy_plan.describe())
+	await _announce_plan(_enemy_plan, last_plan)
+	for unit: Unit in _enemy_plan.order:
 		if unit.is_defeated() or not unit.can_act:
 			continue
 
 		var enemy_ai_node: Node = unit.get_node_or_null("EnemyAI")
 		if enemy_ai_node != null and enemy_ai_node.has_method("execute_turn"):
-			await enemy_ai_node.execute_turn()
+			await enemy_ai_node.execute_turn(_enemy_plan)
 		else:
 			unit.set_acted()
 
@@ -277,6 +298,31 @@ func _process_enemy_phase() -> void:
 			return
 
 	_is_processing_phase = false
+
+
+## The plan's cues, so its choices read on the board: a new mark is called
+## over the unit it falls on, a pack that starts massing outside your reach
+## says so, and it calls the charge when it goes.
+func _announce_plan(plan: EnemyPlan, last_plan: EnemyPlan) -> void:
+	for cue: Array in plan_cues(plan, last_plan):
+		var camera := SceneRouter.get_world_camera() as CameraController
+		if camera != null:
+			camera.center_on((cue[0] as Unit).global_position)
+		(cue[0] as Unit).spawn_text_callout(cue[1], GameColors.ENEMY_UNIT)
+		await get_tree().create_timer(PLAN_CUE_SECONDS).timeout
+
+
+## What this phase's plan has to say that last phase's didn't: [[unit, text]].
+static func plan_cues(plan: EnemyPlan, last_plan: EnemyPlan) -> Array:
+	var cues: Array = []
+	if plan.mark != null and (last_plan == null or last_plan.mark != plan.mark):
+		cues.append([plan.mark, PLAN_CUE_MARKED])
+	var was_massing: bool = last_plan != null and last_plan.is_massing()
+	if plan.is_massing() and not was_massing:
+		cues.append([plan.pack[0], PLAN_CUE_FORM_UP])
+	elif plan.stance == EnemyPlan.Stance.STRIKE and was_massing:
+		cues.append([plan.pack[0], PLAN_CUE_CHARGE])
+	return cues
 
 
 # =============================================================================

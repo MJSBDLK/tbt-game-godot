@@ -1,7 +1,8 @@
 ## One enemy's turn. EnemyTactics scores every option it has (where to stand,
-## which move, at whom) by its personality; this picks one and acts it out:
-## the walk, a watcher's swing (Vigil), then the move. Added as a child of the
-## enemy Unit; TurnManager calls execute_turn during the enemy phase.
+## which move, at whom) by its personality and the side's plan (EnemyPlan);
+## this applies the map's order, picks one and acts it out: the walk, a
+## watcher's swing (Vigil), then the move. Added as a child of the enemy Unit;
+## TurnManager calls execute_turn during the enemy phase.
 class_name EnemyAI
 extends Node
 
@@ -45,8 +46,9 @@ func _prefer_damaging_counter_move() -> void:
 			return
 
 
-## Execute this enemy's full turn. Async — caller must await.
-func execute_turn() -> void:
+## Execute this enemy's full turn, under the side's `plan` for the phase
+## (null: on its own). Async — caller must await.
+func execute_turn(plan: EnemyPlan = null) -> void:
 	if _unit == null or _unit.is_defeated() or not _unit.can_act:
 		return
 
@@ -60,7 +62,7 @@ func execute_turn() -> void:
 	_pulse_active_indicator()
 	await get_tree().create_timer(think_delay).timeout
 
-	await _act()
+	await _act(plan)
 
 	_camera_follow(false)
 	_unit.set_acted()
@@ -69,10 +71,10 @@ func execute_turn() -> void:
 
 ## Choose, walk, act. Every way out returns to execute_turn, which releases the
 ## camera and marks the unit acted.
-func _act() -> void:
+func _act(plan: EnemyPlan) -> void:
 	if _randomizes_move():
 		_roll_capricious_move()
-	var choice := choose()
+	var choice := choose(plan)
 	if choice.stand != _unit.current_tile:
 		await _walk_to(choice.stand)
 		await VigilWatch.answer_approach(_unit)
@@ -87,10 +89,12 @@ func _act() -> void:
 	await _execute_action(choice.target, choice.move)
 
 
-## The option this unit takes from where it stands, by its personality and
-## the map's order. Waiting where it stands is always an option.
-func choose() -> EnemyTactics.Option:
-	var options := _within_orders(EnemyTactics.options_for(_unit, personality))
+## The option this unit takes from where it stands, by its personality, the
+## map's order and the side's `plan`. Waiting where it stands is always an option.
+func choose(plan: EnemyPlan = null) -> EnemyTactics.Option:
+	var options := within_orders(EnemyTactics.options_for(_unit, personality, plan))
+	if plan != null:
+		options = plan.narrow(_unit, options)
 	var choice := EnemyTactics.pick(options, pick_margin)
 	if DebugConfig.ai:
 		options.sort_custom(func(a: EnemyTactics.Option, b: EnemyTactics.Option) -> bool: return a.score > b.score)
@@ -103,7 +107,7 @@ func choose() -> EnemyTactics.Option:
 ## The options the map's order allows. HOLD: where it stands, until a foe is
 ## inside its danger zone (the red the threat overlay shows). GUARD: within
 ## GUARD_REACH of its ward, or as close as it can get; with no ward, it charges.
-func _within_orders(options: Array[EnemyTactics.Option]) -> Array[EnemyTactics.Option]:
+func within_orders(options: Array[EnemyTactics.Option]) -> Array[EnemyTactics.Option]:
 	match behavior_type:
 		Enums.AIBehaviorType.HOLD:
 			if not _a_foe_is_in_its_danger_zone():
@@ -113,6 +117,17 @@ func _within_orders(options: Array[EnemyTactics.Option]) -> Array[EnemyTactics.O
 			if ward != null:
 				return _standing_near(options, ward.current_tile, GUARD_REACH)
 	return options
+
+
+## Is it free to fight where it likes this turn: charging, roused from its
+## hold, or a guard with nobody left to guard? EnemyPlan's pack is these.
+func fights_freely() -> bool:
+	match behavior_type:
+		Enums.AIBehaviorType.HOLD:
+			return _a_foe_is_in_its_danger_zone()
+		Enums.AIBehaviorType.GUARD:
+			return _ward() == null
+	return true
 
 
 ## The options standing within `reach` tiles of `center`; when none does,

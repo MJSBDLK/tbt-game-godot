@@ -12,6 +12,7 @@
 ##   counter — the expected answer the target swings back.
 ##   kills   — {unit: chance} for each foe the action may drop (its threat
 ##             leaves the danger map with it).
+##   dealt   — {unit: expected damage} for each foe it hurts (EnemyPlan's tally).
 ## Not counted yet: crits, displacement, giving a buff away (Favor) and the
 ## swap (EnemyTactics scores Retreat by where it lands).
 class_name ActionValue
@@ -42,7 +43,7 @@ static var _configs: Dictionary = {}
 
 ## The worth of `unit` using `move` on `target` from where it stands.
 static func of(unit: Unit, move: Move, target: Unit) -> Dictionary:
-	var worth := {"damage": 0.0, "kill": 0.0, "support": 0.0, "counter": 0.0, "kills": {}}
+	var worth := {"damage": 0.0, "kill": 0.0, "support": 0.0, "counter": 0.0, "kills": {}, "dealt": {}}
 	var offensive := not move.targets_allies() and move.target_type != Enums.TargetType.SELF \
 			and move.damage_type != Enums.DamageType.SUPPORT
 	var primary: Unit = MoveTargeting.resolve_actual_target(unit, target, move) if offensive else target
@@ -121,6 +122,7 @@ static func _add_strike(worth: Dictionary, unit: Unit, victim: Unit, move: Move,
 		worth.damage += outcome.damage
 		worth.kill += outcome.kill_chance * KILL_BONUS_SHARE * victim.character_data.max_hp
 		worth.kills[victim] = maxf(float(worth.kills.get(victim, 0.0)), outcome.kill_chance)
+		worth.dealt[victim] = float(worth.dealt.get(victim, 0.0)) + float(outcome.damage)
 
 
 ## Decimate: one of `victims` at random loses the share; the rest take the
