@@ -1,4 +1,4 @@
-## Phase 2 slice 5: Ghost migrated to a passes_through_units passive handler,
+## Ghost: a passes_through passive handler that lets its owner walk through foes,
 ## dispatched from GridManager._tile_blocks_passage.
 extends GutTest
 
@@ -25,11 +25,11 @@ func _tile_with(occupant: TestFakeUnit) -> Tile:
 # =============================================================================
 
 func test_ghost_passes_through_units() -> void:
-	assert_true(GhostPassive.new().passes_through_units())
+	assert_true(GhostPassive.new().passes_through(null, null))
 
 
 func test_base_does_not_pass_through_units() -> void:
-	assert_false(CombatEffect.new().passes_through_units(), "default: blocked by units")
+	assert_false(CombatEffect.new().passes_through(null, null), "default: blocked by units")
 
 
 func test_registry_resolves_ghost() -> void:

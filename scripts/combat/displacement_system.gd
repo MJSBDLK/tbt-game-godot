@@ -9,7 +9,7 @@
 ##     "shape":    "single",             // an AreaShape picture or shorthand
 ##     "vector":   "away_from_attacker", // see VECTORS below
 ##     "distance": 1,                    // tiles (perimeter steps for rotations)
-##     "save":     {"contest": "constitution", "margin": 1},  // optional
+##     "save":     {"contest": "constitution", "margin": 1},  // optional; "against": [stats]
 ##     "on_blocked": "stop"    // stop | swap | bonus_damage | fall_through | push_chain
 ##   }
 ##
@@ -39,6 +39,11 @@
 ##   away_from_point   / toward_point       reference = epicenter → subject
 ##                                          (radial blast / vortex pull; a
 ##                                          subject ON the epicenter stays put).
+##   sideways                               square to the caster → subject line,
+##                                          to the side the move's displace_side
+##                                          names (Gust: the player picks it
+##                                          while aiming); 0 (the AI, a counter)
+##                                          takes the open side.
 ##   rotate_cw / rotate_ccw                 each subject walks `distance` steps
 ##                                          along its own Chebyshev ring around
 ##                                          the epicenter (clockwise in the
@@ -50,9 +55,11 @@
 ## SAVE CONTEST: the subject is displaced when caster.<stat> − subject.<stat> >
 ## margin (strictly). No "save" key = always displaced. The contest stat
 ## defaults to constitution — the universal resist stat (it does NOT level up,
-## so it's a stable balance lever). A subject that saves gets a "RESIST"
-## callout. push_chain collateral (units shoved by the displaced unit) never
-## contests — being in the way is physics, not resistance.
+## so it's a stable balance lever). "against" names the subject's side instead,
+## summed, so the contest can scale with levels: Gust weighs the user's Special
+## against the target's Constitution + Strength. A subject that saves gets a
+## "RESIST" callout. push_chain collateral (units shoved by the displaced unit)
+## never contests — being in the way is physics, not resistance.
 ##
 ## ON_BLOCKED policies (next cell occupied or impassable):
 ##   stop          halt before the obstacle. Also the fallback for every policy
@@ -254,7 +261,8 @@ static func _next_ring_offset(offset: Vector2i, radius: int, clockwise: bool) ->
 	return offset + step
 
 
-## Displaced when caster.stat − subject.stat > margin (strictly). No stat = no
+## Displaced when caster.stat − subject's side > margin (strictly); the
+## subject's side is the same stat, or the sum of `against`. No stat = no
 ## save. An unknown stat name refuses to displace — fail safe, warn loud.
 static func _contest_displaces(caster: Node2D, subject: Node2D, move: Move) -> bool:
 	if move.displace_contest_stat == "":
@@ -263,12 +271,21 @@ static func _contest_displaces(caster: Node2D, subject: Node2D, move: Move) -> b
 	var subject_data: Variant = subject.get("character_data")
 	if caster_data == null or subject_data == null:
 		return true
+	var subject_stats: PackedStringArray = move.displace_contest_against
+	if subject_stats.is_empty():
+		subject_stats = PackedStringArray([move.displace_contest_stat])
 	var caster_value: Variant = caster_data.get(move.displace_contest_stat)
-	var subject_value: Variant = subject_data.get(move.displace_contest_stat)
-	if caster_value == null or subject_value == null:
-		push_warning("DisplacementSystem: unknown contest stat '%s'" % move.displace_contest_stat)
+	var known := caster_value != null
+	var subject_value: int = 0
+	for stat_name: String in subject_stats:
+		var value: Variant = subject_data.get(stat_name)
+		known = known and value != null
+		subject_value += int(value) if value != null else 0
+	if not known:
+		push_warning("DisplacementSystem: unknown contest stat in '%s' vs %s" % [
+			move.displace_contest_stat, subject_stats])
 		return false
-	return int(caster_value) - int(subject_value) > move.displace_contest_margin
+	return int(caster_value) - subject_value > move.displace_contest_margin
 
 
 # =============================================================================
@@ -307,7 +324,8 @@ static func _resolve_linear(subject: Node2D, caster: Node2D, target: Node2D,
 	# subject): its board tile is stale and it's had its ride. One move each.
 	if not plan.mover_for(subject).is_empty():
 		return _RESOLVED
-	var direction := _linear_direction(move.displace_vector, caster, target, subject, epicenter)
+	var direction := _linear_direction(move.displace_vector, caster, target, subject, epicenter,
+			move.displace_side)
 	if direction == Vector2i.ZERO:
 		return _RESOLVED
 
@@ -468,8 +486,10 @@ static func _resolve_push_chain(subject: Node2D, direction: Vector2i,
 
 
 static func _linear_direction(vector_name: String, caster: Node2D, target: Node2D,
-		subject: Node2D, epicenter: Vector2i) -> Vector2i:
+		subject: Node2D, epicenter: Vector2i, side: int) -> Vector2i:
 	match vector_name:
+		"sideways":
+			return sideways_direction(caster, subject, side)
 		"away_from_attacker", "":
 			return GridGeometry.direction_toward(_cell_of(caster), _cell_of(subject))
 		"toward_attacker":
@@ -595,6 +615,54 @@ static func _commit(plan: DisplacePlan) -> void:
 			unit.move_to_tile(destination)
 		DebugConfig.log_combat("DisplacementSystem: %s displaced to [%d,%d]" % [
 				unit.unit_name, destination.grid_x, destination.grid_y])
+	# Positional auras (Backbone) follow the new places before the next hit.
+	PassiveEffectsSystem.recompute_all()
+
+
+## `first` and `second` can trade tiles: each can stand on the other's ground
+## and stays inside any leash.
+static func can_swap(first: Node2D, second: Node2D) -> bool:
+	var first_cell := _cell_of(first)
+	var second_cell := _cell_of(second)
+	var first_tile: Tile = first.get("current_tile")
+	var second_tile: Tile = second.get("current_tile")
+	if first_tile == null or second_tile == null:
+		return false
+	return second_tile.can_unit_move_to(GridManager.get_unit_type(first)) \
+			and first_tile.can_unit_move_to(GridManager.get_unit_type(second)) \
+			and GridManager.displacement_allows(first, second_cell) \
+			and GridManager.displacement_allows(second, first_cell)
+
+
+## `first` and `second` trade tiles at any distance, each sliding tile by tile
+## (across, then along). Check can_swap first. (Earnest.)
+static func swap_places(first: Node2D, second: Node2D, presenter: CombatPresenter) -> void:
+	assert(can_swap(first, second), "swap_places: %s and %s can't trade tiles" % [first.unit_name, second.unit_name])
+	var first_tile: Tile = first.get("current_tile")
+	var second_tile: Tile = second.get("current_tile")
+	var plan := DisplacePlan.new()
+	plan.movers.append({"unit": first, "path": _steps_between(first_tile, second_tile),
+			"start_step": 0, "start": _cell_of(first)})
+	plan.movers.append({"unit": second, "path": _steps_between(second_tile, first_tile),
+			"start_step": 0, "start": _cell_of(second)})
+	_commit(plan)
+	await presenter.displace(plan)
+
+
+## The tiles from `from` to `to`, `to` included: x first, then y. A gap in the
+## board jumps straight to `to`.
+static func _steps_between(from: Tile, to: Tile) -> Array[Tile]:
+	var steps: Array[Tile] = []
+	var cell := Vector2i(from.grid_x, from.grid_y)
+	var goal := Vector2i(to.grid_x, to.grid_y)
+	while cell != goal:
+		if cell.x != goal.x:
+			cell.x += signi(goal.x - cell.x)
+		else:
+			cell.y += signi(goal.y - cell.y)
+		var tile: Tile = GridManager.get_tile(cell.x, cell.y) as Tile
+		steps.append(tile if tile != null else to)
+	return steps
 
 
 static func _apply_collisions(plan: DisplacePlan, caster: Node2D, target: Node2D,
@@ -625,6 +693,45 @@ static func _apply_collisions(plan: DisplacePlan, caster: Node2D, target: Node2D
 				and unit.has_method("is_defeated") and unit.is_defeated() \
 				and unit.has_method("handle_defeat"):
 			await unit.handle_defeat()
+
+
+# =============================================================================
+# SIDEWAYS (Gust)
+# =============================================================================
+
+## Square to the line from `caster` to `subject`: `side` +1 turns it one way,
+## -1 the other. 0 takes the side the subject can step onto, +1 when both can
+## or neither can.
+static func sideways_direction(caster: Node2D, subject: Node2D, side: int) -> Vector2i:
+	var forward := GridGeometry.direction_toward(_cell_of(caster), _cell_of(subject))
+	if side == 0:
+		side = -1 if not _open_beside(subject, _turned(forward, 1)) \
+				and _open_beside(subject, _turned(forward, -1)) else 1
+	return _turned(forward, side)
+
+
+## The tiles a sideways push could put `subject` on, by side: {1: Tile, -1:
+## Tile}, a side off the board left out. What the player picks between.
+static func side_landings(caster: Node2D, subject: Node2D) -> Dictionary:
+	var landings: Dictionary = {}
+	var forward := GridGeometry.direction_toward(_cell_of(caster), _cell_of(subject))
+	for side: int in [1, -1]:
+		var cell := _cell_of(subject) + _turned(forward, side)
+		var tile := GridManager.get_tile(cell.x, cell.y) as Tile
+		if tile != null:
+			landings[side] = tile
+	return landings
+
+
+static func _turned(forward: Vector2i, side: int) -> Vector2i:
+	return Vector2i(-forward.y, forward.x) * side
+
+
+static func _open_beside(subject: Node2D, direction: Vector2i) -> bool:
+	var cell := _cell_of(subject) + direction
+	var tile := GridManager.get_tile(cell.x, cell.y) as Tile
+	return tile != null and tile.current_unit == null \
+			and tile.can_unit_move_to(GridManager.get_unit_type(subject))
 
 
 # =============================================================================

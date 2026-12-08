@@ -43,7 +43,14 @@ static func is_fight_running() -> bool:
 static func run(attacker: Unit, defender: Unit, attacker_move: Move,
 		presenter: CombatPresenter = null) -> void:
 	_fighters.append(attacker)
+	# Statuses its attack spends (BROKE) are named first, so one picked up
+	# during this attack waits for the next. A support cast isn't an attack.
+	var spent_by_this_attack: Array[String] = []
+	if attacker_move != null and attacker_move.damage_type != Enums.DamageType.SUPPORT:
+		spent_by_this_attack = StatusEffectSystem.spent_on_attack(attacker)
 	await _run_combat_sequence(attacker, defender, attacker_move, presenter)
+	for effect_type_name: String in spent_by_this_attack:
+		StatusEffectSystem.remove_status_effect(attacker, effect_type_name)
 	# Swings the exchange set off (Lookout) play once it has closed.
 	await PassiveEffectsSystem.run_reaction_swings(presenter)
 	_fighters.erase(attacker)
@@ -96,6 +103,11 @@ static func _run_combat_sequence(attacker: Unit, defender: Unit, attacker_move: 
 	# our own ally and nothing redirects). Single point that covers player + AI.
 	if not is_ally_move:
 		defender = MoveTargeting.resolve_actual_target(attacker, defender, attacker_move)
+		# Earnest: an ally of the target trades places with it and takes the attack.
+		var earnest: Unit = EarnestPassive.steps_in_for(attacker, defender, attacker_move)
+		if earnest != null:
+			await EarnestPassive.step_in(earnest, defender)
+			defender = earnest
 
 	# The presentation is chosen once, AFTER the combatants are final.
 	if presenter == null:
@@ -241,7 +253,7 @@ static func _run_offensive_exchange(attacker: Unit, defender: Unit, attacker_mov
 			defender.assigned_move.consume_use()
 			defender_counter_paid = true
 			await presenter.breath(HIT_DELAY)
-			await execute_volley(defender, attacker, defender.assigned_move, true, presenter)
+			await execute_volley(defender, attacker, defender.assigned_move, true, presenter, true)
 			if attacker.is_defeated():
 				await attacker.handle_defeat(presenter)
 				return false
@@ -285,7 +297,7 @@ static func _run_offensive_exchange(attacker: Unit, defender: Unit, attacker_mov
 				defender.assigned_move.consume_use()
 				defender_counter_paid = true
 			await presenter.breath(HIT_DELAY)
-			await execute_volley(defender, attacker, defender.assigned_move, false, presenter)
+			await execute_volley(defender, attacker, defender.assigned_move, false, presenter, true)
 
 	if attacker.is_defeated():
 		await attacker.handle_defeat(presenter)
@@ -386,9 +398,10 @@ static func capricious_post_combat_reroll(combatant: Unit) -> void:
 ## hits (Pound's two, plus Outburst's), each with its own hit roll.
 ## `apply_status` holds for every hit of the swing, so each rolls its own crit
 ## and secondary. Stops early once the target falls or a hit's shove takes it
-## out of reach. Returns whether any hit landed.
+## out of reach. `counter`: the defender answering (see execute_single_hit).
+## Returns whether any hit landed.
 static func execute_volley(striker: Unit, target: Unit, move: Move, apply_status: bool,
-		presenter: CombatPresenter) -> bool:
+		presenter: CombatPresenter, counter: bool = false) -> bool:
 	var hits := DamageCalculator.volley_hits(striker, move)
 	assert(hits >= 1, "'%s' swings %d hits" % [move.move_name, hits])
 	var landed := false
@@ -398,7 +411,7 @@ static func execute_volley(striker: Unit, target: Unit, move: Move, apply_status
 					or not DamageCalculator.is_within_attack_range(striker, target, move):
 				break
 			await presenter.hold(VOLLEY_HIT_GAP)
-		await execute_single_hit(striker, target, move, apply_status, presenter)
+		await execute_single_hit(striker, target, move, apply_status, presenter, false, false, counter)
 		# missed_last_swing is the striker's own roll, set by every hit.
 		landed = landed or not striker.missed_last_swing
 	return landed
@@ -411,9 +424,12 @@ static func execute_volley(striker: Unit, target: Unit, move: Move, apply_status
 ## CombatPresenter); null means "whatever the map does" — direct callers
 ## (tests, the AoE pass's fallback) never need to care. `splash`: an area's
 ## splash cell (AreaShape), half damage; its caller passes apply_status false.
-## `sure`: no hit roll, it lands (a Slapdash stray).
+## `sure`: no hit roll, it lands (a Slapdash stray). `counter`: the defender
+## answering the attacker's swing; a missed counter doesn't count as a dodge
+## (after_dodging), so the attacker's own swing never walks it away (Footwork).
 static func execute_single_hit(striker: Unit, target: Unit, move: Move, apply_status: bool,
-		presenter: CombatPresenter = null, splash: bool = false, sure: bool = false) -> void:
+		presenter: CombatPresenter = null, splash: bool = false, sure: bool = false,
+		counter: bool = false) -> void:
 	if presenter == null:
 		# A lone hit is not an exchange — never the scene (tests, AoE victims).
 		presenter = MapPresenter.new()
@@ -427,12 +443,14 @@ static func execute_single_hit(striker: Unit, target: Unit, move: Move, apply_st
 	# Hit roll. Miss path plays the approach but skips damage/flash/popup/status
 	# so the swing reads as a swing-and-dodge rather than "nothing happened."
 	# Move usage is NOT refunded on miss — RD style.
-	var hit_pct := DamageCalculator.hit_chance_pct(striker, target, move)
+	var hit_pct := DamageCalculator.hit_chance_pct(striker, target, move, counter)
 	if not sure and GameRng.randi() % 100 >= hit_pct:
 		striker.missed_last_swing = true
 		await presenter.miss(striker, target, move)
 		DebugConfig.log_combat("Miss: %s -> %s (hit %d%%)" % [striker.unit_name, target.unit_name, hit_pct])
 		await _stray_hit(striker, target, move, apply_status, presenter)
+		if not counter:
+			await PassiveEffectsSystem.notify_dodged(target, striker, move, presenter)
 		return
 
 	# Build the combat context + gather effect handlers, then run damage modifiers
@@ -444,6 +462,7 @@ static func execute_single_hit(striker: Unit, target: Unit, move: Move, apply_st
 	ctx.move = move
 	ctx.apply_status = apply_status
 	ctx.presenter = presenter
+	ctx.is_counter = counter
 	var effects := CombatEffectPipeline.gather(ctx)
 
 	ctx.base_damage = DamageCalculator.calculate_damage(striker, target, move)
@@ -591,13 +610,30 @@ static func _execute_area_applications(caster: Unit, primary: Unit, move: Move,
 		var epicenter: Tile = primary.current_tile if primary != null else caster.current_tile
 		await _execute_random_area_hits(caster, epicenter, move, presenter)
 		return
+	var decimated: Unit = null
+	if move.decimate_share > 0.0 and not victims.is_empty():
+		var standing: Array = victims.keys()
+		decimated = standing[GameRng.randi() % standing.size()]
+		await _decimate(caster, decimated, move, presenter)
 	# Untyped: a victim read before the swing is checked before it's used.
 	for victim: Variant in victims:
 		if caster.is_defeated():
 			return
-		if victim == primary or not is_instance_valid(victim) or (victim as Unit).is_defeated():
+		if victim == primary or victim == decimated or not is_instance_valid(victim) \
+				or (victim as Unit).is_defeated():
 			continue
 		await _execute_area_hit(caster, victim, move, victims[victim], presenter)
+
+
+## Decimate: `victim` loses the move's share of its max HP, no roll, no
+## defense. It can drop it.
+static func _decimate(caster: Unit, victim: Unit, move: Move, presenter: CombatPresenter) -> void:
+	var loss: int = maxi(1, ceili(victim.character_data.max_hp * move.decimate_share))
+	DebugConfig.log_combat("Decimate: %s loses %d HP to %s" % [victim.unit_name, loss, caster.unit_name])
+	victim.take_damage(loss, {"element": move.element_type, "damage_type": move.damage_type, "name": move.move_name})
+	presenter.show_damage(caster, victim, loss, "", 1.0)
+	if victim.is_defeated():
+		await victim.handle_defeat(presenter)
 
 
 ## Tantrum: each hit of the swing lands on one unit picked at random from
@@ -665,7 +701,7 @@ static func _stray_hit(striker: Unit, target: Unit, move: Move, apply_status: bo
 ## its own caster).
 static func self_cast_has_self_payload(move: Move) -> bool:
 	return move.heals \
-			or move.status_effect_type != Enums.StatusEffectType.NONE \
+			or (move.status_effect_type != Enums.StatusEffectType.NONE and not move.status_effect_area_only) \
 			or not move.cleanse_effects.is_empty() \
 			or not move.random_payloads.is_empty() \
 			or move.displace_distance > 0

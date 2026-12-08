@@ -106,6 +106,9 @@ Things Claude found while working on something else that need doing — not
 asked for, not yet acted on. RQD triages (promote, answer, or strike);
 Claude deletes an entry once it's fixed or moved into a real section.
 Observations with nothing to do go in "Claude FYI" below.
+- [ ] .gitignore's `export/` (the build folder) also hides
+  addons/AsepriteWizard/export/, so a fresh clone or worktree gets a broken
+  AsepriteWizard (parse error on load). Make it `/export/` and add the folder.
 - [ ] Twinkle lab: the published artifact
   (https://claude.ai/artifact/6KnNAarmzsRbTbwdXvD9FE) still runs the pre-fix
   shader; republish it before sending Lawrence the link. The three presets
@@ -222,39 +225,28 @@ Observations with nothing to do go in "Claude FYI" below.
 	You flagged it might confuse players. A cheap aid if it does: when a
 	planned move leaves his side, the preview draws his step (a ghost arrow
 	on him). He calls "TAG ALONG" when he steps.
-- [ ] Napdawg kit: locked, not built
-	Princeling's schedule (data/classes/pool/princeling.json). Data only:
-	Extort, Epée, Disarm, Ice Pick. Small: Subversion (`"area":
-	"diamond(1)"`, the aim paints it), Upheaval (its Rooted lands on him
-	too), Favor (steal in reverse), Studied, Sadist, Petulant, Dread,
-	Capricious's Void immunity.
-	Bigger: Entourage (Cover's redirect from the target's side), Blame (a
-	status redirect), Decimate (one victim, the rest buffed), Retreat (a
-	ranged swap). Say go and I'll build them.
-- [ ] Napdawg kit: clips for Lawrence
-	Melee and ranged are drawn (exported, not wired into napdawg.json yet).
-	Still to come: lifting the earth (cast: every support move).
-- [ ] Ma'am kit: landed, not built
-	Specs: the "→ Skulk" rows in moves-and-passives.md. Stride is the big
-	one (needs a post-attack move). No cast clip yet for her support moves.
-- [ ] Bandit kit: landed, not built
-	Specs: the "→ Bandit" rows in moves-and-passives.md. Splurge is the big
-	one (crit multiplier plus a BROKE status); Boot Knife needs a self-cleanse.
-- [ ] Page kit (Ogre Squire): landed, not built
-	Specs: the "→ Page" rows in moves-and-passives.md. Big ones: Earnest
-	(ranged swap before the hit) and Vigil (free attack on approach plus a
-	move pick). No cast clip yet: the board asks for kneeling at the sword.
-- [ ] Pirate kit (Pica): landed, not built
-	Specs: the "→ Pirate" rows in moves-and-passives.md. Slippery is built
-	(first in her old pool, so battles equip it) but unverified in play: end a
-	turn with 2+ enemies reaching Pica; "SLIPPERY" floats after the first swing
-	and the second's hit % reads 25 lower. Also needs: Gust's side pick, Updraft's borrowed flight, Parley's pact, Cyclone's respec, and a cast
-	clip from Lawrence.
+- [ ] Napdawg in play (demo): his kit is live, but the AI never casts support
+	moves, so as an enemy he only ever uses his damaging ones; Subversion,
+	Favor, Upheaval, Decimate and Retreat wait on "Cast support moves" (AI
+	rework). Entourage and Blame want eyes: the forecast should show the
+	redirect onto his man.
+- [ ] Napdawg: a cast clip for his support moves (Lawrence; the board asks).
+- [ ] Ma'am: a cast clip for her support moves (Lawrence)
+- [ ] Status icons (Lawrence): BROKE (Splurge), ALOFT (Updraft), PACT (Parley)
+	and VIGIL (Vigil) are placeholders in the 6x6 folder. The board note says
+	what each is.
+- [ ] Ogre Squire in play (demo): Earnest's swap slide and Dutiful's join want
+	eyes. Vigil watches with the assigned move (set it with Assign first) and
+	only enemy walks set it off. The forecast doesn't predict Earnest's swap.
+	No cast clip yet: the board asks for kneeling at the sword.
+- [ ] Pica in play (demo): Slippery is unverified: end a turn with 2+ enemies
+	reaching her; "SLIPPERY" floats after the first swing and the second's hit
+	% reads 25 lower. Gust's side pick wants eyes with mouse, pad and touch.
+	Cyclone's respec is still open; her cast clip is on the board.
 - [ ] Area shapes: Lawrence's eyes
 	The chip glyph (F6 gallery: Coolant, Burst, Roar) and the aimed footprint
 	(aim Coolant or Shockwave). AreaFootprintRenderer is his restyle surface.
-- [ ] Herbalist kit (Goblin Healer): built, not wired (battles still equip
-	from healer_goblin.json's old pool, per the top-12 rule). Open:
+- [ ] Herbalist kit (Goblin Healer): built and live (Learnset). Open:
 	- His ranged clip is drawn, not wired (Lob and Fumes swipe until then).
 	  Lawrence: a Monster element icon and chip ramp (fallback colours now), the
 	  Warded icon (placeholder cord-and-pendant minted), and diagonal foot

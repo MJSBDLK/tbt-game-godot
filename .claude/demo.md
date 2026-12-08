@@ -17,18 +17,19 @@ and most of what they list as pending is built.
 
 ## Order
 
-1. **Land schedules.** The work is done and green on `rqd--schedules`. It's
-   waiting for RQD's OK to commit, merge and push.
-2. **Exports.** The presets in `export_presets.cfg` build Linux and Windows
-   into `export/` (git-ignored). Godot 4.7.2 mono export templates need
-   installing first. A smoke test passes when the built game:
-   - shows its fonts and palette (both are read as raw files; see the preset's
-     include filter);
-   - plays one battle;
-   - saves, quits and loads;
-   - writes its save to the expected user:// folder.
-
-   Itch upload (butler) and a feedback channel come once a build runs.
+1. **Land schedules.** Done: `5098674` on rqd--main.
+2. **Exports.** `export_presets.cfg` builds Linux (about 218 MB) and Windows
+   (about 254 MB) into `export/`, which git ignores. Both exported, and the
+   Linux build ran headless without missing-file errors, so fonts and the
+   palette load.
+   - **Windowed smoke test, part done.** The first build drew every letter
+     wrong: UIManager read the raw `.ttf`, which an export doesn't ship. That
+     is fixed, and both pixel fonts gained the French accents. RQD confirmed
+     the letters in the rebuilt build. Still to check: play one battle; save,
+     quit and load; check where the save lands in user://.
+   - **Later:** trim the editor-only addons from the pack (the AsepriteWizard
+     docks ship today), upload to itch with butler, and add a feedback
+     channel.
 3. **Cast and missions.** RQD set the cast on 2026-12-06 from the art board's
    top 12:
    - **Start:** Ma'am, Ernesto and Max.
@@ -37,29 +38,28 @@ and most of what they list as pending is built.
      The Bugler, Keener and Ogre will likely join, depending on which
      animations are ready.
 
-   Still to do:
-   - **Wire the cast.** Update `SquadManager.DEFAULT_ROSTER_PATHS`,
-     `StartScreen.RECRUIT_POOL` and `BattleScene.enemy_spawn_pool`.
+   The cast is wired into `SquadManager.DEFAULT_ROSTER_PATHS`,
+   `StartScreen.RECRUIT_POOL` and `BattleScene.enemy_spawn_pool` on
+   rqd--demo-kits. RQD's first build came from rqd--main, whose pool still
+   spawns enemies that aren't ready (the Ogre, Berzerker, both Buglers, the
+   Phoenix, Ice Archer, Knight, Pierre, the Urchin...). Fixed once the branch
+   lands. Still to do:
+   - **Animated idles on the map.** All 12 demo characters have a looping
+     `idle0` strip (2–8 frames, timings in the sidecar), but the map stands
+     each unit on frame 0. The map needs its own looping idle player; the
+     clip tail's idle restore has to resume it, and the call-to-action
+     silhouette has to hold a frame while it runs (its header flags this).
+     The fidgets (`idle1` and up) stay unplayed.
    - **Per-map lineups.** Each map gets its own enemies in place of the
      global random pool.
    - **Maps and levels.** The campaign is already `test_map_01`–`03`.
      `CampaignManager.CHARACTER_START_LEVELS` puts Ma'am at 11.
    - **The end card.** `campaign_complete_screen` becomes "thanks for
      playing", plus where to send feedback.
-4. **Kits for the cast.** Every demo character goes live on its schedule.
-   Every entry is already spec'd in data/design/moves-and-passives.md; only
-   the build is missing. Shared entries are counted once:
-
-   | Who | Class | Unbuilt | New after the rows above |
-   |---|---|---|---|
-   | Ma'am | Skulk | 13 | 13 |
-   | Pica | Pirate | 15 | 13 (Slash, Stride shared) |
-   | Bandit | Bandit | 16 | 14 (Slash, Hamstring shared) |
-   | Napdawg | Princeling | 14 | 13 (Sadist shared) |
-   | Ogre Squire / Knight | Page | 11 | 11 |
-
-   The starting squad comes first, since the player uses them every turn.
-   Anyone left out of the cast keeps the placeholders and doesn't appear.
+4. **Kits for the cast.** Done on rqd--demo-kits: every demo character is
+   live on its schedule. One gap for play: the AI never casts support moves,
+   so an enemy Napdawg fights with his damaging moves only (todo "Cast
+   support moves").
 5. **Onboarding.** With no story, mission 1 and the UI do the teaching: a
    small first map, and todo §2 ("What can I click?"). Friends and family will
    have RQD to ask. Itch players won't.

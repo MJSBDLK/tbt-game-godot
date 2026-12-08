@@ -1446,5 +1446,521 @@
 			"chance": 1.0,
 			"stacks": 1
 		}
+	},
+	"Slash": {
+		"description": "A quick slash, then a step back out of reach.",
+		"abbrevName": "Slash",
+		"range": 1,
+		"basePower": 3,
+		"accuracy": 95,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"onHit": {
+			"displace": {
+				"subject": "self",
+				"vector": "away_from_target",
+				"distance": 1
+			}
+		}
+	},
+	"Hamstring": {
+		"description": "A low cut at the legs. The target can't move on its next turn.",
+		"abbrevName": "Hamstring",
+		"range": 1,
+		"basePower": 2,
+		"accuracy": 90,
+		"usagesOffset": -22,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Rooted",
+			"chance": 1.0,
+			"stacks": 1
+		}
+	},
+	"Pull Back": {
+		"description": "Orders an ally to fall back: it moves 2 tiles toward the user.",
+		"abbrevName": "Pull Back",
+		"range": 3,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Simple",
+		"targetType": "AllyNotSelf",
+		"onHit": {
+			"displace": {
+				"distance": 2,
+				"vector": "toward_attacker",
+				"on_blocked": "stop"
+			}
+		}
+	},
+	"Double Tap": {
+		"description": "Two quick shots from the service pistol. Each can hit or crit on its own.",
+		"abbrevName": "Dbl Tap",
+		"range": 3,
+		"basePower": 4,
+		"accuracy": 90,
+		"hits": 2,
+		"damageType": "Special",
+		"elementType": "Simple",
+		"targetType": "Single"
+	},
+	"Gouge": {
+		"description": "Goes for the eyes. The target may struggle to aim.",
+		"abbrevName": "Gouge",
+		"range": 1,
+		"basePower": 3,
+		"accuracy": 90,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Shocked",
+			"chance": 0.6
+		}
+	},
+	"Cut": {
+		"description": "A quick cut that keeps bleeding.",
+		"abbrevName": "Cut",
+		"range": 1,
+		"basePower": 2,
+		"accuracy": 95,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Bleed",
+			"chance": 1.0
+		}
+	},
+	"Sand": {
+		"description": "A fistful of sand, from up on the carpet. The target may struggle to aim.",
+		"abbrevName": "Sand",
+		"range": 2,
+		"basePower": 1,
+		"accuracy": 95,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Shocked",
+			"chance": 0.6
+		}
+	},
+	"Gust": {
+		"description": "An offhand flick of wind. Pushes the target 1 tile sideways, to the side the user picks, unless its Constitution and Strength outweigh the user's Special.",
+		"abbrevName": "Gust",
+		"range": 2,
+		"basePower": 3,
+		"accuracy": 95,
+		"damageType": "Special",
+		"elementType": "Air",
+		"targetType": "Single",
+		"onHit": {
+			"displace": {
+				"distance": 1,
+				"vector": "sideways",
+				"save": {
+					"contest": "special",
+					"against": [
+						"constitution",
+						"strength"
+					],
+					"margin": -1
+				},
+				"on_blocked": "stop"
+			}
+		}
+	},
+	"Snatch": {
+		"description": "A flick of wind, and it's hers: takes the target's buff.",
+		"abbrevName": "Snatch",
+		"range": 2,
+		"basePower": 2,
+		"accuracy": 90,
+		"damageType": "Special",
+		"elementType": "Air",
+		"targetType": "Single",
+		"onHit": {
+			"steal": [
+				"Buff"
+			]
+		}
+	},
+	"Swoop": {
+		"description": "A diving pass with the cutlass, off the carpet.",
+		"abbrevName": "Swoop",
+		"range": 2,
+		"basePower": 5,
+		"accuracy": 85,
+		"damageType": "Physical",
+		"elementType": "Air",
+		"targetType": "Single",
+		"animationClip": "melee"
+	},
+	"Tailwind": {
+		"description": "A gust at a friend's back: blows the ally 2 tiles away from the user.",
+		"abbrevName": "Tailwind",
+		"range": 1,
+		"basePower": 0,
+		"accuracy": 100,
+		"damageType": "Support",
+		"elementType": "Air",
+		"targetType": "AllyNotSelf",
+		"onHit": {
+			"displace": {
+				"distance": 2,
+				"vector": "away_from_attacker",
+				"on_blocked": "stop"
+			}
+		}
+	},
+	"Updraft": {
+		"description": "Wind under a friend's feet. Until the end of its next turn, the ally moves like a flier, over walls, water and volcanoes.",
+		"abbrevName": "Updraft",
+		"range": 1,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Air",
+		"targetType": "AllyNotSelf",
+		"statusEffect": {
+			"effect": "Aloft",
+			"chance": 1.0,
+			"stacks": 2,
+			"replaces": true
+		}
+	},
+	"Favor": {
+		"description": "Hands his buff to a champion, stacks and all. It replaces whatever buff the ally had.",
+		"abbrevName": "Favor",
+		"range": 2,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Gentry",
+		"targetType": "AllyNotSelf",
+		"onHit": {
+			"give": ["Buff"]
+		}
+	},
+	"Upheaval": {
+		"description": "The ground rises around the user. Every foe within 2 tiles is Rooted for a turn.",
+		"abbrevName": "Upheaval",
+		"range": 0,
+		"area": "diamond(2)",
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Gentry",
+		"targetType": "Self",
+		"aoeAffects": "enemies",
+		"statusEffect": {
+			"effect": "Rooted",
+			"chance": 1.0,
+			"stacks": 1,
+			"target": "area"
+		}
+	},
+	"Decimate": {
+		"description": "The old punishment. One ally within 2 tiles, picked at random, loses a quarter of its max HP; it can fall. The rest are Rallied.",
+		"abbrevName": "Decimate",
+		"range": 0,
+		"area": "diamond(2)",
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -25,
+		"damageType": "Support",
+		"elementType": "Gentry",
+		"targetType": "Self",
+		"aoeAffects": "allies",
+		"decimate": 0.25,
+		"statusEffect": {
+			"effect": "Rallied",
+			"chance": 1.0,
+			"stacks": 3,
+			"target": "area"
+		}
+	},
+	"Retreat": {
+		"description": "Swaps places with an ally up to 3 tiles away. Finish him in one turn or he puts a man in his spot.",
+		"abbrevName": "Retreat",
+		"range": 3,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Gentry",
+		"targetType": "AllyNotSelf",
+		"onHit": {
+			"swap": true
+		}
+	},
+	"Vigil": {
+		"description": "Kneels at the planted sword and keeps watch. Until the user's next turn, the first foe that ends a move within reach of its assigned move takes a swing of it first. Takes the user's buff slot.",
+		"abbrevName": "Vigil",
+		"range": 0,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Chivalric",
+		"targetType": "Self",
+		"watch": true,
+		"statusEffect": {
+			"effect": "Vigil",
+			"chance": 1.0,
+			"stacks": 1,
+			"replaces": true,
+			"target": "self"
+		}
+	},
+	"Parley": {
+		"description": "Talks terms, rather too well for a pirate. Until the user's next turn, the user and that foe can't attack each other. Takes the user's buff slot.",
+		"abbrevName": "Parley",
+		"range": 2,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"onHit": {
+			"pact": true
+		}
+	},
+	"Shank": {
+		"description": "A dirty stab that starts the bleeding.",
+		"abbrevName": "Shank",
+		"range": 1,
+		"basePower": 3,
+		"accuracy": 95,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Bleed",
+			"chance": 0.5
+		}
+	},
+	"Shiv": {
+		"description": "Quick and sure. Softens a target up.",
+		"abbrevName": "Shiv",
+		"range": 1,
+		"basePower": 2,
+		"accuracy": 100,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Vulnerable",
+			"chance": 0.4
+		}
+	},
+	"Boot Knife": {
+		"description": "A knife from the boot, thrown. A hit frees the user from Rooted.",
+		"abbrevName": "Boot Knf",
+		"range": 2,
+		"basePower": 3,
+		"accuracy": 90,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"onHit": {
+			"selfCleanse": [
+				"Rooted"
+			]
+		}
+	},
+	"Poker": {
+		"description": "A hot iron. He's done this before.",
+		"abbrevName": "Poker",
+		"range": 1,
+		"basePower": 2,
+		"accuracy": 90,
+		"damageType": "Physical",
+		"elementType": "Fire",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Burn",
+			"chance": 1.0
+		}
+	},
+	"Stab": {
+		"description": "The knife finds the gap. A good chance to crit.",
+		"abbrevName": "Stab",
+		"range": 1,
+		"basePower": 6,
+		"accuracy": 90,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Critical",
+			"chance": 0.2
+		}
+	},
+	"Brandish": {
+		"description": "A torch waved in the face. People back off from fire: pushes the target back a tile, and may burn it.",
+		"abbrevName": "Brandish",
+		"range": 1,
+		"basePower": 3,
+		"accuracy": 90,
+		"damageType": "Physical",
+		"elementType": "Fire",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Burn",
+			"chance": 0.3
+		},
+		"onHit": {
+			"displace": {
+				"distance": 1,
+				"vector": "away_from_attacker",
+				"save": {
+					"contest": "constitution",
+					"margin": 0
+				},
+				"on_blocked": "stop"
+			}
+		}
+	},
+	"Dropkick": {
+		"description": "Both feet, all in. He lands on his back, open to the reply.",
+		"abbrevName": "Dropkick",
+		"range": 1,
+		"basePower": 9,
+		"accuracy": 85,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"onHit": {
+			"selfEffect": {
+				"effect": "Vulnerable",
+				"stacks": 1
+			}
+		}
+	},
+	"Extort": {
+		"description": "A flip of the fingers: takes the target's buff for the user.",
+		"abbrevName": "Extort",
+		"range": 2,
+		"basePower": 5,
+		"accuracy": 90,
+		"damageType": "Special",
+		"elementType": "Gentry",
+		"targetType": "Single",
+		"onHit": {
+			"steal": [
+				"Buff"
+			]
+		}
+	},
+	"Subversion": {
+		"description": "Sows dissent in a foe and every foe next to it.",
+		"abbrevName": "Subvert",
+		"range": 2,
+		"basePower": 0,
+		"accuracy": 100,
+		"usagesOffset": -22,
+		"damageType": "Support",
+		"elementType": "Gentry",
+		"targetType": "Single",
+		"area": "diamond(1)",
+		"aoeAffects": "enemies",
+		"statusEffect": {
+			"effect": "Subversion",
+			"chance": 1.0,
+			"stacks": 2
+		}
+	},
+	"Epée": {
+		"description": "A rapier: it gets through armor. Ignores half the target's defense.",
+		"abbrevName": "Epée",
+		"range": 1,
+		"basePower": 6,
+		"accuracy": 90,
+		"damageType": "Physical",
+		"elementType": "Gentry",
+		"targetType": "Single",
+		"defensePierce": 0.5
+	},
+	"Disarm": {
+		"description": "Flicks the weapon away. One of the target's moves may be locked.",
+		"abbrevName": "Disarm",
+		"range": 1,
+		"basePower": 3,
+		"accuracy": 90,
+		"damageType": "Physical",
+		"elementType": "Gentry",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Void",
+			"chance": 0.5
+		}
+	},
+	"Shield Bash": {
+		"description": "A shield to the face. Now it's looking at him: its next attack has to come at the user.",
+		"abbrevName": "Shld Bash",
+		"range": 1,
+		"basePower": 2,
+		"accuracy": 95,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"statusEffect": {
+			"effect": "Challenged",
+			"chance": 1.0,
+			"stacks": 1
+		}
+	},
+	"Sling": {
+		"description": "A stone from the sling.",
+		"abbrevName": "Sling",
+		"range": 3,
+		"basePower": 2,
+		"accuracy": 90,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single"
+	},
+	"Fend": {
+		"description": "Holds a foe off at the pole's length, pushing it back a tile.",
+		"abbrevName": "Fend",
+		"range": 2,
+		"basePower": 2,
+		"accuracy": 90,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single",
+		"onHit": {
+			"displace": {
+				"distance": 1,
+				"vector": "away_from_attacker",
+				"save": {
+					"contest": "constitution",
+					"margin": 0
+				},
+				"on_blocked": "stop"
+			}
+		},
+		"animationClip": "melee"
+	},
+	"Chop": {
+		"description": "A big overhead chop. He's still learning to land it.",
+		"abbrevName": "Chop",
+		"range": 1,
+		"basePower": 8,
+		"accuracy": 75,
+		"damageType": "Physical",
+		"elementType": "Simple",
+		"targetType": "Single"
 	}
 }

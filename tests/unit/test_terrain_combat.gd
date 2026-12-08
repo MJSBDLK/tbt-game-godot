@@ -4,7 +4,7 @@
 ## stat and its dodge. Reckless ("Increased terrain bonuses and penalties")
 ## doubles the deviation-from-neutral of the multipliers tied to its OWN tile.
 ##
-## reckless_adjust is covered as pure math; the rest are integration tests using
+## terrain_adjust is covered as pure math; the rest are integration tests using
 ## real Tiles + the TerrainDataManager autoload, so the terrain values are
 ## authoritative rather than hand-mocked. Both units and tiles live IN the scene
 ## tree so the autoload lookups (TerrainDataManager, TypeChartManager) resolve
@@ -54,22 +54,37 @@ func _move(power := 10, accuracy := 90) -> Move:
 
 
 # =============================================================================
-# reckless_adjust — pure math
+# terrain_adjust — pure math
 # =============================================================================
 
-func test_reckless_adjust_amplifies_bonus() -> void:
-	assert_almost_eq(DamageCalculator.reckless_adjust(1.3, true), 1.6, 0.0001,
+func test_terrain_adjust_amplifies_bonus() -> void:
+	assert_almost_eq(DamageCalculator.terrain_adjust(1.3, true), 1.6, 0.0001,
 			"+30% terrain bonus becomes +60% under Reckless")
 
 
-func test_reckless_adjust_amplifies_penalty() -> void:
-	assert_almost_eq(DamageCalculator.reckless_adjust(0.9, true), 0.8, 0.0001,
+func test_terrain_adjust_amplifies_penalty() -> void:
+	assert_almost_eq(DamageCalculator.terrain_adjust(0.9, true), 0.8, 0.0001,
 			"-10% terrain penalty becomes -20% under Reckless")
 
 
-func test_reckless_adjust_identity_without_passive() -> void:
-	assert_almost_eq(DamageCalculator.reckless_adjust(1.3, false), 1.3, 0.0001,
+func test_terrain_adjust_identity_without_passive() -> void:
+	assert_almost_eq(DamageCalculator.terrain_adjust(1.3, false), 1.3, 0.0001,
 			"no Reckless → multiplier passes through untouched")
+
+
+func test_fieldcraft_leans_on_a_bonus_half_again() -> void:
+	assert_almost_eq(DamageCalculator.terrain_adjust(1.3, false, true), 1.45, 0.0001,
+			"+30% terrain bonus becomes +45% with Fieldcraft")
+
+
+func test_fieldcraft_leaves_a_penalty_alone() -> void:
+	assert_almost_eq(DamageCalculator.terrain_adjust(0.9, false, true), 0.9, 0.0001,
+			"-10% stays -10%: Fieldcraft is the bonus half only")
+
+
+func test_reckless_and_fieldcraft_stack_on_a_bonus() -> void:
+	assert_almost_eq(DamageCalculator.terrain_adjust(1.3, true, true), 1.9, 0.0001,
+			"+30% doubled, then half again: +90%")
 
 
 func test_reckless_is_not_a_pipeline_handler() -> void:

@@ -308,7 +308,7 @@ func _tile_blocks_passage(tile: Tile, moving_unit: Node2D) -> bool:
 	var character_data: Variant = moving_unit.get("character_data")
 	if character_data != null:
 		for handler: CombatEffect in PassiveRegistry.get_handlers_for(character_data, moving_unit):
-			if handler.passes_through_units():
+			if handler.passes_through(moving_unit, tile.current_unit):
 				return false
 	return true
 
@@ -390,7 +390,8 @@ func get_remaining_movement_range(unit: Node2D) -> Array[Tile]:
 	var unit_type: String = _get_unit_type(unit)
 
 	var used_movement: int = unit.call("get_total_planned_movement_cost")
-	var remaining_movement := max_movement - used_movement
+	var spent: Variant = unit.get("movement_spent_this_turn")
+	var remaining_movement: int = max_movement - used_movement - (spent as int if spent is int else 0)
 	if remaining_movement <= 0:
 		return valid_tiles
 
@@ -453,8 +454,10 @@ func display_movement_range(unit: Node2D) -> void:
 	clear_movement_range()
 
 	var planned_waypoints: Array = unit.get("planned_waypoints")
+	var spent: Variant = unit.get("movement_spent_this_turn")
 	var movement_tiles: Array[Tile]
-	if planned_waypoints.size() > 0:
+	# A plan on the board, or a walk already taken (Stride): flood what's left.
+	if planned_waypoints.size() > 0 or (spent is int and spent > 0):
 		movement_tiles = get_remaining_movement_range(unit)
 	else:
 		movement_tiles = get_movement_range(unit)
@@ -878,13 +881,22 @@ func _retrace_path(start_node: PathNode, end_node: PathNode) -> Array[Tile]:
 
 
 ## Public accessor for a unit's terrain-type key (its primary ElementalType as a
-## string) — the same value movement and pathfinding use. MoveTargeting reaches
-## for this when building Extendo's reach predicate, so the rule stays single-source.
+## string, or Air while it's ALOFT) — the same value movement and pathfinding
+## use. MoveTargeting reaches for this when building Extendo's reach predicate,
+## so the rule stays single-source.
 func get_unit_type(unit: Node2D) -> String:
 	return _get_unit_type(unit)
 
 
 func _get_unit_type(unit: Node2D) -> String:
+	if StatusEffectSystem.get_effect_stacks(unit, "ALOFT") > 0:
+		return Enums.elemental_type_to_string(Enums.ElementalType.AIR)
+	return grounded_unit_type(unit)
+
+
+## The unit's own terrain key, borrowed flight (ALOFT) aside: the ground it
+## can stand on once the flight wears off.
+func grounded_unit_type(unit: Node2D) -> String:
 	if unit == null:
 		return ""
 	var character_data: Variant = unit.get("character_data")

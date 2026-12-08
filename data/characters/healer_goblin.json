@@ -26,6 +26,12 @@
 			"frames": 12,
 			"fps": 10,
 			"hit_frame": 6
+		},
+		"ranged": {
+			"path": "res://art/sprites/characters/healer_goblin/ranged.png",
+			"frames": 20,
+			"fps": 10,
+			"hit_frame": 17
 		}
 	},
 	"baseStats": {

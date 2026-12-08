@@ -1,7 +1,8 @@
-## Removes the move's `onHit.cleanse` effects from the target. Gathered when
-## move.cleanse_effects is non-empty. Runs every hit (not gated by apply_status).
-## "BUFF" / "DEBUFF" clear whatever sits
-## in that slot (one of each per unit), so Pry needn't list every buff by name.
+## Removes the move's `onHit.cleanse` effects from the target, and its
+## `selfCleanse` effects from the user (Boot Knife). Gathered when either is
+## set. Runs every hit (not gated by apply_status). "BUFF" / "DEBUFF" clear
+## whatever sits in that slot (one of each per unit), so Pry needn't list every
+## buff by name.
 class_name CleanseEffect
 extends CombatEffect
 
@@ -13,13 +14,18 @@ const SLOT_NAMES: Dictionary = {
 
 
 func on_hit(ctx: CombatHitContext) -> void:
-	for effect_name: String in ctx.move.cleanse_effects:
+	_cleanse(ctx.attacker, ctx.defender, ctx.move.cleanse_effects)
+	_cleanse(ctx.attacker, ctx.attacker, ctx.move.self_cleanse_effects)
+
+
+func _cleanse(user: Node2D, unit: Node2D, effect_names: PackedStringArray) -> void:
+	for effect_name: String in effect_names:
 		if SLOT_NAMES.has(effect_name):
-			_clear_slot(ctx.defender, SLOT_NAMES[effect_name])
+			_clear_slot(unit, SLOT_NAMES[effect_name])
 		else:
-			StatusEffectSystem.remove_status_effect(ctx.defender, effect_name)
+			StatusEffectSystem.remove_status_effect(unit, effect_name)
 		DebugConfig.log_combat("Cleanse: %s removed %s from %s" % [
-			ctx.attacker.unit_name, effect_name, ctx.defender.unit_name])
+			user.unit_name, effect_name, unit.unit_name])
 
 
 func _clear_slot(unit: Node2D, category: Enums.EffectCategory) -> void:

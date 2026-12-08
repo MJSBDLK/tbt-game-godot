@@ -46,6 +46,7 @@ func initialize_battle(player_units: Array[Unit], enemy_units: Array[Unit]) -> v
 		if not unit.unit_defeated.is_connected(_on_unit_defeated):
 			unit.unit_defeated.connect(_on_unit_defeated)
 
+	PassiveEffectsSystem.notify_battle_started()
 	battle_started.emit(_player_units)
 	start_player_phase()
 

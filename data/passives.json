@@ -210,5 +210,129 @@
 	"Slippery": {
 		"abbrevName": "Slippery",
 		"description": "After the first foe attacks this unit each turn, hit or miss, it's Slippery until its next turn, replacing its boost: later swings at it lose 25 accuracy"
+	},
+	"Fight Dirty": {
+		"abbrevName": "Fight Drt",
+		"description": "+50% physical damage against a foe carrying a debuff."
+	},
+	"Level Head": {
+		"abbrevName": "Level Hd",
+		"description": "Can't be Challenged or Shocked."
+	},
+	"Ruthless": {
+		"abbrevName": "Ruthless",
+		"description": "Hits on a foe below half HP can't miss."
+	},
+	"Airborne": {
+		"abbrevName": "Airborne",
+		"description": "Can't be Rooted."
+	},
+	"Thrill": {
+		"abbrevName": "Thrill",
+		"description": "Moves 2 tiles farther while 2 or more foes are next to it."
+	},
+	"Salty": {
+		"abbrevName": "Salty",
+		"description": "A miss banks a crit: the next damaging hit does double."
+	},
+	"Cutthroat": {
+		"abbrevName": "Cutthroat",
+		"description": "+25% damage against a foe below half HP."
+	},
+	"Greed": {
+		"abbrevName": "Greed",
+		"description": "Dropping a foe takes its buff, stacks and all."
+	},
+	"Studied": {
+		"abbrevName": "Studied",
+		"description": "Hits on a weakness (super effective) can't miss."
+	},
+	"Petulant": {
+		"abbrevName": "Petulant",
+		"description": "After a miss, an ally next to it is Shocked for a turn."
+	},
+	"Pious": {
+		"abbrevName": "Pious",
+		"description": "Resistance to Occult counts twice."
+	},
+	"Discipline": {
+		"abbrevName": "Disciplin",
+		"description": "Allies within 2 tiles can't be Challenged."
+	},
+	"Footwork": {
+		"abbrevName": "Footwork",
+		"description": "When a melee attack misses it, it steps 1 tile back from the attacker."
+	},
+	"Fieldcraft": {
+		"abbrevName": "Fieldcrft",
+		"description": "Terrain bonuses count half again. Penalties don't."
+	},
+	"Stride": {
+		"abbrevName": "Stride",
+		"description": "After it drops a foe, it moves again with the movement it has left."
+	},
+	"Sadist": {
+		"abbrevName": "Sadist",
+		"description": "When a foe falls within 3 tiles, every foe within 2 tiles of it is Shocked for a turn."
+	},
+	"Uncouth": {
+		"abbrevName": "Uncouth",
+		"description": "Every unit next to it, friend or foe, has -10 accuracy."
+	},
+	"Splurge": {
+		"abbrevName": "Splurge",
+		"description": "Crits do triple damage, then it deals half damage until its next attack is over."
+	},
+	"Swagger": {
+		"abbrevName": "Swagger",
+		"description": "Starts each battle Rallied. The first hit it takes knocks it off."
+	},
+	"Sticky Fingers": {
+		"abbrevName": "Sticky",
+		"description": "At the start of its turn, if it has no buff, it takes the buff of a unit next to it, a foe's first."
+	},
+	"Pickpocket": {
+		"abbrevName": "Pickpockt",
+		"description": "When a melee attack misses it, it takes the attacker's buff."
+	},
+	"Fencing Lessons": {
+		"abbrevName": "Fencing",
+		"description": "Its counters have a 30% chance to crit."
+	},
+	"Catch Me": {
+		"abbrevName": "Catch Me",
+		"description": "A foe it hits from outside that foe's reach is Challenged by it for a turn."
+	},
+	"Runt": {
+		"abbrevName": "Runt",
+		"description": "Foes bigger than it deal it 25% more damage, but it moves through their tiles."
+	},
+	"Dutiful": {
+		"abbrevName": "Dutiful",
+		"description": "Once per its side's turn, when an ally attacks a foe within its reach, it joins in with a swing."
+	},
+	"Underdog": {
+		"abbrevName": "Underdog",
+		"description": "Counters from foes bigger than it have -25 accuracy."
+	},
+	"Earnest": {
+		"abbrevName": "Earnest",
+		"description": "Once per enemy turn, when an ally within 2 tiles is attacked, it trades places with the ally and takes the attack."
+	},
+	"Backbone": {
+		"abbrevName": "Backbone",
+		"description": "Allies next to it use its Defense when it's higher than theirs."
+	},
+	"Entourage": {
+		"abbrevName": "Entourage",
+		"description": "While an ally stands next to it, single-target attacks on it hit that ally instead (the one nearest the attacker)."
+	},
+	"Blame": {
+		"abbrevName": "Blame",
+		"description": "A debuff a foe aims at it lands on an ally next to it instead (the one nearest that foe)."
+	},
+	"Dread": {
+		"abbrevName": "Dread",
+		"description": "Allies within 2 tiles of it count as brave: Roar challenges them instead of shocking them, and Shriek passes them over."
 	}
 }

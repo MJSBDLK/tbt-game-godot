@@ -35,8 +35,33 @@ func modify_damage(ctx: CombatHitContext) -> void:
 		should_crit = _roll_crit(attacker, ctx.move.crit_chance)
 
 	if should_crit:
-		ctx.damage = roundi(ctx.damage * DamageCalculator.CRIT_MULTIPLIER)
-		ctx.is_crit = true
+		_land(ctx)
+
+
+## A crit of a passive's own (Fencing Lessons): rolls `chance` for the
+## attacker, skill-scaled like a move's crit, and lands it on this hit. Not on
+## a hit that's already a crit, nor on a Wary defender. True when it landed.
+static func try_crit(ctx: CombatHitContext, chance: float) -> bool:
+	if ctx.is_crit or _defender_prevents_crits(ctx.defender) or not _roll_crit(ctx.attacker, chance):
+		return false
+	_land(ctx)
+	return true
+
+
+static func _land(ctx: CombatHitContext) -> void:
+	ctx.damage = roundi(ctx.damage * _crit_multiplier(ctx.attacker))
+	ctx.is_crit = true
+
+
+## DamageCalculator.CRIT_MULTIPLIER, unless one of the attacker's passives
+## says more (Splurge).
+static func _crit_multiplier(attacker: Node2D) -> float:
+	var multiplier: float = DamageCalculator.CRIT_MULTIPLIER
+	if attacker == null:
+		return multiplier
+	for handler: CombatEffect in PassiveRegistry.get_handlers_for(attacker.get("character_data"), attacker):
+		multiplier = maxf(multiplier, handler.crit_multiplier())
+	return multiplier
 
 
 func on_hit(ctx: CombatHitContext) -> void:

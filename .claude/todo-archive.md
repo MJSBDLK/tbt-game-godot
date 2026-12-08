@@ -2656,3 +2656,55 @@ add them back as bugs." Verbatim, under the todo.md section each sat in.
 	Learnset deals each class schedule onto levels and swaps a character's
 	placeholder pools for it once every entry is built. The ~12 tests that
 	load grunt.json as a dummy kept passing on Bravery.
+
+# Archived 2026-12-06: Ma'am kit built
+
+- [x] Ma'am kit: building (built 2026-12-06, branch rqd--demo-kits)
+	Every move and passive on the Skulk schedule is built and she's live on
+	it. The last four: Stride (a post-attack move: the remaining range lights
+	up, any exit but a walk ends her turn), Discipline (Grounding's ally shield
+	with a 2-tile reach), Footwork (Moonwalk's step on a dodged melee swing,
+	not on a missed counter), Fieldcraft (DamageCalculator.terrain_adjust).
+
+# Archived 2026-12-06: Bandit kit built
+
+- [x] Bandit kit: building (built 2026-12-06, branch rqd--demo-kits)
+	Live on his whole schedule. Boot Knife (onHit.selfCleanse), Sadist
+	(on_foe_defeated), Uncouth (a hit-chance rule, UncouthPassive.drags_down),
+	Splurge (crit_multiplier hook + BROKE, spent by its holder's next attack in
+	CombatExchange.run), Swagger (at_battle_start + a once-per-battle knock-off).
+
+# Archived 2026-12-06: Napdawg kit built
+
+- [x] Napdawg kit: building (built 2026-12-06, branch rqd--demo-kits)
+	Live on his whole schedule. Entourage (MoveTargeting.resolve_actual_target,
+	after Cover), Blame (StatusEffectSystem redirects a foe's debuff before the
+	shield checks), Dread (CombatPredicates.is_brave), Favor (onHit `give`,
+	StealEffect in reverse), Retreat (onHit `swap`, SwapEffect on swap_places),
+	Upheaval (statusEffect target `area` skips the caster), Decimate
+	(`decimate`: one victim loses a share of max HP, the rest take the payload).
+	The demo cast's kits are all built.
+
+# Archived 2026-12-06: Ogre Squire kit built
+
+- [x] Page kit (Ogre Squire): building (built 2026-12-06, branch rqd--demo-kits)
+	Live on his whole schedule. "Bigger" is higher Constitution
+	(CombatPredicates.is_bigger). Runt (passes_through now names the
+	occupant; a damage_scale rule in calculate_damage), Underdog
+	(modify_accuracy on is_counter; hit_chance_pct takes `counter`), Backbone
+	(stat aura, the stronger of two gives), Dutiful (ally_attack_join from
+	notify_attacking, shares reaction_swing_spent with Lookout), Earnest
+	(DisplacementSystem.swap_places as a map beat before the fight opens),
+	Vigil (VIGIL + VigilWatch after the AI's walk; `watch` keeps the
+	assigned move). Every displacement now recomputes auras.
+
+# Archived 2026-12-06: Pica kit built
+
+- [x] Pirate kit (Pica): building (built 2026-12-06, branch rqd--demo-kits)
+	Live on her whole schedule. Sticky Fingers (turn start, StealEffect.take_slot),
+	Pickpocket (after_dodging), Fencing Lessons (CritEffect.try_crit on
+	CombatHitContext.is_counter), Catch Me (on_hit, CHALLENGED 2), Updraft
+	(ALOFT: GridManager reads it as Air, stays up over unstandable ground),
+	Parley (onHit pact: PACT on the user naming the foe, MoveTargeting refuses
+	single-target moves between them), Gust (displace `sideways`; the side pick
+	lives in AttackTargeting, InputManager steps back through it).

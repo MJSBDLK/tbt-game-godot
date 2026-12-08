@@ -106,7 +106,8 @@ func _on_move_selected(move: Move) -> void:
 	if _active_unit == null:
 		return
 	_selected_move_for_attack = move
-	_active_unit.assign_move(move)
+	if not move.keeps_watch:
+		_active_unit.assign_move(move)
 	hide_action_menu()
 
 	var input_manager: Node = get_node("/root/InputManager")
