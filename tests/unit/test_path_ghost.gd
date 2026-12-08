@@ -172,16 +172,54 @@ func test_reduce_motion_parks_at_the_landing_state() -> void:
 			"parked on the destination — the pre-ride contract survives as the landing state")
 
 
-func test_the_ghost_sits_above_the_whole_board() -> void:
-	_open_row(2)
-	var unit := _spawn_scene_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER, 0, 0)
-	unit.add_waypoint(GridManager.get_tile(1, 0))
-	var ghost: Sprite2D = _visualizer(unit)._ghost
+func test_the_ghost_is_the_top_of_its_row_and_under_the_row_in_front() -> void:
+	# Three rows; grid_y 0 is the front. The plan ends on the middle row,
+	# beside a unit standing there and behind one standing in front.
+	for y: int in range(3):
+		for x: int in range(3):
+			_grid_tile(x, y)
+	var unit := _spawn_scene_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER, 0, 1)
+	var beside := _spawn_scene_unit(GRUNT_PATH, Enums.UnitFaction.ENEMY, 2, 1)
+	var in_front := _spawn_scene_unit(GRUNT_PATH, Enums.UnitFaction.ENEMY, 1, 0)
+	assert_true(unit.add_waypoint(GridManager.get_tile(1, 1)), "precondition: the plan is legal")
+	var visualizer := _visualizer(unit)
+	visualizer._apply_walk_progress(visualizer._walk_total_px)
+	var ghost: Sprite2D = visualizer._ghost
 	assert_false(ghost.z_as_relative, "absolute z — the visualizer's own row-based z would bury it")
-	assert_eq(ghost.z_index, DisplacementPreviewRenderer.OVERLAY_Z_INDEX,
-			"same rule as the displacement ghosts: above the board max (998)")
+	assert_gt(ghost.z_index, beside.z_index, "over a unit in its own row")
 	assert_gt(ghost.z_index, ZIndexCalculator.calculate_sorting_order(
-			0, 100, ZIndexCalculator.ZIndexLayer.UNITS), "…including a front-row unit")
+			1 - GridManager.grid_offset_y, 100, ZIndexCalculator.ZIndexLayer.UI),
+			"and over that row's health bars")
+	assert_lt(ghost.z_index, in_front.z_index, "under the unit standing in front of it")
+	assert_lt(ghost.z_index, ZIndexCalculator.calculate_sorting_order(
+			0 - GridManager.grid_offset_y, 100, ZIndexCalculator.ZIndexLayer.FLOOR_TILES) + 1,
+			"under everything the front row draws, floor up")
+
+
+func test_the_riding_ghost_sorts_by_the_row_it_is_passing() -> void:
+	for y: int in range(3):
+		_grid_tile(0, y)
+	var unit := _spawn_scene_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER, 0, 2)
+	assert_true(unit.add_waypoint(GridManager.get_tile(0, 0)), "precondition: the plan is legal")
+	var visualizer := _visualizer(unit)
+	var per_row: float = visualizer._walk_total_px / 2.0
+	visualizer._apply_walk_progress(0.0)
+	assert_eq(visualizer._ghost.z_index, PathVisualizer.ghost_z_index(2), "it sets off on the back row")
+	visualizer._apply_walk_progress(per_row * 0.4)
+	assert_eq(visualizer._ghost.z_index, PathVisualizer.ghost_z_index(2), "still nearer the row it left")
+	visualizer._apply_walk_progress(per_row * 0.6)
+	assert_eq(visualizer._ghost.z_index, PathVisualizer.ghost_z_index(1), "past halfway, it is on the next")
+	visualizer._apply_walk_progress(visualizer._walk_total_px)
+	assert_eq(visualizer._ghost.z_index, PathVisualizer.ghost_z_index(0), "and lands on the front row")
+
+
+func test_a_staged_ghost_sorts_by_its_row_too() -> void:
+	for y: int in range(2):
+		_grid_tile(0, y)
+	var unit := _spawn_scene_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER, 0, 0)
+	var visualizer := _visualizer(unit)
+	visualizer.show_staged_ghost(unit, GridManager.get_tile(0, 1))
+	assert_eq(visualizer._ghost.z_index, PathVisualizer.ghost_z_index(1))
 
 
 func test_extending_the_plan_restarts_the_ride_and_keeps_one_ghost() -> void:

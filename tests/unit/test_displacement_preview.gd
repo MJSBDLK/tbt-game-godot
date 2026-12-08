@@ -347,18 +347,17 @@ func test_non_displacing_move_previews_nothing() -> void:
 	assert_false(renderer.has_preview(), "no displacement, no ghosts")
 
 
-# --- z-order (RQD/Lawrence 2026-08-05: arrows were buried under the board) ---
+# --- z-order ---
 #
-# Board z is (99 - row) * 10 + layer, so it spans 0..998 and the ROW term
-# dominates — the 0-8 layer enum only orders within a row. The renderer used a
-# flat z_index of 2, reasoning in layer-enum terms, which cleared only the back
-# row's floor tiles. These pin the invariant rather than the magic number: the
-# preview must outrank anything the board can produce.
+# Board z is (99 - row) * 10 + layer, so it spans 0..999 and the ROW term
+# dominates — the 0-9 layer enum only orders within a row. These pin the
+# invariant rather than the magic number: the preview must outrank anything
+# the board can produce.
 
 func test_preview_renders_above_every_board_z() -> void:
 	var renderer := _make_renderer()
 	var board_max: int = ZIndexCalculator.calculate_sorting_order(
-		0, 100, ZIndexCalculator.ZIndexLayer.UI)
+		0, 100, ZIndexCalculator.ZIndexLayer.PLAN_GHOSTS)
 	assert_gt(renderer.z_index, board_max,
 		"preview must sit above the front row's topmost layer (%d)" % board_max)
 
