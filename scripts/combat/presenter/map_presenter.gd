@@ -295,7 +295,7 @@ func _play_clip_to_hit(actor: Node2D, clip: Dictionary, target: Node2D) -> void:
 		await hold(NO_SPRITE_BEAT_SECONDS)
 		return
 	var delta: Vector2i = actor.attack_delta_tiles(target)
-	if not player.begin(clip, delta.x > 0):
+	if not player.begin(clip, delta.x > 0, volley_hit > 0):
 		await hold(NO_SPRITE_BEAT_SECONDS)
 		return
 	actor._raise_for_attack()

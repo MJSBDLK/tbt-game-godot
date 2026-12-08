@@ -37,6 +37,9 @@ enum ZIndexLayer {
 	UNIT_EFFECTS = 7,
 	## Health bars, floating text
 	UI = 8,
+	## The move plan's ghost: over everything standing in its row, under
+	## whatever stands in the rows in front.
+	PLAN_GHOSTS = 9,
 }
 
 
@@ -57,8 +60,8 @@ static func calculate_sorting_order(row_index: int, _grid_height: int, layer: ZI
 	fine = clampi(fine, 0, 9)
 
 	# Adapted formula for Godot's z_index range (-4096..4096)
-	# (99 - row) * 10 gives 0-990, layer adds 0-8.
-	# Total range: 0 to 998 — well within Godot's limits.
+	# (99 - row) * 10 gives 0-990, layer adds 0-9.
+	# Total range: 0 to 999 — well within Godot's limits.
 	# NOTE: `fine` is reserved but NOT applied — the *10 spacing leaves no bit
 	# room for it. Don't rely on it for intra-layer ordering.
 	var z: int = (99 - row_index) * 10 + int(layer)
@@ -94,6 +97,7 @@ static func decode_z_index(z: int) -> String:
 		6: layer_name = "Units"
 		7: layer_name = "UnitEffects"
 		8: layer_name = "UI"
+		9: layer_name = "PlanGhosts"
 
 	return "Row %d, Layer %s -> %d" % [row_index, layer_name, z]
 

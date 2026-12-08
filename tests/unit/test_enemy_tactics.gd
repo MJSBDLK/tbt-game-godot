@@ -114,6 +114,15 @@ func _cell(tile: Tile) -> Vector2i:
 	return Vector2i(tile.grid_x, tile.grid_y)
 
 
+## The option that walks `unit` to [x, y] (or stays there) and waits, weighed as steady.
+func _wait_on(unit: Unit, x: int, y: int) -> EnemyTactics.Option:
+	for option: EnemyTactics.Option in EnemyTactics.options_for(unit, EnemyPersonality.named("steady")):
+		if option.move == null and _cell(option.stand) == Vector2i(x, y):
+			return option
+	fail_test("no wait at [%d,%d]" % [x, y])
+	return null
+
+
 func _option(score: float) -> EnemyTactics.Option:
 	var option := EnemyTactics.Option.new()
 	option.score = score
@@ -293,6 +302,38 @@ func test_retreat_is_taken_to_get_out_of_danger() -> void:
 	assert_eq(best.target, safe_man)
 
 
+func test_a_foe_swings_once_so_company_in_its_reach_halves_the_danger() -> void:
+	_open_grid(8, 3)
+	_unit(Enums.UnitFaction.PLAYER, 0, 1, [_attack("Poke", 10)])
+	var enemy := _unit(Enums.UnitFaction.ENEMY, 3, 1)
+	var alone: float = _wait_on(enemy, 3, 1).parts.risk
+	assert_gt(alone, 0.0)
+	_unit(Enums.UnitFaction.ENEMY, 7, 1)
+	assert_almost_eq(float(_wait_on(enemy, 3, 1).parts.risk), alone, 0.01, "an ally out of the foe's reach is no cover")
+	_unit(Enums.UnitFaction.ENEMY, 3, 0)
+	assert_almost_eq(float(_wait_on(enemy, 3, 1).parts.risk), alone / 2.0, 0.01, "one in its reach is as likely to be picked")
+
+
+func test_the_danger_of_a_tile_counts_its_terrain() -> void:
+	_open_grid(5, 2)
+	GridManager.get_tile(3, 0).terrain_type_name = "Castle"
+	_unit(Enums.UnitFaction.PLAYER, 0, 0, [_attack("Wallop", 30)])
+	var enemy := _unit(Enums.UnitFaction.ENEMY, 3, 1, [], 1)
+	enemy.character_data.base_defense += 20
+	var in_the_open: float = _wait_on(enemy, 3, 1).parts.risk
+	assert_gt(in_the_open, 0.0)
+	assert_lt(float(_wait_on(enemy, 3, 0).parts.risk), in_the_open, "behind walls the same foe hurts less")
+
+
+func test_dying_takes_enough_of_them_to_pick_it() -> void:
+	var coin_flips := func() -> Array: return [[0.5, 10.0], [0.5, 10.0]]
+	assert_almost_eq(EnemyTactics._fatal_odds(coin_flips.call(), 0.0, 25), 0.0, 0.001, "both together fall short")
+	assert_almost_eq(EnemyTactics._fatal_odds(coin_flips.call(), 0.0, 15), 0.25, 0.001, "it takes both")
+	assert_almost_eq(EnemyTactics._fatal_odds(coin_flips.call(), 0.0, 10), 0.75, 0.001, "either one does it")
+	assert_almost_eq(EnemyTactics._fatal_odds(coin_flips.call(), 5.0, 15), 0.75, 0.001, "the counter it drew is damage already taken")
+	assert_almost_eq(EnemyTactics._fatal_odds(coin_flips.call(), 15.0, 15), 1.0, 0.001)
+
+
 # =============================================================================
 # THE PICK
 # =============================================================================
@@ -364,9 +405,27 @@ func test_approach_cost_field_ignores_unit_occupancy() -> void:
 	var enemy := _unit(Enums.UnitFaction.ENEMY, 0, 1)
 	var player := _unit(Enums.UnitFaction.PLAYER, 3, 1)
 	_unit(Enums.UnitFaction.PLAYER, 2, 3)
-	var field: Dictionary = GridManager.get_approach_cost_field(player.current_tile, enemy)
+	var field: Dictionary = GridManager.get_approach_cost_field_to_nearest(
+			[player.current_tile] as Array[Tile], enemy)
 	assert_true(field.has(GridManager.get_tile(0, 1)),
 			"a route to the target exists through the occupied doorway")
+
+
+func test_the_route_field_to_several_goals_is_the_nearest_of_each() -> void:
+	_open_grid(7, 3)
+	_wall(3, 1)
+	var walker := _unit(Enums.UnitFaction.ENEMY, 3, 0)
+	var west: Tile = GridManager.get_tile(0, 1)
+	var east: Tile = GridManager.get_tile(6, 1)
+	var to_west: Dictionary = GridManager.get_approach_cost_field_to_nearest([west] as Array[Tile], walker)
+	var to_east: Dictionary = GridManager.get_approach_cost_field_to_nearest([east] as Array[Tile], walker)
+	var to_either: Dictionary = GridManager.get_approach_cost_field_to_nearest([west, east] as Array[Tile], walker)
+	assert_eq(to_either.size(), to_west.size())
+	var wrong: Array[Vector2i] = []
+	for tile: Tile in to_west:
+		if to_either[tile] != mini(to_west[tile], to_east[tile]):
+			wrong.append(_cell(tile))
+	assert_eq(wrong, [] as Array[Vector2i], "one flood from both goals agrees with a flood from each")
 
 
 func test_staging_puts_the_unit_back() -> void:

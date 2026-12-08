@@ -15,6 +15,11 @@
 ## tail on the same sprite — which is why there is ONE ClipPlayer per sprite,
 ## owned by the sprite's unit, never one per presenter.
 ##
+## A clip marked `plays_once_per_attack` draws its whole attack in one strip
+## (Ma'am's two shots). A later hit of the same volley rides the tail that is
+## already running instead of starting the strip over: its damage lands on
+## the volley's own rhythm, wherever the tail has got to.
+##
 ## Sprite ownership: begin() takes over texture/region/flip; the tail hands
 ## them back through `restore_idle` (Unit._load_character_sprite), which also
 ## re-derives the pivot offset. Assumes the clip's pivot.x is at frame center
@@ -35,6 +40,9 @@ var _durations_s: Array[float] = []
 var _hit_frame: int = 0
 var _frames: int = 1
 var _frame_size: Vector2 = Vector2.ZERO
+var _in_tail: bool = false
+## A later hit of the same attack is borrowing the tail already running.
+var _riding: bool = false
 
 
 func _init(target_sprite: Sprite2D, idle_restorer: Callable = Callable()) -> void:
@@ -44,10 +52,15 @@ func _init(target_sprite: Sprite2D, idle_restorer: Callable = Callable()) -> voi
 
 ## Load the strip, show frame 0 mirrored per `flip_h`, arm the generation.
 ## Returns false (touching nothing) when there is no sprite or the strip
-## can't be loaded.
-func begin(clip: Dictionary, flip_h: bool) -> bool:
+## can't be loaded. `same_attack`: a later hit of the volley that began the
+## clip now playing; a `plays_once_per_attack` clip keeps its tail running.
+func begin(clip: Dictionary, flip_h: bool, same_attack: bool = false) -> bool:
 	if sprite == null or clip.is_empty():
 		return false
+	if same_attack and _in_tail and bool(clip.get("plays_once_per_attack", false)) \
+			and clip.get("path", "") == _clip.get("path", ""):
+		_riding = true
+		return true
 	var strip_path: String = clip.get("path", "")
 	# Existence check first: load() on a missing path logs an engine error,
 	# and a character JSON pointing at an unexported strip should degrade to
@@ -59,6 +72,8 @@ func begin(clip: Dictionary, flip_h: bool) -> bool:
 		return false
 	_generation += 1
 	_clip = clip
+	_in_tail = false
+	_riding = false
 	_frames = maxi(1, int(clip.get("frames", 1)))
 	var playback: Dictionary = resolve_playback(strip_path, clip, _frames)
 	_hit_frame = playback["hit_frame"]
@@ -82,8 +97,9 @@ func hit_frame() -> int:
 
 ## Frames 0..hit_frame, awaiting each frame's duration. `instant` jumps
 ## straight to the hit frame (skip). Returns early if a newer clip began.
+## A riding hit is at contact already.
 func play_to_hit(instant: bool = false) -> void:
-	if not is_playing():
+	if not is_playing() or _riding:
 		return
 	var generation: int = _generation
 	if instant:
@@ -102,7 +118,15 @@ func play_to_hit(instant: bool = false) -> void:
 func play_after_hit(instant: bool = false) -> void:
 	if not is_playing():
 		return
+	if _riding:
+		# The first hit's tail is the one playing. A skip ends it here.
+		_riding = false
+		if instant:
+			_generation += 1
+			_finish_idle()
+		return
 	var generation: int = _generation
+	_in_tail = true
 	if not instant:
 		for frame_index: int in range(_hit_frame + 1, _frames):
 			await _wait(_durations_s[frame_index])
@@ -118,6 +142,8 @@ func play_after_hit(instant: bool = false) -> void:
 
 func _finish_idle() -> void:
 	_clip = {}
+	_in_tail = false
+	_riding = false
 	if sprite == null:
 		return
 	sprite.region_enabled = false

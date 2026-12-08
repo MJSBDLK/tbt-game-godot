@@ -14,37 +14,24 @@
 + prioritize the highest leverage items that get us to alpha
 + done items move to [todo-archive.md](todo-archive.md): grep it, don't read it
 
+# Playtest 2026-12-08
+All three are built and landed; none has been seen in a window yet.
+- [u] Ma'am's Double Tap started her two-shot animation over for its second hit
+	Her `ranged` clip plays once per attack now (`plays_once_per_attack`). The
+	second hit's damage lands 6 frames after the first, ahead of the drawn shot.
+	- [ ] Later: a hit marker per shot, so each hit lands on its own shot and
+		Sidearm plays one. No new art: the strip is one 5-frame shot drawn
+		twice (aim frames 4, 9, 14 are pixel-identical).
+- [u] Idles don't play on the map
+	They were on `rqd--map-idles`, outside the build being played.
+- [u] The move preview ghost draws over things standing in front of it
+	It sorts as the top of its own row now (PathVisualizer.ghost_z_index).
+	- [ ] RQD: the shove ghosts (knockback/pull preview) still draw over the
+		whole board, arrows and all. Same rule for them, or leave them?
+
 # Meeting Todo
-- [x] Rebelle 7 needs to start working
 - [ ] Victory screen mockup
 - [ ] Defeat screen animation
-- [x] Next meeting with Lawrence: class variants as palette swaps (class
-  trees are priority #1; 7 classes per unit, so 6 variants per character).
-  The plan: the exporter generates each class's art by recoloring only the
-  `clothes` layer from a per-class color list; his touch-ups live on a layer
-  named after the class, so regenerating never erases them. Questions:
-	- None of the current character files have a clothes layer (each is bg +
-	  one "character" layer). OK to split existing art by script (he picks the
-	  clothes colors, a script moves those pixels to a `clothes` layer on
-	  every frame, he fixes the strays where a shared ramp landed wrong), or
-	  only new art?
-	- Touch-ups as one layer per class in the .aseprite: does that fit how he
-	  works?
-	- How he gives each class's colors: recolor one idle frame, or pick
-	  swatches?
-	- HD line art: what does he draw it in, and is it layered? Portraits need
-	  the same clothes split, or they stay a manual recolor.
-	- .aseprite files can't merge: who runs the split on his files, and when,
-	  so nobody edits the same file at once.
-	- What the probe showed (a copy of max.aseprite, scripts run in Aseprite):
-	  the color split moved ~11,000 suit pixels over all 29 frames; the only
-	  stray was the melee swipe effect, drawn in the suit's greys. Generated
-	  Jetpack (Orange ramp) and EVA (Teal) recolored only the suit; a touch-up
-	  layer named "jetpack" survived regenerating (byte-identical output).
-	  Line art is different: Max's has 10,595 colors and only 12.5% of it is
-	  exactly a suit grey, so a color-for-color swap can't do portraits. They
-	  need a clothes mask from his drawing app plus a ramp remap, or a hand
-	  recolor.
 - [ok] Squash's Bulwark (tier 3, the pure wall under Bouncer): RQD likes it,
   but it asks for more than a palette swap: a visibly heavier, walled-up
   Squash. Worth the extra art, given how much visual personality Squash has?
@@ -106,6 +93,14 @@ Things Claude found while working on something else that need doing — not
 asked for, not yet acted on. RQD triages (promote, answer, or strike);
 Claude deletes an entry once it's fixed or moved into a real section.
 Observations with nothing to do go in "Claude FYI" below.
+- [ ] ClipPlayer's tail holds each frame for the NEXT frame's time
+  (play_after_hit waits `_durations_s[frame_index]`, then shows that frame),
+  so a long hold lands one frame early: Ma'am's 36-frame (0.6 s) aim hold
+  plays on the recoil frame before it. One index; shifts every clip's tail.
+- [ ] A MapPresenter freed before a clip's tail ends never lowers its unit:
+  Unit._attack_raise_count stays 1 and it keeps its raised sibling slot. Seen
+  in a test that dropped the presenter; an exchange that closes inside the
+  tail would do the same.
 - [ ] .gitignore's `export/` (the build folder) also hides
   addons/AsepriteWizard/export/, so a fresh clone or worktree gets a broken
   AsepriteWizard (parse error on load). Make it `/export/` and add the folder.
@@ -375,8 +370,10 @@ up to # Claude.
 	- [ ] Displacement is worth nothing to the scorer yet: the AI never casts a
 		pure shove on an ally (Haul, Lift, Pull Back, Tailwind), and swings
 		Shove or Gust for the damage alone.
-	- [ ] Team plans: weigh whole-side strategies and pick one (Fable session?).
-		EnemyTactics.pick is the seam; today each unit picks alone, in turn.
+	- [u] Team plans: step 1 is built on rqd--ai-plans (EnemyPlan: the side
+		masses, crosses your reach together, marks one of yours, acts in a
+		chosen order). The design, the later steps and RQD's calls are in
+		[ai-plans.md](ai-plans.md).
 	- [ ] Difficulty: a setting that sets EnemyAI.pick_margin (0 = always the best).
 	- [ ] Dev overlay: each enemy's top options on the map (the `ai` debug flag
 		logs the top 3 today).

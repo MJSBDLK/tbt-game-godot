@@ -155,8 +155,9 @@ func head_position() -> Vector2:
 
 ## Frames 0..hit_frame of `clip`. Returns false (nothing shown) when the clip
 ## is empty or its strip won't load — the caller lunges instead.
-func strike_to_contact(clip: Dictionary, instant: bool) -> bool:
-	if clip.is_empty() or not clip_player.begin(clip, mirrored):
+## `same_attack`: a later hit of one volley (ClipPlayer.begin).
+func strike_to_contact(clip: Dictionary, instant: bool, same_attack: bool = false) -> bool:
+	if clip.is_empty() or not clip_player.begin(clip, mirrored, same_attack):
 		return false
 	await clip_player.play_to_hit(instant)
 	return true

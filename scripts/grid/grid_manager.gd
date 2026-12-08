@@ -20,13 +20,14 @@ const MOVEMENT_SCALE: int = 2
 func _scaled_tile_cost(tile: Tile, unit_type: String, unit: Node2D) -> int:
 	var cost: float = tile.get_movement_cost_for_unit(unit_type)
 	if cost > 1.0:
-		var relief: float = _terrain_cost_relief(unit)
+		var relief: float = terrain_cost_relief(unit)
 		if relief > 0.0:
 			cost = maxf(1.0, cost - relief)
 	return roundi(cost * MOVEMENT_SCALE)
 
 
-func _terrain_cost_relief(unit: Node2D) -> float:
+## How much the mover's passives take off a rough tile's cost (Pathfinder).
+func terrain_cost_relief(unit: Node2D) -> float:
 	if unit == null:
 		return 0.0
 	var relief: float = 0.0
@@ -269,18 +270,21 @@ func get_movement_range(unit: Node2D) -> Array[Tile]:
 
 
 ## Terrain-aware approach-cost field: floods scaled movement costs outward from
-## `goal_tile` across tiles the unit's type can walk, IGNORING unit occupancy
-## (units move between turns; terrain doesn't). Returns Dictionary<Tile, int> —
-## cheapest route cost from each tile to the goal. A missing key means no
-## terrain route exists at all. Used by EnemyAI to pick approach tiles that
-## route AROUND obstacles instead of beelining into a dead end against them.
-func get_approach_cost_field(goal_tile: Tile, unit: Node2D) -> Dictionary:
+## `goal_tiles` (one flood from them all) across tiles the unit's type can
+## walk, IGNORING unit occupancy (units move between turns; terrain doesn't).
+## Returns Dictionary<Tile, int> — cheapest route cost from each tile to the
+## nearest goal. A missing key means no terrain route exists at all. The enemy
+## AI walks by it, so it routes AROUND obstacles instead of into a dead end.
+func get_approach_cost_field_to_nearest(goal_tiles: Array[Tile], unit: Node2D) -> Dictionary:
 	var route_costs: Dictionary = {}
-	if goal_tile == null or unit == null:
+	if unit == null:
 		return route_costs
 	var unit_type: String = _get_unit_type(unit)
-	route_costs[goal_tile] = 0
-	var frontier: Array[Tile] = [goal_tile]
+	var frontier: Array[Tile] = []
+	for goal_tile: Tile in goal_tiles:
+		if goal_tile != null:
+			route_costs[goal_tile] = 0
+			frontier.append(goal_tile)
 	while not frontier.is_empty():
 		var current: Tile = frontier.pop_front()
 		var current_cost: int = route_costs[current]

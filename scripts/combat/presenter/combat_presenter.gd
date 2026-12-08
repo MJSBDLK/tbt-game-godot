@@ -94,6 +94,11 @@ var attacker: Node2D = null
 var defender: Node2D = null
 var move: Move = null
 
+## Which hit of the striker's volley is being shown, 0 for the first
+## (CombatExchange.execute_volley keeps it). A clip that plays once per
+## attack reads it, so a later hit doesn't start the strip over.
+var volley_hit: int = 0
+
 var _is_open: bool = false
 var _skip_requested: bool = false
 

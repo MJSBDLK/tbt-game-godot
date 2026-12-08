@@ -1,28 +1,36 @@
 ## The enemy AI's brain: every option a unit has this turn (where to stand,
 ## which move, at whom), each scored in HP and weighted by its personality,
-## then one picked. EnemyAI acts the pick out.
+## then one picked. EnemyAI acts the pick out. EnemyPlan, when there is one, is
+## the side's plan for the phase: it lends the assist, the crowd and the goal.
 ##
-##   score = aggression × (damage + approach) + finisher × kill
+##   score = aggression × (damage + approach) + finisher × (kill + assist)
 ##           + support × support − caution × risk
 ##
 ## damage, kill, support: ActionValue, from the tile the option stands on.
+## assist:   its share of the kill when it swings at the plan's mark.
 ## risk:     the counter it draws, plus the danger of where it ends up: what
-##           the other side can deal it there next turn (danger_map), less the
-##           threat of any foe the action drops. Expected to be fatal: worse.
-## approach: turns of walking it saves toward the nearest foe (the challenger,
-##           when challenged). What carries a unit forward with nothing in reach.
+##           each foe that reaches the tile is expected to deal it there next
+##           turn, on that tile's terrain. A foe swings once, so its hit is
+##           split with every other unit it could pick instead (the crowd),
+##           and a foe the action drops threatens nothing. Dying costs
+##           FATAL_RISK_SHARE more, by the odds that enough of them pick it.
+## approach: turns of walking it saves toward its goal: the nearest foe, the
+##           challenger when challenged, the mark in a strike.
 ##
-## No lookahead and no peeking at rolls: expected values only. One unit at a
-## time on the board as it stands, so focus fire falls out of the real HP.
+## Two steps, so a plan can read every unit once and weigh the reads again
+## after it decides: read lists the options and what each is worth, score
+## weighs them. No lookahead and no peeking at rolls: expected values only.
 class_name EnemyTactics
 extends RefCounted
 
 
 ## The HP-worth of closing one turn of walking toward a foe.
 const APPROACH_PER_TURN: float = 3.0
-## Ending a turn where the expected damage would drop it costs this share of
-## its max HP on top.
+## Ending a turn where enough foes can reach to drop it costs this share of
+## its max HP on top, by the odds they all pick it.
 const FATAL_RISK_SHARE: float = 1.0
+## The odds of dying count the hardest hitters only, this many at most.
+const FATAL_HITS_COUNTED: int = 6
 ## pick's margin on normal: any option within 15% of the best.
 const NORMAL_MARGIN: float = 0.15
 ## A goal with no terrain route counts this many turns away, plus the straight line.
@@ -34,6 +42,12 @@ class Option:
 	var stand: Tile
 	var move: Move
 	var target: Unit
+	## Where the turn ends: the stand, or the ally's tile after a swap (Retreat).
+	var landing: Tile
+	## ActionValue's pieces; empty for a wait.
+	var worth: Dictionary = {}
+	## The foes that reach the landing, [{foe, damage}]: each one's best hit.
+	var threats: Array = []
 	var score: float = 0.0
 	var parts: Dictionary = {}
 
@@ -42,44 +56,95 @@ class Option:
 		return "%s at [%d,%d] = %.1f %s" % [action, stand.grid_x, stand.grid_y, score, parts]
 
 
-## Every option `unit` has from where it stands now. The unit is staged on
-## each tile in turn (logic only, the sprite never moves) and put back.
-static func options_for(unit: Unit, personality: EnemyPersonality) -> Array[Option]:
+## One unit's options before any weighing, and what the weighing needs again.
+class Read:
+	var unit: Unit
+	var options: Array[Option] = []
+	var foes: Array[Unit] = []
+	var allies: Array[Unit] = []
+	## {foe: {Vector2i: true}}: the cells each foe could strike next turn.
+	var zones: Dictionary = {}
+
+
+## Every option `unit` has from where it stands now, weighed.
+static func options_for(unit: Unit, personality: EnemyPersonality, plan: EnemyPlan = null) -> Array[Option]:
+	return score(read(unit, {}), personality, plan)
+
+
+## Every option `unit` has, unweighed. The unit is staged on each tile in turn
+## (logic only, the sprite never moves) and put back. `shared_zones` holds the
+## foes' reach between reads of one board ({foe: cells}, filled as needed);
+## pass a fresh one once anybody has moved.
+static func read(unit: Unit, shared_zones: Dictionary) -> Read:
 	var origin: Tile = unit.current_tile
 	assert(origin != null, "EnemyTactics: %s isn't on the board" % unit.unit_name)
-	var foes := live_side(unit, false)
-	var allies := live_side(unit, true)
-	var danger := danger_map(unit, foes)
-	var challenger := MoveTargeting.active_challenger(unit)
+	var result := Read.new()
+	result.unit = unit
+	result.foes = live_side(unit, false)
+	result.allies = live_side(unit, true)
+	for foe: Unit in result.foes:
+		if not shared_zones.has(foe):
+			shared_zones[foe] = ThreatCalculator.threatened_cells(foe)
+		result.zones[foe] = shared_zones[foe]
 	var stands: Array[Tile] = [origin]
 	for tile: Tile in GridManager.get_movement_range(unit):
 		if tile.current_unit == null:
 			stands.append(tile)
-	# Every tile a turn can end on: a stand, or an ally's tile by a swap.
-	var landings: Array[Tile] = stands.duplicate()
-	for ally: Unit in allies:
-		if not landings.has(ally.current_tile):
-			landings.append(ally.current_tile)
-	var walk_turns := _walk_turns(unit, [challenger] if challenger != null else foes, landings)
-	var turns_from: float = walk_turns[origin]
 	var moves := _moves_for(unit)
-	var options: Array[Option] = []
+	var reaches: Array[int] = []
+	var candidates: Array = []
+	for move: Move in moves:
+		reaches.append(MoveTargeting.effective_attack_range(unit, move))
+		candidates.append(_candidates(unit, move, result.foes, result.allies))
+	var hits_by_terrain: Dictionary = {}
 	for stand: Tile in stands:
 		unit._claim_tile_keep_position(stand)
-		options.append(_option(unit, stand, null, null, {}, turns_from - walk_turns[stand], danger, personality))
-		for move: Move in moves:
-			for target: Unit in _candidates(unit, move, foes, allies):
-				if not MoveTargeting.can_target(unit, target, move):
+		var threats := _threats_at(stand, stand, result, hits_by_terrain)
+		result.options.append(_listed(stand, null, null, stand, {}, threats))
+		for index: int in range(moves.size()):
+			var move: Move = moves[index]
+			for target: Unit in candidates[index]:
+				# The cheap test first: most targets are out of reach from most stands.
+				if absi(stand.grid_x - target.current_tile.grid_x) + absi(stand.grid_y - target.current_tile.grid_y) > reaches[index] \
+						or not MoveTargeting.can_target(unit, target, move):
 					continue
 				var worth := ActionValue.of(unit, move, target)
 				# A cast that's worth nothing is a wasted use, never a choice. A
-				# swap's worth is where it lands, which _option scores.
+				# swap's worth is where it lands, which the risk and approach score.
 				if worth.damage + worth.kill + worth.support <= 0.0 and not move.swaps_places:
 					continue
-				var approach: float = turns_from - walk_turns[_landing(stand, move, target)]
-				options.append(_option(unit, stand, move, target, worth, approach, danger, personality))
+				var landing: Tile = target.current_tile if move.swaps_places else stand
+				result.options.append(_listed(stand, move, target, landing, worth,
+						threats if landing == stand else _threats_at(landing, stand, result, hits_by_terrain)))
 	unit._claim_tile_keep_position(origin)
-	return options
+	return result
+
+
+## Weigh a read's options by `personality` and the side's `plan` (null: on
+## its own). Fills each option's parts and score, and returns them.
+static func score(result: Read, personality: EnemyPersonality, plan: EnemyPlan = null) -> Array[Option]:
+	var unit := result.unit
+	var origin: Tile = unit.current_tile
+	var landings: Array[Tile] = [origin]
+	for option: Option in result.options:
+		if not landings.has(option.landing):
+			landings.append(option.landing)
+	var turns := walk_turns(unit, _goals(result, plan), landings, plan)
+	var crowds := _crowds(result, plan)
+	for option: Option in result.options:
+		option.parts = {
+			"damage": float(option.worth.get("damage", 0.0)),
+			"kill": float(option.worth.get("kill", 0.0)),
+			"assist": plan.assist(option) if plan != null else 0.0,
+			"support": float(option.worth.get("support", 0.0)),
+			"risk": _risk(unit, option, crowds),
+			"approach": (float(turns[origin]) - float(turns[option.landing])) * APPROACH_PER_TURN,
+		}
+		option.score = personality.aggression * (option.parts.damage + option.parts.approach) \
+				+ personality.finisher * (option.parts.kill + option.parts.assist) \
+				+ personality.support * option.parts.support \
+				- personality.caution * option.parts.risk
+	return result.options
 
 
 ## The option to take: the best, or any whose score is within `margin` (a
@@ -100,59 +165,130 @@ static func pick(options: Array[Option], margin: float) -> Option:
 	return close[GameRng.randi() % close.size()]
 
 
-## The danger `unit` would stand in, per cell: each foe that could attack the
-## cell next turn, with the expected damage of its best hit on `unit`.
-## {Vector2i: [{foe, damage}]}.
-static func danger_map(unit: Unit, foes: Array[Unit]) -> Dictionary:
-	var map: Dictionary = {}
-	for foe: Unit in foes:
-		var damage := _threat_of(foe, unit)
-		if damage <= 0.0:
+## Turns of walking from each of `stands` to the nearest of `goals`, by the
+## terrain route (GridManager.get_approach_cost_field_to_nearest), so it walks
+## around a wall rather than into the dead end nearest the goal. A stand with
+## no route to any of them (an island) counts by the straight line, far behind
+## any routed stand, so the unit still closes the gap. {Tile: float}, every
+## stand present. A `plan` keeps the route fields for the phase.
+static func walk_turns(unit: Unit, goals: Array, stands: Array[Tile], plan: EnemyPlan = null) -> Dictionary:
+	var move_tiles: int = maxi(1, unit.character_data.get_effective_move_distance())
+	var goal_tiles: Array[Tile] = []
+	for goal: Unit in goals:
+		if goal != null and goal.current_tile != null:
+			goal_tiles.append(goal.current_tile)
+	var costs: Dictionary = plan.route_costs(goal_tiles, unit) if plan != null \
+			else GridManager.get_approach_cost_field_to_nearest(goal_tiles, unit)
+	var turns: Dictionary = {}
+	for stand: Tile in stands:
+		if costs.has(stand):
+			turns[stand] = float(costs[stand]) / (move_tiles * GridManager.MOVEMENT_SCALE)
 			continue
-		for cell: Vector2i in ThreatCalculator.threatened_cells(foe):
-			if not map.has(cell):
-				map[cell] = []
-			map[cell].append({"foe": foe, "damage": damage})
-	return map
+		turns[stand] = UNROUTED_TURNS * 2.0
+		for goal_tile: Tile in goal_tiles:
+			var straight: int = absi(stand.grid_x - goal_tile.grid_x) + absi(stand.grid_y - goal_tile.grid_y)
+			turns[stand] = minf(turns[stand], UNROUTED_TURNS + float(straight) / move_tiles)
+	return turns
+
+
+## The live units on the board on `unit`'s side (`same_side`, itself included)
+## or the other.
+static func live_side(unit: Unit, same_side: bool) -> Array[Unit]:
+	var everyone: Array[Unit] = []
+	everyone.append_array(TurnManager.get_player_units())
+	everyone.append_array(TurnManager.get_enemy_units())
+	var side: Array[Unit] = []
+	for other: Unit in everyone:
+		if is_instance_valid(other) and not other.is_defeated() and other.current_tile != null \
+				and (other.faction == unit.faction) == same_side:
+			side.append(other)
+	return side
+
+
+static func cell_of(tile: Tile) -> Vector2i:
+	return Vector2i(tile.grid_x, tile.grid_y)
 
 
 # =============================================================================
-# SCORING
+# RISK
 # =============================================================================
 
-static func _option(unit: Unit, stand: Tile, move: Move, target: Unit, worth: Dictionary,
-		approach_turns: float, danger: Dictionary, personality: EnemyPersonality) -> Option:
-	var option := Option.new()
-	option.stand = stand
-	option.move = move
-	option.target = target
-	var landing := _landing(stand, move, target)
-	var kills: Dictionary = worth.get("kills", {})
-	var danger_there := 0.0
-	for threat: Dictionary in danger.get(Vector2i(landing.grid_x, landing.grid_y), []):
-		danger_there += (1.0 - float(kills.get(threat.foe, 0.0))) * float(threat.damage)
-	var exposure: float = float(worth.get("counter", 0.0)) + danger_there
-	var risk: float = minf(exposure, unit.current_hp)
-	if exposure >= unit.current_hp:
-		risk += FATAL_RISK_SHARE * unit.character_data.max_hp
-	option.parts = {
-		"damage": float(worth.get("damage", 0.0)),
-		"kill": float(worth.get("kill", 0.0)),
-		"support": float(worth.get("support", 0.0)),
-		"risk": risk,
-		"approach": approach_turns * APPROACH_PER_TURN,
-	}
-	option.score = personality.aggression * (option.parts.damage + option.parts.approach) \
-			+ personality.finisher * option.parts.kill \
-			+ personality.support * option.parts.support \
-			- personality.caution * option.parts.risk
-	return option
+## What ending the turn on the option's landing is expected to cost: the
+## counter, each threat's hit by the odds it's alive and picks this unit, and
+## the death surcharge by the odds enough of them do.
+static func _risk(unit: Unit, option: Option, crowds: Dictionary) -> float:
+	var kills: Dictionary = option.worth.get("kills", {})
+	var counter: float = float(option.worth.get("counter", 0.0))
+	var expected := counter
+	var hits: Array = []
+	for threat: Dictionary in option.threats:
+		var odds: float = (1.0 - float(kills.get(threat.foe, 0.0))) / (1.0 + int(crowds.get(threat.foe, 0)))
+		if odds <= 0.0:
+			continue
+		expected += odds * float(threat.damage)
+		hits.append([odds, float(threat.damage)])
+	return minf(expected, unit.current_hp) \
+			+ FATAL_RISK_SHARE * unit.character_data.max_hp * _fatal_odds(hits, counter, unit.current_hp)
 
 
-## Where the turn ends: Retreat swaps onto the ally's tile, so danger and
-## ground count there.
-static func _landing(stand: Tile, move: Move, target: Unit) -> Tile:
-	return target.current_tile if move != null and move.swaps_places else stand
+## The odds that `sure` damage plus whichever of `hits` ([odds, damage] each,
+## landing independently) come in reaches `hp`.
+static func _fatal_odds(hits: Array, sure: float, hp: int) -> float:
+	var everything := sure
+	for hit: Array in hits:
+		everything += float(hit[1])
+	if everything < hp:
+		return 0.0
+	if sure >= hp:
+		return 1.0
+	hits.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
+	var counted: int = mini(hits.size(), FATAL_HITS_COUNTED)
+	var fatal := 0.0
+	for landed: int in range(1 << counted):
+		var odds := 1.0
+		var damage := sure
+		for index: int in range(counted):
+			if landed & (1 << index):
+				odds *= float(hits[index][0])
+				damage += float(hits[index][1])
+			else:
+				odds *= 1.0 - float(hits[index][0])
+		if damage >= hp:
+			fatal += odds
+	return fatal
+
+
+## How many others each foe could swing at instead of this unit: its allies
+## standing in the foe's reach, and in a strike the pack members still to
+## step into it. {foe: int}.
+static func _crowds(result: Read, plan: EnemyPlan) -> Dictionary:
+	var crowds: Dictionary = {}
+	for foe: Unit in result.foes:
+		var zone: Dictionary = result.zones[foe]
+		var crowd := 0
+		for ally: Unit in result.allies:
+			if ally != result.unit and (zone.has(cell_of(ally.current_tile))
+					or (plan != null and plan.will_enter(ally, foe))):
+				crowd += 1
+		crowds[foe] = crowd
+	return crowds
+
+
+## The foes that reach `landing`, each with the expected damage of its best
+## hit on the unit: [{foe, damage}]. The hit is worked out on the terrain the
+## unit is staged on (`staged_on`; a swap's landing borrows its stand's).
+static func _threats_at(landing: Tile, staged_on: Tile, result: Read, hits_by_terrain: Dictionary) -> Array:
+	var cell := cell_of(landing)
+	var threats: Array = []
+	for foe: Unit in result.foes:
+		if not result.zones[foe].has(cell):
+			continue
+		var key: Array = [foe, staged_on.terrain_type_name]
+		if not hits_by_terrain.has(key):
+			hits_by_terrain[key] = _threat_of(foe, result.unit)
+		if hits_by_terrain[key] > 0.0:
+			threats.append({"foe": foe, "damage": hits_by_terrain[key]})
+	return threats
 
 
 ## The expected damage of `foe`'s best damaging hit on `unit` as both stand now.
@@ -169,34 +305,29 @@ static func _threat_of(foe: Unit, unit: Unit) -> float:
 	return best
 
 
-## Turns of walking from each of `stands` to the nearest of `goals`, by the
-## terrain route (GridManager.get_approach_cost_field), so it walks around a
-## wall rather than into the dead end nearest the goal. A goal with no route
-## (an island) counts by the straight line, far behind any routed goal, so the
-## unit still closes the gap. {Tile: float}, every stand present.
-static func _walk_turns(unit: Unit, goals: Array, stands: Array[Tile]) -> Dictionary:
-	var move_tiles: int = maxi(1, unit.character_data.get_effective_move_distance())
-	var turns: Dictionary = {}
-	for stand: Tile in stands:
-		turns[stand] = UNROUTED_TURNS * 2.0
-	for goal: Unit in goals:
-		if goal == null or goal.current_tile == null:
-			continue
-		var costs: Dictionary = GridManager.get_approach_cost_field(goal.current_tile, unit)
-		for stand: Tile in stands:
-			var walk: float
-			if costs.has(stand):
-				walk = float(costs[stand]) / (move_tiles * GridManager.MOVEMENT_SCALE)
-			else:
-				var straight: int = absi(stand.grid_x - goal.current_tile.grid_x) + absi(stand.grid_y - goal.current_tile.grid_y)
-				walk = UNROUTED_TURNS + float(straight) / move_tiles
-			turns[stand] = minf(turns[stand], walk)
-	return turns
-
-
 # =============================================================================
 # CANDIDATES
 # =============================================================================
+
+static func _listed(stand: Tile, move: Move, target: Unit, landing: Tile, worth: Dictionary, threats: Array) -> Option:
+	var option := Option.new()
+	option.stand = stand
+	option.move = move
+	option.target = target
+	option.landing = landing
+	option.worth = worth
+	option.threats = threats
+	return option
+
+
+## Whom the unit closes on: its challenger, the plan's goal for it, or any foe.
+static func _goals(result: Read, plan: EnemyPlan) -> Array:
+	var challenger := MoveTargeting.active_challenger(result.unit)
+	if challenger != null:
+		return [challenger]
+	var goal: Unit = plan.goal_for(result.unit) if plan != null else null
+	return [goal] if goal != null else result.foes
+
 
 ## The moves it may use: Capricious swings only what it rolled.
 static func _moves_for(unit: Unit) -> Array[Move]:
@@ -213,17 +344,3 @@ static func _candidates(unit: Unit, move: Move, foes: Array[Unit], allies: Array
 	if move.target_type == Enums.TargetType.SELF:
 		return [unit] as Array[Unit]
 	return allies if move.targets_allies() else foes
-
-
-## The live units on the board on `unit`'s side (`same_side`, itself included)
-## or the other.
-static func live_side(unit: Unit, same_side: bool) -> Array[Unit]:
-	var everyone: Array[Unit] = []
-	everyone.append_array(TurnManager.get_player_units())
-	everyone.append_array(TurnManager.get_enemy_units())
-	var side: Array[Unit] = []
-	for other: Unit in everyone:
-		if is_instance_valid(other) and not other.is_defeated() and other.current_tile != null \
-				and (other.faction == unit.faction) == same_side:
-			side.append(other)
-	return side

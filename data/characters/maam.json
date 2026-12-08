@@ -27,7 +27,8 @@
 			"path": "res://art/sprites/characters/maam/ranged.png",
 			"frames": 19,
 			"fps": 10,
-			"hit_frame": 5
+			"hit_frame": 5,
+			"plays_once_per_attack": true
 		}
 	},
 	"baseStats": {
