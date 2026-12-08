@@ -209,6 +209,9 @@ var _art_feet_drop: float = 0.0
 # by the exchange's CombatPresenter (MapPresenter today); null for bare test
 # units with no Sprite2D.
 var clip_player: ClipPlayer = null
+## Loops the idle strip on the map while no clip has the sprite. Null on a
+## bare test Unit that sets _sprite by hand.
+var idle_loop: IdleLoop = null
 
 # Same-row z_index tie resolution. Attacker and defender on the same row
 # compute identical z_index ((99-row)*10 + UNITS_layer), so Godot falls back
@@ -286,6 +289,8 @@ func _ready() -> void:
 		_shadow.source_sprite = _sprite
 		add_child(_shadow)
 		clip_player = ClipPlayer.new(_sprite, _load_character_sprite)
+		idle_loop = IdleLoop.new(_sprite)
+		add_child(idle_loop)
 	_health_bar = $HealthBar as Node2D
 	_health_bar_background = $HealthBar/Background as ColorRect
 	_health_bar_fill = $HealthBar/Fill as ColorRect
@@ -348,7 +353,7 @@ func initialize(starting_tile: Tile) -> void:
 		if character_data.shadow_blob_radius >= 0.0:
 			_shadow.blob_radius = character_data.shadow_blob_radius
 		elif _sprite != null and _sprite.texture != null:
-			_shadow.blob_radius = UnitShadow.measure_stance_radius(_sprite.texture)
+			_shadow.blob_radius = UnitShadow.measure_stance_radius(SpriteSidecar.idle_frame(_sprite.texture))
 	_apply_faction_healthbar()
 	_update_level_label()
 	_update_type_icons()
@@ -1384,16 +1389,17 @@ func _load_character_sprite() -> void:
 	if character_data.sprite_sheet_path == "":
 		return
 
-	# Atlas-less idle PNG, one frame or a strip: stand on frame 0.
-	# If a pivot sidecar JSON exists next to the PNG (emitted by the aseprite
-	# tag exporter when the .aseprite file has a slice with pivot), use it to
+	# Atlas-less idle PNG, one frame or a strip: IdleLoop plays it. If a pivot
+	# sidecar JSON exists next to the PNG (emitted by the aseprite tag
+	# exporter when the .aseprite file has a slice with pivot), use it to
 	# anchor the sprite. Otherwise fall back to feet-at-tile-center.
 	if character_data.sprite_atlas_path == "":
 		var raw_texture: Texture2D = load(character_data.sprite_sheet_path) as Texture2D
 		if raw_texture == null:
 			return
-		_sprite.texture = SpriteSidecar.idle_frame(raw_texture)
-		_sprite.offset = _resolve_pivot_offset(character_data.sprite_sheet_path, _sprite.texture)
+		var stance: Texture2D = SpriteSidecar.idle_frame(raw_texture)
+		_sprite.offset = _resolve_pivot_offset(character_data.sprite_sheet_path, stance)
+		idle_loop.play(raw_texture, character_data.sprite_sheet_path)
 		return
 
 	var atlas_texture := SpriteAtlasLoader.get_frame_texture(
@@ -1767,6 +1773,8 @@ func _apply_active_look() -> void:
 		return
 	_sprite.modulate = Color.WHITE
 	_sprite.material = null
+	if idle_loop != null:
+		idle_loop.still = false
 
 
 ## The unit has acted this turn (see ACTED_SHADER). Modulate stays free for
@@ -1776,6 +1784,8 @@ func _apply_acted_look() -> void:
 		return
 	_sprite.modulate = Color.WHITE
 	_sprite.material = acted_material()
+	if idle_loop != null:
+		idle_loop.still = true
 
 
 static var _acted_material: ShaderMaterial = null

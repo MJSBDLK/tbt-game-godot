@@ -1,7 +1,7 @@
-## An idle PNG is one square frame or a strip of them, and every reader of
-## the idle (map unit, combat puppet, portrait crop) stands on frame 0 until
-## idles play. Grasker's 3-frame melee strip stands in for the first idle
-## strip the art board asks Lawrence for.
+## An idle PNG is one square frame or a strip of them. The combat puppet and
+## the portrait crop stand on frame 0; the map unit shows the strip one frame
+## at a time (IdleLoop). Grasker's 3-frame melee strip stands in for an idle
+## strip.
 extends GutTest
 
 
@@ -64,10 +64,11 @@ func test_the_pivot_reads_in_one_frame_not_the_whole_strip() -> void:
 			"read against the whole strip, the same pivot lands a frame off")
 
 
-func test_the_map_unit_stands_on_frame_zero() -> void:
+func test_the_map_unit_shows_one_frame_at_a_time() -> void:
 	var unit := _spawn_grasker_on_the_strip()
 	unit._load_character_sprite()
-	assert_eq(unit._sprite.texture.get_size(), Vector2(FRAME_SIZE, FRAME_SIZE),
+	assert_true(unit._sprite.region_enabled)
+	assert_eq(unit._sprite.region_rect.size, Vector2(FRAME_SIZE, FRAME_SIZE),
 			"one frame, not the row of three")
 
 
