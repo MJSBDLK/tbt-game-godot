@@ -2717,3 +2717,36 @@ add them back as bugs." Verbatim, under the todo.md section each sat in.
 	STATUS_VALUE, heals, cleanses, steals, area victims, Decimate); a cast
 	worth nothing is never chosen. Shoves are still worth nothing (open item
 	under "Note on AI in general").
+
+# Archived 2026-12-08: meeting items RQD ticked
+
+From "Meeting Todo":
+
+- [x] Rebelle 7 needs to start working
+- [x] Next meeting with Lawrence: class variants as palette swaps (class
+  trees are priority #1; 7 classes per unit, so 6 variants per character).
+  The plan: the exporter generates each class's art by recoloring only the
+  `clothes` layer from a per-class color list; his touch-ups live on a layer
+  named after the class, so regenerating never erases them. Questions:
+	- None of the current character files have a clothes layer (each is bg +
+	  one "character" layer). OK to split existing art by script (he picks the
+	  clothes colors, a script moves those pixels to a `clothes` layer on
+	  every frame, he fixes the strays where a shared ramp landed wrong), or
+	  only new art?
+	- Touch-ups as one layer per class in the .aseprite: does that fit how he
+	  works?
+	- How he gives each class's colors: recolor one idle frame, or pick
+	  swatches?
+	- HD line art: what does he draw it in, and is it layered? Portraits need
+	  the same clothes split, or they stay a manual recolor.
+	- .aseprite files can't merge: who runs the split on his files, and when,
+	  so nobody edits the same file at once.
+	- What the probe showed (a copy of max.aseprite, scripts run in Aseprite):
+	  the color split moved ~11,000 suit pixels over all 29 frames; the only
+	  stray was the melee swipe effect, drawn in the suit's greys. Generated
+	  Jetpack (Orange ramp) and EVA (Teal) recolored only the suit; a touch-up
+	  layer named "jetpack" survived regenerating (byte-identical output).
+	  Line art is different: Max's has 10,595 colors and only 12.5% of it is
+	  exactly a suit grey, so a color-for-color swap can't do portraits. They
+	  need a clothes mask from his drawing app plus a ramp remap, or a hand
+	  recolor.
