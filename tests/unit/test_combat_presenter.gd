@@ -272,6 +272,69 @@ func test_clip_playback_falls_back_to_fps_without_a_sidecar() -> void:
 	assert_eq(int(playback["hit_frame"]), 2, "no hit_frame anywhere → frames / 2")
 
 
+## Ma'am's strip: one playback draws both shots.
+const WHOLE_ATTACK_CLIP: Dictionary = {
+	"path": "res://art/sprites/characters/maam/ranged.png", "frames": 19, "hit_frame": 5,
+	"plays_once_per_attack": true,
+}
+
+
+## A player on a live sprite, stopped on the hit frame with its tail running.
+func _player_in_its_tail(clip: Dictionary) -> ClipPlayer:
+	var sprite := Sprite2D.new()
+	add_child_autofree(sprite)
+	var player := ClipPlayer.new(sprite)
+	assert_true(player.begin(clip, false), "precondition: the strip loads")
+	await player.play_to_hit(true)
+	player.play_after_hit()
+	return player
+
+
+func _shown_frame(player: ClipPlayer) -> int:
+	return roundi(player.sprite.region_rect.position.x / player.sprite.region_rect.size.x)
+
+
+func test_a_whole_attack_clip_is_not_started_over_by_the_volleys_next_hit() -> void:
+	var player: ClipPlayer = await _player_in_its_tail(WHOLE_ATTACK_CLIP)
+	assert_true(player.begin(WHOLE_ATTACK_CLIP, false, true), "the second hit still has its clip")
+	await player.play_to_hit()
+	assert_eq(_shown_frame(player), 5, "at contact at once, and the strip was not rewound")
+	await player.play_after_hit()
+	assert_true(player.is_playing(), "the first hit's tail carries on to the end")
+	player.begin(WHOLE_ATTACK_CLIP, false)
+	player.play_after_hit(true)
+
+
+func test_a_new_attack_starts_a_whole_attack_clip_over() -> void:
+	var player: ClipPlayer = await _player_in_its_tail(WHOLE_ATTACK_CLIP)
+	assert_true(player.begin(WHOLE_ATTACK_CLIP, false), "a bonus swing, a counter: another attack")
+	assert_eq(_shown_frame(player), 0)
+	player.play_after_hit(true)
+
+
+func test_an_ordinary_clip_swings_again_for_every_hit() -> void:
+	var clip := WHOLE_ATTACK_CLIP.duplicate()
+	clip.erase("plays_once_per_attack")
+	var player: ClipPlayer = await _player_in_its_tail(clip)
+	assert_true(player.begin(clip, false, true))
+	assert_eq(_shown_frame(player), 0, "one swing per hit, as drawn")
+	player.play_after_hit(true)
+
+
+func test_a_skip_on_the_riding_hit_ends_the_clip() -> void:
+	var player: ClipPlayer = await _player_in_its_tail(WHOLE_ATTACK_CLIP)
+	player.begin(WHOLE_ATTACK_CLIP, false, true)
+	await player.play_after_hit(true)
+	assert_false(player.is_playing())
+	assert_false(player.sprite.region_enabled, "the sprite is handed back")
+
+
+func test_maams_ranged_clip_plays_once_per_attack() -> void:
+	var maam := CharacterDataLoader.load_character("res://data/characters/maam.json")
+	assert_true(bool(maam.attack_animations["ranged"].get("plays_once_per_attack", false)),
+			"her strip draws both shots: a second playback is a third shot")
+
+
 func test_clip_player_begin_refuses_a_missing_strip() -> void:
 	var sprite := Sprite2D.new()
 	autofree(sprite)

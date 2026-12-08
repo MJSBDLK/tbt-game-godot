@@ -411,9 +411,11 @@ static func execute_volley(striker: Unit, target: Unit, move: Move, apply_status
 					or not DamageCalculator.is_within_attack_range(striker, target, move):
 				break
 			await presenter.hold(VOLLEY_HIT_GAP)
+		presenter.volley_hit = hit_index
 		await execute_single_hit(striker, target, move, apply_status, presenter, false, false, counter)
 		# missed_last_swing is the striker's own roll, set by every hit.
 		landed = landed or not striker.missed_last_swing
+	presenter.volley_hit = 0
 	return landed
 
 

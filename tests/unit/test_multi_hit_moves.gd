@@ -7,10 +7,15 @@ extends GutTest
 
 const UNIT_SCENE: String = "res://scenes/battle/unit.tscn"
 const SPACEMAN_PATH: String = "res://data/characters/spaceman.json"
+const MAAM_PATH: String = "res://data/characters/maam.json"
 
 
 func before_each() -> void:
 	GridManager.clear_grid()
+
+
+func after_each() -> void:
+	Engine.time_scale = 1.0
 
 
 func after_all() -> void:
@@ -34,9 +39,10 @@ func _open_grid(width: int, height: int = 1) -> void:
 ## Both sides are Spacemen with their passives stripped, so speed is even
 ## (no bonus swings) and the defender has HP to spare. Thumps fights on the
 ## enemy side: a player-side level-up would wait for a press.
-func _scene_unit(label: String, faction: Enums.UnitFaction, x: int) -> Unit:
+func _scene_unit(label: String, faction: Enums.UnitFaction, x: int,
+		json_path: String = SPACEMAN_PATH) -> Unit:
 	var unit: Unit = (load(UNIT_SCENE) as PackedScene).instantiate() as Unit
-	unit.character_json_path = SPACEMAN_PATH
+	unit.character_json_path = json_path
 	unit.faction = faction
 	add_child_autofree(unit)
 	unit.initialize(GridManager.get_tile(x, 0))
@@ -130,6 +136,56 @@ func test_pound_swings_twice_before_the_counter() -> void:
 
 	assert_eq(_strikers(presenter), ["thumps", "thumps", "foe"] as Array[String])
 	assert_eq(pound.current_uses, pound.max_uses - 1, "one use for the whole swing")
+
+
+func test_the_presenter_is_told_which_hit_of_the_volley_it_shows() -> void:
+	_open_grid(2)
+	var thumps := _scene_unit("thumps", Enums.UnitFaction.ENEMY, 0)
+	var foe := _scene_unit("foe", Enums.UnitFaction.PLAYER, 1)
+	foe.assigned_move = _sure_hit(MoveData.get_move("Bonk"))
+	var presenter := RecordingPresenter.new()
+
+	await thumps.execute_combat_sequence(foe, _sure_hit(MoveData.get_move("Pound")), presenter)
+
+	var hits: Array[int] = []
+	for strike: Dictionary in presenter.beats_named("strike"):
+		hits.append(strike["volley_hit"])
+	assert_eq(hits, [0, 1, 0] as Array[int], "Pound's two, then the counter starts its own count")
+	assert_eq(presenter.volley_hit, 0, "nothing is left over for the next attack")
+
+
+## The real thing on the map, sped up: her strip draws both shots, so the
+## second hit must not send it back to frame 0.
+func test_maams_double_tap_plays_her_strip_once() -> void:
+	_open_grid(3)
+	var maam := _scene_unit("maam", Enums.UnitFaction.ENEMY, 0, MAAM_PATH)
+	var foe := _scene_unit("foe", Enums.UnitFaction.PLAYER, 2)
+	var sprite: Sprite2D = maam.clip_player.sprite
+	var seen := { "last": -1, "furthest": -1, "rewinds": 0 }
+	var watch := func() -> void:
+		if not maam.clip_player.is_playing() or sprite.region_rect.size.x <= 0.0:
+			return
+		var frame: int = roundi(sprite.region_rect.position.x / sprite.region_rect.size.x)
+		if frame < int(seen.last):
+			seen.rewinds += 1
+		seen.last = frame
+		seen.furthest = maxi(int(seen.furthest), frame)
+	get_tree().process_frame.connect(watch)
+	Engine.time_scale = 10.0
+
+	# Held to the end: the tail's last beat (the lower) is the presenter's.
+	var presenter := MapPresenter.new()
+	await CombatExchange.execute_volley(maam, foe, _sure_hit(MoveData.get_move("Double Tap")), true,
+			presenter)
+	var deadline: int = Time.get_ticks_msec() + 3000
+	while maam.clip_player.is_playing() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+
+	get_tree().process_frame.disconnect(watch)
+	assert_false(maam.clip_player.is_playing(), "precondition: the clip ran to its end")
+	assert_gt(int(seen.furthest), 10, "precondition: it was watched past the second shot")
+	assert_eq(int(seen.rewinds), 0, "the second hit rides the strip, it doesn't start it over")
+	assert_eq(maam._attack_raise_count, 0, "and every raise above the row was handed back")
 
 
 func test_a_counter_is_a_volley_too() -> void:
