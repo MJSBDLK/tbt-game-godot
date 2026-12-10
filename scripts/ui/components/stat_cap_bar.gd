@@ -29,13 +29,9 @@
 ## the danger colour instead, so a hobbled unit visibly shrinks rather than
 ## silently reading as healthy.
 ##
-## Single shared component by design (RQD 2026-08-06). CharacterSheetPanel,
-## UnitDetailPanel and UnitSheet all want the same picture, so they all
-## instantiate this rather than each growing its own cap rendering — three
-## copies would drift the moment one of them got a tweak. It replaces the
-## hand-rolled base+bonus bar CharacterSheetPanel used to carry, which scaled
-## every stat against a flat STAT_DISPLAY_MAX = 60 that matched no actual
-## ceiling in the game.
+## Single shared component by design. UnitDetailPanel and UnitSheet want the
+## same picture, so both instantiate this rather than each growing its own cap
+## rendering: two copies would drift the moment one of them got a tweak.
 ##
 ## Ratio math is exposed as pure statics ([track_ratio], [fill_ratio],
 ## [bonus_span]) so the geometry can be tested without standing up a Control

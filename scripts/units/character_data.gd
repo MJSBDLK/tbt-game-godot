@@ -794,8 +794,8 @@ func process_bexp_level_up() -> void:
 ## XP per level, flat. Radiant Dawn uses 100 too; the per-level threshold
 ## doesn't scale with level in RD — what scales is how much XP each *action*
 ## awards (CombatXpCalculator). THE one constant for the threshold: grant_xp,
-## the on-map XP bar (Unit), CharacterSheetPanel, UnitSheet, and the bEXP
-## screen all read it from here — they used to each hardcode 100.
+## the on-map XP bar (Unit), UnitSheet, and the bEXP screen all read it from
+## here.
 const XP_PER_LEVEL: int = 100
 
 
