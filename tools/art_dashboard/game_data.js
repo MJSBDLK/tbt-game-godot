@@ -23713,7 +23713,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": true,
 						"clip": "cast",
-						"description": "Touches a glowing stone to an ally, or to the user, and lifts what weighs on them: their debuff clears.",
+						"description": "Lifts what weighs on an ally, or on the user: their debuff clears.",
 						"kit": false,
 						"name": "Lighten",
 						"special": false
@@ -23737,7 +23737,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": true,
 						"clip": "cast",
-						"description": "Touches a glowing stone to a foe, and it weighs them down: Gravity, three stacks.",
+						"description": "Weighs a foe down: Gravity, three stacks.",
 						"kit": false,
 						"name": "Burden",
 						"special": false
@@ -36515,7 +36515,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": true,
 						"clip": "cast",
-						"description": "Touches a glowing stone to an ally, or to the user, and lifts what weighs on them: their debuff clears.",
+						"description": "Lifts what weighs on an ally, or on the user: their debuff clears.",
 						"kit": false,
 						"name": "Lighten",
 						"special": false
@@ -36539,7 +36539,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": true,
 						"clip": "cast",
-						"description": "Touches a glowing stone to a foe, and it weighs them down: Gravity, three stacks.",
+						"description": "Weighs a foe down: Gravity, three stacks.",
 						"kit": false,
 						"name": "Burden",
 						"special": false
@@ -40680,7 +40680,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": true,
 						"clip": "cast",
-						"description": "Touches a glowing stone to an ally, or to the user, and lifts what weighs on them: their debuff clears.",
+						"description": "Lifts what weighs on an ally, or on the user: their debuff clears.",
 						"kit": false,
 						"name": "Lighten",
 						"special": false
@@ -40704,7 +40704,7 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": true,
 						"clip": "cast",
-						"description": "Touches a glowing stone to a foe, and it weighs them down: Gravity, three stacks.",
+						"description": "Weighs a foe down: Gravity, three stacks.",
 						"kit": false,
 						"name": "Burden",
 						"special": false

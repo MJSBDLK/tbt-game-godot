@@ -1218,7 +1218,7 @@
 	},
 
 	"Lighten": {
-		"description": "Touches a glowing stone to an ally, or to the user, and lifts what weighs on them: their debuff clears.",
+		"description": "Lifts what weighs on an ally, or on the user: their debuff clears.",
 		"abbrevName": "Lighten",
 		"range": 1,
 		"basePower": 0,
@@ -1235,14 +1235,14 @@
 	},
 
 	"Burden": {
-		"description": "Touches a glowing stone to a foe, and it weighs them down: Gravity, three stacks.",
+		"description": "Weighs a foe down: Gravity, three stacks.",
 		"abbrevName": "Burden",
 		"range": 1,
 		"basePower": 0,
 		"accuracy": 100,
 		"usagesOffset": -22,
 		"damageType": "Support",
-		"elementType": "Simple",
+		"elementType": "Gravity",
 		"targetType": "Single",
 		"statusEffect": {
 			"effect": "Gravity",

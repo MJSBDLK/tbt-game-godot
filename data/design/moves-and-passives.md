@@ -272,6 +272,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Yank
 + Grav Hook — [shipped — Gravity/Special p3 r3, displace 2] // A tether of collapsing space that reels the target in.
 + Slingshot — [shipped — Gravity/Special p3 r2, displace 3] // Flings the target along a gravity assist — clean over anyone in the way.
++ Burden — [shipped — Gravity/Support p0 r1 foe, Gravity 3 stacks, 8 uses] // Weighs a foe down. Cast clip: the stone. Takes the one debuff slot, so it fights Maul's Subversion.
 
 ### Monster/Physical
 + Scratch — [shipped — Monster/Physical p3 r1 acc95, displace 1 self away from
@@ -439,8 +440,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Staredown — [shipped — Simple/Support p0 r2 foe, Challenged 3 stacks (two bound turns), 8 uses like Roar] // A staredown is usually enough. Cast clip: the belly slap.
 + Cover — [shipped — Simple/Support p0 r1 ally (not self), Covered 1 stack (replaces the ally's buff): until the user's next turn, single-target attacks on that ally hit the user while they stand alongside] // Paid protection.
 + Roar — [shipped — Simple/Support p0 r0 aoe2] // A challenge bellowed across the field. Nearby foes are rattled — but the brave hear an invitation.
-+ Lighten — [shipped — Simple/Support p0 r1 ally or self, clears the debuff slot (cleanse "Debuff"), 8 uses] // A glowing stone, touched to a friend. Cast clip: the stone.
-+ Burden — [shipped — Simple/Support p0 r1 foe, Gravity 3 stacks, 8 uses] // A glowing stone that weighs a foe down. Takes the one debuff slot, so it fights Maul's Subversion.
++ Lighten — [shipped — Simple/Support p0 r1 ally or self, clears the debuff slot (cleanse "Debuff"), 8 uses] // Lifts what weighs on a friend. Cast clip: a glowing stone, touched to them.
 + Lift — [shipped — Simple/Support p0 r1 ally (not self), Toss's throw on a friend: 2 toward the user, fall_through] // Sets a friend down on the user's far side.
 + Parley — [shipped — Simple/Support r2 foe, onHit `pact`, 8 uses] Until the
   user's next turn, the user and that foe can't aim single-target moves at

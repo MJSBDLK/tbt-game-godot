@@ -102,6 +102,7 @@ func test_the_stones_are_support_casts_with_eight_uses() -> void:
 	assert_eq(Array(MoveData.get_move("Lighten").cleanse_effects), ["DEBUFF"])
 	var burden := MoveData.get_move("Burden")
 	assert_eq(burden.target_type, Enums.TargetType.SINGLE, "a foe")
+	assert_eq(burden.element_type, Enums.ElementalType.GRAVITY, "the weight is Gravity's own")
 	assert_eq([burden.status_effect_type, burden.status_effect_stacks],
 			[Enums.StatusEffectType.GRAVITY, 3])
 
