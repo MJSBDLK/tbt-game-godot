@@ -15,7 +15,20 @@
 + done items move to [todo-archive.md](todo-archive.md): grep it, don't read it
 
 # Playtest 2026-12-08
-All three are built and landed; none has been seen in a window yet.
+Built and landed; none has been seen in a window yet.
+- [u] Ma'am's level-up panel stayed up after the win and into the hub
+	She leveled on the winning kill. The banner started on the last blow and
+	the panel came up after the fight closed, so Continue left with it open.
+	The banner and result now wait for the fight to finish, level-up press
+	included (BattleResultPanel.play_post_mission; test_post_battle_flow).
+- [u] Passive slots open at 10, 20 and 30 (was: a second at 21)
+	RQD's "maybe", being tried (Learnset.PASSIVE_SLOT_LEVELS; provisional in
+	class-and-promotion.md §9). One rule for both sides.
+	- [ ] RQD: enemies of level 10+ now field two passives, three from 20.
+		Keep, or hold enemies to fewer?
+- [u] Enemy levels: squad median ±2 (was: the squad's lowest to highest)
+	Map 2 rolled 13, 10, 9, 5, 3, 1 against 14/7/6/1, and the 13 one-shot Max.
+	- [ ] RQD: Max still starts at 1, and a level 8 Thumps swings twice at him.
 - [u] Ma'am's Double Tap started her two-shot animation over for its second hit
 	Her `ranged` clip plays once per attack now (`plays_once_per_attack`). The
 	second hit's damage lands 6 frames after the first, ahead of the drawn shot.
@@ -83,10 +96,7 @@ All three are built and landed; none has been seen in a window yet.
 	the injury barks (Open Work) and the opening cutscene (Lawrence playtest
 	feedback).
 
-
 # Resp
-
-
 
 # Claude
 Things Claude found while working on something else that need doing — not
@@ -97,10 +107,6 @@ Observations with nothing to do go in "Claude FYI" below.
   (play_after_hit waits `_durations_s[frame_index]`, then shows that frame),
   so a long hold lands one frame early: Ma'am's 36-frame (0.6 s) aim hold
   plays on the recoil frame before it. One index; shifts every clip's tail.
-- [ ] A MapPresenter freed before a clip's tail ends never lowers its unit:
-  Unit._attack_raise_count stays 1 and it keeps its raised sibling slot. Seen
-  in a test that dropped the presenter; an exchange that closes inside the
-  tail would do the same.
 - [ ] .gitignore's `export/` (the build folder) also hides
   addons/AsepriteWizard/export/, so a fresh clone or worktree gets a broken
   AsepriteWizard (parse error on load). Make it `/export/` and add the folder.
@@ -363,8 +369,9 @@ up to # Claude.
 	Scorer built on rqd--ai: EnemyTactics scores every (stand, move, target)
 	in HP (ActionValue), weighed by a personality rolled from the character's
 	pool. What's left:
-	- [ ] Personality pools: a first draft in each demo enemy's JSON
-		("personalities"; presets in data/ai/personalities.json). RQD to review.
+	- [ ] Roles on top of the personality core (the healer behind the front,
+		ranged units keeping their distance). The five presets and the pools
+		stay as they are. The Fable brief asks for roles (question 4).
 	- [ ] Show the personality and the map's order (hold, guard) on the unit
 		(detail panel): waits on the unit_detail_panel split.
 	- [ ] Displacement is worth nothing to the scorer yet: the AI never casts a
