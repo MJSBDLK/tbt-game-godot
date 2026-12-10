@@ -112,7 +112,7 @@ func play_to_hit(instant: bool = false) -> void:
 		_show_frame(frame_index + 1)
 
 
-## Frames hit_frame+1..last, a hold on the last frame, then idle restore.
+## The hit frame's own hold, then frames hit_frame+1..last, then idle restore.
 ## `instant` restores idle immediately. Bails silently if a newer clip began
 ## — that clip's own tail restores idle.
 func play_after_hit(instant: bool = false) -> void:
@@ -128,15 +128,13 @@ func play_after_hit(instant: bool = false) -> void:
 	var generation: int = _generation
 	_in_tail = true
 	if not instant:
-		for frame_index: int in range(_hit_frame + 1, _frames):
+		# Each frame holds for its own time, the one on screen first.
+		for frame_index: int in range(_hit_frame, _frames):
 			await _wait(_durations_s[frame_index])
 			if _generation != generation or sprite == null:
 				return
-			_show_frame(frame_index)
-		# Brief hold on the final frame before resetting to idle.
-		await _wait(_durations_s[_frames - 1])
-		if _generation != generation or sprite == null:
-			return
+			if frame_index < _frames - 1:
+				_show_frame(frame_index + 1)
 	_finish_idle()
 
 

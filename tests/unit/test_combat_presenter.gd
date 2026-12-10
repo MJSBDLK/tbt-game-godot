@@ -277,6 +277,36 @@ func test_clip_playback_falls_back_to_fps_without_a_sidecar() -> void:
 	assert_eq(int(playback["hit_frame"]), 2, "no hit_frame anywhere → frames / 2")
 
 
+## Writes down what a clip shows and how long it holds, without the clock.
+class TimedClipPlayer extends ClipPlayer:
+	var timeline: Array[String] = []
+
+	func _show_frame(frame_index: int) -> void:
+		super(frame_index)
+		timeline.append("frame %d" % frame_index)
+
+	func _wait(seconds: float) -> void:
+		timeline.append("hold %d ms" % roundi(seconds * 1000.0))
+
+
+func test_every_frame_of_a_clip_holds_for_its_own_time() -> void:
+	var sprite := Sprite2D.new()
+	add_child_autofree(sprite)
+	var player := TimedClipPlayer.new(sprite)
+	var clip := { "path": "res://art/sprites/ui/white_pixel.png", "frames": 4, "hit_frame": 1 }
+	assert_true(player.begin(clip, false), "precondition: the strip loads")
+	var holds: Array[float] = [0.1, 0.2, 0.3, 0.4]
+	player._durations_s = holds
+	await player.play_to_hit()
+	assert_eq(player.timeline, ["frame 0", "hold 100 ms", "frame 1"] as Array[String],
+			"contact is the hit frame arriving")
+	await player.play_after_hit()
+	assert_eq(player.timeline.slice(3), [
+		"hold 200 ms", "frame 2", "hold 300 ms", "frame 3", "hold 400 ms",
+	] as Array[String], "the hit frame holds for its own time, and so does each one after")
+	assert_false(player.is_playing(), "and the clip is over")
+
+
 ## Ma'am's strip: one playback draws both shots.
 const WHOLE_ATTACK_CLIP: Dictionary = {
 	"path": "res://art/sprites/characters/maam/ranged.png", "frames": 19, "hit_frame": 5,
