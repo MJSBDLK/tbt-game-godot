@@ -369,16 +369,21 @@ design rather than spreadsheet friction.
 
 ### Enemy levels scale to the whole roster, not the deployed squad
 
-`CampaignManager.pick_enemy_level` draws a Gaussian centered on the mean level of
+`CampaignManager.pick_enemy_level` draws within two levels of the median level of
 `SquadManager.get_active_roster()` — **every roster member, benched or not**.
 
+**[PROVISIONAL] The median and the fixed ±2** (RQD 2026-12-09: "let's try that!").
+A draw as wide as the roster sent a level 13 Thumps at a level 1 Max. Spawn-tile
+tags (`Enums.EnemyDifficulty`) cut the same band into fifths, with the two boss
+tags just above it. Built: `CampaignManager.enemy_level_for`.
+
 This turns out to help the funnel, and it's worth not "fixing" by accident.
-Benching rookies doesn't raise enemy levels, because they still drag the mean
+Benching rookies doesn't raise enemy levels, because they still pull the median
 down. So a player who hoards low-level units and fields only carries faces
 low-level enemies *and* earns almost nothing from them (a Lv 40 carry against Lv
-15 enemies is deep in the decay). The only way to convert a low squad mean into
+15 enemies is deep in the decay). The only way to convert a low squad median into
 progression is to deploy the units who benefit from it. Switching this to
-deployed-squad mean would invert the incentive — benching would raise enemy levels
+the deployed squad's median would invert the incentive — benching would raise enemy levels
 and pay the carry *more*.
 
 **[OPEN]** Mild exploit: hoarding unlevelled recruits suppresses enemy levels

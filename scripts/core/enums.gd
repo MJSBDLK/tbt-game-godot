@@ -203,9 +203,10 @@ enum SupportLevel {
 }
 
 
-## Per-spawn-tile enemy strength bucket. DEFAULT = full Gaussian over the squad
-## level range (legacy behavior). The 5 quintiles divide the squad range; the 2
-## boss tiers extend beyond max. See CampaignManager.pick_enemy_level().
+## Per-spawn-tile enemy strength bucket, inside the band of levels enemies come
+## from. DEFAULT = anywhere in the band, mostly its middle. The five named
+## buckets are its fifths; the two boss tiers sit above it. See
+## CampaignManager.enemy_level_for().
 enum EnemyDifficulty {
 	DEFAULT,
 	VERY_LOW,
