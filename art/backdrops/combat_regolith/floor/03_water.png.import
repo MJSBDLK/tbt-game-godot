@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://br8kjgsog1ue4"
-path="res://.godot/imported/18_raddish.png-87c2dfd8c9a380bd8b34609e9f773b27.ctex"
+uid="uid://uou672gy7g0p"
+path="res://.godot/imported/03_water.png-52d6af9b1bc8bfc64cdd46cf8b1d946a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/backdrops/combat_regolith/floor/18_raddish.png"
-dest_files=["res://.godot/imported/18_raddish.png-87c2dfd8c9a380bd8b34609e9f773b27.ctex"]
+source_file="res://art/backdrops/combat_regolith/floor/03_water.png"
+dest_files=["res://.godot/imported/03_water.png-52d6af9b1bc8bfc64cdd46cf8b1d946a.ctex"]
 
 [params]
 

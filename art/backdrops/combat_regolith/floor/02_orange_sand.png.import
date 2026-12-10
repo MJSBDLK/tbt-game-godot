@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://uou672gy7g0p"
-path="res://.godot/imported/03_rivers.png-e3f249688b4fb76681467c10a3c4ec5e.ctex"
+uid="uid://cm6p7n3xqeow6"
+path="res://.godot/imported/02_orange_sand.png-0ba15328a8f058e157007958a6334973.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/backdrops/combat_regolith/floor/03_rivers.png"
-dest_files=["res://.godot/imported/03_rivers.png-e3f249688b4fb76681467c10a3c4ec5e.ctex"]
+source_file="res://art/backdrops/combat_regolith/floor/02_orange_sand.png"
+dest_files=["res://.godot/imported/02_orange_sand.png-0ba15328a8f058e157007958a6334973.ctex"]
 
 [params]
 

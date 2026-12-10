@@ -6,7 +6,7 @@
 --                          bottom first so the game stacks them in order
 -- Never exported: hidden layers, "ref" and "reference ..." layers, and anything named
 -- "do not export" or "GUIDES". A floor layer named after a map piece
--- ("crater_left", "shelltree") or a terrain ("sand_orange", "water") shows
+-- ("crater_left", "shelltree") or a terrain ("orange_sand", "water") shows
 -- only when that scenery is near the fight: see CombatBackdrop.
 -- Floor files this export doesn't write (a layer renamed or deleted since)
 -- are removed, which is why Aseprite asks once to trust this script.

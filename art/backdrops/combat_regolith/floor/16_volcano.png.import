@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6w16ntlibi8w"
-path="res://.godot/imported/17_volacano_smoke.png-4a143174d86e4bbffedd9f8bccdc2ff2.ctex"
+uid="uid://cnbhmhnttrjqk"
+path="res://.godot/imported/16_volcano.png-b452c8b4e210d1f9e34a53137fd8cd85.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/backdrops/combat_regolith/floor/17_volacano_smoke.png"
-dest_files=["res://.godot/imported/17_volacano_smoke.png-4a143174d86e4bbffedd9f8bccdc2ff2.ctex"]
+source_file="res://art/backdrops/combat_regolith/floor/16_volcano.png"
+dest_files=["res://.godot/imported/16_volcano.png-b452c8b4e210d1f9e34a53137fd8cd85.ctex"]
 
 [params]
 

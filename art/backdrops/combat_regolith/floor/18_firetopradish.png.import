@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cm6p7n3xqeow6"
-path="res://.godot/imported/02_sand_orange.png-8c2f826a7aa42b2944b7a49019a461ba.ctex"
+uid="uid://br8kjgsog1ue4"
+path="res://.godot/imported/18_firetopradish.png-6d72ccfc9f8abe67c7402f3ff5fd4b73.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/backdrops/combat_regolith/floor/02_sand_orange.png"
-dest_files=["res://.godot/imported/02_sand_orange.png-8c2f826a7aa42b2944b7a49019a461ba.ctex"]
+source_file="res://art/backdrops/combat_regolith/floor/18_firetopradish.png"
+dest_files=["res://.godot/imported/18_firetopradish.png-6d72ccfc9f8abe67c7402f3ff5fd4b73.ctex"]
 
 [params]
 
