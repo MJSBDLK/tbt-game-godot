@@ -186,6 +186,10 @@ terrain modifiers/decorations this convention won't conflict with normal
 sprite names, but worth knowing if you ever want a sprite called
 "shockwave_hit" — it would silently get skipped.
 
+A tag with a colon in its name (`sound:hammer`), or a one-frame tag inside
+a longer one (`screen_shake` on a frame of `ranged`), is a *cue* on that
+frame, not a sprite. Cues don't export as PNGs either.
+
 Both workflows are supported and equivalent:
 - **One sprite per file** (e.g. `crater_small.aseprite` with one tag).
 - **Many sprites per file** (e.g. `decorations_and_modifiers.aseprite`
