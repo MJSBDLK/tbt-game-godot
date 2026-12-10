@@ -322,7 +322,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Spores — p7
 + Wilt
 + Sunflower — ranged beam, medium power, Burn secondary (the Scald rule) → Pyracantha. Huge power cut while the user stands on a Rain tile. (needs terrain statuses)
-+ Whirlicopter — Support, late game, 2–3 uses: repositions the user 3 tiles in one direction, healing the tiles beneath (units on them, or a healing plant terrain status — ties to Pod) → Samara. "OP as fuck" by design. Has its own todo entry. (needs self-reposition)
++ Whirlicopter — Support, late game, 2–3 uses: repositions the user 3 tiles in one direction, healing the tiles beneath (units on them, or a healing plant terrain status — ties to Pod) → Samara. "OP as fuck" by design. Waits on promotion (tier 3). (needs self-reposition)
 + Pod — applies a plant-based terrain status; shape TBD → Plant Healer. (needs terrain statuses)
 + Vine Lash — [shipped — Plant/Special p4 r1, Rooted 30%] // Lashing vines that may root the target in place.
 + Bloom — [shipped — Plant/Support p0 r0, Regen 100% self] // Calls forth a brief regenerative bloom around the user.
