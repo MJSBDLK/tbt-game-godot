@@ -52,9 +52,13 @@ func test_entries_past_the_rhythm_are_extras_not_lessons() -> void:
 	assert_false(Learnset.learned(schedule, 60).moves.has("Extra"))
 
 
-func test_one_passive_slot_through_tier_one() -> void:
-	assert_eq(Learnset.passive_slots(20), 1)
-	assert_eq(Learnset.passive_slots(Learnset.FIRST_PROMOTION_LEVEL), 2)
+func test_a_passive_slot_opens_at_ten_twenty_and_thirty() -> void:
+	assert_eq(Learnset.passive_slots(1), 1)
+	assert_eq(Learnset.passive_slots(9), 1)
+	assert_eq(Learnset.passive_slots(10), 2)
+	assert_eq(Learnset.passive_slots(20), 3)
+	assert_eq(Learnset.passive_slots(30), 4)
+	assert_eq(Learnset.passive_slots(60), 4, "nothing opens a fifth")
 
 
 # =============================================================================
@@ -107,12 +111,14 @@ func test_a_full_set_leaves_new_moves_for_the_player() -> void:
 	assert_false(_names(ernesto.equipped_moves).has("Haul"), "four real moves already: the player swaps")
 
 
-func test_the_second_passive_slot_opens_at_the_first_promotion() -> void:
+func test_a_slot_that_opens_is_filled_from_what_he_knows() -> void:
 	var ernesto := _ernesto()
-	ernesto.simulate_levels_up_to(20)
+	ernesto.simulate_levels_up_to(9)
 	assert_eq(ernesto.equipped_passives.size(), 1)
-	ernesto.simulate_levels_up_to(Learnset.FIRST_PROMOTION_LEVEL)
+	ernesto.simulate_levels_up_to(10)
 	assert_eq(ernesto.equipped_passives.size(), 2)
+	ernesto.simulate_levels_up_to(20)
+	assert_eq(ernesto.equipped_passives.size(), 3)
 
 
 # =============================================================================
@@ -145,7 +151,7 @@ func test_enemies_roll_four_of_what_they_know() -> void:
 	for move_name: String in _names(ernesto.equipped_moves):
 		assert_true(ernesto.base_pool_moves.has(move_name), move_name)
 	assert_false(_names(ernesto.equipped_moves).has(Learnset.FALLBACK_MOVE), "he knows more than four")
-	assert_eq(ernesto.equipped_passives.size(), 1)
+	assert_eq(ernesto.equipped_passives.size(), 2, "a passive for each slot level 11 has open")
 
 
 func test_the_same_seed_rolls_the_same_loadout() -> void:
@@ -185,5 +191,7 @@ func test_the_level_up_panel_lists_what_was_learned() -> void:
 
 
 func test_a_locked_passive_slot_says_when_it_opens() -> void:
-	assert_eq(UnitSheet.locked_passive_text(1), "Opens at %d" % Learnset.FIRST_PROMOTION_LEVEL)
-	assert_eq(UnitSheet.locked_passive_text(2), "Locked")
+	assert_eq(UnitSheet.locked_passive_text(1), "Opens at 10")
+	assert_eq(UnitSheet.locked_passive_text(3), "Opens at 30")
+	assert_eq(UnitSheet.PASSIVE_SLOT_COUNT, 1 + Learnset.PASSIVE_SLOT_LEVELS.size(),
+			"the sheet has a row for every slot the levels open")

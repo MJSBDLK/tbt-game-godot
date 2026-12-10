@@ -583,10 +583,11 @@ taught: a random 4 moves, and random passives up to their slot count. Two
 level-12 Bandits can play differently. Enemies are basic, tier 1 most of all:
 their schedules lean on basic moves and passives.
 
-**[DECIDED] Passive slots: 1 through tier 1, a second at the first
-promotion (21)** (RQD 2026-12-06). The equip specs say "1 or 2 by class
-progression" and leave when to the schedule; this makes promotion the moment,
-and keeps tier-1 enemies basic. The sheet keeps four rows and locks the rest.
+**[PROVISIONAL] Passive slots open by level: one at the start, then at 10,
+20 and 30** (RQD 2026-12-08: "Maybe 10->20->30?", being tried). Slots stay
+locked early so enemies don't overwhelm a new player, and one rule covers both
+sides: an enemy fields a passive for every slot its level has. The sheet keeps
+four rows and locks the rest ("Opens at 10"). Built: `Learnset.PASSIVE_SLOT_LEVELS`.
 
 **[DECIDED] A schedule goes live once it's all built** (RQD 2026-12-06): a
 character learns from its class's schedule only when every move in it is in

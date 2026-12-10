@@ -26,7 +26,10 @@ extends RefCounted
 const MOVE_LEVELS: Array[int] = [2, 4, 7, 9, 11, 14, 16, 19]
 const PASSIVE_LEVELS: Array[int] = [3, 5, 8, 10, 13, 15, 17, 20]
 const MOVE_SLOTS: int = 4
-## One passive slot through tier 1; the first promotion opens the second.
+## A unit starts with one passive slot; one more opens at each of these levels.
+## Both sides: an enemy fields as many passives as its level has slots.
+const PASSIVE_SLOT_LEVELS: Array[int] = [10, 20, 30]
+## The level after tier 1: its whole list is known by here.
 const FIRST_PROMOTION_LEVEL: int = 21
 const FALLBACK_MOVE: String = "Bonk"
 
@@ -65,7 +68,11 @@ static func is_built(schedule: Dictionary) -> bool:
 
 
 static func passive_slots(level: int) -> int:
-	return 1 if level < FIRST_PROMOTION_LEVEL else 2
+	var slots: int = 1
+	for opening_level: int in PASSIVE_SLOT_LEVELS:
+		if level >= opening_level:
+			slots += 1
+	return slots
 
 
 ## What `schedule` teaches from level 1 through `level`, each list in schedule
