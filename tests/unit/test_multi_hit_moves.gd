@@ -173,10 +173,8 @@ func test_maams_double_tap_plays_her_strip_once() -> void:
 	get_tree().process_frame.connect(watch)
 	Engine.time_scale = 10.0
 
-	# Held to the end: the tail's last beat (the lower) is the presenter's.
-	var presenter := MapPresenter.new()
 	await CombatExchange.execute_volley(maam, foe, _sure_hit(MoveData.get_move("Double Tap")), true,
-			presenter)
+			MapPresenter.new())
 	var deadline: int = Time.get_ticks_msec() + 3000
 	while maam.clip_player.is_playing() and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame

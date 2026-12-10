@@ -11,10 +11,15 @@ extends GutTest
 const UNIT_SCENE: String = "res://scenes/battle/unit.tscn"
 const SPACEMAN_PATH: String = "res://data/characters/spaceman.json"
 const GRUNT_PATH: String = "res://data/characters/grunt.json"
+const MAAM_PATH: String = "res://data/characters/maam.json"
 
 
 func before_each() -> void:
 	GridManager.clear_grid()
+
+
+func after_each() -> void:
+	Engine.time_scale = 1.0
 
 
 func after_all() -> void:
@@ -333,6 +338,51 @@ func test_maams_ranged_clip_plays_once_per_attack() -> void:
 	var maam := CharacterDataLoader.load_character("res://data/characters/maam.json")
 	assert_true(bool(maam.attack_animations["ranged"].get("plays_once_per_attack", false)),
 			"her strip draws both shots: a second playback is a third shot")
+
+
+## Ma'am on the map, sped up, stopped at the hit of her ranged clip with the
+## tail let go, the way the exchange leaves her.
+func _maam_in_her_tail(presenter: MapPresenter) -> Unit:
+	_open_grid(0, 2, 0, 0)
+	var maam := _spawn(MAAM_PATH, "maam", 0, 0)
+	var foe := _spawn(SPACEMAN_PATH, "foe", 2, 0)
+	Engine.time_scale = 10.0
+	await presenter.strike_to_contact(maam, foe, MoveData.get_move("Double Tap"))
+	assert_true(maam.clip_player.is_playing(), "precondition: her clip is the swing, not the nudge")
+	assert_eq(maam._attack_raise_count, 1, "precondition: the swing raised her over her row")
+	presenter.release_contact(maam)
+	return maam
+
+
+func _wait_for_the_tail(player: ClipPlayer) -> void:
+	var deadline: int = Time.get_ticks_msec() + 3000
+	while player.is_playing() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	await get_tree().process_frame
+
+
+## The exchange moves on while a tail plays, and its presenter goes with it.
+func test_a_unit_is_lowered_after_its_tail_though_the_presenter_is_gone() -> void:
+	var presenter := MapPresenter.new()
+	var maam: Unit = await _maam_in_her_tail(presenter)
+	var slot_before: int = maam._attack_raised_original_index
+	presenter = null
+
+	await _wait_for_the_tail(maam.clip_player)
+
+	assert_false(maam.clip_player.is_playing(), "precondition: the tail ran to its end")
+	assert_eq(maam._attack_raise_count, 0, "the raise was handed back")
+	assert_eq(maam.get_index(), slot_before, "and she is back in her own slot among the units")
+
+
+func test_a_tail_that_outlives_its_unit_ends_quietly() -> void:
+	var maam: Unit = await _maam_in_her_tail(MapPresenter.new())
+	var player: ClipPlayer = maam.clip_player
+	maam.free()
+
+	await _wait_for_the_tail(player)
+
+	assert_false(is_instance_valid(maam), "nothing was asked of the unit that left")
 
 
 func test_clip_player_begin_refuses_a_missing_strip() -> void:
