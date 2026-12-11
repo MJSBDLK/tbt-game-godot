@@ -126,6 +126,13 @@ Things Claude found while working on something else that need doing — not
 asked for, not yet acted on. RQD triages (promote, answer, or strike);
 Claude deletes an entry once it's fixed or moved into a real section.
 Observations with nothing to do go in "Claude FYI" below.
+- [ ] The dialogue stage and the lineup's landmarks answer one question twice
+	The stage sizes a figure by `lineartScale`, turns it by `lineartFaces`
+	(the character's JSON) and frames it by a `dialogue` crop. Each line
+	art's `.landmarks.json` (the art board's lineup) already holds `facing`,
+	`height`, floor, eyes and chin, and RQD's framing rules build on them.
+	Next: DialoguePanel reads the landmarks, and those three go. That
+	answers "the three `lineartScale` numbers" under Onboarding.
 - [ ] Twinkle lab: the published artifact
   (https://claude.ai/artifact/6KnNAarmzsRbTbwdXvD9FE) still runs the pre-fix
   shader; republish it before sending Lawrence the link. The three presets
