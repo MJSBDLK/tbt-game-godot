@@ -195,7 +195,15 @@ static func _ensure_table() -> void:
 				{action = &"ui_accept", verb = "Continue", mouse_button = MOUSE_BUTTON_LEFT, touch_label = "Continue"},
 			],
 		},
-		# PAUSED / DIALOGUE / BATTLE_RESULT / POST_MISSION_REPORT / RECRUITING:
+		# The tutor is speaking (DialoguePanel): one verb. She only speaks on the
+		# player's turn, so the row blanks in the enemy phase like the rest.
+		Enums.InputState.DIALOGUE: {
+			step = "", step_touch = "",
+			items = [
+				{action = &"ui_accept", verb = "Continue", mouse_button = MOUSE_BUTTON_LEFT, touch_label = "Continue"},
+			],
+		},
+		# PAUSED / BATTLE_RESULT / POST_MISSION_REPORT / RECRUITING:
 		# absent on purpose — those screens carry their own affordances and the
 		# bar has nothing to say, so it hides (HintBar hides when step + items
 		# are both empty).

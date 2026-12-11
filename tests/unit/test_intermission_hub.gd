@@ -158,6 +158,21 @@ func test_the_hub_builds_every_entry_in_task_order() -> void:
 			"task order top to bottom, then the system tail")
 
 
+func test_the_menu_steps_aside_while_the_tutor_has_the_floor() -> void:
+	var hub := _built_hub()
+	var kind_before: InputSource.Kind = InputSource.last_kind
+	InputSource.last_kind = InputSource.Kind.CURSOR
+	assert_true(hub._menu.visible)
+	UIManager.tutor.speaking_changed.emit(true)
+	assert_false(hub._menu.visible, "dialogue has the screen")
+	for entry: MainMenuEntry in hub._menu_entries:
+		assert_false(entry.is_visible_in_tree(), "%s went with it" % entry.text)
+	UIManager.tutor.speaking_changed.emit(false)
+	assert_true(hub._menu.visible)
+	assert_true(hub._default_entry.has_focus(), "the cursor lands as on a fresh visit")
+	InputSource.last_kind = kind_before
+
+
 func test_begin_mission_wears_the_lit_border() -> void:
 	# §14: exactly one default action per screen, and it's the one you came to
 	# press. If a second entry ever claims it the vocabulary breaks.

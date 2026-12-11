@@ -255,7 +255,7 @@ enum InputState {
 	ACTION_MENU_OPEN,
 	ATTACK_TARGETING,
 	UNIT_DETAIL,
-	DIALOGUE,
+	DIALOGUE,         # The tutor is speaking and the game waits (Tutor)
 	PAUSED,
 	BATTLE_RESULT,    # End-of-mission result overlay is up
 	POST_MISSION_REPORT,  # Post-mission chain is up (banner → BattleResultPanel)

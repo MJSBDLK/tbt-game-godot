@@ -357,6 +357,11 @@ func _row_specs() -> Array[Dictionary]:
 			description = "Show units' elemental types beside their health bars on the map.",
 			choices = on_off, current = Settings.unit_type_icons_enabled,
 			write = Settings.set_unit_type_icons_enabled},
+		# Off, or one of her voices. On this tab for room: the Gameplay tab
+		# is full to the pixel at 360 high.
+		{id = "tutor", tab = Tab.VIDEO, kind = RowKind.CHOICE, label = "Tutor",
+			description = "The robot talks you through the game the first time each thing comes up. Pick how she talks, or turn her off.",
+			choices = _tutor_choices(), current = _tutor_choice(), write = _write_tutor},
 		# On past the display's rate is mailbox (Settings.vsync_mode).
 		{id = "vsync", tab = Tab.VIDEO, kind = RowKind.CHOICE, label = "VSync",
 			description = "On: the picture never tears.\nOff: frames show as soon as they're drawn, and the picture can tear.",
@@ -404,6 +409,29 @@ func _write_zoom_mode(integer: Variant) -> void:
 
 func _write_tooltip_hold(value: float) -> void:
 	Settings.set_tooltip_hold_ms(roundi(value))
+
+
+## The Tutor row: Off, then each voice the script declares.
+func _tutor_choices() -> Array:
+	var choices: Array = [[TutorLessons.OFF, "Off"]]
+	var voices := TutorLessons.voices()
+	for voice: String in voices:
+		choices.append([voice, str(voices[voice])])
+	return choices
+
+
+func _tutor_choice() -> String:
+	if not Settings.tutor_enabled or CampaignManager.is_tutor_powered_off():
+		return TutorLessons.OFF
+	return TutorLessons.voice_or_first(Settings.tutor_voice)
+
+
+func _write_tutor(choice: Variant) -> void:
+	Settings.set_tutor_enabled(str(choice) != TutorLessons.OFF)
+	if str(choice) != TutorLessons.OFF:
+		Settings.set_tutor_voice(str(choice))
+		# A voice also brings back one Max powered off in this campaign.
+		CampaignManager.set_tutor_powered_off(false)
 
 
 ## A stop → Settings. The display's own stop stores 0, so the cap follows the

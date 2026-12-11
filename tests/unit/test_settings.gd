@@ -311,6 +311,18 @@ func test_show_control_hints_defaults_on_and_roundtrips() -> void:
 	assert_signal_emit_count(settings, "changed", 1, "unchanged value is a no-op")
 
 
+func test_the_tutor_defaults_on_and_roundtrips() -> void:
+	var settings := _make_settings()
+	assert_true(settings.tutor_enabled, "a new player gets her without asking")
+	assert_eq(settings.tutor_voice, "corpo", "and she ships talking corporate")
+	settings.set_tutor_enabled(false)
+	settings.set_tutor_voice("plain")
+	var reloaded := _make_settings()
+	reloaded.load_settings()
+	assert_false(reloaded.tutor_enabled, "persisted under [gameplay]")
+	assert_eq(reloaded.tutor_voice, "plain")
+
+
 func test_move_confirm_mode_defaults_auto_and_roundtrips() -> void:
 	var settings := _make_settings()
 	assert_eq(settings.move_confirm_mode, settings.MoveConfirmMode.AUTO)

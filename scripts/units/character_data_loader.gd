@@ -57,6 +57,9 @@ static func _parse_character_json(data: Dictionary) -> CharacterData:
 	if atlas_dict is Dictionary:
 		for key: Variant in atlas_dict.keys():
 			character.lineart_atlases[str(key)] = str(atlas_dict[key])
+	character.lineart_scale = float(data.get("lineartScale", 1.0))
+	assert(character.lineart_scale > 0.0, "%s: lineartScale must be above zero" % character.character_name)
+	character.lineart_faces_right = str(data.get("lineartFaces", "left")) == "right"
 
 	# Sprite data
 	var sprite_data: Dictionary = data.get("sprite", {})

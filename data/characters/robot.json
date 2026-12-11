@@ -7,8 +7,11 @@
 	"specialization": "None",
 	"lineartPath": "res://art/lineart_fullres/robot.png",
 	"lineartAtlases": {
-		"portrait": "res://art/lineart_fullres/robot_portrait.tres"
+		"portrait": "res://art/lineart_fullres/robot_portrait.tres",
+		"dialogue": "res://art/lineart_fullres/robot_dialogue.tres"
 	},
+	"lineartScale": 1.0,
+	"lineartFaces": "left",
 	"sprite": {
 		"sheetPath": "res://art/sprites/characters/robot/idle0.png",
 		"atlasPath": "",

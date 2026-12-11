@@ -1,0 +1,223 @@
+{
+	"about": "What the robot says, and when. The rules are in scripts/tutor/tutor_lessons.gd. A lesson with \"holds\" stops the game: its speakers take the stage and it is pressed through. Any other is a one-line prompt beside the step. A line is the robot's unless it names \"who\"; her lines carry one text per voice. A # is static. A line can direct its speaker: \"enters\" and \"exits\" (left, right, bottom), \"faces\" (left, right, center).",
+	"voices": {
+		"plain": "Normal",
+		"corpo": "Corpo"
+	},
+	"speakers": {
+		"robot": { "character": "res://data/characters/robot.json", "side": "left" },
+		"maam": { "character": "res://data/characters/maam.json", "side": "right" },
+		"max": { "character": "res://data/characters/spaceman.json", "side": "right" }
+	},
+	"lessons": [
+		{
+			"id": "hub_welcome",
+			"when": "hub_opened",
+			"mission": 1,
+			"holds": true,
+			"lines": [
+				"Welcome aboard, valued team member! I am your onboarding partner, and I am thrilled to begin our journey.",
+				{ "who": "maam", "says": "Is that stupid thing back on corpo mode?" },
+				{ "who": "max", "enters": "bottom", "choose_voice": { "plain": "Talk normal.", "corpo": "Keep it on corpo mode.", "off": "Power it off." } },
+				{ "who": "max", "corpo": "It's funnier when she talks like this." },
+				{
+					"plain": "Thank you for your feedback! Your pre###### I'm the ship's robot, and I'll talk you through this.",
+					"corpo": "Thank you for your feedback! Your preferences have been logged and are important to us.",
+					"off": "Powering down. To re-engage my services, please visit Options. Thank you for choo#####"
+				},
+				{
+					"plain": "This is the ship. You come back here between missions.",
+					"corpo": "This vessel is your home office. You will return here between missions to realign."
+				},
+				{
+					"plain": "Nothing needs managing yet. Choose Begin Mission.",
+					"corpo": "No action items need your attention at this time. Please choose Begin Mission to proceed."
+				}
+			]
+		},
+		{
+			"id": "battle_goal",
+			"when": "turn_started",
+			"mission": 1,
+			"turn": 1,
+			"holds": true,
+			"lines": [
+				{
+					"plain": "Put every enemy down and the mission is won.",
+					"corpo": "Today's key deliverable: put every enemy down. Do that and the mission is a win for the whole team."
+				},
+				{
+					"plain": "On your turn each of your units can walk once and act once. Then the enemy does the same.",
+					"corpo": "Each turn, every unit of yours is budgeted one walk and one action. The competition then gets the same."
+				},
+				{
+					"plain": "Start with anyone. Select one of your units.",
+					"corpo": "To get the ball rolling, please select any one of your units."
+				}
+			]
+		},
+		{
+			"id": "walk_range",
+			"when": "unit_selected",
+			"lines": [
+				{
+					"plain": "The lit tiles are where this unit can walk. Pick one. Nothing is final until it acts.",
+					"corpo": "The lit tiles are this unit's approved destinations. Pick one. Nothing is binding until it acts."
+				}
+			]
+		},
+		{
+			"id": "confirm_path",
+			"when": "path_marked",
+			"lines": [
+				{
+					"plain": "The marker is where it will stand. Select the marker again to confirm, or another tile to add a stop.",
+					"corpo": "The marker is its proposed position. Select the marker again to sign off, or another tile to add a stop."
+				}
+			]
+		},
+		{
+			"id": "action_menu",
+			"when": "menu_opened",
+			"lines": [
+				{
+					"plain": "These are its moves. Point at one to see what it reaches. Wait ends its turn without attacking.",
+					"corpo": "These are its core competencies. Point at one to preview its reach. Wait closes out its turn, no attack."
+				}
+			]
+		},
+		{
+			"id": "forecast",
+			"when": "targeting",
+			"lines": [
+				{
+					"plain": "The forecast shows both sides before you commit: damage, chance to hit, and HP after. It's a readout, not a button.",
+					"corpo": "The forecast projects both sides before you commit: damage, chance to hit, HP after. A report, not a button."
+				}
+			]
+		},
+		{
+			"id": "counters",
+			"when": "countered",
+			"holds": true,
+			"lines": [
+				{
+					"plain": "It hit back. A unit you attack answers with its own move if you stand inside that move's range.",
+					"corpo": "You have received pushback. A unit you attack answers with its own move if you stand inside its range."
+				},
+				{
+					"plain": "Hit it from further than it can reach and it can't answer. The forecast shows a counter before you commit.",
+					"corpo": "Best practice: attack from beyond its reach and it cannot answer. The forecast flags a counter in advance."
+				}
+			]
+		},
+		{
+			"id": "acted",
+			"when": "unit_acted",
+			"lines": [
+				{
+					"plain": "A grey unit has acted and is done for the turn. When all of yours are done, the enemy's turn starts by itself.",
+					"corpo": "A grey unit is out of bandwidth for this turn. Once all of yours are, the enemy's turn starts by itself."
+				}
+			]
+		},
+		{
+			"id": "enemy_turn",
+			"when": "enemies_turn",
+			"lines": [
+				{
+					"plain": "Their turn. Watch who they go for.",
+					"corpo": "The competition now has the floor. Please observe who they go for."
+				}
+			]
+		},
+		{
+			"id": "threat_zones",
+			"when": "turn_started",
+			"mission": 1,
+			"turn": 2,
+			"holds": true,
+			"lines": [
+				{
+					"plain": "Before you move, check what they can reach. Threat zones lights every tile an enemy can hit. The button is on the bar below.",
+					"corpo": "Before moving, assess your risk. Threat zones lights every tile an enemy can hit. The button is on the bar below."
+				},
+				{
+					"plain": "Unit info works on anyone, yours or theirs: stats, moves and passives.",
+					"corpo": "Unit info offers full transparency on anyone, yours or theirs: stats, moves and passives."
+				}
+			]
+		},
+		{
+			"id": "first_kill",
+			"when": "enemy_fell",
+			"lines": [
+				{
+					"plain": "One down. Fighting pays experience, and a unit with enough of it levels up on the spot.",
+					"corpo": "One enemy offboarded. Fighting pays experience, and a unit with enough of it levels up on the spot. Growth!"
+				}
+			]
+		},
+		{
+			"id": "ally_down",
+			"when": "ally_fell",
+			"holds": true,
+			"lines": [
+				{
+					"plain": "One of yours is down. Down isn't dead: it comes back next mission, carrying an injury.",
+					"corpo": "One of yours is on unplanned leave. Down is not dead: it comes back next mission, carrying an injury."
+				},
+				{
+					"plain": "Injuries add up. A unit that collects too many doesn't come back.",
+					"corpo": "Injuries are cumulative. A unit that collects too many will not be returning to the team."
+				}
+			]
+		},
+		{
+			"id": "hub_manage_units",
+			"when": "hub_opened",
+			"mission": 2,
+			"holds": true,
+			"lines": [
+				{
+					"plain": "Someone new signed on.",
+					"corpo": "Please join me in welcoming our newest hire!"
+				},
+				{
+					"plain": "Manage Units is where you choose who deploys, set each unit's moves and spend the StatUps that levels earn.",
+					"corpo": "Manage Units is your staffing portal: choose who deploys, set each unit's moves, invest the StatUps levels earn."
+				}
+			]
+		},
+		{
+			"id": "types",
+			"when": "turn_started",
+			"mission": 2,
+			"turn": 1,
+			"holds": true,
+			"lines": [
+				{
+					"plain": "Types matter. A move that's strong against its target's type hits harder, and the forecast's multiplier shows it before you commit.",
+					"corpo": "Types drive results. A move strong against its target's type hits harder. The forecast's multiplier shows it up front."
+				},
+				{
+					"plain": "A unit also hits harder with a move of its own type.",
+					"corpo": "A unit also hits harder with a move of its own type. We call that synergy."
+				}
+			]
+		},
+		{
+			"id": "terrain",
+			"when": "turn_started",
+			"mission": 3,
+			"turn": 1,
+			"holds": true,
+			"lines": [
+				{
+					"plain": "Ground matters too. Some tiles slow a unit down, and some can't be crossed at all. Point at a tile to read it.",
+					"corpo": "Ground impacts mobility. Some tiles slow a unit down, and some cannot be crossed. Point at a tile for its details."
+				}
+			]
+		}
+	]
+}

@@ -87,7 +87,30 @@ extends Control
 			_overlay.color = value
 
 
+## A tint on the art itself: the dialogue stage dims whoever is listening.
+@export var art_modulate: Color = Color.WHITE:
+	set(value):
+		art_modulate = value
+		if _mirror != null and is_instance_valid(_mirror):
+			_mirror.modulate = value
+
+## Draws the art mirrored left to right: the dialogue stage turns a figure to
+## face the other way.
+@export var flip_h: bool = false:
+	set(value):
+		flip_h = value
+		if _mirror != null and is_instance_valid(_mirror):
+			_mirror.flip_h = value
+
+## The art is cut off at this control's rect. Set before the slot enters the
+## tree. The dialogue stage's figures slide up from behind its box this way:
+## HD art draws over the pixel UI, so nothing else can hide them.
+var clip_to: Control = null
+
+
 var _mirror: TextureRect = null
+# The mirror's parent in HDLayer when `clip_to` is set: it does the cutting.
+var _clipper: Control = null
 # Cached so we know to free the right mirror on scene change even if SceneRouter's
 # hd_layer reference somehow shifts mid-session.
 var _mirror_parent: CanvasLayer = null
@@ -202,12 +225,22 @@ func _ensure_mirror() -> void:
 	# way around.
 	_mirror.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_mirror.texture = hd_texture
+	_mirror.modulate = art_modulate
+	_mirror.flip_h = flip_h
 	# Respect the effects toggle: a mirror (re)created while effects are off must
 	# start without the tracking shader. _apply_effects_state at the end of
 	# _ready also covers this, but a deferred/standalone _ensure_mirror might run
 	# after that, so set the correct material up front.
 	_mirror.material = null if _effects_disabled() else projection_material
-	hd_layer.add_child(_mirror)
+	if clip_to != null:
+		_clipper = Control.new()
+		_clipper.clip_contents = true
+		_clipper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hd_layer.add_child(_clipper)
+		_clipper.add_child(_mirror)
+		clip_to.item_rect_changed.connect(_sync_mirror_geometry)
+	else:
+		hd_layer.add_child(_mirror)
 	# When the window resizes, HUDDisplay's on-screen position + integer scale
 	# change. The slot's local rect doesn't move (it's in HUDViewport's fixed
 	# 640×360 canvas), so NOTIFICATION_TRANSFORM_CHANGED won't fire — listen to
@@ -266,6 +299,11 @@ func _sync_mirror_geometry() -> void:
 	var rect: Rect2 = _native_rect_for_slot()
 	if _mirror != null and is_instance_valid(_mirror):
 		var art_rect: Rect2 = art_rect_in(rect)
+		if _clipper != null and is_instance_valid(clip_to):
+			var window: Rect2 = _native_rect_of(clip_to)
+			_clipper.position = window.position
+			_clipper.size = window.size
+			art_rect.position -= window.position
 		_mirror.position = art_rect.position
 		_mirror.size = art_rect.size
 	_sync_overlay_geometry()
@@ -280,12 +318,17 @@ func _sync_overlay_geometry() -> void:
 
 
 func _native_rect_for_slot() -> Rect2:
+	return _native_rect_of(self)
+
+
+## A HUD control's rect in the root viewport's native pixels.
+static func _native_rect_of(control: Control) -> Rect2:
 	var hud_display: TextureRect = SceneRouter.get_hud_display()
 	if hud_display == null:
-		return Rect2(global_position, size)
+		return Rect2(control.global_position, control.size)
 	var scale_factor: float = float(SceneRouter.get_hud_scale())
-	var native_pos: Vector2 = hud_display.position + global_position * scale_factor
-	var native_size: Vector2 = size * scale_factor
+	var native_pos: Vector2 = hud_display.position + control.global_position * scale_factor
+	var native_size: Vector2 = control.size * scale_factor
 	return Rect2(native_pos, native_size)
 
 
@@ -343,6 +386,9 @@ func _refresh_mirror_texture() -> void:
 func _destroy_mirror() -> void:
 	if _mirror != null and is_instance_valid(_mirror):
 		_mirror.queue_free()
+	if _clipper != null and is_instance_valid(_clipper):
+		_clipper.queue_free()
+	_clipper = null
 	if _overlay != null and is_instance_valid(_overlay):
 		_overlay.queue_free()
 	_mirror = null

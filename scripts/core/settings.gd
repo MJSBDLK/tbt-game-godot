@@ -103,6 +103,14 @@ var seeded_reload: bool = true
 ## Options toggle should warn (or hide) there. Built 2026-08-20.
 var show_control_hints: bool = true
 
+## The robot who talks a new player through the game (Tutor). Off = she says
+## nothing. Each lesson is said once a campaign either way.
+var tutor_enabled: bool = true
+
+## How she talks: a voice id from data/tutor/lessons.json. She ships talking
+## corporate; the campaign's opening scene and Options both change it.
+var tutor_voice: String = "corpo"
+
 ## How a planned move is confirmed once a marker is on the board — the
 ## playtest toggle (RQD 2026-08-21). MARKER: press the marker again (the
 ## fluent path; the hint bar's step line wears the NOTICE border and stays a
@@ -231,6 +239,8 @@ func load_settings() -> void:
 				"gameplay", "seeded_reload", seeded_reload))
 		show_control_hints = bool(config.get_value(
 				"controls", "show_control_hints", show_control_hints))
+		tutor_enabled = bool(config.get_value("gameplay", "tutor_enabled", tutor_enabled))
+		tutor_voice = str(config.get_value("gameplay", "tutor_voice", tutor_voice))
 		move_confirm_mode = clampi(int(config.get_value(
 				"controls", "move_confirm_mode", move_confirm_mode)),
 				MoveConfirmMode.AUTO, MoveConfirmMode.BUTTON)
@@ -419,6 +429,22 @@ func set_show_control_hints(value: bool) -> void:
 	changed.emit()
 
 
+func set_tutor_enabled(value: bool) -> void:
+	if value == tutor_enabled:
+		return
+	tutor_enabled = value
+	_save()
+	changed.emit()
+
+
+func set_tutor_voice(value: String) -> void:
+	if value == tutor_voice:
+		return
+	tutor_voice = value
+	_save()
+	changed.emit()
+
+
 func set_move_confirm_mode(value: int) -> void:
 	value = clampi(value, MoveConfirmMode.AUTO, MoveConfirmMode.BUTTON)
 	if value == move_confirm_mode:
@@ -568,6 +594,8 @@ func _save() -> void:
 	config.set_value("gameplay", "auto_end_turn", auto_end_turn)
 	config.set_value("gameplay", "seeded_reload", seeded_reload)
 	config.set_value("controls", "show_control_hints", show_control_hints)
+	config.set_value("gameplay", "tutor_enabled", tutor_enabled)
+	config.set_value("gameplay", "tutor_voice", tutor_voice)
 	config.set_value("controls", "move_confirm_mode", move_confirm_mode)
 	config.set_value("visuals", "battle_animations", battle_animations)
 	config.set_value("gameplay", "battle_pacing", battle_pacing)

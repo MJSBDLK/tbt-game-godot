@@ -24,3 +24,5 @@ func run() -> void:
 	# for a press and the pre-commit hook hung. The step-pause test flips it on
 	# for itself and restores it.
 	DebugConfig.combat_scene_step_pauses = false
+	# The tutor stops the game to speak. Her own tests turn her on.
+	Settings.tutor_enabled = false

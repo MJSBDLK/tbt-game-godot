@@ -42,6 +42,49 @@ Built and landed; none has been seen in a window yet.
 	- [ ] RQD: the shove ghosts (knockback/pull preview) still draw over the
 		whole board, arrows and all. Same rule for them, or leave them?
 
+# Onboarding: the robot tutor
+Landed on rqd--main 2026-12-10. RQD has played the hub scene.
+- [u] The tutor: Tutor listens, TutorLessons picks, DialoguePanel shows it
+	(each class header is the map). Her words are data/tutor/lessons.json.
+	`tools/diag/tutor_probe.gd` walks her through the hub and mission 1.
+	- [u] The stage (RQD 2026-12-09: "a visual novel style dialogue system
+		with the fullres line art"). RQD on it: "Looking really good out of
+		the box."
+	- [u] Scale, slides, facing (RQD 2026-12-10), not seen yet.
+		`lineartScale` and `lineartFaces` in a character's JSON; `enters` /
+		`exits` / `faces` on a line of the script. In the hub scene Max
+		rises from the bottom; nothing else is directed yet.
+		`tutor_probe.gd --slides=on` saves each slide stopped partway.
+	- [ ] RQD: the three `lineartScale` numbers, by eye. All are 1.0, as
+		drawn: Max is about 3/4 of Ma'am's height on the page.
+	- [ ] RQD: the stage's look. Figures stand free (no glass pane, no
+		scanlines) and the box is as tall as three options whatever the
+		line.
+	- [u] Her voices (RQD 2026-12-09): corpo out of the box. The hub scene
+		offers "Talk normal.", "Keep it on corpo mode." and "Power it off."
+		Options > Video > Tutor is Off / Normal / Corpo.
+	- [ ] RQD: "Power it off." lasts the campaign only (2026-12-10, after
+		it left RQD's next new campaign silent): a new campaign has her
+		back, and so does picking a voice in Options. Options > Off is the
+		only permanent off. Right split?
+	- [ ] RQD: the words, in both voices. Every line is a first draft.
+	- [ ] RQD: the scene plays at the start of every campaign, corpo first,
+		whatever voice the last campaign left her in ("back on corpo mode").
+		Play it once ever instead?
+	- [ ] RQD: a new game lands on the hub before mission 1, so she opens
+		there and sends the player to Begin Mission. Skip the hub that once?
+	- [ ] RQD: the Tutor row is on the Video tab, because the Gameplay tab is
+		full to the pixel at 360 high.
+	- [ ] Mission 1 is still test_map_01 and its six enemies. demo.md wants a
+		small map there.
+	- [ ] Later: point at what she's explaining (the call-to-action rings),
+		and lock everything else while she does (Lawrence's note under
+		"Lawrence playtest feedback").
+	- [ ] Lawrence: her line art is the paper rough on a white page, so on
+		the stage she stands as a big white card (the ink pass under
+		"Blocked on Lawrence" fixes it). Nothing reads `robot_visor.png`
+		yet: wire the visor when it lands.
+
 # Meeting Todo
 - [ ] Victory screen mockup
 - [ ] Defeat screen animation
@@ -67,10 +110,14 @@ Built and landed; none has been seen in a window yet.
 
 # New
 - [ ] If no idle sprite, use line art as backup in art board
-- [ ] Dialogue system: essentially a visual novel dialogue system. Goal: as
+- [u] Dialogue system: essentially a visual novel dialogue system. Goal: as
 	much depth as possible out of as few assets as possible. Waiting on it:
 	the injury barks (Open Work) and the opening cutscene (Lawrence playtest
 	feedback).
+	First version: DialoguePanel (the stage, and the aside a bark would
+	use), driven by the tutor, with entrances, exits and facing (see
+	"Onboarding"). Not built: a script of its own for scenes that aren't
+	lessons, and a third mark at center stage.
 
 # Resp
 

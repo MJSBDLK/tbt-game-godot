@@ -8,8 +8,11 @@
 	"portraitPath": "res://art/portraits/max_stellar_portrait.png",
 	"lineartPath": "res://art/lineart_fullres/spaceman.png",
 	"lineartAtlases": {
-		"portrait": "res://art/lineart_fullres/spaceman_portrait.tres"
+		"portrait": "res://art/lineart_fullres/spaceman_portrait.tres",
+		"dialogue": "res://art/lineart_fullres/spaceman_dialogue.tres"
 	},
+	"lineartScale": 1.0,
+	"lineartFaces": "left",
 	"serviceRecord": "Asset [[Max Stellar's legal name — undecided]], operating as STELLAR, M. Recent acquisition; zero verified engagements. Enthusiasm metrics exceed competence projections by a margin the underwriters found amusing. Recommend deployment in low-liability sectors until attrition data accumulates.",
 	"sprite": {
 		"sheetPath": "res://art/sprites/characters/spaceman/idle0.png",

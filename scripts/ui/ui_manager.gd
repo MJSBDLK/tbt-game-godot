@@ -55,6 +55,8 @@ var _battle_result_panel: BattleResultPanel = null
 # null otherwise. Exposed so callers can tell a celebration is holding the
 # turn, and so tests can press through it.
 var _level_up_celebration: LevelUpStatPanel = null
+## The robot who talks the player through the game. Her box draws on this layer.
+var tutor: Tutor = null
 var _recruit_picker_panel: Node = null
 
 
@@ -67,6 +69,8 @@ func _ready() -> void:
 	_build_overlay_layer()
 	_instantiate_panels()
 	_instantiate_overlays()
+	tutor = Tutor.new()
+	add_child(tutor)
 	var state_manager := get_node_or_null("/root/GameStateManager")
 	if state_manager != null:
 		state_manager.state_changed.connect(_on_state_changed)

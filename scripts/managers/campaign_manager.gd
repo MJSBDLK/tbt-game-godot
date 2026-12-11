@@ -84,6 +84,13 @@ var _start_level: int = 5
 var _deployment_selection: Array[String] = []
 var _deployment_chosen: bool = false
 
+## The tutor's lessons this campaign has heard, by id (Tutor). Saved, so a
+## loaded game doesn't hear them twice.
+var _lessons_heard: Array[String] = []
+## Max powered the tutor off in this campaign. It is this campaign's answer,
+## not the player's setting: saved with it, and a new campaign has her back.
+var _tutor_powered_off: bool = false
+
 
 # =============================================================================
 # PUBLIC API
@@ -98,6 +105,8 @@ func start_campaign(start_level: int, mission_paths: Array[String],
 	_mission_paths = mission_paths.duplicate()
 	_recruit_pool = recruit_pool.duplicate()
 	_recruited_paths.clear()
+	_lessons_heard.clear()
+	_tutor_powered_off = false
 	_current_mission_index = 0
 	# A selection carried from a previous campaign in this session names a
 	# different roster's people — the hub re-seeds a fresh one on arrival.
@@ -421,8 +430,28 @@ func is_final_mission() -> bool:
 # SAVE / LOAD — orchestrated by SaveManager
 # =============================================================================
 
+func lessons_heard() -> Array[String]:
+	return _lessons_heard
+
+
+func mark_lesson_heard(lesson_id: String) -> void:
+	if not _lessons_heard.has(lesson_id):
+		_lessons_heard.append(lesson_id)
+
+
+## True in a campaign whose tutor Max powered off.
+func is_tutor_powered_off() -> bool:
+	return _tutor_powered_off and is_active()
+
+
+func set_tutor_powered_off(powered_off: bool) -> void:
+	_tutor_powered_off = powered_off
+
+
 ## Serializes campaign progress: mission list + index, recruit bookkeeping,
-## start level, and the player's deployment pick. All paths/ids — no object state.
+## start level, the player's deployment pick, and the tutor's lessons heard
+## and whether she was powered off.
+## All paths/ids — no object state.
 func capture_save_state() -> Dictionary:
 	return {
 		"mission_paths": _mission_paths.duplicate(),
@@ -432,6 +461,8 @@ func capture_save_state() -> Dictionary:
 		"start_level": _start_level,
 		"deployment_selection": _deployment_selection.duplicate(),
 		"deployment_chosen": _deployment_chosen,
+		"lessons_heard": _lessons_heard.duplicate(),
+		"tutor_powered_off": _tutor_powered_off,
 	}
 
 
@@ -447,6 +478,8 @@ func restore_save_state(state: Dictionary) -> void:
 	_deployment_chosen = bool(state.get("deployment_chosen", not _deployment_selection.is_empty()))
 	_current_mission_index = int(state.get("current_mission_index", -1))
 	_start_level = int(state.get("start_level", FALLBACK_DEFAULT_LEVEL))
+	_lessons_heard.assign(_to_string_array(state.get("lessons_heard", [])))
+	_tutor_powered_off = bool(state.get("tutor_powered_off", false))
 
 
 ## JSON arrays parse untyped — coerce elementwise before assigning to the

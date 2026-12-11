@@ -50,6 +50,8 @@ const MANAGE_UNITS_PATH: String = "res://scenes/ui/manage_units_screen.tscn"
 const START_SCREEN_PATH: String = "res://scenes/ui/start_screen.tscn"
 
 
+## The eyebrow and the entries. It steps aside while the tutor has the floor.
+var _menu: Control = null
 var _menu_entries: Array[MainMenuEntry] = []
 var _default_entry: MainMenuEntry = null
 var _manage_entry: MainMenuEntry = null
@@ -75,6 +77,7 @@ func _ready() -> void:
 	# The pool moves from inside Manage Units, so the hub can't assume its
 	# sub-lines are still true when it regains focus.
 	SquadManager.bonus_xp_changed.connect(_on_squad_state_changed)
+	UIManager.tutor.speaking_changed.connect(_on_tutor_speaking_changed)
 
 
 ## Materialize the deployment the sub-line advertises. On first arrival the
@@ -181,6 +184,7 @@ func _build_content() -> void:
 	column_margin.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	column_margin.add_theme_constant_override("margin_left", COLUMN_LEFT_MARGIN)
 	add_child(column_margin)
+	_menu = column_margin
 
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -220,8 +224,19 @@ func _build_content() -> void:
 
 	_refresh_entries()
 
-	if InputSource.is_cursor_driven():
-		_focus_target().grab_focus.call_deferred()
+	_land_cursor.call_deferred()
+
+
+## A cursor-driven visit starts on the default action. Not while the menu is
+## stepped aside: the cursor lands when it comes back.
+func _land_cursor() -> void:
+	if _menu.visible and InputSource.is_cursor_driven():
+		_focus_target().grab_focus()
+
+
+func _on_tutor_speaking_changed(speaking: bool) -> void:
+	_menu.visible = not speaking
+	_land_cursor()
 
 
 ## The stage in its in-fiction role: it stands in front of the mission the
