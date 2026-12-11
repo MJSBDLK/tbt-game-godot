@@ -1,8 +1,8 @@
 # Enemy AI: the plan layer
 
-Answers the design brief (`.claude/ai-design-brief.md` in the `rqd--ai`
-worktree). Step 1 is built on `rqd--ai-plans`, in this worktree, uncommitted.
-Steps 2 to 7 are designed, not built. Lines marked **RQD:** need your call.
+Answers the design brief ([ai-design-brief.md](ai-design-brief.md)). Step 1
+is built and on rqd--main. Steps 2 to 7 are designed, not built. Lines
+marked **RQD:** need your call.
 
 ## The finding that changes the order
 

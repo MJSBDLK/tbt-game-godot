@@ -2751,6 +2751,16 @@ From "Meeting Todo":
 	  need a clothes mask from his drawing app plus a ramp remap, or a hand
 	  recolor.
 
+# Archived 2026-12-06: personality pools approved
+
+From "Note on AI in general":
+
+- [x] Personality pools: a first draft in each demo enemy's JSON
+	("personalities"; presets in data/ai/personalities.json). RQD to review.
+	RQD: "an A+ first draft ... as a core this is perfect." The five presets
+	(steady, reckless, cautious, ruthless, loyal) and the six pools stand.
+	Roles come later, as a layer on top (todo.md).
+
 # Archived 2026-12-09: list sweep
 
 Entries found already done, or moved to where they live now. Fixed in the
