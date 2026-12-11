@@ -4,5 +4,6 @@
 	"floor": 0.7299,
 	"top": 0.1751,
 	"facing": "left",
+	"crop_scale": 1.45,
 	"height": 70
 }

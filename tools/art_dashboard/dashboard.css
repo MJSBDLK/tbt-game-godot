@@ -563,8 +563,8 @@ body:has(.viewer[open]) { overflow: hidden; }
 .viewer-frame { font-variant-numeric: tabular-nums; }
 .viewer-end { display: flex; align-items: baseline; gap: 14px; margin-left: auto; }
 .viewer-keys { color: var(--text-muted); font-size: 12px; }
-.viewer-browse { display: flex; gap: 6px; }
-.viewer-browse[hidden] { display: none; }
+.viewer-line-art-tools { display: flex; gap: 6px; }
+.viewer-line-art-tools[hidden] { display: none; }
 /* A grid, not a flex row: a flex item would stretch the line art out of
    proportion; a grid cell lets max-width/height shrink it whole. */
 .viewer-stage {
@@ -584,7 +584,7 @@ body:has(.viewer[open]) { overflow: hidden; }
 
 /* ---- landmarks: line art's full view, with its panel on the right ---- */
 
-.viewer-stage:has(.landmark-layout) { cursor: default; }
+.viewer-stage:has(.landmark-layout), .viewer-stage:has(.viewer-line-art) { cursor: default; }
 .landmark-layout {
 	align-self: stretch;
 	justify-self: stretch;
