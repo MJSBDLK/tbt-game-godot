@@ -7,7 +7,7 @@
 //
 // The panel: three steps. The next click on the art places the lit one, then
 // the next unplaced step lights. A placed point drags, and so does the crop
-// square while no step is lit (crop_offset). The floor starts
+// square while no step is lit (crop_offset; Shift keeps it on one axis). The floor starts
 // measured (the lowest inked row; a page photo has none) and saves with the
 // first edit. Every change saves at once: git is the undo. A fourth step,
 // "Height to", is optional and lights only when clicked: a line, like the
@@ -20,7 +20,7 @@
 (function (global) {
 
 const {
-	CROP_OFFSET_LIMIT, FACINGS, portraitCrop, measureFloor, measureInk, missingLandmarks, parseLandmarks, landmarksText,
+	CROP_OFFSET_LIMIT, alongOneAxis, FACINGS, portraitCrop, measureFloor, measureInk, missingLandmarks, parseLandmarks, landmarksText,
 	landmarksFileName, headTop,
 } = global.ArtBoardLogic;
 const { supported, rememberedFolder, connectFolder } = global.ArtBoardFolders;
@@ -316,7 +316,7 @@ function buildPanel() {
 	const positionReset = element("button", "notes-button landmark-reset", "Reset");
 	positionReset.type = "button";
 	positionRow.append(element("span", "landmark-label", "Crop position"),
-		element("span", "landmark-position-hint", "Drag the square on the art"), positionReset);
+		element("span", "landmark-position-hint", "Drag the square on the art. Shift: one axis"), positionReset);
 	positionReset.addEventListener("click", () => {
 		delete editor.landmarks.crop_offset;
 		persist();
@@ -437,7 +437,7 @@ function moveTo(event) {
 	const clamp = (value) => Math.min(1, Math.max(0, value));
 	const pointer = pointerFraction(event);
 	if (key === "crop") {
-		moveCrop(pointer);
+		moveCrop(pointer, event.shiftKey);
 		return;
 	}
 	const [x, y] = [clamp(pointer[0] + offset[0]), clamp(pointer[1] + offset[1])];
@@ -452,13 +452,20 @@ function moveTo(event) {
 }
 
 // The square follows the pointer; its offset is in its own side lengths.
-function moveCrop(pointer) {
+function moveCrop(pointer, oneAxis) {
 	const { pointer: start, from, side } = editor.drag;
 	const limit = (value) => Math.min(CROP_OFFSET_LIMIT, Math.max(-CROP_OFFSET_LIMIT, value));
 	const moved = [0, 1].map((axis) => (pointer[axis] - start[axis]) * editor.size[axis] / side);
-	editor.landmarks.crop_offset = [limit(from[0] + moved[0]), limit(from[1] + moved[1])];
-	editor.drag.moved = true;
+	const [x, y] = oneAxis ? alongOneAxis(moved) : moved;
+	editor.landmarks.crop_offset = [limit(from[0] + x), limit(from[1] + y)];
+	Object.assign(editor.drag, { moved: true, last: pointer });
 	update();
+}
+
+// Shift pressed or let go mid-drag snaps at once, without waiting for the mouse.
+function shiftChanged(event) {
+	if (event.key !== "Shift" || !editor || !editor.drag || editor.drag.key !== "crop" || !editor.drag.last) return;
+	moveCrop(editor.drag.last, event.shiftKey);
 }
 
 async function persist() {
@@ -589,6 +596,8 @@ function saveStatus() {
 global.ArtBoardLandmarks = {
 	wire(dashboardElement) {
 		element = dashboardElement;
+		global.document.addEventListener("keydown", shiftChanged);
+		global.document.addEventListener("keyup", shiftChanged);
 	},
 	restore: () => Store.restore(),
 	read: () => Store.read(),

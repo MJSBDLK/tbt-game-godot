@@ -96,8 +96,8 @@ the same way as notes. Rules: `class_tree_logic.js`
   wherever its height reaches. A floater's floor stays the ground, where
   its shadow falls, so it keeps its hover in the lineup. "Crop size" is for
   a character the usual framing doesn't suit; dragging the square on the
-  art moves it (with no step lit), for a hat or hair that meets its edge:
-  no one eye line suits every head. Each change saves at once,
+  art moves it (with no step lit; Shift keeps it on one axis), for a hat or
+  hair that meets its edge: no one eye line suits every head. Each change saves at once,
   beside the PNG as `<name>.landmarks.json`, after `art/lineart_fullres` is
   picked once (read and write). With that folder picked, a line-art box
   missing any of the three shows a blue "mark" badge.

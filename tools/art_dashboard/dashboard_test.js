@@ -430,6 +430,8 @@ test("the portrait square is sized by eyes-to-chin and hangs from the eye line",
 		"a dragged square moves by its own side lengths");
 	const draggedWider = board.portraitCrop({ eyes: [0.5, 0.25], chin: [0.5, 0.35], crop_offset: [0, 0.2], crop_scale: 1.5 }, 1000, 1000);
 	assert.equal(250 - draggedWider.y, Math.round((eyeLine - 0.2) * side * 1.5), "a resize keeps the eyes where the drag put them");
+	assert.deepEqual(board.alongOneAxis([0.3, -0.1]), [0.3, 0], "Shift: the axis gone further along");
+	assert.deepEqual(board.alongOneAxis([0.05, -0.2]), [0, -0.2]);
 });
 
 test("the floor is the bottom of the lowest inked row; specks and page photos don't count", () => {
