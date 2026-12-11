@@ -104,6 +104,50 @@ func test_switching_tabs_never_resizes_the_panel() -> void:
 
 
 # =============================================================================
+# BORDER — the frame's buttons sit top-right
+# =============================================================================
+
+func test_the_frame_buttons_sit_top_right() -> void:
+	_panel.show_panel()
+	var overlay: PanelBorderOverlay = _panel._border_overlay
+	assert_not_null(overlay, "the options menu wears the fullscreen border")
+	assert_eq(overlay.corner_top_right, OptionsMenuPanel.CORNER_TOP_RIGHT_BUTTONS)
+	assert_eq(overlay.corner_bottom_left, OptionsMenuPanel.CORNER_BOTTOM_LEFT_PLAIN)
+
+
+func test_the_buttons_keep_their_upright_shading() -> void:
+	# The tab turned 180°, the buttons did not: the same pixels as the stock
+	# bottom-left piece, at the spot the turn mirrors their box to.
+	var stock: Image = load("res://art/sprites/ui/hud_panel_fullscreen/hud_border_bottom_left.png").get_image()
+	var moved: Image = OptionsMenuPanel.CORNER_TOP_RIGHT_BUTTONS.get_image()
+	stock.convert(Image.FORMAT_RGBA8)
+	moved.convert(Image.FORMAT_RGBA8)
+	assert_eq(moved.get_size(), stock.get_size(), "the tab keeps its footprint")
+	var buttons := Rect2i(9, 6, 22, 12)  # both buttons + their drop-shadow column
+	var mirrored := Vector2i(stock.get_width(), stock.get_height()) - buttons.end
+	assert_eq(moved.get_region(Rect2i(mirrored, buttons.size)).get_data(),
+			stock.get_region(buttons).get_data(),
+			"the buttons are the stock pixels, upright — repaint both pieces together")
+
+
+func test_the_border_edges_span_the_panel() -> void:
+	# Edges are cropped, never tiled. The plain bottom-left corner is 10 px,
+	# not the stock 29×37 tab, so the left and bottom edges run longer — an
+	# edge shorter than its run leaves a hole at both ends.
+	_panel.show_panel()
+	var overlay: PanelBorderOverlay = _panel._border_overlay
+	var panel_size: Vector2 = _panel.get_combined_minimum_size()
+	var top_left: Vector2 = overlay.corner_top_left.get_size()
+	var top_right: Vector2 = overlay.corner_top_right.get_size()
+	var bottom_left: Vector2 = overlay.corner_bottom_left.get_size()
+	var bottom_right: Vector2 = overlay.corner_bottom_right.get_size()
+	assert_lte(panel_size.x - top_left.x - top_right.x, overlay.edge_top.get_size().x, "top edge")
+	assert_lte(panel_size.x - bottom_left.x - bottom_right.x, overlay.edge_bottom.get_size().x, "bottom edge")
+	assert_lte(panel_size.y - top_left.y - bottom_left.y, overlay.edge_left.get_size().y, "left edge")
+	assert_lte(panel_size.y - top_right.y - bottom_right.y, overlay.edge_right.get_size().y, "right edge")
+
+
+# =============================================================================
 # TABS
 # =============================================================================
 

@@ -40,6 +40,14 @@ enum Tab { GAMEPLAY, VIDEO, AUDIO }
 enum RowKind { CHOICE, SLIDER, FPS_CAP }
 
 const GLOW_MATERIAL: ShaderMaterial = preload("res://resources/hud_glow.tres")
+## The frame's two buttons sit top-right here, not bottom-left: their tab bit
+## into the full-width Close bar. The tab's outline is the bottom-left one
+## turned 180° and re-shaded for the frame's light; the buttons stay upright
+## (baked shading). Swapping in both corners keeps the left/bottom edges whole.
+const CORNER_TOP_RIGHT_BUTTONS: Texture2D = preload(
+		"res://art/sprites/ui/hud_panel_fullscreen/hud_border_top_right_buttons.png")
+const CORNER_BOTTOM_LEFT_PLAIN: Texture2D = preload(
+		"res://art/sprites/ui/hud_panel_fullscreen/hud_border_bottom_left_plain.png")
 
 const OPTION_LABEL_WIDTH: int = 80
 const OPTION_HEIGHT: int = 14
@@ -970,4 +978,7 @@ func _ensure_border_overlay() -> void:
 	if ui_manager != null and ui_manager.has_method("create_fullscreen_border_overlay"):
 		_border_overlay = ui_manager.create_fullscreen_border_overlay()
 		if _border_overlay != null:
+			# Before add_child: the overlay builds its pieces in _ready.
+			_border_overlay.corner_top_right = CORNER_TOP_RIGHT_BUTTONS
+			_border_overlay.corner_bottom_left = CORNER_BOTTOM_LEFT_PLAIN
 			add_child(_border_overlay)
