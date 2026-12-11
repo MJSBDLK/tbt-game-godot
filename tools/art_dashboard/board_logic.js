@@ -390,6 +390,11 @@ function isCropOffset(value) {
 		&& value.every((each) => typeof each === "number" && Math.abs(each) <= CROP_OFFSET_LIMIT);
 }
 
+// Shift on a drag: only the axis the pointer has gone further along.
+function alongOneAxis([x, y]) {
+	return Math.abs(x) >= Math.abs(y) ? [x, 0] : [0, y];
+}
+
 // Fixed key order and 4 decimals (under half a pixel on 4032 px), so saves
 // diff cleanly. top only once placed; crop_scale only when it isn't 1;
 // crop_offset only once the square is dragged; height (inches) once set.
@@ -526,7 +531,7 @@ const logic = {
 	treeStatus, resolveBoxes, variantProgress, sortCharacters, pendingRenames, folderName, asepriteSource,
 	renameInstruction, deliveryHint, boxHint, keyframeIndex, frameDurations, spriteGeometry, lineArtGeometry,
 	needsHitMarker, movesetGroups, sharesMoveset,
-	PORTRAIT_FRAMING, CROP_OFFSET_LIMIT, FACINGS, portraitCrop, measureFloor, missingLandmarks, parseLandmarks, landmarksText,
+	PORTRAIT_FRAMING, CROP_OFFSET_LIMIT, alongOneAxis, FACINGS, portraitCrop, measureFloor, missingLandmarks, parseLandmarks, landmarksText,
 	landmarksFileName, measureInk, DIALOGUE_SCREEN, UNSET_HEIGHT, HEIGHT_LIMITS, standingHeight, headTop, inchesUp,
 	dialogueScreen, dialogueRaise, screenFraming, formatHeight, parseHeight,
 };

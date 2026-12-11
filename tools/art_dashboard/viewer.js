@@ -13,7 +13,7 @@
 const { frameCount, frameDurations, spriteGeometry } = global.ArtBoardLogic;
 const VIEWER_MARGIN = 24;  // CSS px between the art and the window
 const CLIP_KEYS = "Space or click: pause · ← →: step · Esc: close";
-const LINE_ART_KEYS = "Click the art to place the lit point · drag a point or the crop square to move it · ← →: other line art · L: hide landmarks · Esc: close";
+const LINE_ART_KEYS = "Click the art to place the lit point · drag a point or the crop square to move it (Shift: one axis) · ← →: other line art · L: hide landmarks · Esc: close";
 const ART_ONLY_KEYS = "← →: other line art · L: show landmarks · Esc: close";
 
 const sources = new WeakMap();  // thumbnail → {title, path, timing, lineArt, crop}
