@@ -34466,7 +34466,20 @@ window.ART_DASHBOARD_DATA = {
 			],
 			"class": "thief",
 			"clips": {
-				"art/sprites/characters/thief/attack.png": {
+				"art/sprites/characters/thief/idle0.png": {
+					"art_bounds": {
+						"bottom": 77,
+						"left": 48,
+						"right": 80,
+						"top": 58
+					},
+					"frame_durations_ms": [
+						600,
+						100,
+						500
+					]
+				},
+				"art/sprites/characters/thief/melee.png": {
 					"art_bounds": {
 						"bottom": 77,
 						"left": 48,
@@ -34483,17 +34496,6 @@ window.ART_DASHBOARD_DATA = {
 						500
 					],
 					"hit_frame": 4
-				},
-				"art/sprites/characters/thief/idle.png": {
-					"art_bounds": {
-						"bottom": 77,
-						"left": 48,
-						"right": 80,
-						"top": 58
-					},
-					"frame_durations_ms": [
-						100
-					]
 				}
 			},
 			"crop": {
@@ -34510,12 +34512,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/thief/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/thief/idle.png"
 						}
 					],
@@ -34527,12 +34529,12 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/thief/idle0.png"
 						},
 						{
 							"convention": true,
-							"declared": true,
+							"declared": false,
 							"path": "art/sprites/characters/thief/idle.png"
 						}
 					],
@@ -34563,15 +34565,8 @@ window.ART_DASHBOARD_DATA = {
 					"candidates": [
 						{
 							"clip": "melee",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/thief/attack.png",
-							"rename_to": "art/sprites/characters/thief/melee.png"
-						},
-						{
-							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/thief/melee.png"
 						},
 						{
@@ -34626,15 +34621,8 @@ window.ART_DASHBOARD_DATA = {
 						},
 						{
 							"clip": "melee",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/thief/attack.png",
-							"rename_to": "art/sprites/characters/thief/melee.png"
-						},
-						{
-							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/thief/melee.png"
 						}
 					],
@@ -34652,15 +34640,8 @@ window.ART_DASHBOARD_DATA = {
 						},
 						{
 							"clip": "melee",
-							"convention": false,
-							"declared": true,
-							"path": "art/sprites/characters/thief/attack.png",
-							"rename_to": "art/sprites/characters/thief/melee.png"
-						},
-						{
-							"clip": "melee",
 							"convention": true,
-							"declared": false,
+							"declared": true,
 							"path": "art/sprites/characters/thief/melee.png"
 						}
 					],

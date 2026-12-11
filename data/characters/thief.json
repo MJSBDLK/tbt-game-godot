@@ -10,13 +10,13 @@
 		"portrait": "res://art/lineart_fullres/thief_portrait.tres"
 	},
 	"sprite": {
-		"sheetPath": "res://art/sprites/characters/thief/idle.png",
+		"sheetPath": "res://art/sprites/characters/thief/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
 	},
 	"animations": {
 		"melee": {
-			"path": "res://art/sprites/characters/thief/attack.png",
+			"path": "res://art/sprites/characters/thief/melee.png",
 			"frames": 6,
 			"fps": 10,
 			"hit_frame": 4

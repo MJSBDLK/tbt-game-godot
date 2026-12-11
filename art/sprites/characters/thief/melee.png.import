@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drc180gdlrp3"
-path="res://.godot/imported/attack.png-0e195ca33a4a748cbe6e5ecc14cd6048.ctex"
+uid="uid://tmye4us0ihli"
+path="res://.godot/imported/melee.png-66fe852e001f87b42798ceb4b8001869.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/characters/thief/attack.png"
-dest_files=["res://.godot/imported/attack.png-0e195ca33a4a748cbe6e5ecc14cd6048.ctex"]
+source_file="res://art/sprites/characters/thief/melee.png"
+dest_files=["res://.godot/imported/melee.png-66fe852e001f87b42798ceb4b8001869.ctex"]
 
 [params]
 
