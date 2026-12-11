@@ -62,8 +62,8 @@ the same way as notes. Rules: `class_tree_logic.js`
   Renames happen in Aseprite (tags + file names); the exporter rebuilds file
   names from tags, so renaming a PNG gets undone.
 + Unused line art (battle chicken's, etc.) isn't flagged. Mounts are concept art.
-+ Placeholders: art that's in the game but not good enough yet (paper photos
-  so far) is listed in `tools/art_dashboard/placeholders.js` with the reason.
++ Placeholders: art that's in the game but not good enough yet (none right
+  now) is listed in `tools/art_dashboard/placeholders.js` with the reason.
   The box shows it with a red "placeholder" badge and the reason, and it
   doesn't count toward a color.
 + Drawn, not exported: a tag in the character's `.aseprite` with no PNG yet.
