@@ -606,8 +606,9 @@ body:has(.viewer[open]) { overflow: hidden; }
 	position: absolute;
 	outline: 1.5px solid rgb(255 255 255 / 85%);
 	box-shadow: 0 0 0 100vmax rgb(0 0 0 / 38%);
-	pointer-events: none;
+	cursor: move;
 }
+.landmark-art.placing .landmark-crop { pointer-events: none; }
 .landmark-eyes { --marker: var(--new); }
 .landmark-chin { --marker: var(--orange); }
 .landmark-floor { --marker: var(--green); }
@@ -782,6 +783,7 @@ body:has(.viewer[open]) { overflow: hidden; }
 }
 .landmark-size input { flex: 1; min-width: 0; accent-color: var(--new); }
 .landmark-size output { width: 36px; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.landmark-position-hint { flex: 1; color: var(--text-muted); font-size: 11px; }
 .landmark-panel .notes-button:disabled { opacity: 0.4; cursor: default; }
 .landmark-footer {
 	display: flex;

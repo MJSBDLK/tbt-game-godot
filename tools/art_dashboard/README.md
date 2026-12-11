@@ -95,17 +95,20 @@ the same way as notes. Rules: `class_tree_logic.js`
   its head would be standing straight on the floor line; for a creature,
   wherever its height reaches. A floater's floor stays the ground, where
   its shadow falls, so it keeps its hover in the lineup. "Crop size" is for
-  a character the usual framing doesn't suit. Each change saves at once,
+  a character the usual framing doesn't suit; dragging the square on the
+  art moves it (with no step lit), for a hat or hair that meets its edge:
+  no one eye line suits every head. Each change saves at once,
   beside the PNG as `<name>.landmarks.json`, after `art/lineart_fullres` is
   picked once (read and write). With that folder picked, a line-art box
   missing any of the three shows a blue "mark" badge.
   The game doesn't read landmarks yet: "In the game now" is still the hand
   crop, and the framing is a draft (`PORTRAIT_FRAMING` in board_logic.js).
   The file, in fractions of the art's width and height (`top`, Height to,
-  only once placed; `crop_scale` only when it isn't 1; `height`, in inches,
-  once the lineup sets it):
+  only once placed; `crop_scale` only when it isn't 1; `crop_offset`, the
+  dragged square's move in its own side lengths, only once dragged;
+  `height`, in inches, once the lineup sets it):
   ```json
-  {"eyes": [0.5664, 0.278], "chin": [0.537, 0.332], "floor": 0.873, "top": 0.21, "facing": "left", "crop_scale": 1.25, "height": 68}
+  {"eyes": [0.5664, 0.278], "chin": [0.537, 0.332], "floor": 0.873, "top": 0.21, "facing": "left", "crop_scale": 1.25, "crop_offset": [0, 0.08], "height": 68}
   ```
 + Lineup (a panel above the rows): every character whose line art has its
   eyes, chin and floor placed, on one floor at one scale, by height. How

@@ -6,7 +6,8 @@
 // can't tell which art is unmarked, so its "mark" badges stay off.
 //
 // The panel: three steps. The next click on the art places the lit one, then
-// the next unplaced step lights. A placed point drags. The floor starts
+// the next unplaced step lights. A placed point drags, and so does the crop
+// square while no step is lit (crop_offset). The floor starts
 // measured (the lowest inked row; a page photo has none) and saves with the
 // first edit. Every change saves at once: git is the undo. A fourth step,
 // "Height to", is optional and lights only when clicked: a line, like the
@@ -19,7 +20,7 @@
 (function (global) {
 
 const {
-	FACINGS, portraitCrop, measureFloor, measureInk, missingLandmarks, parseLandmarks, landmarksText,
+	CROP_OFFSET_LIMIT, FACINGS, portraitCrop, measureFloor, measureInk, missingLandmarks, parseLandmarks, landmarksText,
 	landmarksFileName, headTop,
 } = global.ArtBoardLogic;
 const { supported, rememberedFolder, connectFolder } = global.ArtBoardFolders;
@@ -204,6 +205,7 @@ function build(stage) {
 	const image = element("img", "landmark-image");
 	Object.assign(image, { src: editor.url, alt: editor.source.title, draggable: false });
 	const crop = element("div", "landmark-crop");
+	crop.dataset.key = "crop";
 	const markers = {
 		eyes: marker("eyes", "Eyes"), chin: marker("chin", "Chin"), floor: marker("floor", "Floor"), top: marker("top", "Height to"),
 	};
@@ -309,6 +311,17 @@ function buildPanel() {
 		persist();
 	});
 
+	const positionRow = element("div", "landmark-row landmark-position");
+	positionRow.title = "Where the crop sits, for this character only: when its hat or hair meets the edge.";
+	const positionReset = element("button", "notes-button landmark-reset", "Reset");
+	positionReset.type = "button";
+	positionRow.append(element("span", "landmark-label", "Crop position"),
+		element("span", "landmark-position-hint", "Drag the square on the art"), positionReset);
+	positionReset.addEventListener("click", () => {
+		delete editor.landmarks.crop_offset;
+		persist();
+	});
+
 	const footer = element("footer", "landmark-footer");
 	const status = element("span", "landmark-status");
 	const connect = element("button", "notes-button landmark-connect");
@@ -336,8 +349,11 @@ function buildPanel() {
 		update();
 	});
 
-	root.append(steps, warning, facingRow, facingHint, previews, sizeRow, footer);
-	return { root, stepButtons, warning, facing, fromLandmarks, inGame, slider, sizeValue, sizeReset, status, connect, clear };
+	root.append(steps, warning, facingRow, facingHint, previews, sizeRow, positionRow, footer);
+	return {
+		root, stepButtons, warning, facing, fromLandmarks, inGame, slider, sizeValue, sizeReset, positionReset,
+		status, connect, clear,
+	};
 }
 
 function preview(caption) {
@@ -373,7 +389,8 @@ function fit() {
 }
 
 // A click on the art places the lit step there; a marker drags from wherever
-// it was grabbed (its label too), so grabbing never makes it jump.
+// it was grabbed (its label too), so grabbing never makes it jump. The crop
+// square only takes the pointer while no step is lit (CSS: .placing).
 function wireArt(art) {
 	art.addEventListener("pointerdown", (event) => {
 		if (event.button !== 0) return;
@@ -383,6 +400,13 @@ function wireArt(art) {
 		event.preventDefault();
 		art.setPointerCapture(event.pointerId);
 		const pointer = pointerFraction(event);
+		if (key === "crop") {
+			const { width } = portraitCrop(editor.landmarks, ...editor.size);
+			const from = editor.landmarks.crop_offset || [0, 0];
+			editor.drag = { key, placing: false, moved: false, pointer, from, side: width };
+			update();
+			return;
+		}
 		const point = !handle ? pointer : LINE_KEYS.includes(key) ? [pointer[0], editor.landmarks[key]] : editor.landmarks[key];
 		editor.drag = { key, placing: !handle, moved: false, offset: [point[0] - pointer[0], point[1] - pointer[1]] };
 		if (handle) update();
@@ -412,6 +436,10 @@ function moveTo(event) {
 	const { key, offset } = editor.drag;
 	const clamp = (value) => Math.min(1, Math.max(0, value));
 	const pointer = pointerFraction(event);
+	if (key === "crop") {
+		moveCrop(pointer);
+		return;
+	}
 	const [x, y] = [clamp(pointer[0] + offset[0]), clamp(pointer[1] + offset[1])];
 	editor.drag.moved = true;
 	if (LINE_KEYS.includes(key)) {
@@ -420,6 +448,16 @@ function moveTo(event) {
 	} else {
 		editor.landmarks[key] = [x, y];
 	}
+	update();
+}
+
+// The square follows the pointer; its offset is in its own side lengths.
+function moveCrop(pointer) {
+	const { pointer: start, from, side } = editor.drag;
+	const limit = (value) => Math.min(CROP_OFFSET_LIMIT, Math.max(-CROP_OFFSET_LIMIT, value));
+	const moved = [0, 1].map((axis) => (pointer[axis] - start[axis]) * editor.size[axis] / side);
+	editor.landmarks.crop_offset = [limit(from[0] + moved[0]), limit(from[1] + moved[1])];
+	editor.drag.moved = true;
 	update();
 }
 
@@ -455,7 +493,7 @@ function update() {
 	markers.floor.classList.toggle("measured", editor.measured);
 	editor.headLine.hidden = !(editor.active === "top" && landmarks.top === undefined && landmarks.eyes && landmarks.chin);
 	if (!editor.headLine.hidden) editor.headLine.style.top = percent(headTop(landmarks));
-	for (const node of Object.values(markers)) {
+	for (const node of [...Object.values(markers), editor.crop]) {
 		node.classList.toggle("dragging", Boolean(editor.drag && editor.drag.key === node.dataset.key));
 	}
 	editor.art.classList.toggle("placing", Boolean(editor.active));
@@ -494,6 +532,7 @@ function update() {
 	panel.slider.value = String(scale);
 	panel.sizeValue.textContent = `${Math.round(scale * 100)}%`;
 	panel.sizeReset.disabled = scale === 1;
+	panel.positionReset.disabled = !landmarks.crop_offset;
 
 	const { text, connect } = saveStatus();
 	panel.status.textContent = text;

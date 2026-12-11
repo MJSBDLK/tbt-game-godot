@@ -311,9 +311,12 @@ function sharesMoveset(characters, character) {
 // re-export at another size keeps them. Draft framing: nothing in the game
 // reads landmarks yet. When it does, these numbers move to the game and the
 // board reads them from game_data.js: one copy.
+// No eye line suits every head: hats and domes reach 0.34-0.45 of the side
+// above the eyes, so whatever the line, some top skims the edge. The
+// character's crop_offset (the dragged square) fixes it, not this.
 const PORTRAIT_FRAMING = {
 	faceLengths: 6,  // the square's side, in eyes-to-chin lengths
-	eyeLine: 0.38,  // how far down the square the eyes sit
+	eyeLine: 0.38,  // how far down the square the eyes sit: the golden ratio's 0.382
 	// Of the side. A turned face has its eyes off the head's middle, toward
 	// where it faces: the square shifts the other way, to center the head.
 	turnShift: 0.06,
@@ -325,6 +328,7 @@ const INK_MIN_PIXELS = 4;  // fewer solid pixels in a row or column are specks, 
 
 // The portrait's square in the art's pixels, null until eyes and chin are
 // placed. It may run past the art's edges: that part is transparent padding.
+// crop_offset moves it in its own side lengths, so a resize keeps the framing.
 function portraitCrop(landmarks, width, height) {
 	if (!landmarks || !landmarks.eyes || !landmarks.chin) return null;
 	const eyeX = landmarks.eyes[0] * width;
@@ -332,9 +336,10 @@ function portraitCrop(landmarks, width, height) {
 	const faceLength = Math.hypot(landmarks.chin[0] * width - eyeX, landmarks.chin[1] * height - eyeY);
 	const side = Math.max(1, Math.round(faceLength * PORTRAIT_FRAMING.faceLengths * (landmarks.crop_scale || 1)));
 	const towardBackOfHead = { left: 1, front: 0, right: -1 }[landmarks.facing || "front"];
+	const [offsetX, offsetY] = landmarks.crop_offset || [0, 0];
 	return {
-		x: Math.round(eyeX - side / 2 + towardBackOfHead * PORTRAIT_FRAMING.turnShift * side),
-		y: Math.round(eyeY - PORTRAIT_FRAMING.eyeLine * side),
+		x: Math.round(eyeX - side / 2 + (towardBackOfHead * PORTRAIT_FRAMING.turnShift + offsetX) * side),
+		y: Math.round(eyeY - (PORTRAIT_FRAMING.eyeLine - offsetY) * side),
 		width: side,
 		height: side,
 	};
@@ -373,13 +378,21 @@ function parseLandmarks(text) {
 	if (fraction(raw.top)) landmarks.top = raw.top;
 	if (FACINGS.includes(raw.facing)) landmarks.facing = raw.facing;
 	if (typeof raw.crop_scale === "number" && raw.crop_scale > 0) landmarks.crop_scale = raw.crop_scale;
+	if (isCropOffset(raw.crop_offset)) landmarks.crop_offset = raw.crop_offset;
 	if (typeof raw.height === "number" && raw.height > 0) landmarks.height = raw.height;
 	return landmarks;
 }
 
+// A dragged square's move, [x, y] in side lengths: more than one is off the art.
+const CROP_OFFSET_LIMIT = 1;
+function isCropOffset(value) {
+	return Array.isArray(value) && value.length === 2
+		&& value.every((each) => typeof each === "number" && Math.abs(each) <= CROP_OFFSET_LIMIT);
+}
+
 // Fixed key order and 4 decimals (under half a pixel on 4032 px), so saves
 // diff cleanly. top only once placed; crop_scale only when it isn't 1;
-// height (inches) once set.
+// crop_offset only once the square is dragged; height (inches) once set.
 function landmarksText(landmarks) {
 	const number = (value) => String(Number(value.toFixed(4)));
 	const lines = [];
@@ -390,6 +403,7 @@ function landmarksText(landmarks) {
 	if (landmarks.top !== undefined) lines.push(`"top": ${number(landmarks.top)}`);
 	lines.push(`"facing": "${landmarks.facing || "front"}"`);
 	if (landmarks.crop_scale && landmarks.crop_scale !== 1) lines.push(`"crop_scale": ${number(landmarks.crop_scale)}`);
+	if (landmarks.crop_offset) lines.push(`"crop_offset": [${landmarks.crop_offset.map(number).join(", ")}]`);
 	if (landmarks.height) lines.push(`"height": ${number(landmarks.height)}`);
 	return `{\n\t${lines.join(",\n\t")}\n}\n`;
 }
@@ -512,7 +526,7 @@ const logic = {
 	treeStatus, resolveBoxes, variantProgress, sortCharacters, pendingRenames, folderName, asepriteSource,
 	renameInstruction, deliveryHint, boxHint, keyframeIndex, frameDurations, spriteGeometry, lineArtGeometry,
 	needsHitMarker, movesetGroups, sharesMoveset,
-	PORTRAIT_FRAMING, FACINGS, portraitCrop, measureFloor, missingLandmarks, parseLandmarks, landmarksText,
+	PORTRAIT_FRAMING, CROP_OFFSET_LIMIT, FACINGS, portraitCrop, measureFloor, missingLandmarks, parseLandmarks, landmarksText,
 	landmarksFileName, measureInk, DIALOGUE_SCREEN, UNSET_HEIGHT, HEIGHT_LIMITS, standingHeight, headTop, inchesUp,
 	dialogueScreen, dialogueRaise, screenFraming, formatHeight, parseHeight,
 };

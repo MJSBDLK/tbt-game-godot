@@ -425,6 +425,11 @@ test("the portrait square is sized by eyes-to-chin and hangs from the eye line",
 	assert.equal(tilted.width, Math.round(50 * faceLengths), "a tilted face measures along the tilt");
 	const tall = board.portraitCrop({ eyes: [0.5, 0.25], chin: [0.5, 0.275] }, 1000, 4000);
 	assert.equal(tall.width, side, "fractions of each axis, so a tall canvas measures in its own pixels");
+	const dragged = board.portraitCrop({ eyes: [0.5, 0.25], chin: [0.5, 0.35], crop_offset: [0.1, 0.2] }, 1000, 1000);
+	assert.deepEqual([dragged.x - front.x, dragged.y - front.y], [Math.round(0.1 * side), Math.round(0.2 * side)],
+		"a dragged square moves by its own side lengths");
+	const draggedWider = board.portraitCrop({ eyes: [0.5, 0.25], chin: [0.5, 0.35], crop_offset: [0, 0.2], crop_scale: 1.5 }, 1000, 1000);
+	assert.equal(250 - draggedWider.y, Math.round((eyeLine - 0.2) * side * 1.5), "a resize keeps the eyes where the drag put them");
 });
 
 test("the floor is the bottom of the lowest inked row; specks and page photos don't count", () => {
@@ -462,6 +467,12 @@ test("landmark files round-trip, drop bad fields and diff cleanly", () => {
 	assert.equal(board.parseLandmarks('{"top": 1.5}').top, undefined);
 	assert.equal(board.parseLandmarks(withHeight).height, 84);
 	assert.equal(board.parseLandmarks('{"height": -3}').height, undefined);
+	const withOffset = board.landmarksText({ eyes: [0.5, 0.2], crop_scale: 0.8, crop_offset: [0, 0.123456], height: 84 });
+	assert.ok(withOffset.includes('"crop_scale": 0.8,\n\t"crop_offset": [0, 0.1235],\n\t"height": 84'), "the drag after the size");
+	assert.deepEqual(board.parseLandmarks(withOffset).crop_offset, [0, 0.1235]);
+	assert.ok(!board.landmarksText({ eyes: [0.5, 0.2] }).includes("crop_offset"), "only once dragged");
+	assert.equal(board.parseLandmarks('{"crop_offset": [0, 3]}').crop_offset, undefined, "off the art");
+	assert.equal(board.parseLandmarks('{"crop_offset": [0.1]}').crop_offset, undefined);
 });
 
 test("the ink's edges and top; specks and page photos don't count", () => {

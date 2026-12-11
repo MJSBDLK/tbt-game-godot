@@ -8,7 +8,7 @@ extends GutTest
 
 const LINEART_DIRECTORY: String = "res://art/lineart_fullres/"
 const SUFFIX: String = ".landmarks.json"
-const KEYS: Array[String] = ["eyes", "chin", "floor", "top", "facing", "crop_scale", "height"]
+const KEYS: Array[String] = ["eyes", "chin", "floor", "top", "facing", "crop_scale", "crop_offset", "height"]
 const FACINGS: Array[String] = ["left", "front", "right"]
 
 
@@ -40,6 +40,11 @@ func _assert_landmarks(landmarks: Dictionary, file_name: String) -> void:
 	assert_has(FACINGS, str(landmarks.get("facing", "front")), "%s: facing" % file_name)
 	if landmarks.has("crop_scale"):
 		assert_gt(float(landmarks.crop_scale), 0.0, "%s: crop_scale" % file_name)
+	if landmarks.has("crop_offset"):
+		var offset: Variant = landmarks.crop_offset
+		assert_true(offset is Array and offset.size() == 2
+				and offset.all(func(each: Variant) -> bool: return (each is float or each is int) and absf(each) <= 1.0),
+				"%s: crop_offset is [x, y], the dragged square's move in its own side lengths" % file_name)
 	if landmarks.has("height"):
 		assert_true(landmarks.height is float or landmarks.height is int, "%s: height is a number" % file_name)
 		assert_gt(float(landmarks.height), 0.0, "%s: height, in inches" % file_name)
