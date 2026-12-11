@@ -81,6 +81,7 @@ the same way as notes. Rules: `class_tree_logic.js`
   opens it full size: a clip plays its whole canvas (Space pauses, arrows
   step frames), line art shows whole, and ← → (or ‹ Previous, Next ›) go
   through every character's line art in board order, without closing it.
+  "Hide landmarks" (L) shows just the art, until the page reloads.
   It redraws when you alt-tab back, so it can stay open beside Aseprite
   while you export.
 + Landmarks: line art's full view has a panel for three points, the eyes,
