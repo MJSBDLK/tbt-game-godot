@@ -28,11 +28,10 @@ static func evaluate(predicate: String, unit: Node2D) -> bool:
 
 ## The fear-cluster keystone: brave units are challenged by Roar (CHALLENGED
 ## instead of SHOCKED) and immune to Shriek of the Damned. Brave = Chivalric
-## PRIMARY type (per the Phase 4 spec — a Chivalric secondary isn't enough) or
-## the Bravery passive, which grants the mechanical courage without the type's
-## weaknesses/resistances. Uses effective_primary_type, so Crystallization
-## stripping the type strips the courage with it — the passive is the way to
-## be brave that nothing can take from you.
+## PRIMARY type (a Chivalric secondary isn't enough), the Bravery passive
+## (the courage without the type's weaknesses/resistances), or an ally's Dread
+## within 2 tiles. Uses effective_primary_type, so Crystallization stripping
+## the type strips the courage with it; Bravery is the one nothing can take.
 static func is_brave(unit: Node2D) -> bool:
 	if unit == null:
 		return false
@@ -44,7 +43,7 @@ static func is_brave(unit: Node2D) -> bool:
 	for handler: CombatEffect in PassiveRegistry.get_handlers_for(data, unit):
 		if handler.grants_bravery():
 			return true
-	return false
+	return DreadPassive.steels(unit)
 
 
 ## Lightning doesn't bother the already-charged: ELECTRIC on EITHER effective
@@ -58,3 +57,31 @@ static func is_electric(unit: Node2D) -> bool:
 		return false
 	return data.effective_primary_type() == Enums.ElementalType.ELECTRIC \
 			or data.effective_secondary_type() == Enums.ElementalType.ELECTRIC
+
+
+## Below half its max HP. (Ruthless, Cutthroat.)
+static func is_below_half_hp(unit: Node2D) -> bool:
+	if not unit is Unit or (unit as Unit).character_data == null:
+		return false
+	return (unit as Unit).current_hp * 2 < (unit as Unit).character_data.max_hp
+
+
+## `unit` is bigger than `than`: higher Constitution. (Runt, Underdog.)
+static func is_bigger(unit: Node2D, than: Node2D) -> bool:
+	var unit_data: Variant = unit.get("character_data") if unit != null else null
+	var than_data: Variant = than.get("character_data") if than != null else null
+	if unit_data == null or than_data == null:
+		return false
+	return unit_data.constitution > than_data.constitution
+
+
+## Holds something in its `category` slot. (Fight Dirty: a debuff; Sticky
+## Fingers: a buff.)
+static func carries(unit: Node2D, category: Enums.EffectCategory) -> bool:
+	var effects: Variant = unit.get("active_status_effects") if unit != null else null
+	if effects == null:
+		return false
+	for effect: StatusEffect in effects:
+		if effect.category == category:
+			return true
+	return false

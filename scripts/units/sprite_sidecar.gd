@@ -11,8 +11,9 @@ extends RefCounted
 
 
 ## An idle PNG is one frame, or a strip of square frames left to right
-## (every character canvas is square). Idles don't play yet, so the stance
-## is frame 0. Anything else wider than tall is a single non-square frame.
+## (every character canvas is square). The stance is frame 0: what the pivot,
+## the shadow's blob and the combat stage read (IdleLoop plays the strip on
+## the map). Anything else wider than tall is a single non-square frame.
 static func idle_frame_rect(size: Vector2i) -> Rect2i:
 	assert(size.x > 0 and size.y > 0, "idle sheet has no pixels")
 	var is_strip: bool = size.x >= size.y * 2 and size.x % size.y == 0

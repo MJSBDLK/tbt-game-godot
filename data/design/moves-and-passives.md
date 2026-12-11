@@ -80,28 +80,8 @@ Each needs parser + combat support before the moves that want it can ship.
   reads per-terrain immunity lists; nothing applies one to a tile. Wanted by
   Sunflower's rain clause, Pod, Soar's ignore clause, and two immunity passives.
 - **Indirect damage** as a category — for the immunity passive.
-- **Free attack on approach** — Zone Control; Vigil, which also needs a pick of
-  the move to watch with after choosing it.
-- **Give** — `steal` in reverse: the user's buff slot moves to the target. Favor.
-- **Ranged swap** — the user and a unit up to N tiles away trade tiles
-  (Switcheroo's swap only reaches 1). Retreat; Earnest, which also swaps in
-  before the hit lands.
-- **Split payload** — one unit in the area takes one effect, the rest another.
-  Decimate.
-- **Caster-free self-cast status** — a self-cast AoE whose flat status skips
-  the caster (today it lands on the caster too; Roar dodges it with a
-  conditional). Upheaval.
-- **Post-attack move** — after the unit drops a foe, it moves again with
-  whatever movement it has left (Fire Emblem's Canto, gated on the kill).
-  Stride.
-- **Side pick when aiming** — after picking the target, the player picks which
-  side it's pushed to, the landing tile shown. Gust.
-- **Borrowed flight** — a status the terrain rules read as Air: the unit
-  crosses walls, water and volcanoes like a flier. Updraft.
-- **Pact** — a status pairing two units that can't attack each other until it
-  ends. Parley.
-- **Self-cleanse** — an onHit cleanse that clears the user, not the target
-  (`selfEffect` only applies a status). Boot Knife: a hit frees him from Rooted.
+- **Free attack on approach** — Zone Control. Vigil's VigilWatch is the
+  piece, but it only answers the AI's walks.
 - One needs-list line was never finished: "attack which …". Kept so it isn't
   mistaken for a deletion.
 
@@ -111,7 +91,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Peck — p3 acc100, knockback 1. Only units with beaks.
 + Big Beak — p6 acc85. More brutal pecking move from a creature with a large beak. Only units with *large* beaks.
 + Razor Wing — p5 acc80. Flies through the target: if the tile behind is free the attacker moves there and the hit applies Bleed. Units with wings. (needs pass-through)
-+ Swoop — Air/Physical p5 r2 acc85. "A diving pass with the cutlass, off the
++ Swoop — [shipped] Air/Physical p5 r2 acc85. "A diving pass with the cutlass, off the
   carpet." Out of a reach-1 foe's counter. Choice: hit from where it can't
   hit back. → Pirate (Pica, 9)
 
@@ -120,20 +100,28 @@ Each needs parser + combat support before the moves that want it can ship.
 + Cyclone — [shipped — Air/Special p8 r2] — respec wanted: acc85, displace 3 (Constitution contest). Her
   first big push: clear a foe off a point, or into a wall. Tempest's
   bigger one is Tornado. → Pirate (Pica, 19)
-+ Gust — Air/Special p3 r2 acc95, pushes the target 1 tile sideways, to the
-  side the player picks while aiming (needs side pick when aiming);
-  Constitution contest. "An offhand flick of wind." Spread wide: any Air
++ Gust — [shipped — Air/Special p3 r2 acc95, displace 1 `sideways`, save:
+  the user's Special against the target's Con + Str, ties push] Pushes the
+  target 1 tile sideways: after the target, the aim moves to the two tiles
+  beside it, each previewed; Back returns to the targets. The AI and counters
+  take the open side. Weak on purpose (RQD): both sides level, so Pica blows
+  over about the bottom third of the cast at any level (11 of 37 on expected
+  stats at 5, 7 and 12: casters and critters; of the demo cast, Napdawg, the
+  Keener and the Healer Goblin). The margin is the playtest knob. "An offhand flick of wind." Spread wide: any Air
   caster. Choice: move a foe off a lane or a choke point. → Pirate (Pica, 7)
-+ Snatch — Air/Special p2 r2 acc90, takes the target's buff (onHit `steal`,
++ Snatch — [shipped] Air/Special p2 r2 acc90, takes the target's buff (onHit `steal`,
   as Shake Down). "A flick of wind, and it's hers." Shake Down's steal from
   2 tiles off. → Pirate (Pica, 4)
 + Lashing Vortex
-+ Tailwind — Support r1 ally (not self): blows the ally 2 tiles away from the
++ Tailwind — [shipped] Support r1 ally (not self): blows the ally 2 tiles away from the
   user (displace 2). "A gust at a friend's back." Haul and Pull Back pull;
   this pushes. Choice: pop a friend out of a pocket. → Pirate (Pica, 16)
-+ Updraft — Support r1 ally (not self): until the end of its next turn, the
-  ally moves like a flier, over walls, water and volcanoes (needs borrowed
-  flight). "Wind under a friend's feet." Choice: a shortcut the map didn't
++ Updraft — [shipped — Air/Support r1 ally (not self), Aloft 2 stacks
+  (replaces the ally's buff), 8 uses] Until the end of its next turn, the
+  ally moves like a flier, over walls, water and volcanoes: GridManager reads
+  an Aloft unit as Air. It stays up while over ground it can't stand on, so
+  it's never dropped in a lake (watch for hopping water to water in
+  playtest). "Wind under a friend's feet." Choice: a shortcut the map didn't
   offer. → Pirate (Pica, 11)
 + Vacuum — p11, pull then knockback 2 — net 1-tile pull.
 + Vortex — p7, splash radius 1 at 50% damage.
@@ -156,11 +144,12 @@ Each needs parser + combat support before the moves that want it can ship.
 + Wrath
 + Vigilance
 + Fortify — [shipped — Chivalric/Support p0 r0, Fortified 100% self] // Plants the feet and braces for incoming damage.
-+ Vigil — Support r0 self: on watch until the user's next turn. The first foe
-  that ends a move within reach of the move the user picks to watch with
-  (default: the one equipped) takes a swing of it before it acts (needs free
-  attack on approach). "Kneels at the planted sword and keeps watch." The pick
-  sets the reach: Sling watches 3 tiles but hits weakly. Choice: guard a lane
++ Vigil — [shipped — Chivalric/Support r0 self, VIGIL 1 stack, takes the buff
+  slot, 8 uses] On watch until the user's next turn. The first foe that ends
+  a move within reach of the user's assigned move takes a swing of it before
+  it acts (VigilWatch, after the AI's walk). "Kneels at the planted sword and
+  keeps watch." The pick is Assign, before the cast, and it sets the reach:
+  Sling watches 3 tiles but hits weakly. Choice: guard a lane
   instead of attacking; for foes, go around or take the swing. Zone Control is
   the always-on version for a later tier. → Page (Ogre Squire, 11)
 
@@ -201,10 +190,10 @@ Each needs parser + combat support before the moves that want it can ship.
 + Weld — p3
 + Torch — [shipped — Fire/Physical p4 r1 acc90, ignores 50% of defense, Burn 30%] // a cutting torch: beats Flame Strike on armored foes → Technician (Ernesto, 2)
 + Flame Strike — [shipped — Fire/Physical p8 r1, Burn 50%] // A fiery physical attack that may burn the target.
-+ Poker — Fire/Physical p2 r1 acc90, Burn 100%. "A hot iron. He's done this
++ Poker — [shipped] Fire/Physical p2 r1 acc90, Burn 100%. "A hot iron. He's done this
   before." Burn cuts physical attack, so it's the answer to a bruiser, not a
   damage move. Choice: weaken the hitter or hurt the target. → Bandit (7)
-+ Brandish — Fire/Physical p3 r1 acc90, displace 1 (Constitution contest, like
++ Brandish — [shipped] Fire/Physical p3 r1 acc90, displace 1 (Constitution contest, like
   Shove), Burn 30%. "A torch waved in the face. People back off from fire."
   Choice: clear a foe off a tile or off a wounded friend. → Bandit (14)
 
@@ -216,8 +205,8 @@ Each needs parser + combat support before the moves that want it can ship.
 
 ### Gentry/Physical
 + Backstab — [shipped — Gentry/Physical p9 r1]
-+ Disarm — p3 r1 acc90, Void 50%. Flicks the weapon away: one of the target's moves is locked.
-+ Epée — p6 r1 acc90, ignores 50% of defense. A rapier: it gets through armor, so the user's strength barely matters.
++ Disarm — [shipped] p3 r1 acc90, Void 50%. Flicks the weapon away: one of the target's moves is locked.
++ Epée — [shipped] p6 r1 acc90, ignores 50% of defense. A rapier: it gets through armor, so the user's strength barely matters.
 + En Garde
 + Feint — [shipped — Gentry/Physical p4 r1, Focused 40% self]
 + Fisticuffs — p3
@@ -228,17 +217,17 @@ Each needs parser + combat support before the moves that want it can ship.
 
 ### Gentry/Special
 + Conspire
-+ Extort — p5 r2 acc90, takes the target's buff for the user (Shake Down's steal). A flip of the fingers. Choice: don't buff anyone in his reach.
++ Extort — [shipped] p5 r2 acc90, takes the target's buff for the user (Shake Down's steal). A flip of the fingers. Choice: don't buff anyone in his reach.
 + Leverage
 + Maneuver
 + Negotiate
 + Provoke
 + Scheme
-+ Subversion — Support r2, a foe and every foe next to it: Subversion 2 stacks, 8 uses. Choice: spread out or take it. Area `diamond(1)`.
-+ Favor — Support r2 ally (not self): gives the user's buff to the ally, stacks and all. Extort a foe's buff, Favor it to a champion. (needs give)
-+ Upheaval — Support r0 aoe2 foes: Rooted 1 stack, 8 uses. The ground rises around the user. Choice: stand beyond 2 tiles or come all the way in. (needs caster-free self-cast status)
-+ Decimate — Support r0 aoe2 allies: one picked at random loses 25% of its max HP, the rest are Rallied 3 stacks; 5 uses. The Roman punishment. (needs split payload)
-+ Retreat — Support r3 ally (not self): the user and the ally swap tiles, 8 uses. Finish him in one turn or he puts a man in his spot. (needs ranged swap)
++ Subversion — [shipped] Support r2, a foe and every foe next to it: Subversion 2 stacks, 8 uses. Choice: spread out or take it. Area `diamond(1)`.
++ Favor — [shipped — onHit `give`] Support r2 ally (not self): gives the user's buff to the ally, stacks and all, replacing the ally's; 8 uses. Needs a buff to give. Extort a foe's buff, Favor it to a champion.
++ Upheaval — [shipped — statusEffect target `area`: skips the caster] Support r0 aoe2 foes: Rooted 1 stack, 8 uses. The ground rises around the user. Choice: stand beyond 2 tiles or come all the way in.
++ Decimate — [shipped — `decimate` 0.25, Rallied target `area`] Support r0 aoe2 allies: one picked at random loses 25% of its max HP (it can fall), the rest are Rallied 3 stacks; the user isn't. 5 uses. The Roman punishment.
++ Retreat — [shipped — onHit `swap`] Support r3 ally (not self): the user and the ally swap tiles, 8 uses. Finish him in one turn or he puts a man in his spot.
 + Focus — [shipped — Gentry/Support p0 r0, Critical 100% self] // A breath of concentration. Sharpens the user's next strike.
 
 ### Heraldic/Physical
@@ -283,6 +272,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Yank
 + Grav Hook — [shipped — Gravity/Special p3 r3, displace 2] // A tether of collapsing space that reels the target in.
 + Slingshot — [shipped — Gravity/Special p3 r2, displace 3] // Flings the target along a gravity assist — clean over anyone in the way.
++ Burden — [shipped — Gravity/Support p0 r1 foe, Gravity 3 stacks, 8 uses] // Weighs a foe down. Takes the one debuff slot, so it fights Maul's Subversion.
 
 ### Monster/Physical
 + Scratch — [shipped — Monster/Physical p3 r1 acc95, displace 1 self away from
@@ -332,7 +322,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Spores — p7
 + Wilt
 + Sunflower — ranged beam, medium power, Burn secondary (the Scald rule) → Pyracantha. Huge power cut while the user stands on a Rain tile. (needs terrain statuses)
-+ Whirlicopter — Support, late game, 2–3 uses: repositions the user 3 tiles in one direction, healing the tiles beneath (units on them, or a healing plant terrain status — ties to Pod) → Samara. "OP as fuck" by design. Has its own todo entry. (needs self-reposition)
++ Whirlicopter — Support, late game, 2–3 uses: repositions the user 3 tiles in one direction, healing the tiles beneath (units on them, or a healing plant terrain status — ties to Pod) → Samara. "OP as fuck" by design. Waits on promotion (tier 3). (needs self-reposition)
 + Pod — applies a plant-based terrain status; shape TBD → Plant Healer. (needs terrain statuses)
 + Vine Lash — [shipped — Plant/Special p4 r1, Rooted 30%] // Lashing vines that may root the target in place.
 + Bloom — [shipped — Plant/Support p0 r0, Regen 100% self] // Calls forth a brief regenerative bloom around the user.
@@ -349,17 +339,17 @@ Each needs parser + combat support before the moves that want it can ship.
 ### Simple/Physical
 + Bonk — [shipped — Simple/Physical p3 r1] // Default/basic attack with infinite uses
 + Shove — [shipped — Simple/Physical p2 r1 acc95, displace 1, constitution contest like Press] // basic early crowd control: more uses and accuracy than Bounce Out or Bulldoze → Technician (Ernesto, kit)
-+ Dropkick — Simple/Physical p9 r1 acc85, Vulnerable 1 turn on the user
++ Dropkick — [shipped] Simple/Physical p9 r1 acc85, Vulnerable 1 turn on the user
   (onHit `selfEffect`, like Arm Twist). "Both feet, all in. He lands on his
   back." Choice: the big hit that leaves him open to the reply. → Bandit (19)
-+ Shank — Simple/Physical p3 r1 acc95, Bleed 50%. "A dirty stab that starts
++ Shank — [shipped] Simple/Physical p3 r1 acc95, Bleed 50%. "A dirty stab that starts
   the bleeding." Spread wide: the early move most bladed enemies learn.
   Choice: open a wound or hit harder with something else. → Bandit (kit)
-+ Boot Knife — Simple/Physical p3 r2 acc90, a hit frees the user from Rooted
-  (needs self-cleanse). "A knife from the boot, thrown. Handy when someone has
-  you pinned." Narrow. Dead weight until he's Rooted, then his way out.
++ Boot Knife — [shipped] Simple/Physical p3 r2 acc90, a hit frees the user
+  from Rooted (onHit.selfCleanse). "A knife from the boot, thrown. Handy when
+  someone has you pinned." Narrow. Dead weight until he's Rooted, then his way out.
   → Bandit (kit)
-+ Shiv — Simple/Physical p2 r1 acc100, Vulnerable 40%. "Quick and sure. Softens
++ Shiv — [shipped] Simple/Physical p2 r1 acc100, Vulnerable 40%. "Quick and sure. Softens
   a target up." Choice: the sure hit that sets up an ally's bigger one.
   → Bandit (2)
 + Jagged Blade — [shipped — Simple/Physical p4 r1 acc85, Bleed 100%] // A
@@ -371,21 +361,21 @@ Each needs parser + combat support before the moves that want it can ship.
 + Shake Down — [shipped — Simple/Physical p4 r1 acc90, takes the target's buff for the user, stacks and all (onHit `steal`)] // Hired muscle collects.
 + Hook — design bank p7; the stub says p2 acc75, 30% Rooted on hit — the ogre's hook hand, any unit with a hook. → shipped as Hook Swipe ("a raking hook that can snag the target in place").
 + Klunk — [shipped — Simple/Physical p7 r1] // overhead fist slam
-+ Slash — Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back
++ Slash — [shipped] Simple/Physical p3 r1 acc95, on hit the user steps 1 tile back
   (Compressed Air's self-recoil), so a foe with reach 1 can't counter. "A
   quick slash, then a step back out of reach." Choice: deny the counter, but
   give the foe room to follow. → Skulk (Ma'am, kit)
-+ Hamstring — Simple/Physical p2 r1 acc90, Rooted 100%, 8 uses. "A low cut at
++ Hamstring — [shipped] Simple/Physical p2 r1 acc90, Rooted 100%, 8 uses. "A low cut at
   the legs. The target can't move on its next turn." Choice: which foe must
   not move next turn; 8 uses make it a pick, not a habit. → Skulk (Ma'am, 2)
-+ Gouge — Simple/Physical p3 r1 acc90, Shocked 60%. "Goes for the eyes. The
++ Gouge — [shipped] Simple/Physical p3 r1 acc90, Shocked 60%. "Goes for the eyes. The
   target may struggle to aim." It takes the foe's one debuff slot, so it's
   Hamstring or Gouge on any given foe. → Skulk (Ma'am, 11)
-+ Cut — Simple/Physical p2 r1 acc95, Bleed 100%: the first move to apply
++ Cut — [shipped] Simple/Physical p2 r1 acc95, Bleed 100%: the first move to apply
   Bleed (First Aid already cleanses it). "A quick cut that keeps bleeding."
   Choice: cut and leave; the foe's side spends a turn on it, or it bleeds.
   → Skulk (Ma'am, 19)
-+ Stab — Simple/Physical p6 r1 acc90, crit 20%. "The knife finds the gap."
++ Stab — [shipped] Simple/Physical p6 r1 acc90, crit 20%. "The knife finds the gap."
   Gives up a status for the crit. Choice: Stab for damage, Shank for the wound.
   → Bandit (9)
 + Throttle
@@ -407,20 +397,20 @@ Each needs parser + combat support before the moves that want it can ship.
 + Hurl — [shipped — Simple/Physical p6 r2 acc70] // The hammer, thrown. Anything heavy thrown.
 + Maul — [shipped — Simple/Physical p6 r1 acc80, 3 hits, Subversion 20% each hit] // Crude blows that crack armor.
 + Tantrum — [shipped — Simple/Physical p9 r0 acc85 aoe1 all, 3 hits, each on a random unit next to the user (randomTargets), no counters, clip "tantrum"] // An outburst. Clear your friends off him first.
-+ Shield Bash — Simple/Physical p2 r1 acc95, Challenged 100% for a turn: the
++ Shield Bash — [shipped] Simple/Physical p2 r1 acc95, Challenged 100% for a turn: the
   target's next attack has to come at the user. "A shield to the face. Now
   it's looking at him." Spread wide: any unit with a shield. Choice: drag a
   hitter off a wounded friend. → Page (Ogre Squire, kit)
-+ Sling — Simple/Physical p2 r3 acc90. "A stone from the sling." Reach
++ Sling — [shipped] Simple/Physical p2 r3 acc90. "A stone from the sling." Reach
   without power. Spread wide: any slinger. Choice: chip in without leaving
   his post. → Page (Ogre Squire, 7)
-+ Fend — Simple/Physical p2 r2 acc90, displace 1 (Constitution contest, like
++ Fend — [shipped] Simple/Physical p2 r2 acc90, displace 1 (Constitution contest, like
   Shove). "Holds a foe off at the pole's length." A polearm move. Choice: keep
   a foe off a friend. → Page (Ogre Squire, 9)
-+ Chop — Simple/Physical p8 r1 acc75. "A big overhead chop. He's still
++ Chop — [shipped] Simple/Physical p8 r1 acc75. "A big overhead chop. He's still
   learning to land it." Choice: the big hit or the sure one. → Page (Ogre
   Squire, 19)
-+ Sand — Simple/Physical p1 r2 acc95, Shocked 60%. "A fistful of sand, from
++ Sand — [shipped] Simple/Physical p1 r2 acc95, Shocked 60%. "A fistful of sand, from
   up on the carpet." Unfair. Choice: blunt the one chasing her.
   → Pirate (Pica, 2)
 
@@ -432,11 +422,11 @@ Each needs parser + combat support before the moves that want it can ship.
 + Sharpen // Buff Attack
 + Thump Chest — Support, self. Unit beats his chest to apply a buff to himself — possibly other units in the area, not thought through; ideas wanted. Battle Cry (shipped) may cover it.
 + Sidearm — [shipped — Simple/Special p4 r3, Focused 30% self] // A practiced shot from a service pistol. Reliable at range.
-+ Double Tap — Simple/Special p4 r3 acc90, 2 hits: they split one hit's
++ Double Tap — [shipped] Simple/Special p4 r3 acc90, 2 hits: they split one hit's
   damage, and each rolls its own hit and crit. "Two quick shots from the
   service pistol." Sidearm stays the one sure shot with Focused; Double Tap
   is two rolls against a foe that dodges. → Skulk (Ma'am, 7)
-+ Pull Back — Support r3 ally (not self): the ally moves 2 tiles toward the
++ Pull Back — [shipped] Support r3 ally (not self): the ally moves 2 tiles toward the
   user (Grav Hook's pull on a friend), 8 uses. "Orders an ally to fall back to
   the user." Haul keeps its niche: an ally already alongside. Choice: who to
   pull out, and where she stands to be the safe spot. → Skulk (Ma'am, 4)
@@ -447,14 +437,15 @@ Each needs parser + combat support before the moves that want it can ship.
 + Rummage — [shipped — Simple/Support p0 r0 self, one of: heal 20% max HP, Fortified 2, Focused 2 (onHit `oneOf`)] // You get what you find in the pack.
 + Brace — [shipped — Simple/Support p0 r1 ally (not self), Fortified 2 stacks] // A shoulder behind an ally. The first move that buffs someone else.
 + Haul — [shipped — Simple/Support p0 r2 ally (not self), pulls the ally 1 tile toward the user; an ally already alongside is dragged with them, both stepping 1 tile back (push_chain; jams if the user's back is blocked)] // Drags an ally out of trouble.
-+ Staredown — [shipped — Simple/Support p0 r2 foe, Challenged 3 stacks (two bound turns), 8 uses like Roar] // A staredown is usually enough. Cast clip: the belly slap.
++ Staredown — [shipped — Simple/Support p0 r2 foe, Challenged 3 stacks (two bound turns), 8 uses like Roar] // A staredown is usually enough.
 + Cover — [shipped — Simple/Support p0 r1 ally (not self), Covered 1 stack (replaces the ally's buff): until the user's next turn, single-target attacks on that ally hit the user while they stand alongside] // Paid protection.
 + Roar — [shipped — Simple/Support p0 r0 aoe2] // A challenge bellowed across the field. Nearby foes are rattled — but the brave hear an invitation.
-+ Lighten — [shipped — Simple/Support p0 r1 ally or self, clears the debuff slot (cleanse "Debuff"), 8 uses] // A glowing stone, touched to a friend. Cast clip: the stone.
-+ Burden — [shipped — Simple/Support p0 r1 foe, Gravity 3 stacks, 8 uses] // A glowing stone that weighs a foe down. Takes the one debuff slot, so it fights Maul's Subversion.
++ Lighten — [shipped — Simple/Support p0 r1 ally or self, clears the debuff slot (cleanse "Debuff"), 8 uses] // Lifts what weighs on a friend.
 + Lift — [shipped — Simple/Support p0 r1 ally (not self), Toss's throw on a friend: 2 toward the user, fall_through] // Sets a friend down on the user's far side.
-+ Parley — Support r2 foe: until the user's next turn, the user and that foe
-  can't attack each other (needs pact). "Talks terms, rather too well for a
++ Parley — [shipped — Simple/Support r2 foe, onHit `pact`, 8 uses] Until the
+  user's next turn, the user and that foe can't aim single-target moves at
+  each other (area moves still land). The user holds the Pact, so it takes
+  her buff slot. "Talks terms, rather too well for a
   pirate." Choice: shelve one threat to deal with another. → Pirate (Pica,
   14)
 + Lob — [shipped — Simple/Special p3 r3 acc85, Poison 50%] // A flask of
@@ -606,8 +597,11 @@ Grounding, Grudge, Hardy, Impetuous, Impulsive, Jury Rig, Loner, Lookout, Low
 Profile, Moonwalk, On Duty,
 Outburst, Panic, Pathfinder, Press On, Protector, Regenerator, Reliable,
 Shaken, Stellar, Still Standing, Stonewall, Tag Along, Temper, Thick Skin,
-Wary, Waste Not, Triage, Hang Back, Skittish, Slapdash, Stabilize, Scamper. Maximum is a stat-calc rule, not a handler, and an endgame
-ability with very narrow distribution: keep it off early schedules.
+Wary, Waste Not, Triage, Hang Back, Skittish, Slapdash, Stabilize, Scamper, Slippery,
+Fight Dirty, Level Head, Ruthless, Airborne, Thrill, Salty, Cutthroat, Greed, Studied, Petulant, Pious,
+Discipline, Footwork, Fieldcraft, Stride, Sadist, Uncouth, Splurge, Swagger,
+Sticky Fingers, Pickpocket, Fencing Lessons, Catch Me.
+Maximum is a stat-calc rule, not a handler, and an endgame ability with very narrow distribution: keep it off early schedules.
 Descriptions live in data/passives.json.
 
 + Close Ranks — +25% defense while next to an ally (stat aura; rounded down, at least 1, Loner's rule) → Grunt, Ernesto.
@@ -697,6 +691,126 @@ Descriptions live in data/passives.json.
   units standing corner to corner; a diagonal step costs its tile like any
   other. Zones of control and reach stay orthogonal. Choice: a corner in the
   enemy line is his way in or out. → Herbalist (Goblin Healer, 20)
++ Fight Dirty — the owner's physical hits deal +50% to a foe carrying a
+  debuff. Choice: disable first, or hit the foe a crewmate already rattled.
+  → Skulk (Ma'am, 3)
++ Level Head — Challenged and Shocked don't land on the owner. Choice: taunts
+  and rattles are wasted on her, so she's the one to send at a Roar unit.
+  Grounding's status check, turned on the owner. → Skulk (Ma'am, 8)
++ Ruthless — the owner's hits on a foe below half HP can't miss. Choice: the
+  crew chips, she finishes; foes pull their wounded out of her reach.
+  → Skulk (Ma'am, 10)
++ Airborne — Rooted doesn't land on the owner. Choice: she's the one to send
+  against hooks, holds and vines. → Pirate (Pica, 8)
++ Thrill — with 2 or more foes next to the owner at the start of its turn, it
+  moves 2 tiles farther. Choice: dive in on purpose for the big escape; for
+  foes, kill her there or don't crowd her. → Pirate (Pica, 13)
++ Salty — when the owner misses, it banks a crit, as Focus does: its next
+  damaging hit does double. Temper's miss flag (Unit.missed_last_swing).
+  Temper is the small, immediate version; Salty waits for the hit. Choice, for
+  foes: his miss is a warning, so get clear before his next swing.
+  → Bandit (5)
++ Cutthroat — +25% damage against a foe below half HP. Ruthless's damage twin.
+  Choice: pull the wounded out of his reach. → Bandit (8)
++ Greed — when the owner drops a foe, it takes that foe's buff, stacks and all
+  (Shake Down's steal, on Press On's kill hook). Choice: don't let him finish
+  a buffed unit. → Bandit (15)
++ Studied — the owner's hits on a weakness (super effective) can't miss.
+  Choice: read the type chart; wide coverage is what makes it pay.
++ Petulant — after the owner misses, an ally next to it is SHOCKED for a turn.
+  Fights Entourage: the men it hides behind are the ones it takes it out on.
++ Pious — the owner's resistance to Occult counts twice. Choice: he's the one
+  to send at the occultists. → Page (Ogre Squire, 10)
++ Slippery — after the first foe attacks the owner on an enemy turn, hit or
+  miss, it gets the Slippery boost until its next turn, replacing the boost it
+  held: every later swing at it loses 25 accuracy (the combat scene's hit %
+  shows it). The penalty is the boost's, so a thief who steals it is the
+  slippery one. Choice, for foes: who swings first, since only the first gets
+  full odds. Built; unverified in play. → Pirate (Pica, 15)
++ Stride — after the owner drops a foe on its own turn, it moves again with
+  what's left of its movement (Fire Emblem's Canto, gated on the kill). Pick a
+  tile and it walks there; any other choice ends its turn where it stands.
+  Choice: the kill that opens a way out. Wanted wide on mounted units. The AI
+  doesn't stride. → Skulk (Ma'am, 13), Pirate (Pica, 20)
++ Discipline — allies within 2 tiles of the owner can't be Challenged. Level
+  Head's crew-side twin; Shocked stays Grounding's. Grounding's ally shield
+  with a 2-tile reach. → Skulk (Ma'am, 15)
++ Footwork — when a foe's melee swing misses the owner, it steps 1 tile away
+  from the attacker (Moonwalk's step, on a dodge), which ends the attacker's
+  follow-up swings, and her own melee counter with them. A missed counter
+  doesn't count. Choice, for foes: don't swing at her with a shaky move.
+  → Skulk (Ma'am, 17)
++ Fieldcraft — terrain bonuses on the owner count half again as much;
+  penalties stay as they are. Reckless's upside without its downside. Choice:
+  where she stands. → Skulk (Ma'am, 20)
++ Sadist — when a foe falls to a hit within 3 tiles of the owner, every foe
+  within 2 tiles of where it fell is SHOCKED for a turn. Shaken's mirror.
+  Choice: pull wounded units away from it. → Princeling (Napdawg, 8),
+  Bandit (3)
++ Uncouth — every unit next to the owner, friend or foe, has -10 accuracy; two
+  Uncouth neighbours are still -10. A hit-chance rule, so the preview shows
+  it. Choice: where he stands. Alone among foes he's hard to hit; packed in
+  with allies he drags them down. → Bandit (10)
++ Splurge — the owner's crits do triple damage, then it's BROKE: half damage
+  until its next attack is over (a support cast doesn't spend it). BROKE takes
+  the debuff slot, replacing what's there. Feast and famine. Choice: when to
+  cash the crit; foes strike back while he's broke. → Bandit (17)
++ Swagger — the owner starts each battle Rallied 4 stacks; the first exchange
+  that lands a hit on it knocks the rest off, after the counters. Once: an
+  ally's Rally later stays. Choice, for foes: hit him first, with anything.
+  → Bandit (20)
+
++ Sticky Fingers — at the start of the owner's turn, if it has no buff, it
+  takes the buff of a unit next to it: a foe first, then an ally; ties go to
+  the first neighbour checked, north, east, south, west. Choice: park a
+  buffed foe away from her, or a buffed friend beside her to hand it over.
+  → Pirate (Pica, kit)
++ Pickpocket — when a melee attack misses the owner, it takes the attacker's
+  buff. Choice, for foes: don't swing at her with a buffed unit unless it's
+  sure to hit. → Pirate (Pica, 3)
++ Fencing Lessons — the owner's counters have a 30% chance to crit (skill
+  scales it like a move's crit; Wary blocks it): the noble training slips out
+  when she's cornered. Choice, for foes: don't corner her
+  carelessly. → Pirate (Pica, 10)
++ Catch Me — a foe the owner hits from outside that foe's reach (no move it
+  could aim at her from where it stands) is Challenged by her for a turn: it
+  has to come after her. Her own attack's first hit, not a counter. Slippery
+  is the escape: the bait gets full odds, everyone after it -25. Choice: draw
+  the dangerous one off her friends. → Pirate (Pica, 17)
+
++ Runt — foes bigger than the owner (higher Constitution) deal +25% damage to
+  it, but it moves through their tiles: slips between their legs. A damage
+  rule, so the preview shows it. A drawback with a niche. Choice: worth
+  equipping when a big unit holds a choke point. → Page (Ogre Squire, 3)
++ Dutiful — once per the owner's side's turn, when an ally attacks a foe within
+  the owner's reach and both stand, the owner joins in with a swing (Lookout's
+  short exchange, on offense; the two share one swing a turn). Choice: line
+  attacks up so he can join. → Page (Ogre Squire, 5)
++ Underdog — a counter from a foe bigger than the owner (higher Constitution)
+  gets -25 accuracy: a sure 95 becomes a risky 70. The forecast shows it.
+  Choice: send him at the big ones, at a risk, not for free.
+  → Page (Ogre Squire, 15)
++ Earnest — once per enemy turn, when an ally within 2 tiles is attacked by a
+  single-target move, the owner trades places with it and takes the attack,
+  even when it'll drop him. The forecast doesn't predict it. Earnest to a
+  fault. Choice: for foes, bait him off his post; for his side, who stands
+  near him. → Page (Ogre Squire, 17)
++ Backbone — allies next to the owner use its Defense when it's higher than
+  theirs (levelled Defense, buffs aside); of two Backbones, the stronger
+  gives. Grows with his stats. Choice: put the fragile ones beside him.
+  → Page (Ogre Squire, 20)
+
++ Entourage — while an ally stands next to the owner, single-target attacks
+  on it hit that ally instead (the one nearest the attacker). Area moves get
+  through; the forecast shows the redirect. Choice: peel its men off first,
+  or bring an area move. Cover's redirect, read from the target's side.
+  → Princeling (Napdawg, kit)
++ Blame — a debuff a foe aims at the owner lands on an ally next to it
+  instead (the one nearest that foe). Entourage's twin for statuses.
+  → Princeling (Napdawg, 10)
++ Dread — allies within 2 tiles of the owner count as brave (CombatPredicates.
+  is_brave): Roar challenges them instead of rattling them, Shriek passes them
+  over. Narrow. → Princeling (Napdawg, 20)
 
 ### In data/passives.json, no handler yet
 
@@ -728,132 +842,11 @@ Descriptions live in data/passives.json.
 + [Ernesto] ranged attacks hit everything between him and the target for
   reduced damage (including friendly units?)
 
-### Wanted — Princeling (Napdawg)
-
-+ Entourage — while an ally stands next to the owner, single-target attacks
-  on it hit that ally instead (the one nearest the attacker). Area moves get
-  through. Choice: peel its men off first, or bring an area move. Cover's
-  redirect, read from the target's side.
-+ Studied — the owner's hits on a weakness (super effective) can't miss.
-  Choice: read the type chart; wide coverage is what makes it pay.
-+ Sadist — when a foe falls within 3 tiles of the owner, every foe within 2
-  tiles of it is SHOCKED for a turn. Shaken's mirror. Choice: pull wounded
-  units away from it.
-+ Blame — a debuff aimed at the owner lands on an ally next to it instead.
-  Entourage's twin for statuses (needs a status redirect hook).
-+ Petulant — after the owner misses, an ally next to it is SHOCKED for a turn.
-  Fights Entourage: the men it hides behind are the ones it takes it out on.
-+ Dread — allies within 2 tiles of the owner count as brave (CombatPredicates.
-  is_brave): Roar challenges them instead of rattling them, Shriek passes them
-  over. Narrow.
-
 ### Wanted — Skulk (Ma'am)
 
-+ Fight Dirty — the owner's physical hits deal +50% to a foe carrying a
-  debuff. Choice: disable first, or hit the foe a crewmate already rattled.
-  → Skulk (Ma'am, 3)
-+ Level Head — Challenged and Shocked don't land on the owner. Choice: taunts
-  and rattles are wasted on her, so she's the one to send at a Roar unit.
-  Grounding's status check, turned on the owner. → Skulk (Ma'am, 8)
-+ Ruthless — the owner's hits on a foe below half HP can't miss. Choice: the
-  crew chips, she finishes; foes pull their wounded out of her reach.
-  → Skulk (Ma'am, 10)
-+ Stride — after the owner drops a foe, it moves again with what's left of
-  its movement. Choice: the kill that opens a way out. Wanted wide on mounted
-  units. (needs post-attack move) → Skulk (Ma'am, 13)
-+ Discipline — allies within 2 tiles of the owner can't be Challenged. Level
-  Head's crew-side twin; Shocked stays Grounding's. Grounding's
-  shields_neighbor_from reaches next door only, so 2 tiles widens it.
-  → Skulk (Ma'am, 15)
-+ Footwork — when a melee attack misses the owner, it steps 1 tile away from
-  the attacker (Moonwalk's step, on a dodge), which ends the attacker's
-  follow-up swings. Choice, for foes: don't swing at her with a shaky move.
-  → Skulk (Ma'am, 17)
-+ Fieldcraft — terrain bonuses on the owner count half again as much;
-  penalties stay as they are. Reckless's upside without its downside. Choice:
-  where she stands. → Skulk (Ma'am, 20)
 + Prepared — the owner starts each battle with a crit banked, as if it had
   used Focus. Choice: who takes the opener. A candidate for Ma'am's tier 3
   (Hitman, shared with the Thief's tree).
-
-### Wanted — Bandit
-
-Sadist is the Princeling's (above); the Bandit learns it too (3).
-
-+ Salty — when the owner misses, it banks a crit, as Focus does: its next
-  damaging hit does double. Temper's miss flag (Unit.missed_last_swing).
-  Temper is the small, immediate version; Salty waits for the hit. Choice, for
-  foes: his miss is a warning, so get clear before his next swing.
-  → Bandit (5)
-+ Cutthroat — +25% damage against a foe below half HP. Ruthless's damage twin.
-  Choice: pull the wounded out of his reach. → Bandit (8)
-+ Uncouth — every unit next to the owner, friend or foe, has -10 accuracy. An
-  aura like Glib's. Choice: where he stands. Alone among foes he's hard to
-  hit; packed in with allies he drags them down. → Bandit (10)
-+ Greed — when the owner drops a foe, it takes that foe's buff, stacks and all
-  (Shake Down's steal, on Press On's kill hook). Choice: don't let him finish
-  a buffed unit. → Bandit (15)
-+ Splurge — the owner's crits do triple damage, then its next attack is at
-  half power (BROKE, a new status gone after one attack). Feast and famine.
-  Needs a crit multiplier hook. Choice: when to cash the crit; foes strike
-  back while he's broke. → Bandit (17)
-+ Swagger — the owner starts each battle Rallied 4 stacks; the first hit it
-  takes knocks the rest off. Choice, for foes: hit him first, with anything.
-  → Bandit (20)
-
-### Wanted — Page (Ogre Squire)
-
-+ Runt — foes bigger than the owner (higher Constitution) deal +25% damage to
-  it, but it moves through their tiles: slips between their legs. A drawback
-  with a niche. Choice: worth equipping when a big unit holds a choke point.
-  → Page (Ogre Squire, 3)
-+ Dutiful — once per the owner's side's turn, when an ally attacks a foe within
-  the owner's reach, the owner joins in with a swing (Lookout's short
-  exchange, on offense). Choice: line attacks up so he can join.
-  → Page (Ogre Squire, 5)
-+ Pious — the owner's resistance to Occult counts twice. Choice: he's the one
-  to send at the occultists. → Page (Ogre Squire, 10)
-+ Underdog — a counter from a foe bigger than the owner (higher Constitution)
-  gets -25 accuracy: a sure 95 becomes a risky 70. Choice: send him at the big
-  ones, at a risk, not for free. → Page (Ogre Squire, 15)
-+ Earnest — once per enemy turn, when an ally within 2 tiles is attacked, the
-  owner trades places with it and takes the attack, even when it'll drop him
-  (needs ranged swap). Earnest to a fault. Choice: for foes, bait him off his
-  post; for his side, who stands near him. → Page (Ogre Squire, 17)
-+ Backbone — allies next to the owner use its Defense when it's higher than
-  theirs. Grows with his stats. Choice: put the fragile ones beside him.
-  → Page (Ogre Squire, 20)
-
-### Wanted — Pirate (Pica)
-
-Flippant (shipped) and Stride (Skulk's, above) are hers too.
-
-+ Sticky Fingers — at the start of the owner's turn, if it has no buff, it
-  takes the buff of a unit next to it: a foe first, then an ally; ties go to
-  the first neighbour checked, north, east, south, west. Choice: park a
-  buffed foe away from her, or a buffed friend beside her to hand it over.
-  → Pirate (Pica, kit)
-+ Pickpocket — when a melee attack misses the owner, it takes the attacker's
-  buff. Choice, for foes: don't swing at her with a buffed unit unless it's
-  sure to hit. → Pirate (Pica, 3)
-+ Airborne — Rooted doesn't land on the owner. Choice: she's the one to send
-  against hooks, holds and vines. → Pirate (Pica, 8)
-+ Fencing Lessons — the owner's counters have a 30% chance to crit: the noble
-  training slips out when she's cornered. Choice, for foes: don't corner her
-  carelessly. → Pirate (Pica, 10)
-+ Thrill — with 2 or more foes next to the owner at the start of its turn, it
-  moves 2 tiles farther. Choice: dive in on purpose for the big escape; for
-  foes, kill her there or don't crowd her. → Pirate (Pica, 13)
-+ Slippery — after the first foe attacks the owner on an enemy turn, hit or
-  miss, it gets the Slippery boost until its next turn, replacing the boost it
-  held: every later swing at it loses 25 accuracy (the combat scene's hit %
-  shows it). The penalty is the boost's, so a thief who steals it is the
-  slippery one. Choice, for foes: who swings first, since only the first gets
-  full odds. Built; unverified in play. → Pirate (Pica, 15)
-+ Catch Me — a foe the owner hits from outside that foe's reach is Challenged
-  by her for a turn: it has to come after her. Slippery is the escape: the
-  bait gets full odds, everyone after it -25. Choice: draw the dangerous one off her friends.
-  → Pirate (Pica, 17)
 
 ### Wanted — Plant Healer tree (Lawrence's list)
 

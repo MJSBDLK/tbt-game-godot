@@ -186,6 +186,10 @@ terrain modifiers/decorations this convention won't conflict with normal
 sprite names, but worth knowing if you ever want a sprite called
 "shockwave_hit" — it would silently get skipped.
 
+A tag with a colon in its name (`sound:hammer`), or a one-frame tag inside
+a longer one (`screen_shake` on a frame of `ranged`), is a *cue* on that
+frame, not a sprite. Cues don't export as PNGs either.
+
 Both workflows are supported and equivalent:
 - **One sprite per file** (e.g. `crater_small.aseprite` with one tag).
 - **Many sprites per file** (e.g. `decorations_and_modifiers.aseprite`
@@ -491,7 +495,8 @@ gameplay, not for finding out what a tree looks like.
    (the grid is trimmed to their rect), **P** stamps for player deploy
    slots, **E** stamps for enemy spawns (see `.claude/spawn-system.md`).
 5. Add the scene to `data/missions/mission_manifest.json` so it appears
-   in map select (display name, par turns, dawdle turns).
+   in map select (display name, par turns, dawdle turns), with who stands
+   on each **E** (`"enemies"`: character and order; `MissionCatalog.lineup_for`).
 6. F5. `tools/diag/map_shot_probe.gd` screenshots any map from the CLI
    if you want a still to send around.
 

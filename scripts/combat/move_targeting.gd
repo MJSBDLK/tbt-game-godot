@@ -40,7 +40,13 @@ static func is_valid_target(target: Unit, attacker: Unit, move: Move) -> bool:
 	else:
 		if target.faction == attacker.faction:
 			return false
-	return move.has_meaningful_effect_on(target)
+	if not move.has_meaningful_effect_on(target):
+		return false
+	# What the user brings: something to give (Favor), a swap the ground allows (Retreat).
+	for slot: String in move.give_slots:
+		if not CombatPredicates.carries(attacker, CleanseEffect.SLOT_NAMES[slot]):
+			return false
+	return not move.swaps_places or DisplacementSystem.can_swap(attacker, target)
 
 
 ## Returns every tile within `move`'s effective range whose occupant is a valid,
@@ -131,10 +137,13 @@ static func can_target(attacker: Unit, target: Unit, move: Move) -> bool:
 			and attacker.current_tile.grid_y != target.current_tile.grid_y:
 		return false
 	# CHALLENGED: a single-target move at a foe may only go to the challenger,
-	# player side and AI alike. Area and self moves are free.
+	# player side and AI alike. PACT: never between the two parties, either way.
+	# Area and self moves are free of both.
 	if move.target_type == Enums.TargetType.SINGLE and not move.targets_allies() and not move.has_area():
 		var challenger := active_challenger(attacker)
 		if challenger != null and target != challenger:
+			return false
+		if pact_partner(attacker) == target or pact_partner(target) == attacker:
 			return false
 	return true
 
@@ -143,10 +152,19 @@ static func can_target(attacker: Unit, target: Unit, move: Move) -> bool:
 ## stamped at apply time, re-pointed when a new challenger restacks it), or null
 ## once the status runs out or the challenger falls.
 static func active_challenger(unit: Unit) -> Unit:
+	return _live_source(unit, "CHALLENGED")
+
+
+## The foe `unit` has a pact with (Parley; PACT's source_unit), or null.
+static func pact_partner(unit: Unit) -> Unit:
+	return _live_source(unit, "PACT")
+
+
+static func _live_source(unit: Unit, effect_type_name: String) -> Unit:
 	if unit == null:
 		return null
 	for effect: StatusEffect in unit.active_status_effects:
-		if effect.effect_type_name != "CHALLENGED" or effect.stacks <= 0:
+		if effect.effect_type_name != effect_type_name or effect.stacks <= 0:
 			continue
 		var source := effect.source_unit as Unit
 		if source != null and is_instance_valid(source) and not source.is_defeated():
@@ -175,7 +193,8 @@ static func covering_bodyguard(unit: Unit) -> Unit:
 
 
 ## The unit an attack actually lands on. A COVERED target's bodyguard (Cover)
-## takes any single-target attack while standing next to it. Otherwise, if a
+## takes any single-target attack while standing next to it; next, an
+## Entourage target's nearest ally beside it does. Otherwise, if a
 ## ranged offensive shot from
 ## `attacker` at `intended` passes over an ally of `intended` that body-blocks
 ## (Protector), the NEAREST such bodyguard takes the hit instead. Returns
@@ -199,6 +218,10 @@ static func resolve_actual_target(attacker: Unit, intended: Unit, move: Move) ->
 	var bodyguard := covering_bodyguard(intended)
 	if bodyguard != null and bodyguard != attacker:
 		return bodyguard
+	# Entourage: the target hides behind an ally next to it.
+	var shield := EntouragePassive.shield_for(intended, attacker)
+	if shield != null:
+		return shield
 
 	var from := Vector2i(attacker.current_tile.grid_x, attacker.current_tile.grid_y)
 	var to := Vector2i(intended.current_tile.grid_x, intended.current_tile.grid_y)

@@ -151,8 +151,8 @@ func test_enemy_entry_carries_its_own_character_deltas() -> void:
 	var entry: Dictionary = _json_round_trip(SaveManager._unit_to_save_dict(enemy))
 	assert_eq(str(entry["json_path"]), GRUNT_PATH, "enemies reconstruct from JSON")
 	assert_false(entry.has("character_id"), "enemies aren't roster-backed")
-	assert_eq(int(entry["ai_behavior"]), int(Enums.AIBehaviorType.AGGRESSIVE),
-		"missing EnemyAI child defaults to aggressive")
+	assert_eq(int(entry["ai_behavior"]), int(Enums.AIBehaviorType.CHARGE),
+		"missing EnemyAI child defaults to charge")
 
 	# Reconstruct the way BattleScene._resume_from_snapshot does.
 	var rebuilt: CharacterData = CharacterDataLoader.load_character(GRUNT_PATH)

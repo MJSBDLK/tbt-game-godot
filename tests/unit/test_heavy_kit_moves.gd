@@ -1,7 +1,6 @@
 ## The Heavy kit's new moves (Thumps), read from the real move bank: Pound,
 ## Hurl, Maul and Pummel (the volley mechanic is test_multi_hit_moves),
-## Tantrum (test_tantrum), and the casts: Lighten and Burden (the glowing
-## stones) and Lift.
+## Tantrum (test_tantrum), and the casts: Lighten, Burden and Lift.
 extends GutTest
 
 
@@ -93,15 +92,16 @@ func test_pummel_is_his_heraldic_volley() -> void:
 	assert_eq(pummel.element_type, Enums.ElementalType.HERALDIC)
 
 
-func test_the_stones_are_support_casts_with_eight_uses() -> void:
+func test_lighten_and_burden_are_support_casts_with_eight_uses() -> void:
 	for move_name: String in ["Lighten", "Burden"]:
-		var stone := MoveData.get_move(move_name)
-		assert_eq([stone.damage_type, stone.attack_range, stone.max_uses],
+		var cast_move := MoveData.get_move(move_name)
+		assert_eq([cast_move.damage_type, cast_move.attack_range, cast_move.max_uses],
 				[Enums.DamageType.SUPPORT, 1, 8], move_name)
 	assert_eq(MoveData.get_move("Lighten").target_type, Enums.TargetType.ALLY, "a friend or himself")
 	assert_eq(Array(MoveData.get_move("Lighten").cleanse_effects), ["DEBUFF"])
 	var burden := MoveData.get_move("Burden")
 	assert_eq(burden.target_type, Enums.TargetType.SINGLE, "a foe")
+	assert_eq(burden.element_type, Enums.ElementalType.GRAVITY, "the weight is Gravity's own")
 	assert_eq([burden.status_effect_type, burden.status_effect_stacks],
 			[Enums.StatusEffectType.GRAVITY, 3])
 

@@ -47,9 +47,9 @@ const STAT_ROWS: Array = [
 ]
 
 const MOVE_SLOT_COUNT: int = 4
-## Four rows always; the ones past Learnset.passive_slots(level) (one through
-## tier 1, two from the first promotion) render inert, so the grid's shape
-## never changes as a unit grows.
+## Four rows always: the first, and one for each of
+## Learnset.PASSIVE_SLOT_LEVELS. The ones past Learnset.passive_slots(level)
+## render inert, so the grid's shape never changes as a unit grows.
 const PASSIVE_SLOT_COUNT: int = 4
 const CAP_BAR_HEIGHT: int = 3
 const ICON_SIZE: int = 10
@@ -803,17 +803,15 @@ func _build_injury_row() -> void:
 # SHARED WIDGET HELPERS
 # =============================================================================
 
+## What a locked passive slot says: the level that opens it.
+static func locked_passive_text(slot_index: int) -> String:
+	return "Opens at %d" % Learnset.PASSIVE_SLOT_LEVELS[slot_index - 1]
+
+
 ## The common slot chrome: transparent at rest, azure wash on hover, azure
 ## border + wash when selected — the same vocabulary as the rail cards.
-## PUBLIC STATIC (RQD 2026-08-11): the battle-side UnitDetailPanel builds its
-## move/passive rows from these same helpers, so the two venues can't drift.
-## What a locked passive slot says: when it opens, if anything opens it yet.
-static func locked_passive_text(slot_index: int) -> String:
-	if slot_index < Learnset.passive_slots(Learnset.FIRST_PROMOTION_LEVEL):
-		return "Opens at %d" % Learnset.FIRST_PROMOTION_LEVEL
-	return "Locked"
-
-
+## Public and static: the battle-side UnitDetailPanel builds its move/passive
+## rows from these same helpers, so the two venues can't drift.
 static func slot_button(selected: bool) -> Button:
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE

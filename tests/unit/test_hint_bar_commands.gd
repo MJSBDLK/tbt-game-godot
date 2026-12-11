@@ -89,9 +89,17 @@ func test_only_the_planning_step_is_a_notice_and_has_the_confirm_path_button() -
 
 func test_states_the_bar_is_silent_in() -> void:
 	for state: Enums.InputState in [Enums.InputState.PAUSED, Enums.InputState.BATTLE_RESULT,
-			Enums.InputState.DIALOGUE, Enums.InputState.RECRUITING]:
+			Enums.InputState.RECRUITING]:
 		assert_eq(HintBarCommands.items_for(state).size(), 0, Enums.InputState.keys()[state])
 		assert_eq(HintBarCommands.step_text_for(state, HintBarCommands.Model.KEYBOARD_MOUSE), "")
+
+
+func test_the_tutors_speech_has_one_verb() -> void:
+	var state := Enums.InputState.DIALOGUE
+	assert_eq(_glyphs(state, HintBarCommands.Model.KEYBOARD_MOUSE), ["LMB"])
+	assert_eq(_glyphs(state, HintBarCommands.Model.TOUCH), ["Continue"])
+	assert_eq(HintBarCommands.step_text_for(state, HintBarCommands.Model.KEYBOARD_MOUSE), "",
+			"no step line: her box is the step")
 
 
 # --- the DEFAULT row, three renderings (mockup round 1) -----------------------

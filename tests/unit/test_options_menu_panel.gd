@@ -68,7 +68,7 @@ func test_every_persisted_setting_lives_on_exactly_one_tab() -> void:
 			"seeded_reload", "control_hints", "tooltip_hold", "cursor_speed",
 			"preset"] as Array[String])
 	assert_eq(_ids(OptionsMenuPanel.Tab.VIDEO), ["zoom_mode", "portrait_effects",
-			"ui_motion", "type_icons", "vsync", "max_fps"] as Array[String])
+			"ui_motion", "type_icons", "tutor", "vsync", "max_fps"] as Array[String])
 	assert_eq(_ids(OptionsMenuPanel.Tab.AUDIO), ["master_volume", "sfx_volume",
 			"music_volume"] as Array[String])
 	var all_ids: Array[String] = []
@@ -76,7 +76,7 @@ func test_every_persisted_setting_lives_on_exactly_one_tab() -> void:
 		for id: String in _ids(tab as OptionsMenuPanel.Tab):
 			assert_false(all_ids.has(id), "%s appears on two tabs" % id)
 			all_ids.append(id)
-	assert_eq(all_ids.size(), 20, "nineteen persisted settings + the preset row, each on one tab")
+	assert_eq(all_ids.size(), 21, "twenty persisted settings + the preset row, each on one tab")
 
 
 # =============================================================================
@@ -101,6 +101,50 @@ func test_switching_tabs_never_resizes_the_panel() -> void:
 	assert_eq(_panel.get_combined_minimum_size(), gameplay, "Audio is as tall as Gameplay")
 	_panel.select_tab(OptionsMenuPanel.Tab.VIDEO)
 	assert_eq(_panel.get_combined_minimum_size(), gameplay)
+
+
+# =============================================================================
+# BORDER — the frame's buttons sit top-right
+# =============================================================================
+
+func test_the_frame_buttons_sit_top_right() -> void:
+	_panel.show_panel()
+	var overlay: PanelBorderOverlay = _panel._border_overlay
+	assert_not_null(overlay, "the options menu wears the fullscreen border")
+	assert_eq(overlay.corner_top_right, OptionsMenuPanel.CORNER_TOP_RIGHT_BUTTONS)
+	assert_eq(overlay.corner_bottom_left, OptionsMenuPanel.CORNER_BOTTOM_LEFT_PLAIN)
+
+
+func test_the_buttons_keep_their_upright_shading() -> void:
+	# The tab turned 180°, the buttons did not: the same pixels as the stock
+	# bottom-left piece, at the spot the turn mirrors their box to.
+	var stock: Image = load("res://art/sprites/ui/hud_panel_fullscreen/hud_border_bottom_left.png").get_image()
+	var moved: Image = OptionsMenuPanel.CORNER_TOP_RIGHT_BUTTONS.get_image()
+	stock.convert(Image.FORMAT_RGBA8)
+	moved.convert(Image.FORMAT_RGBA8)
+	assert_eq(moved.get_size(), stock.get_size(), "the tab keeps its footprint")
+	var buttons := Rect2i(9, 6, 22, 12)  # both buttons + their drop-shadow column
+	var mirrored := Vector2i(stock.get_width(), stock.get_height()) - buttons.end
+	assert_eq(moved.get_region(Rect2i(mirrored, buttons.size)).get_data(),
+			stock.get_region(buttons).get_data(),
+			"the buttons are the stock pixels, upright — repaint both pieces together")
+
+
+func test_the_border_edges_span_the_panel() -> void:
+	# Edges are cropped, never tiled. The plain bottom-left corner is 10 px,
+	# not the stock 29×37 tab, so the left and bottom edges run longer — an
+	# edge shorter than its run leaves a hole at both ends.
+	_panel.show_panel()
+	var overlay: PanelBorderOverlay = _panel._border_overlay
+	var panel_size: Vector2 = _panel.get_combined_minimum_size()
+	var top_left: Vector2 = overlay.corner_top_left.get_size()
+	var top_right: Vector2 = overlay.corner_top_right.get_size()
+	var bottom_left: Vector2 = overlay.corner_bottom_left.get_size()
+	var bottom_right: Vector2 = overlay.corner_bottom_right.get_size()
+	assert_lte(panel_size.x - top_left.x - top_right.x, overlay.edge_top.get_size().x, "top edge")
+	assert_lte(panel_size.x - bottom_left.x - bottom_right.x, overlay.edge_bottom.get_size().x, "bottom edge")
+	assert_lte(panel_size.y - top_left.y - bottom_left.y, overlay.edge_left.get_size().y, "left edge")
+	assert_lte(panel_size.y - top_right.y - bottom_right.y, overlay.edge_right.get_size().y, "right edge")
 
 
 # =============================================================================
@@ -195,6 +239,57 @@ func test_a_preset_press_relights_every_row_it_sets() -> void:
 	assert_true(_lit("end_turn_warning", false))
 	assert_true(_lit("click_attack", true))
 	assert_true(_lit("move_confirm", Settings.MoveConfirmMode.MARKER))
+
+
+func test_the_tutor_row_is_off_or_one_of_her_voices() -> void:
+	var enabled_before: bool = Settings.tutor_enabled
+	var voice_before: String = Settings.tutor_voice
+	Settings.tutor_enabled = true
+	Settings.tutor_voice = "corpo"
+	_panel.show_panel()
+	var pills: Dictionary = _panel._choice_buttons["tutor"]
+	assert_eq(pills.keys(), [TutorLessons.OFF] + TutorLessons.voices().keys(),
+			"Off, then every voice the script declares")
+	assert_true(_lit("tutor", "corpo"), "she ships talking corporate")
+
+	(pills["plain"] as Button).pressed.emit()
+	assert_eq(Settings.tutor_voice, "plain")
+	assert_true(Settings.tutor_enabled)
+	assert_true(_lit("tutor", "plain"))
+
+	(pills[TutorLessons.OFF] as Button).pressed.emit()
+	assert_false(Settings.tutor_enabled)
+	assert_eq(Settings.tutor_voice, "plain", "off keeps the voice she had")
+	assert_true(_lit("tutor", TutorLessons.OFF))
+	assert_false(_lit("tutor", "plain"))
+
+	(pills["corpo"] as Button).pressed.emit()
+	assert_true(Settings.tutor_enabled, "picking a voice turns her back on")
+	assert_eq(Settings.tutor_voice, "corpo")
+	Settings.tutor_enabled = enabled_before
+	Settings.tutor_voice = voice_before
+
+
+func test_the_tutor_row_reads_off_in_a_campaign_she_was_powered_off_in() -> void:
+	var enabled_before: bool = Settings.tutor_enabled
+	var voice_before: String = Settings.tutor_voice
+	Settings.tutor_enabled = true
+	Settings.tutor_voice = "corpo"
+	CampaignManager._mission_paths = ["res://scenes/battle/maps/test_map_01.tscn"] as Array[String]
+	CampaignManager._current_mission_index = 0
+	CampaignManager.set_tutor_powered_off(true)
+	_panel.show_panel()
+	assert_true(_lit("tutor", TutorLessons.OFF), "Max powered her off: the row says so")
+	assert_false(_lit("tutor", "corpo"))
+
+	(_panel._choice_buttons["tutor"]["plain"] as Button).pressed.emit()
+	assert_false(CampaignManager.is_tutor_powered_off(), "Options is how she is brought back")
+	assert_true(_lit("tutor", "plain"))
+	CampaignManager._mission_paths.clear()
+	CampaignManager._current_mission_index = -1
+	CampaignManager._tutor_powered_off = false
+	Settings.tutor_enabled = enabled_before
+	Settings.tutor_voice = voice_before
 
 
 func test_a_hand_change_unlights_the_preset() -> void:

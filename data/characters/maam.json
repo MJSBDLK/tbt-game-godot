@@ -8,8 +8,11 @@
 	"portraitPath": "res://art/portraits/maam_portrait.png",
 	"lineartPath": "res://art/lineart_fullres/maam.png",
 	"lineartAtlases": {
-		"portrait": "res://art/lineart_fullres/maam_portrait.tres"
+		"portrait": "res://art/lineart_fullres/maam_portrait.tres",
+		"dialogue": "res://art/lineart_fullres/maam_dialogue.tres"
 	},
+	"lineartScale": 1.0,
+	"lineartFaces": "left",
 	"serviceRecord": "Asset designation MA'AM; full legal name withheld by asset. Service history predates this office's records-retention policy. Do not audit; do not shortchange.\nRisk tolerance: operationally valuable, actuarially inconvenient.",
 	"sprite": {
 		"sheetPath": "res://art/sprites/characters/maam/idle0.png",
@@ -27,7 +30,8 @@
 			"path": "res://art/sprites/characters/maam/ranged.png",
 			"frames": 19,
 			"fps": 10,
-			"hit_frame": 5
+			"hit_frame": 5,
+			"plays_once_per_attack": true
 		}
 	},
 	"baseStats": {

@@ -81,7 +81,7 @@ func release_contact(actor: Node2D) -> void:
 	if clip.is_empty():
 		_boop_return(actor)
 	else:
-		_play_clip_tail(actor)
+		_play_clip_tail(actor, is_skipping())
 
 
 func impact(target: Node2D, impact_weight: float, tint: Color = Color.TRANSPARENT) -> void:
@@ -295,7 +295,7 @@ func _play_clip_to_hit(actor: Node2D, clip: Dictionary, target: Node2D) -> void:
 		await hold(NO_SPRITE_BEAT_SECONDS)
 		return
 	var delta: Vector2i = actor.attack_delta_tiles(target)
-	if not player.begin(clip, delta.x > 0):
+	if not player.begin(clip, delta.x > 0, volley_hit > 0):
 		await hold(NO_SPRITE_BEAT_SECONDS)
 		return
 	actor._raise_for_attack()
@@ -305,8 +305,12 @@ func _play_clip_to_hit(actor: Node2D, clip: Dictionary, target: Node2D) -> void:
 ## The tail (hit_frame+1 .. last) then idle restore, then the z-order lower.
 ## Every exit of the tail — normal, bailed for a newer clip, or instant —
 ## lowers exactly once, keeping the raise refcount balanced.
-func _play_clip_tail(actor: Node2D) -> void:
+## Static on purpose: the exchange drops its presenter while the tail still
+## plays, and a wait that belongs to a freed presenter never comes back to
+## lower the unit. The unit itself can be gone by then (a scene change).
+static func _play_clip_tail(actor: Node2D, instant: bool) -> void:
 	var player: ClipPlayer = actor.get("clip_player")
 	if player != null:
-		await player.play_after_hit(is_skipping())
-	actor._lower_after_attack()
+		await player.play_after_hit(instant)
+	if is_instance_valid(actor):
+		actor._lower_after_attack()

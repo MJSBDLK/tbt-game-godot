@@ -17,8 +17,8 @@
 ## show the route. Reduce-motion parks the ride at its landing state (ghost
 ## on the destination) and the shader freezes its static/tracking flicker. The STAGED ghost
 ## (show_staged_ghost, the deferred walk) never rides — a committed plan just
-## marks where the unit will stand. Above the whole board (an informational
-## overlay — same z rule as DisplacementPreviewRenderer.OVERLAY_Z_INDEX).
+## marks where the unit will stand. Either ghost sorts as the top of the row
+## it stands on (ghost_z_index): over its row, under the rows in front.
 class_name PathVisualizer
 extends Node2D
 
@@ -69,6 +69,8 @@ var _ghost_material: ShaderMaterial = null
 # included, self-crossing duplicates preserved); the ghost floats above it at
 # _ghost_anchor. Arrow nodes wear the displacement recipe verbatim.
 var _walk_floor_points: PackedVector2Array = PackedVector2Array()
+## The grid row (grid_y) of each floor point: the ghost sorts by the row it's passing.
+var _walk_rows: PackedInt32Array = PackedInt32Array()
 var _walk_total_px: float = 0.0
 var _walk_elapsed_seconds: float = 0.0
 var _ghost_anchor: Vector2 = Vector2.ZERO
@@ -166,8 +168,7 @@ func show_staged_ghost(unit: Node2D, tile: Tile) -> void:
 
 ## Park a projection of the unit on the plan's last tile. Sprite-space anchor
 ## (UnitGhost.anchor_offset) so a mid-body-anchored cast lands where the real
-## sprite would. Absolute z above the board: a "where will I stand" you can't
-## see through the unit in front of it isn't a preview.
+## sprite would. It sorts as the top of its row (ghost_z_index).
 func _rebuild_destination_ghost(unit: Node2D) -> void:
 	_clear_ghost()
 	_clear_walk()
@@ -183,10 +184,19 @@ func _park_ghost(unit: Node2D, tile: Tile) -> void:
 	if ghost == null:
 		return
 	ghost.z_as_relative = false
-	ghost.z_index = DisplacementPreviewRenderer.OVERLAY_Z_INDEX
+	ghost.z_index = ghost_z_index(tile.grid_y)
 	add_child(ghost)
 	ghost.global_position = tile.global_position + UnitGhost.anchor_offset(unit)
 	_ghost = ghost
+
+
+## The ghost's absolute z on grid row `grid_y`: the top of that row. It draws
+## over whatever shares its row (the unit it stands behind included) and under
+## everything in the rows in front, so a body in front covers it as it would
+## the unit itself.
+static func ghost_z_index(grid_y: int) -> int:
+	return ZIndexCalculator.calculate_sorting_order(grid_y - GridManager.grid_offset_y, 100,
+			ZIndexCalculator.ZIndexLayer.PLAN_GHOSTS)
 
 
 func _clear_ghost() -> void:
@@ -206,12 +216,16 @@ func _clear_ghost() -> void:
 ## — ghost on the destination, arrow drawn full.
 func _build_ghost_ride(unit: Node2D) -> void:
 	var points := PackedVector2Array()
+	var rows := PackedInt32Array()
 	var origin: Tile = unit.get("current_tile") as Tile
 	if origin != null:
 		points.append(origin.global_position)
+		rows.append(origin.grid_y)
 	for tile: Tile in _path_tiles:
 		points.append(tile.global_position)
+		rows.append(tile.grid_y)
 	_walk_floor_points = points
+	_walk_rows = rows
 	_walk_total_px = path_length(points)
 	_ghost_anchor = UnitGhost.anchor_offset(unit)
 	_walk_elapsed_seconds = 0.0
@@ -264,6 +278,7 @@ func _spawn_ride_arrow() -> void:
 func _clear_walk() -> void:
 	_walking = false
 	_walk_floor_points = PackedVector2Array()
+	_walk_rows = PackedInt32Array()
 	_walk_total_px = 0.0
 	_walk_elapsed_seconds = 0.0
 	for node: Node in [_arrow_line, _arrow_head]:
@@ -295,6 +310,7 @@ func _apply_walk_progress(progress_px: float) -> void:
 	var sample := walk_sample(_walk_floor_points, progress_px)
 	var floor_position: Vector2 = sample.position
 	_ghost.global_position = floor_position + _ghost_anchor
+	_ghost.z_index = ghost_z_index(_walk_rows[nearer_point(_walk_floor_points, sample)])
 	if _arrow_line != null and is_instance_valid(_arrow_line):
 		_arrow_line.points = trail_points(_walk_floor_points, progress_px)
 	if _arrow_head != null and is_instance_valid(_arrow_head):
@@ -326,6 +342,17 @@ static func walk_sample(points: PackedVector2Array, distance: float) -> Dictiona
 			return {position = points[i] + segment_vector * t, segment = i}
 		remaining -= segment_length
 	return {position = points[-1], segment = points.size() - 2}
+
+
+## Which end of its segment a walk_sample stands nearer: the tile the rider
+## counts as being on (it changes rows at the halfway mark).
+static func nearer_point(points: PackedVector2Array, sample: Dictionary) -> int:
+	var from_index: int = sample.segment
+	if from_index + 1 >= points.size():
+		return from_index
+	var position: Vector2 = sample.position
+	return from_index + 1 if position.distance_squared_to(points[from_index + 1]) \
+			< position.distance_squared_to(points[from_index]) else from_index
 
 
 ## The polyline from the start up to `distance` px in — the arrow's trail.

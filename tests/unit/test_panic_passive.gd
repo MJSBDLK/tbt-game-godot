@@ -31,7 +31,7 @@ func test_half_hp_is_not_below_half() -> void:
 	assert_false(thumps.is_move_index_locked(1))
 
 
-func test_hurt_he_drops_the_stones() -> void:
+func test_hurt_he_cannot_use_support_moves() -> void:
 	var thumps := _thumps()
 	assert_false(thumps.is_move_index_locked(1), "Lighten, while he's calm")
 	thumps.current_hp = 9

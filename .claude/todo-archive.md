@@ -2656,3 +2656,289 @@ add them back as bugs." Verbatim, under the todo.md section each sat in.
 	Learnset deals each class schedule onto levels and swaps a character's
 	placeholder pools for it once every entry is built. The ~12 tests that
 	load grunt.json as a dummy kept passing on Bravery.
+
+# Archived 2026-12-06: Ma'am kit built
+
+- [x] Ma'am kit: building (built 2026-12-06, branch rqd--demo-kits)
+	Every move and passive on the Skulk schedule is built and she's live on
+	it. The last four: Stride (a post-attack move: the remaining range lights
+	up, any exit but a walk ends her turn), Discipline (Grounding's ally shield
+	with a 2-tile reach), Footwork (Moonwalk's step on a dodged melee swing,
+	not on a missed counter), Fieldcraft (DamageCalculator.terrain_adjust).
+
+# Archived 2026-12-06: Bandit kit built
+
+- [x] Bandit kit: building (built 2026-12-06, branch rqd--demo-kits)
+	Live on his whole schedule. Boot Knife (onHit.selfCleanse), Sadist
+	(on_foe_defeated), Uncouth (a hit-chance rule, UncouthPassive.drags_down),
+	Splurge (crit_multiplier hook + BROKE, spent by its holder's next attack in
+	CombatExchange.run), Swagger (at_battle_start + a once-per-battle knock-off).
+
+# Archived 2026-12-06: Napdawg kit built
+
+- [x] Napdawg kit: building (built 2026-12-06, branch rqd--demo-kits)
+	Live on his whole schedule. Entourage (MoveTargeting.resolve_actual_target,
+	after Cover), Blame (StatusEffectSystem redirects a foe's debuff before the
+	shield checks), Dread (CombatPredicates.is_brave), Favor (onHit `give`,
+	StealEffect in reverse), Retreat (onHit `swap`, SwapEffect on swap_places),
+	Upheaval (statusEffect target `area` skips the caster), Decimate
+	(`decimate`: one victim loses a share of max HP, the rest take the payload).
+	The demo cast's kits are all built.
+
+# Archived 2026-12-06: Ogre Squire kit built
+
+- [x] Page kit (Ogre Squire): building (built 2026-12-06, branch rqd--demo-kits)
+	Live on his whole schedule. "Bigger" is higher Constitution
+	(CombatPredicates.is_bigger). Runt (passes_through now names the
+	occupant; a damage_scale rule in calculate_damage), Underdog
+	(modify_accuracy on is_counter; hit_chance_pct takes `counter`), Backbone
+	(stat aura, the stronger of two gives), Dutiful (ally_attack_join from
+	notify_attacking, shares reaction_swing_spent with Lookout), Earnest
+	(DisplacementSystem.swap_places as a map beat before the fight opens),
+	Vigil (VIGIL + VigilWatch after the AI's walk; `watch` keeps the
+	assigned move). Every displacement now recomputes auras.
+
+# Archived 2026-12-06: Pica kit built
+
+- [x] Pirate kit (Pica): building (built 2026-12-06, branch rqd--demo-kits)
+	Live on her whole schedule. Sticky Fingers (turn start, StealEffect.take_slot),
+	Pickpocket (after_dodging), Fencing Lessons (CritEffect.try_crit on
+	CombatHitContext.is_counter), Catch Me (on_hit, CHALLENGED 2), Updraft
+	(ALOFT: GridManager reads it as Air, stays up over unstandable ground),
+	Parley (onHit pact: PACT on the user naming the foe, MoveTargeting refuses
+	single-target moves between them), Gust (displace `sideways`; the side pick
+	lives in AttackTargeting, InputManager steps back through it).
+
+# Archived 2026-12-06: enemy AI casts support moves
+
+- [x] Cast support moves (built 2026-12-06, branch rqd--ai)
+	EnemyAI's old attack picker skipped every Support move and every
+	self-cast. EnemyTactics scores them all in HP (ActionValue: statuses by
+	STATUS_VALUE, heals, cleanses, steals, area victims, Decimate); a cast
+	worth nothing is never chosen. Shoves are still worth nothing (open item
+	under "Note on AI in general").
+
+# Archived 2026-12-08: meeting items RQD ticked
+
+From "Meeting Todo":
+
+- [x] Rebelle 7 needs to start working
+- [x] Next meeting with Lawrence: class variants as palette swaps (class
+  trees are priority #1; 7 classes per unit, so 6 variants per character).
+  The plan: the exporter generates each class's art by recoloring only the
+  `clothes` layer from a per-class color list; his touch-ups live on a layer
+  named after the class, so regenerating never erases them. Questions:
+	- None of the current character files have a clothes layer (each is bg +
+	  one "character" layer). OK to split existing art by script (he picks the
+	  clothes colors, a script moves those pixels to a `clothes` layer on
+	  every frame, he fixes the strays where a shared ramp landed wrong), or
+	  only new art?
+	- Touch-ups as one layer per class in the .aseprite: does that fit how he
+	  works?
+	- How he gives each class's colors: recolor one idle frame, or pick
+	  swatches?
+	- HD line art: what does he draw it in, and is it layered? Portraits need
+	  the same clothes split, or they stay a manual recolor.
+	- .aseprite files can't merge: who runs the split on his files, and when,
+	  so nobody edits the same file at once.
+	- What the probe showed (a copy of max.aseprite, scripts run in Aseprite):
+	  the color split moved ~11,000 suit pixels over all 29 frames; the only
+	  stray was the melee swipe effect, drawn in the suit's greys. Generated
+	  Jetpack (Orange ramp) and EVA (Teal) recolored only the suit; a touch-up
+	  layer named "jetpack" survived regenerating (byte-identical output).
+	  Line art is different: Max's has 10,595 colors and only 12.5% of it is
+	  exactly a suit grey, so a color-for-color swap can't do portraits. They
+	  need a clothes mask from his drawing app plus a ramp remap, or a hand
+	  recolor.
+
+# Archived 2026-12-06: personality pools approved
+
+From "Note on AI in general":
+
+- [x] Personality pools: a first draft in each demo enemy's JSON
+	("personalities"; presets in data/ai/personalities.json). RQD to review.
+	RQD: "an A+ first draft ... as a core this is perfect." The five presets
+	(steady, reckless, cautious, ruthless, loyal) and the six pools stand.
+	Roles come later, as a layer on top (todo.md).
+
+# Archived 2026-12-09: list sweep
+
+Entries found already done, or moved to where they live now. Fixed in the
+same sweep and deleted from "# Claude" without a record here: the clip
+tail's frame holds, the `.gitignore` rule that hid AsepriteWizard's export
+folder, `sound:` tags exporting as clips.
+
+From "Claude":
+
+- [x] VisualFeedbackManager is down to the hit flash (rqd--alpha-bugs deleted
+  its dead pulse/flash/cancel-hint code), and the flash's tween no longer
+  needs a node. Make it a static function and drop the autoload, plus
+  GameRoot's reparenting of it and the CLAUDE.md mentions.
+	Already gone: no autoload, no script; the flash is scripts/units/hit_flash.gd.
+- [x] Dead art references, found by the art-name survey:
+  `editor/tileset_terrain_setup.gd:30-36` wants `tilesets/*_12x4.png` (moved to
+  `12x4_terrains/`); `ui_manager.gd:805+` loads 8 missing `hud_panel_*.png`
+  (8 warnings every headless run); `menu_stage_backdrop.gd:32-33` points at a
+  missing `art/backgrounds/`. Also `scripts/editor/aseprite_tag_exporter.gd`
+  is an unreferenced older copy of the tag-exporter plugin: delete it?
+	Tileset paths fixed, the eight missing border loads and their unused
+	factory deleted, the old exporter copy deleted. menu_stage_backdrop's two
+	paths are drop-in slots for art not painted yet (its header says so).
+- [x] Grunt kit: a cast clip for Lawrence
+	Steady, Brace and Haul fall back to the melee thrust, so he stabs the ally
+	he's helping. The pose question in notes/briefs/grunt.md is still blank.
+	Drawn and wired: art/sprites/characters/grunt/cast.png.
+- [x] Napdawg: a cast clip for his support moves (Lawrence; the board asks).
+	Asked on the board: tools/art_dashboard/notes/cell--napdawg--cast.json.
+- [x] Ma'am: a cast clip for her support moves (Lawrence)
+	Asked on the board: tools/art_dashboard/notes/cell--maam--cast.json.
+- [x] Status icons (Lawrence): BROKE (Splurge), ALOFT (Updraft), PACT (Parley)
+	and VIGIL (Vigil) are placeholders in the 6x6 folder. The board note says
+	what each is.
+	Asked on the board: tools/art_dashboard/notes/board.json.
+- [x] Herbalist kit: "His ranged clip is drawn, not wired." It is wired
+	(healer_goblin.json, hit frame 17).
+- [x] Claude FYI, "Class schedules are live for Ernesto, Max ... Ma'am, the
+	Bandit, the Ogre Squire, Pica, Napdawg and the Knight keep their
+	placeholder pools": every class with a schedule is live now, those six
+	included (16 characters).
+
+From "Meeting Todo":
+
+- [x] Squash's Bulwark (tier 3, the pure wall under Bouncer): RQD likes it,
+  but it asks for more than a palette swap: a visibly heavier, walled-up
+  Squash. Worth the extra art, given how much visual personality Squash has?
+	In his tree as a redraw: data/classes/trees/squash.json.
+- [x] Wednesday with Lawrence: the regolith backdrop. Applies once
+  `rqd--regolith-backdrop` reaches lod--main.
+	- Layers follow the map now. A layer named after a map piece (`crater`,
+	  `shelltree`, `piperoot`, `firetopradish`, `volcano`, `mountain`) or a
+	  floor material (`orange_sand`, `blue_sand`, `water`) shows only when one
+	  is within two steps of a fighter. Other names (`ground_regolith`,
+	  `hill_left`) always show. Full rule: art/backdrops/combat_test/README.md.
+	- Renames in combat_regolith.aseprite: `raddish` → `firetopradish`,
+	  `volvano` → `volcano_…`, `volacano_smoke` → `volcano_smoke`, `rivers` →
+	  `water`; `sand_orange` → `orange_sand` if it's for orange sand only;
+	  `sand_blue` → `blue_sand` when he un-hides it. Unrenamed, they show in
+	  every fight.
+	- Smoke: renamed `volcano_smoke`, it shows only with the volcanoes (if a
+	  volcano layer ever gets `_left`/`_right`, the smoke takes the same).
+	  We animate it in code (the 9/28 smoke-shader item), so it stays on its
+	  own layer. He paints smoke the way he does now; he can tune the motion
+	  live with the `smoke_*` dials in the ` console.
+	- `_left` / `_right` now mean "near the fighter on that side". His
+	  `crater_left` and `crater_right` each span most of the canvas: one
+	  crater per side, probably.
+	- Stars: paint the sky as it looks at rest; a twinkle dot only adds the
+	  flash on top (the rule for every sky). Done for him: every star on
+	  skybox_stars is now its center dot, at his luminance; his original is
+	  kept hidden as "stars mockup — do not export".
+	- Don't open combat_regolith.aseprite until this branch reaches
+	  lod--main: the branch changed it, and Aseprite files can't merge.
+	- Re-copy tools/aseprite/export_combat_backdrop.lua into his Aseprite
+	  scripts folder. The first run asks to trust it: it deletes files left by
+	  renamed layers.
+	The branch reached lod--main and Lawrence renamed his layers on
+	2026-10-11. What's left is in todo.md.
+
+From "Characters" (every tree is in data/classes/trees/, class for class):
+
+- [x] Goblin Healer: healer_goblin.json (Herbalist).
+- [x] Plant Cultist: plant_cultist.json (Cultist).
+- [x] Plant Healer: healer_plant.json (Bulb). 2B Taproot is the bulky
+	storage-root class ("Tuber" fit; RQD found the word ugly). "Host" is a
+	good name held in reserve: now in that tree's notes.
+- [x] Thief: thief.json. Homeless on purpose; player-character status
+	undecided.
+- [x] Whirlicopter: data/design/moves-and-passives.md (Plant/Special).
+- [x] Squash (the blank tree template): squash.json (Fighter, Simple).
+
+From "Todo":
+
+- [x] We should have fullres line art for the Keener enemy - name is either "cultist" or "blood mage," not to be confused with the plant cultist.
+	art/lineart_fullres/keener.png is wired as a paper rough; its ink pass is
+	under "Blocked on Lawrence". The class is named Keener.
+
+From "Combat scene — follow-ups":
+
+- [x] **Cast clips never play.** Heals nudge, other support moves have no
+  approach at all, self-casts pulse; only damaging hits resolve a clip. So
+  the wired casts (bugler bugle, squash, grunt, healer_goblin, healer_plant)
+  sit unused, and healer_plant's `cast_fx` (tendrils that rise on the
+  TARGET during his cast) has no path either. RQD's rule for casts
+  (2026-11-29): when contact lands under 2 s, hand control back at contact
+  and let the tail keep running. Squash's cast (4.9 s, contact 1.6 s) stays
+  long on purpose: it's funny.
+	Ally and self casts go through strike_to_contact now and play the cast
+	clip (melee without one). What's left is in todo.md.
+
+From "More ideas":
+
+- [x] **Correction (2026-08-11): those icons don't exist.** Full sweep of
+    art/sprites/ui/: elemental, move-type (dmg), injury, status-effect, and
+    buff icon sets — nothing for Pow/Range/AOE/Uses. Closest is
+    `infinity_7x4/9x6.png` (for infinite uses). Needs a Lawrence ask: four
+    ~10×10 glyphs; the tap-tooltip pattern already exists (TapTooltip).
+    Text labels stay until the art lands.
+	The ask is one line under "Icons" now.
+
+From "1. Alpha blockers":
+
+- [x] CharacterSheetPanel's HP bar still fills against `get_stat_cap` alone
+  (now class-correct) without showing the class-vs-global track. Convert it
+  to StatCapBar for consistency, or decide HP reads better as a plain bar.
+	The panel was dead code (nothing built it; UnitSheet replaced it) and is
+	deleted with its test.
+
+From "4. Blocked on Lawrence":
+
+- [x] **Sprites for the new characters** once their kits settle: swordsman,
+  gentry prince, wooly beast, tipsy goblin (all on the 16px
+  `placeholder_unit` today), then the three NPCs and the Thief.
+	All four have an idle0 of their own, and the Thief has idle0 and melee.
+	The art board tracks the rest.
+
+From "5. Combat pipeline":
+
+- [x] GUT coverage per remaining handler.
+	All 80 handlers in scripts/combat/passives/ are named in tests/unit, by
+	class or by passive name.
+- [x] **Keep the callout convention inviolate:** OUT OF RANGE always floats over
+  the unit that LOST its attack.
+	Pinned: test_combat_presenter's out_of_range beat names the defender
+	that lost its counter; test_displacement_system keeps the silent case.
+
+From "8. Not started":
+
+- [x] **CLASS & PROMOTION SYSTEM** — design doc written 2026-08-05
+  ([class-and-promotion.md](../data/design/class-and-promotion.md)), nothing
+  implemented. **RQD 2026-10-11, after the Lawrence meeting: tree DESIGN is
+  priority #1**, in art-board order (tools/art_dashboard/ranking.js), so
+  Lawrence can draw the class variants. Every unit gets 7 classes: base, two
+  tier-2, two tier-3 under each (Bugler's shape); Spaceman's and Squire's
+  trees are four classes short. Promotion mechanics can follow. **This is the largest unscoped commitment in the project**, and by
+  RQD's own framing it's load-bearing twice over: it's the progression spine
+  (promotion at levels 21 and 41 is the biggest choice moment in the loop) *and*
+  it's the actual answer to the supersquad problem, since class-carried typings
+  and passives are what make a narrow squad lose fights.
+  - Today it is **enum-only**: 15 tier-1 classes, 3 tier-2, 3 tier-3. No class
+    data, no `data/classes/`, no `CLASS_INFO` table, no promotion trigger, no
+    class-choice screen.
+  - **Content scope: ~30–45 classes** to author if each base class gets 2–3
+    promotion options — each needing stat mods, granted passives, typing,
+    growths, caps, a name, and eventually art. The obvious lever if that's too
+    many is shared promotion pools across base classes (open question in the doc).
+  - **Not alpha-blocking**: alpha units start at levels 1/5/11 over two missions,
+    so nobody reaches 21. But it should be scoped before it surprises us.
+  - Open questions live in the doc §6 — reclassing, stat caps, whether enemies
+    promote, and how the UI communicates a class that's worse on paper but better
+    in play.
+	Rewritten in todo.md to what's built and what isn't.
+
+From "9. Post-alpha / deferred":
+
+- [x] **Ally-target support moves** (e.g. Rally). Combat selection doesn't support
+  ally-target yet; defer until a move needs it.
+	Built: TargetType.ALLY and ALLY_NOT_SELF; 18 moves in the bank use them.
+- [x] **Art pipeline: frame timing** through the same workflow.
+	Built: the tag exporter writes frame_durations_ms; ClipPlayer plays them.

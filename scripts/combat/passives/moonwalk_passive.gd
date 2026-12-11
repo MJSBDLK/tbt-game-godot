@@ -24,6 +24,7 @@ func after_attacking(unit: Unit, target: Unit, target_cell: Vector2i, _move: Mov
 	await DisplacementSystem.resolve(unit, target, step_back_move(), presenter, target_cell)
 
 
+## One tile straight back from a point. (Also Footwork, on a dodge.)
 static func step_back_move() -> Move:
 	var move := Move.new()
 	move.move_name = "Moonwalk"

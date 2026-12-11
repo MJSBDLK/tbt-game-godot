@@ -6,8 +6,21 @@
 extends GutTest
 
 
+const UNIT_SCENE: String = "res://scenes/battle/unit.tscn"
+const SPACEMAN_PATH: String = "res://data/characters/spaceman.json"
+const GRUNT_PATH: String = "res://data/characters/grunt.json"
+
+var _saved_motion: bool = true
+
+
+func before_each() -> void:
+	_saved_motion = Settings.ui_motion_enabled
+
+
 func after_each() -> void:
 	UIManager._battle_result_panel.release_outcome_hold()
+	Settings.ui_motion_enabled = _saved_motion
+	Engine.time_scale = 1.0
 
 
 # =============================================================================
@@ -52,6 +65,70 @@ func test_a_second_hold_does_not_stack_the_state() -> void:
 	UIManager._battle_result_panel.release_outcome_hold()
 	assert_ne(GameStateManager.current_state, Enums.InputState.BATTLE_RESULT,
 			"one release unwinds it")
+
+
+# =============================================================================
+# The chain waits for the fight that ended the battle
+# =============================================================================
+
+func _fighter(json_path: String, faction: Enums.UnitFaction, x: int) -> Unit:
+	var tile: Tile = autofree(Tile.new())
+	tile.grid_x = x
+	var unit: Unit = (load(UNIT_SCENE) as PackedScene).instantiate() as Unit
+	unit.character_json_path = json_path
+	unit.faction = faction
+	add_child_autofree(unit)
+	unit.initialize(tile)
+	return unit
+
+
+func _wait_until(condition: Callable) -> void:
+	var deadline: int = Time.get_ticks_msec() + 4000
+	while not condition.call() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+
+
+## The winning kill also levels the killer. The reveal comes once the fight
+## has closed, long after the last blow started the chain: the banner and the
+## result wait for the press on it, or Continue leaves with it still up.
+func test_a_level_up_on_the_winning_kill_is_pressed_through_before_the_banner() -> void:
+	Settings.ui_motion_enabled = false
+	Engine.time_scale = 10.0
+	GameStateManager.clear_state_stack()
+	GameStateManager.change_state(Enums.InputState.DEFAULT)
+	var banner: Control = UIManager._phase_transition_overlay
+	var panel := _fresh_result_panel()
+	var killer := _fighter(SPACEMAN_PATH, Enums.UnitFaction.PLAYER, 0)
+	var victim := _fighter(GRUNT_PATH, Enums.UnitFaction.ENEMY, 1)
+	killer.character_data.experience = CharacterData.XP_PER_LEVEL - 1
+	victim.current_hp = 1
+	# TurnManager's own order on the last blow: hold the outcome, then the report.
+	victim.unit_defeated.connect(func(_unit: Unit) -> void:
+		panel.hold_outcome(_stats(true, 3))
+		panel.play_post_mission([]))
+	var strike := Move.new()
+	strike.base_power = 5
+	strike.accuracy = 500
+	strike.damage_type = Enums.DamageType.PHYSICAL
+	strike.attack_range = 1
+	strike.max_uses = 5
+	strike.current_uses = 5
+
+	killer.execute_combat_sequence(victim, strike, RecordingPresenter.new())
+	await _wait_until(func() -> bool: return UIManager._level_up_celebration != null)
+
+	assert_true(victim.is_defeated(), "precondition: the blow won the battle")
+	assert_not_null(UIManager._level_up_celebration, "precondition: the kill leveled the killer")
+	assert_false(banner.visible, "the banner holds while the level-up is up")
+	assert_false(panel.visible, "and so does the result screen")
+
+	UIManager._level_up_celebration._on_press()
+	await _wait_until(func() -> bool: return panel.visible)
+
+	assert_null(UIManager._level_up_celebration, "the reveal is gone before anything follows")
+	assert_true(panel.visible, "the press lets the banner through, then the result")
+	assert_eq(GameStateManager.current_state, Enums.InputState.POST_MISSION_REPORT)
+	GameStateManager.pop_state()
 
 
 # =============================================================================

@@ -20,13 +20,14 @@ const MOVEMENT_SCALE: int = 2
 func _scaled_tile_cost(tile: Tile, unit_type: String, unit: Node2D) -> int:
 	var cost: float = tile.get_movement_cost_for_unit(unit_type)
 	if cost > 1.0:
-		var relief: float = _terrain_cost_relief(unit)
+		var relief: float = terrain_cost_relief(unit)
 		if relief > 0.0:
 			cost = maxf(1.0, cost - relief)
 	return roundi(cost * MOVEMENT_SCALE)
 
 
-func _terrain_cost_relief(unit: Node2D) -> float:
+## How much the mover's passives take off a rough tile's cost (Pathfinder).
+func terrain_cost_relief(unit: Node2D) -> float:
 	if unit == null:
 		return 0.0
 	var relief: float = 0.0
@@ -269,18 +270,21 @@ func get_movement_range(unit: Node2D) -> Array[Tile]:
 
 
 ## Terrain-aware approach-cost field: floods scaled movement costs outward from
-## `goal_tile` across tiles the unit's type can walk, IGNORING unit occupancy
-## (units move between turns; terrain doesn't). Returns Dictionary<Tile, int> —
-## cheapest route cost from each tile to the goal. A missing key means no
-## terrain route exists at all. Used by EnemyAI to pick approach tiles that
-## route AROUND obstacles instead of beelining into a dead end against them.
-func get_approach_cost_field(goal_tile: Tile, unit: Node2D) -> Dictionary:
+## `goal_tiles` (one flood from them all) across tiles the unit's type can
+## walk, IGNORING unit occupancy (units move between turns; terrain doesn't).
+## Returns Dictionary<Tile, int> — cheapest route cost from each tile to the
+## nearest goal. A missing key means no terrain route exists at all. The enemy
+## AI walks by it, so it routes AROUND obstacles instead of into a dead end.
+func get_approach_cost_field_to_nearest(goal_tiles: Array[Tile], unit: Node2D) -> Dictionary:
 	var route_costs: Dictionary = {}
-	if goal_tile == null or unit == null:
+	if unit == null:
 		return route_costs
 	var unit_type: String = _get_unit_type(unit)
-	route_costs[goal_tile] = 0
-	var frontier: Array[Tile] = [goal_tile]
+	var frontier: Array[Tile] = []
+	for goal_tile: Tile in goal_tiles:
+		if goal_tile != null:
+			route_costs[goal_tile] = 0
+			frontier.append(goal_tile)
 	while not frontier.is_empty():
 		var current: Tile = frontier.pop_front()
 		var current_cost: int = route_costs[current]
@@ -308,7 +312,7 @@ func _tile_blocks_passage(tile: Tile, moving_unit: Node2D) -> bool:
 	var character_data: Variant = moving_unit.get("character_data")
 	if character_data != null:
 		for handler: CombatEffect in PassiveRegistry.get_handlers_for(character_data, moving_unit):
-			if handler.passes_through_units():
+			if handler.passes_through(moving_unit, tile.current_unit):
 				return false
 	return true
 
@@ -390,7 +394,8 @@ func get_remaining_movement_range(unit: Node2D) -> Array[Tile]:
 	var unit_type: String = _get_unit_type(unit)
 
 	var used_movement: int = unit.call("get_total_planned_movement_cost")
-	var remaining_movement := max_movement - used_movement
+	var spent: Variant = unit.get("movement_spent_this_turn")
+	var remaining_movement: int = max_movement - used_movement - (spent as int if spent is int else 0)
 	if remaining_movement <= 0:
 		return valid_tiles
 
@@ -453,8 +458,10 @@ func display_movement_range(unit: Node2D) -> void:
 	clear_movement_range()
 
 	var planned_waypoints: Array = unit.get("planned_waypoints")
+	var spent: Variant = unit.get("movement_spent_this_turn")
 	var movement_tiles: Array[Tile]
-	if planned_waypoints.size() > 0:
+	# A plan on the board, or a walk already taken (Stride): flood what's left.
+	if planned_waypoints.size() > 0 or (spent is int and spent > 0):
 		movement_tiles = get_remaining_movement_range(unit)
 	else:
 		movement_tiles = get_movement_range(unit)
@@ -878,13 +885,22 @@ func _retrace_path(start_node: PathNode, end_node: PathNode) -> Array[Tile]:
 
 
 ## Public accessor for a unit's terrain-type key (its primary ElementalType as a
-## string) — the same value movement and pathfinding use. MoveTargeting reaches
-## for this when building Extendo's reach predicate, so the rule stays single-source.
+## string, or Air while it's ALOFT) — the same value movement and pathfinding
+## use. MoveTargeting reaches for this when building Extendo's reach predicate,
+## so the rule stays single-source.
 func get_unit_type(unit: Node2D) -> String:
 	return _get_unit_type(unit)
 
 
 func _get_unit_type(unit: Node2D) -> String:
+	if StatusEffectSystem.get_effect_stacks(unit, "ALOFT") > 0:
+		return Enums.elemental_type_to_string(Enums.ElementalType.AIR)
+	return grounded_unit_type(unit)
+
+
+## The unit's own terrain key, borrowed flight (ALOFT) aside: the ground it
+## can stand on once the flight wears off.
+func grounded_unit_type(unit: Node2D) -> String:
 	if unit == null:
 		return ""
 	var character_data: Variant = unit.get("character_data")

@@ -36,20 +36,16 @@ extends Node2D
 const OVERLAY_MATERIAL: ShaderMaterial = preload("res://resources/overlay_static.tres")
 const LABEL_FONT: FontFile = preload("res://fonts/NotJamPixel5.ttf")
 
-## ABOVE THE WHOLE BOARD — deliberately, and this is a trap worth spelling out.
+## ABOVE THE WHOLE BOARD, on purpose. Board z is
+## [code](99 - row) * 10 + layer[/code] (ZIndexCalculator), 0..999: the row
+## term dominates and the layer only orders things WITHIN a row, so a small
+## flat z here clears nothing but the back row's floor. Don't reason in
+## layer-enum terms for an absolute z.
 ##
-## Board z is [code](99 - row) * 10 + layer[/code] (ZIndexCalculator), so it spans
-## 0..998: the row term dominates and the 0-8 layer enum only orders things
-## WITHIN a row. This used to be 2, described as "one slot above the move-range
-## paint, still under units" — reasoning in layer-enum terms while setting a flat
-## absolute z. The result was that the preview only cleared the BACK row's floor
-## tiles; every unit and modifier in front of row 99 buried it (RQD/Lawrence
-## 2026-08-05: "arrows display under terrain modifiers and units").
-##
-## A targeting preview is informational and must be legible over whatever it
-## crosses, so it sits above the board maximum (998) and above the flat
-## vignette polygon (4). Ghosts ride the same node on purpose — a ghost you
-## can't see through a unit standing in front of it isn't a preview.
+## A targeting preview must be legible over whatever it crosses, so it sits
+## above the board maximum and the flat vignette polygon (4). The shove ghosts
+## ride the same node on purpose. (The move plan's ghost sorts by its row
+## instead: PathVisualizer.ghost_z_index.)
 const OVERLAY_Z_INDEX: int = 1000
 
 const TRAVEL_SECONDS_PER_TILE: float = 0.18  # slower than the real 0.08 shove — readable

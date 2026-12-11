@@ -1,0 +1,10 @@
+{
+	"target": {
+		"kind": "cell",
+		"character": "robot",
+		"column": "line_art"
+	},
+	"text": "The visor as its own layer, please. She's becoming the tutor who talks the player through the game, and her visor brightens and dims as she speaks: that's her mouth, so no other animation. Export the visor alone as robot_visor.png beside robot.png, at the same canvas size so it lines up, with everything else transparent.",
+	"updated": "2026-12-07T03:11:04.000Z",
+	"replies": []
+}

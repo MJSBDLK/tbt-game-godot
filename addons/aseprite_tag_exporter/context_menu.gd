@@ -101,6 +101,8 @@ func _export_file(aseprite_file_path: String, lowercase_names: bool) -> void:
 	for tag in tags:
 		if _is_marker_tag(tag.name):
 			marker_tags.append(tag)
+		elif _is_cue_tag(tag, tags):
+			print("  Cue '%s' at frame %d: not a clip, no PNG" % [tag.name, tag.from_frame])
 		else:
 			clip_tags.append(tag)
 	var hit_frame_for_clip: Dictionary = {}
@@ -795,6 +797,22 @@ func _parse_canvas_size(global_path: String) -> Vector2i:
 func _is_marker_tag(tag_name: String) -> bool:
 	var lower := str(tag_name).strip_edges().to_lower()
 	return lower == "hit" or lower.begins_with("hit_") or lower.ends_with("_hit")
+
+
+## True if a tag is a cue on one frame of a clip (a sound, a screen shake),
+## not a clip of its own: its name has a colon (`sound:hammer`), or it is one
+## frame inside a longer tag (`screen_shake`). Cues don't export as PNGs.
+static func _is_cue_tag(tag: Dictionary, tags: Array[Dictionary]) -> bool:
+	if ":" in str(tag.name):
+		return true
+	if int(tag.to_frame) != int(tag.from_frame):
+		return false
+	for other: Dictionary in tags:
+		if int(other.to_frame) > int(other.from_frame) \
+				and int(tag.from_frame) >= int(other.from_frame) \
+				and int(tag.from_frame) <= int(other.to_frame):
+			return true
+	return false
 
 
 ## Parses a `_WxH` tile-dimension suffix off a tag name. Lawrence's terrain

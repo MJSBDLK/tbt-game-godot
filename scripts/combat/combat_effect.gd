@@ -16,7 +16,7 @@
 ##     • on_kill           (reserved — Waste Not, etc.)
 ##   Stat auras  — apply_stat_aura, from PassiveEffectsSystem.recompute
 ##                 (fires on turn start / movement / defeat).
-##   Pathfinding — passes_through_units, from GridManager._tile_blocks_passage.
+##   Pathfinding — passes_through, from GridManager._tile_blocks_passage. (Ghost, Runt.)
 ##                 steps_diagonally, from GridManager.steps_diagonally: the
 ##                 range floods and A* add the 4 diagonals. (Scamper.)
 ##   Targeting   — extra_attack_range, from MoveTargeting.effective_attack_range
@@ -28,14 +28,25 @@
 ##   Statuses    — lightens_debuffs / deepens_buffs, from StatusEffectSystem.
 ##                 apply_status_effect_by_name (debuffs land a stack lighter,
 ##                 buffs a stack heavier, on the owner). (Hardy, Grateful.)
-##                 shields_neighbor_from, from the same place on each ally next
-##                 to the target: a status can't land at all. (Grounding.)
+##                 shields_ally_from, from the same place on each ally within
+##                 reach of the target: a status can't land at all, and the
+##                 passive's name pops up over the target. (Grounding, Discipline.)
+##                 resists_status, from the same place on the target's own
+##                 passives: the status can't land, and the passive's name
+##                 pops up over the target. (Airborne, Level Head.)
 ##   Crits       — prevents_crits, from CritEffect.modify_damage on the defender. (Wary.)
+##                 crit_multiplier, from the same place on the attacker: the
+##                 highest answer replaces DamageCalculator.CRIT_MULTIPLIER. (Splurge.)
 ##   Terrain     — terrain_cost_relief, from GridManager._scaled_tile_cost, which
 ##                 every movement range, route and path cost goes through. (Pathfinder.)
 ##   Ally falls  — on_ally_defeated, from PassiveEffectsSystem.notify_defeated_by,
 ##                 which CombatExchange.execute_single_hit calls after a killing hit; runs
 ##                 for every live unit on the fallen's side. (Grudge.)
+##                 on_foe_defeated, from the same place, for every live unit
+##                 on the other side. (Sadist.)
+##   Battle      — at_battle_start, from PassiveEffectsSystem.notify_battle_started,
+##                 which TurnManager.initialize_battle calls before the first
+##                 phase (never on a resumed save). (Swagger.)
 ##   Own fall    — on_defeated, from PassiveEffectsSystem on Unit.unit_defeated:
 ##                 any cause of death, while the fallen still holds its tile.
 ##                 (Dead Weight.)
@@ -48,6 +59,9 @@
 ##                 after the defender's own answer, on every live ally of the
 ##                 defender: an answer queues a reaction swing that plays after
 ##                 the exchange closes (run_reaction_swings). (Lookout.)
+##                 ally_attack_join, from the end of notify_attacking when both
+##                 still stand, on every live ally of the ATTACKER: an answer
+##                 queues a reaction swing at the target the same way. (Dutiful.)
 ##                 after_engaged, from notify_engaged just before
 ##                 notify_attacking, on the DEFENDER's passives: hit or miss,
 ##                 both standing, told whether this is the first foe to swing at
@@ -55,6 +69,9 @@
 ##   Misses      — strays_on_miss, from CombatExchange.execute_single_hit's miss
 ##                 path on the striker's passives: the miss lands on a random
 ##                 neighbour of the target as a sure hit (_stray_hit). (Slapdash.)
+##                 after_dodging, from the same miss path through
+##                 PassiveEffectsSystem.notify_dodged, on the TARGET's passives,
+##                 unless the swing was a counter. (Footwork.)
 ##   Last save   — save_ally_from_fall, from CombatEffectPipeline.run_modify_damage
 ##                 (after every modify_damage) through PassiveEffectsSystem.
 ##                 ally_saver_for, on each live ally of a defender the hit would
@@ -149,9 +166,10 @@ func steps_diagonally() -> bool:
 	return false
 
 
-## Pathfinding: does this passive let its owner move THROUGH enemy-occupied tiles?
-## Queried by GridManager._tile_blocks_passage on the mover's own passives. (Ghost.)
-func passes_through_units() -> bool:
+## Pathfinding: does this passive let its owner move THROUGH the tile of
+## `occupant`, a foe? Queried by GridManager._tile_blocks_passage on the mover's
+## own passives. (Ghost: anyone; Runt: bigger foes.)
+func passes_through(_owner: Node2D, _occupant: Node2D) -> bool:
 	return false
 
 
@@ -195,9 +213,24 @@ func deepens_buffs() -> bool:
 
 
 ## Statuses: does this passive's owner stop `effect_type_name` (e.g. "SHOCKED")
-## landing on `neighbor`, an ally on an orthogonally adjacent tile? Asked of each
-## such ally by StatusEffectSystem.apply_status_effect_by_name. (Grounding.)
-func shields_neighbor_from(_owner: Unit, _neighbor: Unit, _effect_type_name: String) -> bool:
+## landing on `ally`, `distance` tiles away (Manhattan)? Asked of each ally within
+## StatusEffectSystem.ALLY_SHIELD_SCAN_TILES of the target. (Grounding: 1,
+## Discipline: 2.)
+func shields_ally_from(_owner: Unit, _ally: Unit, _effect_type_name: String, _distance: int) -> bool:
+	return false
+
+
+## Crits: what the owner's crits multiply damage by, or 0 for no say (the
+## default, DamageCalculator.CRIT_MULTIPLIER). Asked of the attacker's passives
+## by CritEffect.modify_damage. (Splurge: 3.)
+func crit_multiplier() -> float:
+	return 0.0
+
+
+## Statuses: does this passive stop `effect_type_name` landing on its own owner,
+## `unit`? Asked by StatusEffectSystem.apply_status_effect_by_name.
+## (Airborne, Level Head.)
+func resists_status(_unit: Unit, _effect_type_name: String) -> bool:
 	return false
 
 
@@ -206,6 +239,19 @@ func shields_neighbor_from(_owner: Unit, _neighbor: Unit, _effect_type_name: Str
 ## Kills by DoT, scheduled strikes and collisions have no killer and don't fire.
 ## (Grudge.)
 func on_ally_defeated(_unit: Unit, _fallen: Unit, _killer: Unit) -> void:
+	pass
+
+
+## Battle start: `unit` (this passive's owner) is about to fight its first
+## phase. Not on a resumed save, whose statuses already carry it. (Swagger.)
+func at_battle_start(_unit: Unit) -> void:
+	pass
+
+
+## Foe falls: `fallen`, on the other side from `unit`, was just defeated by
+## `killer`'s hit, and still holds its tile. Same dispatch and limits as
+## on_ally_defeated. (Sadist.)
+func on_foe_defeated(_unit: Unit, _fallen: Unit, _killer: Unit) -> void:
 	pass
 
 
@@ -232,6 +278,14 @@ func after_attacking(_unit: Unit, _target: Unit, _target_cell: Vector2i, _move: 
 	pass
 
 
+## A foe's swing at `unit` (this passive's owner) just missed, and it wasn't a
+## counter to the owner's own attack. Both still stand. Runs before the foe's
+## next swing, which is range-checked again. May be a coroutine; the exchange
+## awaits it. (Footwork.)
+func after_dodging(_unit: Unit, _striker: Unit, _move: Move, _presenter: CombatPresenter) -> void:
+	pass
+
+
 ## Exchange over: foe `attacker` swung at `unit` (this passive's owner), hit or
 ## miss, and both still stand. `first_this_turn`: no foe had swung at the owner
 ## yet this turn. (Slippery.)
@@ -246,6 +300,13 @@ func after_engaged(_unit: Unit, _attacker: Unit, _first_this_turn: bool) -> void
 ## re-checks range then). "" = no swing. A pure check; spend nothing here.
 ## (Lookout.)
 func ally_attack_answer(_unit: Unit, _attacker: Unit, _ally: Unit, _move: Move) -> String:
+	return ""
+
+
+## Exchange over: `ally`, on `unit`'s side, attacked `foe`, and both still
+## stand. A non-empty answer is the callout for `unit`'s own swing at the foe,
+## queued and played like ally_attack_answer's. A pure check. (Dutiful.)
+func ally_attack_join(_unit: Unit, _ally: Unit, _foe: Unit, _move: Move) -> String:
 	return ""
 
 
@@ -334,3 +395,12 @@ func extra_attack_range(_move: Move) -> int:
 ## to take the hit instead of the target. (Protector: unconditional.)
 func intercepts_attack(_interceptor: Unit, _attacker: Unit, _target: Unit, _move: Move) -> bool:
 	return false
+
+
+## True when `unit` has `passive_name` equipped. The pipeline pools BOTH
+## combatants' passives, so a per-hit handler asks which side carries it.
+static func owner_has(unit: Node2D, passive_name: String) -> bool:
+	if unit == null:
+		return false
+	var data: Variant = unit.get("character_data")
+	return data != null and data.has_equipped_passive(passive_name)

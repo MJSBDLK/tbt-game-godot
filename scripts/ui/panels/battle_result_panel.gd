@@ -1,8 +1,9 @@
 ## Battle result screen, and the post-mission chain it sits in:
 ##   TurnManager._end_battle → hold_outcome: map frozen, stats kept
 ##   SquadManager.post_mission_report_ready → play_post_mission:
-##     banner ("VICTORY"/"DEFEAT", no numbers) → THIS screen → conclude
-##     (CampaignManager: victory advances, defeat replays)
+##     the fight the last blow landed in plays out, its level-up pressed
+##     through → banner ("VICTORY"/"DEFEAT", no numbers) → THIS screen →
+##     conclude (CampaignManager: victory advances, defeat replays)
 ## Mission-scoped facts only: turns vs par, itemized bEXP income
 ## (MissionCatalog award lines rendered verbatim), kills/losses, and roster
 ## damage (injuries / recoveries / permadeath). Level-ups don't repeat here —
@@ -56,6 +57,10 @@ func play_post_mission(report: Array) -> void:
 	# Two chains awaiting one Continue would conclude the mission twice.
 	assert(not _is_playing, "BattleResultPanel: a post-mission chain is already running")
 	_is_playing = true
+	# The last blow lands mid-fight, and the winner's level-up comes after it.
+	# Banner first, and Continue would leave for the hub with that reveal up.
+	while CombatExchange.is_fight_running():
+		await get_tree().process_frame
 	release_outcome_hold()
 	if GameStateManager.current_state != Enums.InputState.POST_MISSION_REPORT:
 		GameStateManager.push_state(Enums.InputState.POST_MISSION_REPORT)

@@ -2,7 +2,7 @@
 ## Shocked, whatever the source. An electrical ground for the crew; the owner
 ## itself isn't covered.
 ##
-## A shields_neighbor_from handler: StatusEffectSystem asks every ally next to a
+## A shields_ally_from handler: StatusEffectSystem asks every ally near a
 ## status's target before the status lands.
 class_name GroundingPassive
 extends CombatEffect
@@ -11,6 +11,6 @@ extends CombatEffect
 const SHIELDED_STATUS: String = "SHOCKED"
 
 
-func shields_neighbor_from(owner: Unit, neighbor: Unit, effect_type_name: String) -> bool:
-	assert(owner != neighbor, "Grounding: the owner isn't its own neighbor")
-	return effect_type_name == SHIELDED_STATUS
+func shields_ally_from(owner: Unit, ally: Unit, effect_type_name: String, distance: int) -> bool:
+	assert(owner != ally, "Grounding: the owner isn't its own neighbor")
+	return distance == 1 and effect_type_name == SHIELDED_STATUS

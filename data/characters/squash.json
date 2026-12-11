@@ -1,4 +1,5 @@
 {
+	"personalities": ["steady", "reckless"],
 	"characterId": "squash",
 	"characterName": "Squash",
 	"primaryType": "Simple",

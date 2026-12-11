@@ -39,20 +39,13 @@ func _unit(label: String, faction: Enums.UnitFaction, x: int, passives: Array = 
 	return unit
 
 
-func _ai_for(unit: Unit) -> EnemyAI:
-	var ai := EnemyAI.new()
-	autofree(ai)
-	ai._unit = unit
-	return ai
-
-
 func test_a_fallen_ally_turns_the_ai_on_the_killer() -> void:
 	var grunt := _unit("grunt", Enums.UnitFaction.ENEMY, 0, ["Grudge"])
 	var fallen := _unit("fallen", Enums.UnitFaction.ENEMY, 3)
 	var killer := _unit("killer", Enums.UnitFaction.PLAYER, 4)
 	fallen.current_hp = 0
 	GrudgePassive.new().on_ally_defeated(grunt, fallen, killer)
-	assert_eq(_ai_for(grunt)._active_challenger(), killer)
+	assert_eq(MoveTargeting.active_challenger(grunt), killer)
 
 
 func test_an_ally_falling_far_away_is_not_personal() -> void:
@@ -91,7 +84,7 @@ func test_the_defeat_notice_reaches_the_fallens_side_only() -> void:
 	TurnManager._enemy_units = [grunt, fallen] as Array[Unit]
 	fallen.current_hp = 0
 	PassiveEffectsSystem.notify_defeated_by(fallen, killer)
-	assert_eq(_ai_for(grunt)._active_challenger(), killer)
+	assert_eq(MoveTargeting.active_challenger(grunt), killer)
 	assert_eq(StatusEffectSystem.get_effect_stacks(killer, "CHALLENGED"), 0)
 
 

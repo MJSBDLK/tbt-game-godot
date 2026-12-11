@@ -44,8 +44,8 @@ static func gather(ctx: CombatHitContext) -> Array[CombatEffect]:
 	if not move.scheduled_effect.is_empty():
 		effects.append(ScheduleEffectHandler.new())
 
-	# On-hit cleanse (every hit).
-	if not move.cleanse_effects.is_empty():
+	# On-hit cleanse (every hit), of the target or the user.
+	if not move.cleanse_effects.is_empty() or not move.self_cleanse_effects.is_empty():
 		effects.append(CleanseEffect.new())
 
 	# One random payload per cast (Rummage). First hit only, like afflictions.
@@ -56,9 +56,17 @@ static func gather(ctx: CombatHitContext) -> Array[CombatEffect]:
 	if not move.self_rider.is_empty():
 		effects.append(SelfRiderEffect.new())
 
-	# The target's status slot moves to the user (Shake Down). Every hit.
-	if not move.steal_slots.is_empty():
+	# A status slot moves between user and target (Shake Down, Favor). Every hit.
+	if not move.steal_slots.is_empty() or not move.give_slots.is_empty():
 		effects.append(StealEffect.new())
+
+	# The user and the target make a pact (Parley). First hit only.
+	if move.makes_pact:
+		effects.append(PactEffect.new())
+
+	# The user and the target trade tiles (Retreat). First hit only.
+	if move.swaps_places:
+		effects.append(SwapEffect.new())
 
 	# On-hit displacement (heals don't displace; support applications MAY —
 	# that's how a Roar-knockback style shove would ride a support cast).

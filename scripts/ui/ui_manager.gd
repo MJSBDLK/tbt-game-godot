@@ -13,16 +13,6 @@ var battle_theme: Theme = null
 # Panel border textures (Lawrence's designs)
 var _border_small: Texture2D = null       # 140x140 clean gray border
 var _border_tall_left: Texture2D = null   # 140x218 with rivets (top-right, bottom-left)
-var _border_tall_right: Texture2D = null  # 140x218 with rivets (bottom-left, top-left)
-# 8-piece chopped border for arbitrary-size panels
-var _border_corner_top_left: Texture2D = null
-var _border_corner_top_right: Texture2D = null
-var _border_corner_bottom_left: Texture2D = null
-var _border_corner_bottom_right: Texture2D = null
-var _border_edge_top: Texture2D = null
-var _border_edge_right: Texture2D = null
-var _border_edge_bottom: Texture2D = null
-var _border_edge_left: Texture2D = null
 # 8-piece fullscreen border for large/arbitrary-size panels
 var _fullscreen_corner_top_left: Texture2D = null
 var _fullscreen_corner_top_right: Texture2D = null
@@ -65,6 +55,8 @@ var _battle_result_panel: BattleResultPanel = null
 # null otherwise. Exposed so callers can tell a celebration is holding the
 # turn, and so tests can press through it.
 var _level_up_celebration: LevelUpStatPanel = null
+## The robot who talks the player through the game. Her box draws on this layer.
+var tutor: Tutor = null
 var _recruit_picker_panel: Node = null
 
 
@@ -77,6 +69,8 @@ func _ready() -> void:
 	_build_overlay_layer()
 	_instantiate_panels()
 	_instantiate_overlays()
+	tutor = Tutor.new()
+	add_child(tutor)
 	var state_manager := get_node_or_null("/root/GameStateManager")
 	if state_manager != null:
 		state_manager.state_changed.connect(_on_state_changed)
@@ -382,7 +376,11 @@ func _load_pixel_fonts() -> void:
 
 func _create_pixel_font(path: String) -> FontFile:
 	var font := FontFile.new()
-	font.data = FileAccess.get_file_as_bytes(path)
+	# The bytes come from the imported FontFile: an export ships that, never
+	# the .ttf itself, so a raw read finds nothing and every glyph comes out wrong.
+	var imported := load(path) as FontFile
+	assert(imported != null and not imported.data.is_empty(), "UIManager: no font data at '%s'" % path)
+	font.data = imported.data
 	font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	font.hinting = TextServer.HINTING_NONE
 	font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
@@ -800,16 +798,6 @@ func _hide_panel_node(panel: Node) -> void:
 func _load_border_textures() -> void:
 	_border_small = _load_texture("res://art/sprites/ui/hud_panel/panel_border_small.png")
 	_border_tall_left = _load_texture("res://art/sprites/ui/hud_panel/panel_border_tall.png")
-	_border_tall_right = _load_texture("res://art/sprites/ui/hud_panel/panel_border_tall_right.png")
-	# 8-piece chopped border for arbitrary-size panels
-	_border_corner_top_left = _load_texture("res://art/sprites/ui/hud_panel/hud_panel_top_left.png")
-	_border_corner_top_right = _load_texture("res://art/sprites/ui/hud_panel/hud_panel_top_right.png")
-	_border_corner_bottom_left = _load_texture("res://art/sprites/ui/hud_panel/hud_panel_bottom_left.png")
-	_border_corner_bottom_right = _load_texture("res://art/sprites/ui/hud_panel/hud_panel_bottom_right.png")
-	_border_edge_top = _load_texture("res://art/sprites/ui/hud_panel/hud_panel_top.png")
-	_border_edge_right = _load_texture("res://art/sprites/ui/hud_panel/hud_panel_right.png")
-	_border_edge_bottom = _load_texture("res://art/sprites/ui/hud_panel/hud_panel_bottom.png")
-	_border_edge_left = _load_texture("res://art/sprites/ui/hud_panel/hud_panel_left.png")
 	# 8-piece fullscreen border
 	_fullscreen_corner_top_left = _load_texture("res://art/sprites/ui/hud_panel_fullscreen/hud_border_top_left.png")
 	_fullscreen_corner_top_right = _load_texture("res://art/sprites/ui/hud_panel_fullscreen/hud_border_top_right.png")
@@ -900,23 +888,6 @@ func create_combat_preview_border() -> StyleBoxTexture:
 	if _border_small != null:
 		return _create_border_style(_border_small)
 	return null
-
-
-func create_panel_border_overlay() -> PanelBorderOverlay:
-	## Returns a PanelBorderOverlay configured with the 8-piece chopped border.
-	## Add as a child of any Control with Full Rect anchors.
-	var overlay := PanelBorderOverlay.new()
-	overlay.corner_top_left = _border_corner_top_left
-	overlay.corner_top_right = _border_corner_top_right
-	overlay.corner_bottom_left = _border_corner_bottom_left
-	overlay.corner_bottom_right = _border_corner_bottom_right
-	overlay.edge_top = _border_edge_top
-	overlay.edge_right = _border_edge_right
-	overlay.edge_bottom = _border_edge_bottom
-	overlay.edge_left = _border_edge_left
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return overlay
 
 
 func create_fullscreen_border_overlay() -> PanelBorderOverlay:

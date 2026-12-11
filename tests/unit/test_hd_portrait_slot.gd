@@ -85,6 +85,46 @@ func test_debug_bypass_also_clears_material() -> void:
 # HDLayer ever coming, filled the queue and crashed the runner.
 # =============================================================================
 
+func test_the_art_tint_reaches_the_mirror() -> void:
+	var slot := _make_slot_with_mirror()
+	slot.art_modulate = Color(0.5, 0.5, 0.5)
+	assert_eq(slot._mirror.modulate, Color(0.5, 0.5, 0.5))
+
+
+func test_the_art_can_be_mirrored() -> void:
+	var slot := _make_slot_with_mirror()
+	slot.flip_h = true
+	assert_true(slot._mirror.flip_h)
+
+
+func test_a_slot_with_a_clip_cuts_its_art_off_at_that_controls_rect() -> void:
+	var layer := CanvasLayer.new()
+	add_child_autofree(layer)
+	SceneRouter._hd_layer = layer
+	var window: Control = add_child_autofree(Control.new())
+	window.position = Vector2(10, 20)
+	window.size = Vector2(200, 100)
+	var slot := HDPortraitSlot.new()
+	slot.hd_texture = PlaceholderTexture2D.new()
+	slot.clip_to = window
+	slot.position = Vector2(30, 60)
+	slot.size = Vector2(80, 80)
+	window.add_child(slot)
+	SceneRouter._hd_layer = null
+	assert_not_null(slot._clipper)
+	assert_true(slot._clipper.clip_contents)
+	assert_eq(slot._clipper.get_parent(), layer)
+	assert_eq(slot._mirror.get_parent(), slot._clipper, "the art is drawn inside the cut")
+	assert_eq(Rect2(slot._clipper.position, slot._clipper.size), Rect2(10, 20, 200, 100))
+	assert_eq(slot._mirror.position, Vector2(30, 60), "where the slot is, measured from the cut's corner")
+	# The slot's lower 40 px hang below the window: they are what gets cut.
+	assert_gt(slot._mirror.position.y + slot._mirror.size.y, slot._clipper.size.y)
+	window.remove_child(slot)
+	slot.free()
+	await get_tree().process_frame
+	assert_eq(layer.get_child_count(), 0, "the cut goes with the slot")
+
+
 func test_a_slot_readied_without_an_hd_layer_waits_for_registration() -> void:
 	assert_null(SceneRouter.get_hd_layer(), "precondition: GUT never registers a GameRoot")
 	var host := TextureRect.new()

@@ -114,6 +114,9 @@ var damaging_moves_this_turn: int = 0
 # Stabilize's once-per-battle save, spent. A unit lives one battle, so nothing
 # resets it. Not saved.
 var ally_save_spent: bool = false
+# Swagger's battle-start Rallied, knocked off by the first exchange that hits
+# this unit. Once per battle, like the save above. Not saved.
+var swagger_spent: bool = false
 # Who started an exchange against this unit since its last turn refresh. A unit
 # is only attacked on the other side's phase, so this holds exactly the current
 # turn's attackers. Filled by PassiveEffectsSystem.notify_attacking; Follow
@@ -122,6 +125,14 @@ var attacked_this_turn_by: Array[Unit] = []
 # A swing outside its own turn (Lookout) already taken since its last refresh:
 # once per enemy turn.
 var reaction_swing_spent: bool = false
+# Earnest already stepped in for an ally since its last refresh: once per enemy turn.
+var earnest_spent: bool = false
+# Movement walked since the turn began, in MOVEMENT_SCALE units: a Stride move
+# spends what's left. Zero again once the unit acts or undoes its walk.
+var movement_spent_this_turn: int = 0
+# After a Stride kill the unit may move again with what's left, and nothing
+# else; every other way out ends its turn (InputManager.deselect_unit).
+var striding: bool = false
 # Did this unit's last swing (attack or counter) miss? Set and cleared per hit
 # roll in CombatExchange.execute_single_hit; Temper reads it. Not saved: a reload forgets it.
 var missed_last_swing: bool = false
@@ -198,6 +209,9 @@ var _art_feet_drop: float = 0.0
 # by the exchange's CombatPresenter (MapPresenter today); null for bare test
 # units with no Sprite2D.
 var clip_player: ClipPlayer = null
+## Loops the idle strip on the map while no clip has the sprite. Null on a
+## bare test Unit that sets _sprite by hand.
+var idle_loop: IdleLoop = null
 
 # Same-row z_index tie resolution. Attacker and defender on the same row
 # compute identical z_index ((99-row)*10 + UNITS_layer), so Godot falls back
@@ -275,6 +289,8 @@ func _ready() -> void:
 		_shadow.source_sprite = _sprite
 		add_child(_shadow)
 		clip_player = ClipPlayer.new(_sprite, _load_character_sprite)
+		idle_loop = IdleLoop.new(_sprite)
+		add_child(idle_loop)
 	_health_bar = $HealthBar as Node2D
 	_health_bar_background = $HealthBar/Background as ColorRect
 	_health_bar_fill = $HealthBar/Fill as ColorRect
@@ -337,7 +353,7 @@ func initialize(starting_tile: Tile) -> void:
 		if character_data.shadow_blob_radius >= 0.0:
 			_shadow.blob_radius = character_data.shadow_blob_radius
 		elif _sprite != null and _sprite.texture != null:
-			_shadow.blob_radius = UnitShadow.measure_stance_radius(_sprite.texture)
+			_shadow.blob_radius = UnitShadow.measure_stance_radius(SpriteSidecar.idle_frame(_sprite.texture))
 	_apply_faction_healthbar()
 	_update_level_label()
 	_update_type_icons()
@@ -352,6 +368,7 @@ func initialize(starting_tile: Tile) -> void:
 	damaging_moves_this_turn = 0
 	attacked_this_turn_by.clear()
 	reaction_swing_spent = false
+	earnest_spent = false
 	is_selected = false
 
 	DebugConfig.log_unit_init("Unit '%s' at %s | faction=%s type=%s HP=%d move=%d" % [
@@ -422,16 +439,17 @@ func add_waypoint(target_tile: Tile) -> bool:
 	var path_cost := GridManager.calculate_path_cost(path, self)
 	var cumulative_cost := get_total_planned_movement_cost() + path_cost
 
-	if cumulative_cost > max_movement_range:
+	var budget: int = max_movement_range - movement_spent_this_turn
+	if cumulative_cost > budget:
 		DebugConfig.log_unit_move("Unit '%s': Can't afford waypoint at %s (cost %d > %d)" % [
-			unit_name, target_tile.get_coordinates(), cumulative_cost, max_movement_range])
+			unit_name, target_tile.get_coordinates(), cumulative_cost, budget])
 		return false
 
 	var waypoint := Waypoint.new(target_tile, cumulative_cost)
 	planned_waypoints.append(waypoint)
 
 	DebugConfig.log_unit_move("Unit '%s': Waypoint at %s (cost %d/%d)" % [
-		unit_name, target_tile.get_coordinates(), cumulative_cost, max_movement_range])
+		unit_name, target_tile.get_coordinates(), cumulative_cost, budget])
 
 	if _path_visualizer != null and _path_visualizer.has_method("update_path"):
 		_path_visualizer.call("update_path", self)
@@ -474,6 +492,7 @@ func execute_planned_movement() -> void:
 		return
 
 	_start_tile_before_move = current_tile
+	movement_spent_this_turn += get_total_planned_movement_cost()
 
 	var full_path := _build_full_path()
 
@@ -576,6 +595,7 @@ func cancel_movement() -> void:
 
 	# Drop the un-committed walk so the undone move leaves no foot tracks.
 	_pending_track_tiles = []
+	movement_spent_this_turn = 0
 	planned_waypoints.clear()
 	if _path_visualizer != null and _path_visualizer.has_method("clear_arrows"):
 		_path_visualizer.call("clear_arrows")
@@ -722,23 +742,34 @@ func refresh_unit() -> void:
 	damaging_moves_this_turn = 0
 	attacked_this_turn_by.clear()
 	reaction_swing_spent = false
+	earnest_spent = false
+	movement_spent_this_turn = 0
+	striding = false
 	_start_tile_before_move = current_tile
 	_apply_active_look()
 
 
 func set_acted() -> void:
+	can_act = false
+	striding = false
+	commit_walk()
+	movement_spent_this_turn = 0
+	_apply_acted_look()
+
+
+## The walk becomes final: no undo back to the start (cancel_movement), its foot
+## tracks lay, and path_traversed tells the listeners. On acting, and when a
+## Stride kill locks the walk in before the second one.
+func commit_walk() -> void:
 	# Deferred walk: every commit path awaits play_deferred_walk() first —
 	# committing with a staged walk would lay foot tracks under a sprite that
 	# never walks them.
 	assert(_deferred_walk_path.is_empty(),
-			"set_acted with a staged walk pending — play_deferred_walk() must run first")
-	can_act = false
+			"commit_walk with a staged walk pending — play_deferred_walk() must run first")
 	_start_tile_before_move = null
-	# Move is now committed — lay the foot tracks captured during the walk.
 	if _pending_track_tiles.size() > 1:
 		path_traversed.emit(self, _pending_track_tiles)
 	_pending_track_tiles = []
-	_apply_acted_look()
 
 
 # =============================================================================
@@ -1358,16 +1389,17 @@ func _load_character_sprite() -> void:
 	if character_data.sprite_sheet_path == "":
 		return
 
-	# Atlas-less idle PNG, one frame or a strip: stand on frame 0.
-	# If a pivot sidecar JSON exists next to the PNG (emitted by the aseprite
-	# tag exporter when the .aseprite file has a slice with pivot), use it to
+	# Atlas-less idle PNG, one frame or a strip: IdleLoop plays it. If a pivot
+	# sidecar JSON exists next to the PNG (emitted by the aseprite tag
+	# exporter when the .aseprite file has a slice with pivot), use it to
 	# anchor the sprite. Otherwise fall back to feet-at-tile-center.
 	if character_data.sprite_atlas_path == "":
 		var raw_texture: Texture2D = load(character_data.sprite_sheet_path) as Texture2D
 		if raw_texture == null:
 			return
-		_sprite.texture = SpriteSidecar.idle_frame(raw_texture)
-		_sprite.offset = _resolve_pivot_offset(character_data.sprite_sheet_path, _sprite.texture)
+		var stance: Texture2D = SpriteSidecar.idle_frame(raw_texture)
+		_sprite.offset = _resolve_pivot_offset(character_data.sprite_sheet_path, stance)
+		idle_loop.play(raw_texture, character_data.sprite_sheet_path)
 		return
 
 	var atlas_texture := SpriteAtlasLoader.get_frame_texture(
@@ -1741,6 +1773,8 @@ func _apply_active_look() -> void:
 		return
 	_sprite.modulate = Color.WHITE
 	_sprite.material = null
+	if idle_loop != null:
+		idle_loop.still = false
 
 
 ## The unit has acted this turn (see ACTED_SHADER). Modulate stays free for
@@ -1750,6 +1784,8 @@ func _apply_acted_look() -> void:
 		return
 	_sprite.modulate = Color.WHITE
 	_sprite.material = acted_material()
+	if idle_loop != null:
+		idle_loop.still = true
 
 
 static var _acted_material: ShaderMaterial = null

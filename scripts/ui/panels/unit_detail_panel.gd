@@ -303,7 +303,7 @@ func _cache_node_references() -> void:
 		var bar_container: Control = hbox.get_node("StatBarContainer")
 		# The scene ships StatBar/StatBonusBar ColorRects that this panel used
 		# to size by hand. Hide them and lay a StatCapBar over the same slot —
-		# same rendering as CharacterSheetPanel, from one implementation.
+		# same rendering as UnitSheet, from one implementation.
 		var scene_base: ColorRect = bar_container.get_node("StatBar")
 		var scene_bonus: ColorRect = bar_container.get_node("StatBonusBar")
 		scene_base.visible = false
@@ -956,11 +956,8 @@ func _update_stats() -> void:
 				_reset_label_color(name_label)
 
 		# Track, fill, bonus and the at-cap colour all come from the shared
-		# StatCapBar now (2026-08-06). The scene's StatBar/StatBonusBar
-		# ColorRects are hidden rather than deleted so the .tscn keeps working
-		# if this ever gets reverted; the sizing math they used lived here in
-		# a near-identical copy of CharacterSheetPanel's, scaled against a flat
-		# STAT_DISPLAY_MAX = 60 that matched no real ceiling.
+		# StatCapBar. The scene's StatBar/StatBonusBar ColorRects are hidden,
+		# not deleted, so the .tscn keeps its slots.
 		var cap_bar: StatCapBar = row.get("cap_bar")
 		if cap_bar:
 			cap_bar.set_stat(_character_data, stat_name)

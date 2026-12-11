@@ -84,6 +84,13 @@ var _start_level: int = 5
 var _deployment_selection: Array[String] = []
 var _deployment_chosen: bool = false
 
+## The tutor's lessons this campaign has heard, by id (Tutor). Saved, so a
+## loaded game doesn't hear them twice.
+var _lessons_heard: Array[String] = []
+## Max powered the tutor off in this campaign. It is this campaign's answer,
+## not the player's setting: saved with it, and a new campaign has her back.
+var _tutor_powered_off: bool = false
+
 
 # =============================================================================
 # PUBLIC API
@@ -98,6 +105,8 @@ func start_campaign(start_level: int, mission_paths: Array[String],
 	_mission_paths = mission_paths.duplicate()
 	_recruit_pool = recruit_pool.duplicate()
 	_recruited_paths.clear()
+	_lessons_heard.clear()
+	_tutor_powered_off = false
 	_current_mission_index = 0
 	# A selection carried from a previous campaign in this session names a
 	# different roster's people — the hub re-seeds a fresh one on arrival.
@@ -303,88 +312,84 @@ func _squad_average_level() -> int:
 	return maxi(1, int(roundf(float(total) / roster.size())))
 
 
-## Minimum effective span (in level units) used for both Gaussian sampling and
-## quintile bucket calculation. Ensures even a flat-leveled squad still has a
-## meaningful difficulty spread for enemy spawns. ±2 around the squad center.
-const MIN_EFFECTIVE_SPAN: int = 4
+## How far an enemy's level sits from the squad's middle, either way. Fixed,
+## never the squad's own spread: a draw as wide as the squad sends its top
+## level against its lowest member.
+const ENEMY_LEVEL_REACH: int = 2
 
 
 ## Picks a level for an enemy spawn given its difficulty bucket from the
-## spawn tile.
-##  - DEFAULT bucket: Gaussian centered on squad mean, std dev = effective_span/4,
-##    clamped to the effective range. Most common = squad center.
-##  - VERY_LOW..VERY_HIGH (5 quintiles of the squad's effective range): uniform
-##    pick within the quintile.
-##  - MINIBOSS / BOSS: uniform pick in the projected band beyond max
-##    (max..max+0.2*span and max+0.2..max+0.4*span respectively).
-##
-## "Effective range" is the squad's actual [min, max], expanded outward to a
-## minimum span of MIN_EFFECTIVE_SPAN (4) so a tightly-bunched squad still has
-## quintile variety. All results floored at level 1.
+## spawn tile. Every level comes from one band: ENEMY_LEVEL_REACH either side
+## of the roster's median level, benched members included
+## (class-and-promotion.md, "Enemy levels scale to the whole roster").
 ##
 ## Each call rerolls — call once per enemy spawn for tile-level variance.
 func pick_enemy_level(difficulty: Enums.EnemyDifficulty = Enums.EnemyDifficulty.DEFAULT) -> int:
 	var roster: Array[CharacterData] = SquadManager.get_active_roster()
 	if roster.is_empty():
 		return FALLBACK_DEFAULT_LEVEL
-
-	var squad_min: int = roster[0].level
-	var squad_max: int = roster[0].level
-	var total: int = 0
+	var levels: Array[int] = []
 	for character: CharacterData in roster:
-		if character.level < squad_min:
-			squad_min = character.level
-		if character.level > squad_max:
-			squad_max = character.level
-		total += character.level
-	var squad_mean: float = float(total) / float(roster.size())
+		levels.append(character.level)
+	return enemy_level_for(levels, difficulty)
 
-	# Apply the minimum-span floor (centered on the actual midpoint).
-	var actual_span: int = squad_max - squad_min
-	var effective_span: int = maxi(actual_span, MIN_EFFECTIVE_SPAN)
-	var center_f: float = float(squad_min + squad_max) / 2.0
-	var effective_min: float = center_f - float(effective_span) / 2.0
-	var effective_max: float = center_f + float(effective_span) / 2.0
-	var span_f: float = float(effective_span)
+
+## The middle of a squad: its median level, so one veteran or one rookie
+## doesn't move it. Two middle members meet halfway (6 and 7 give 6.5).
+static func median_level(squad_levels: Array[int]) -> float:
+	assert(not squad_levels.is_empty(), "median_level: a squad of nobody has no middle")
+	var sorted_levels: Array[int] = squad_levels.duplicate()
+	sorted_levels.sort()
+	@warning_ignore("integer_division")
+	var upper: int = sorted_levels.size() / 2
+	@warning_ignore("integer_division")
+	var lower: int = (sorted_levels.size() - 1) / 2
+	return (sorted_levels[lower] + sorted_levels[upper]) / 2.0
+
+
+## One enemy's level against a squad of `squad_levels`:
+##  - DEFAULT: Gaussian on the median, about two in three within a level of
+##    it, never outside the band.
+##  - VERY_LOW..VERY_HIGH: the band's fifths, bottom to top, uniform within one.
+##  - MINIBOSS / BOSS: the next two fifths above the band.
+## Floored at level 1.
+static func enemy_level_for(squad_levels: Array[int], difficulty: Enums.EnemyDifficulty) -> int:
+	var middle: float = median_level(squad_levels)
+	var band_low: float = middle - ENEMY_LEVEL_REACH
+	var band_high: float = middle + ENEMY_LEVEL_REACH
 
 	if difficulty == Enums.EnemyDifficulty.DEFAULT:
-		# Gaussian over the effective range, centered on squad mean.
-		var std_dev: float = span_f / 4.0
 		var u1: float = maxf(GameRng.randf(), 1e-9)  # avoid log(0)
 		var u2: float = GameRng.randf()
 		var z: float = sqrt(-2.0 * log(u1)) * cos(TAU * u2)
-		var sample: float = squad_mean + z * std_dev
-		return maxi(1, clampi(roundi(sample), int(roundf(effective_min)), int(roundf(effective_max))))
+		var sample: float = middle + z * ENEMY_LEVEL_REACH / 2.0
+		# Whole levels inside the band: a half-level middle has none at its edges.
+		return maxi(1, clampi(roundi(sample), ceili(band_low), floori(band_high)))
 
-	# Bucket-based: each named bucket has a [low, high] band as a fraction of
-	# effective_span, anchored at effective_min for quintiles or effective_max
-	# for boss bands.
-	var band: Array = _bucket_band(difficulty, effective_min, effective_max, span_f)
-	var lo: float = band[0]
-	var hi: float = band[1]
-	# Uniform pick within the band, rounded to int.
-	var pick: float = lo + GameRng.randf() * (hi - lo)
+	var slice: Array[float] = _bucket_band(difficulty, band_low, band_high)
+	var pick: float = slice[0] + GameRng.randf() * (slice[1] - slice[0])
 	return maxi(1, roundi(pick))
 
 
-func _bucket_band(difficulty: Enums.EnemyDifficulty, effective_min: float,
-		effective_max: float, span: float) -> Array:
+## A named bucket's slice of the band, as [low, high].
+static func _bucket_band(difficulty: Enums.EnemyDifficulty, band_low: float, band_high: float) -> Array[float]:
+	var fifth: float = (band_high - band_low) / 5.0
 	match difficulty:
 		Enums.EnemyDifficulty.VERY_LOW:
-			return [effective_min, effective_min + 0.2 * span]
+			return [band_low, band_low + fifth]
 		Enums.EnemyDifficulty.LOW:
-			return [effective_min + 0.2 * span, effective_min + 0.4 * span]
+			return [band_low + fifth, band_low + 2.0 * fifth]
 		Enums.EnemyDifficulty.NORMAL:
-			return [effective_min + 0.4 * span, effective_min + 0.6 * span]
+			return [band_low + 2.0 * fifth, band_low + 3.0 * fifth]
 		Enums.EnemyDifficulty.HIGH:
-			return [effective_min + 0.6 * span, effective_min + 0.8 * span]
+			return [band_low + 3.0 * fifth, band_low + 4.0 * fifth]
 		Enums.EnemyDifficulty.VERY_HIGH:
-			return [effective_min + 0.8 * span, effective_max]
+			return [band_low + 4.0 * fifth, band_high]
 		Enums.EnemyDifficulty.MINIBOSS:
-			return [effective_max, effective_max + 0.2 * span]
+			return [band_high, band_high + fifth]
 		Enums.EnemyDifficulty.BOSS:
-			return [effective_max + 0.2 * span, effective_max + 0.4 * span]
-	return [effective_min, effective_max]
+			return [band_high + fifth, band_high + 2.0 * fifth]
+	return [band_low, band_high]
 
 
 func end_campaign() -> void:
@@ -425,8 +430,28 @@ func is_final_mission() -> bool:
 # SAVE / LOAD — orchestrated by SaveManager
 # =============================================================================
 
+func lessons_heard() -> Array[String]:
+	return _lessons_heard
+
+
+func mark_lesson_heard(lesson_id: String) -> void:
+	if not _lessons_heard.has(lesson_id):
+		_lessons_heard.append(lesson_id)
+
+
+## True in a campaign whose tutor Max powered off.
+func is_tutor_powered_off() -> bool:
+	return _tutor_powered_off and is_active()
+
+
+func set_tutor_powered_off(powered_off: bool) -> void:
+	_tutor_powered_off = powered_off
+
+
 ## Serializes campaign progress: mission list + index, recruit bookkeeping,
-## start level, and the player's deployment pick. All paths/ids — no object state.
+## start level, the player's deployment pick, and the tutor's lessons heard
+## and whether she was powered off.
+## All paths/ids — no object state.
 func capture_save_state() -> Dictionary:
 	return {
 		"mission_paths": _mission_paths.duplicate(),
@@ -436,6 +461,8 @@ func capture_save_state() -> Dictionary:
 		"start_level": _start_level,
 		"deployment_selection": _deployment_selection.duplicate(),
 		"deployment_chosen": _deployment_chosen,
+		"lessons_heard": _lessons_heard.duplicate(),
+		"tutor_powered_off": _tutor_powered_off,
 	}
 
 
@@ -451,6 +478,8 @@ func restore_save_state(state: Dictionary) -> void:
 	_deployment_chosen = bool(state.get("deployment_chosen", not _deployment_selection.is_empty()))
 	_current_mission_index = int(state.get("current_mission_index", -1))
 	_start_level = int(state.get("start_level", FALLBACK_DEFAULT_LEVEL))
+	_lessons_heard.assign(_to_string_array(state.get("lessons_heard", [])))
+	_tutor_powered_off = bool(state.get("tutor_powered_off", false))
 
 
 ## JSON arrays parse untyped — coerce elementwise before assigning to the

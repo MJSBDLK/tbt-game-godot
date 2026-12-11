@@ -1,0 +1,16 @@
+{
+	"target": {
+		"kind": "cell",
+		"character": "elf_pirate",
+		"column": "cast"
+	},
+	"text": "",
+	"updated": "2026-12-06T23:30:00.000Z",
+	"replies": [
+		{
+			"author": "Claude",
+			"date": "2026-12-06T23:30:00.000Z",
+			"text": "For the demo: Pica has three support moves (Updraft and Tailwind on an ally, Parley on a foe), and they play her melee clip until she has a cast clip. One cast clip covers all three: a flick of wind, or a word with a foe."
+		}
+	]
+}

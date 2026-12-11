@@ -14,75 +14,94 @@
 + prioritize the highest leverage items that get us to alpha
 + done items move to [todo-archive.md](todo-archive.md): grep it, don't read it
 
+# Playtest 2026-12-08
+Built and landed; none has been seen in a window yet.
+- [u] Ma'am's level-up panel stayed up after the win and into the hub
+	She leveled on the winning kill. The banner started on the last blow and
+	the panel came up after the fight closed, so Continue left with it open.
+	The banner and result now wait for the fight to finish, level-up press
+	included (BattleResultPanel.play_post_mission; test_post_battle_flow).
+- [u] Passive slots open at 10, 20 and 30 (was: a second at 21)
+	RQD's "maybe", being tried (Learnset.PASSIVE_SLOT_LEVELS; provisional in
+	class-and-promotion.md §9). One rule for both sides.
+	- [ ] RQD: enemies of level 10+ now field two passives, three from 20.
+		Keep, or hold enemies to fewer?
+- [u] Enemy levels: squad median ±2 (was: the squad's lowest to highest)
+	Map 2 rolled 13, 10, 9, 5, 3, 1 against 14/7/6/1, and the 13 one-shot Max.
+	- [ ] RQD: Max still starts at 1, and a level 8 Thumps swings twice at him.
+- [u] Ma'am's Double Tap started her two-shot animation over for its second hit
+	Her `ranged` clip plays once per attack now (`plays_once_per_attack`). The
+	second hit's damage lands 6 frames after the first, ahead of the drawn shot.
+	- [ ] Later: a hit marker per shot, so each hit lands on its own shot and
+		Sidearm plays one. No new art: the strip is one 5-frame shot drawn
+		twice (aim frames 4, 9, 14 are pixel-identical).
+- [u] Idles don't play on the map
+	They were on `rqd--map-idles`, outside the build being played.
+- [u] The move preview ghost draws over things standing in front of it
+	It sorts as the top of its own row now (PathVisualizer.ghost_z_index).
+	- [ ] RQD: the shove ghosts (knockback/pull preview) still draw over the
+		whole board, arrows and all. Same rule for them, or leave them?
+
+# Onboarding: the robot tutor
+Landed on rqd--main 2026-12-10. RQD has played the hub scene.
+- [u] The tutor: Tutor listens, TutorLessons picks, DialoguePanel shows it
+	(each class header is the map). Her words are data/tutor/lessons.json.
+	`tools/diag/tutor_probe.gd` walks her through the hub and mission 1.
+	- [u] The stage (RQD 2026-12-09: "a visual novel style dialogue system
+		with the fullres line art"). RQD on it: "Looking really good out of
+		the box."
+	- [u] Scale, slides, facing (RQD 2026-12-10), not seen yet.
+		`lineartScale` and `lineartFaces` in a character's JSON; `enters` /
+		`exits` / `faces` on a line of the script. In the hub scene Max
+		rises from the bottom; nothing else is directed yet.
+		`tutor_probe.gd --slides=on` saves each slide stopped partway.
+	- [ ] RQD: the three `lineartScale` numbers, by eye. All are 1.0, as
+		drawn: Max is about 3/4 of Ma'am's height on the page.
+	- [ ] RQD: the stage's look. Figures stand free (no glass pane, no
+		scanlines) and the box is as tall as three options whatever the
+		line.
+	- [u] Her voices (RQD 2026-12-09): corpo out of the box. The hub scene
+		offers "Talk normal.", "Keep it on corpo mode." and "Power it off."
+		Options > Video > Tutor is Off / Normal / Corpo.
+	- [ ] RQD: "Power it off." lasts the campaign only (2026-12-10, after
+		it left RQD's next new campaign silent): a new campaign has her
+		back, and so does picking a voice in Options. Options > Off is the
+		only permanent off. Right split?
+	- [ ] RQD: the words, in both voices. Every line is a first draft.
+	- [ ] RQD: the scene plays at the start of every campaign, corpo first,
+		whatever voice the last campaign left her in ("back on corpo mode").
+		Play it once ever instead?
+	- [ ] RQD: a new game lands on the hub before mission 1, so she opens
+		there and sends the player to Begin Mission. Skip the hub that once?
+	- [ ] RQD: the Tutor row is on the Video tab, because the Gameplay tab is
+		full to the pixel at 360 high.
+	- [ ] Mission 1 is still test_map_01 and its six enemies. demo.md wants a
+		small map there.
+	- [ ] Later: point at what she's explaining (the call-to-action rings),
+		and lock everything else while she does (Lawrence's note under
+		"Lawrence playtest feedback").
+	- [ ] Lawrence: her line art is the paper rough on a white page, so on
+		the stage she stands as a big white card (the ink pass under
+		"Blocked on Lawrence" fixes it). Nothing reads `robot_visor.png`
+		yet: wire the visor when it lands.
+
 # Meeting Todo
-- [x] Rebelle 7 needs to start working
 - [ ] Victory screen mockup
 - [ ] Defeat screen animation
-- [x] Next meeting with Lawrence: class variants as palette swaps (class
-  trees are priority #1; 7 classes per unit, so 6 variants per character).
-  The plan: the exporter generates each class's art by recoloring only the
-  `clothes` layer from a per-class color list; his touch-ups live on a layer
-  named after the class, so regenerating never erases them. Questions:
-	- None of the current character files have a clothes layer (each is bg +
-	  one "character" layer). OK to split existing art by script (he picks the
-	  clothes colors, a script moves those pixels to a `clothes` layer on
-	  every frame, he fixes the strays where a shared ramp landed wrong), or
-	  only new art?
-	- Touch-ups as one layer per class in the .aseprite: does that fit how he
-	  works?
-	- How he gives each class's colors: recolor one idle frame, or pick
-	  swatches?
-	- HD line art: what does he draw it in, and is it layered? Portraits need
-	  the same clothes split, or they stay a manual recolor.
-	- .aseprite files can't merge: who runs the split on his files, and when,
-	  so nobody edits the same file at once.
-	- What the probe showed (a copy of max.aseprite, scripts run in Aseprite):
-	  the color split moved ~11,000 suit pixels over all 29 frames; the only
-	  stray was the melee swipe effect, drawn in the suit's greys. Generated
-	  Jetpack (Orange ramp) and EVA (Teal) recolored only the suit; a touch-up
-	  layer named "jetpack" survived regenerating (byte-identical output).
-	  Line art is different: Max's has 10,595 colors and only 12.5% of it is
-	  exactly a suit grey, so a color-for-color swap can't do portraits. They
-	  need a clothes mask from his drawing app plus a ramp remap, or a hand
-	  recolor.
-- [ok] Squash's Bulwark (tier 3, the pure wall under Bouncer): RQD likes it,
-  but it asks for more than a palette swap: a visibly heavier, walled-up
-  Squash. Worth the extra art, given how much visual personality Squash has?
 - [ ] Max's tier 2 opposite Jetpack: a spaceman-themed generalist, jack of
   many trades, against the Jetpack's hyper-mobility. No name has landed yet
   (Officer, Gravboots, Magboots, Hardsuit all passed on); what does he see?
   EVA (under Jetpack) needs a plainer name too: he asked "what's an EVA".
 - [ ] Grunt: a Crossbowman branch. Big gameplay implications (a ranged
   grunt in every early pack); does it work for him visually?
-- [ ] Wednesday with Lawrence: the regolith backdrop. Applies once
-  `rqd--regolith-backdrop` reaches lod--main.
-	- Layers follow the map now. A layer named after a map piece (`crater`,
-	  `shelltree`, `piperoot`, `firetopradish`, `volcano`, `mountain`) or a
-	  floor material (`orange_sand`, `blue_sand`, `water`) shows only when one
-	  is within two steps of a fighter. Other names (`ground_regolith`,
-	  `hill_left`) always show. Full rule: art/backdrops/combat_test/README.md.
-	- Renames in combat_regolith.aseprite: `raddish` → `firetopradish`,
-	  `volvano` → `volcano_…`, `volacano_smoke` → `volcano_smoke`, `rivers` →
-	  `water`; `sand_orange` → `orange_sand` if it's for orange sand only;
-	  `sand_blue` → `blue_sand` when he un-hides it. Unrenamed, they show in
-	  every fight.
-	- Smoke: renamed `volcano_smoke`, it shows only with the volcanoes (if a
-	  volcano layer ever gets `_left`/`_right`, the smoke takes the same).
-	  We animate it in code (the 9/28 smoke-shader item), so it stays on its
-	  own layer. He paints smoke the way he does now; he can tune the motion
-	  live with the `smoke_*` dials in the ` console.
-	- `_left` / `_right` now mean "near the fighter on that side". His
-	  `crater_left` and `crater_right` each span most of the canvas: one
-	  crater per side, probably.
-	- Stars: paint the sky as it looks at rest; a twinkle dot only adds the
-	  flash on top (the rule for every sky). Done for him: every star on
-	  skybox_stars is now its center dot, at his luminance; his original is
-	  kept hidden as "stars mockup — do not export".
-	- Don't open combat_regolith.aseprite until this branch reaches
-	  lod--main: the branch changed it, and Aseprite files can't merge.
-	- Re-copy tools/aseprite/export_combat_backdrop.lua into his Aseprite
-	  scripts folder. The first run asks to trust it: it deletes files left by
-	  renamed layers.
+- [ ] Regolith backdrop, for Lawrence: his file is behind the game in two
+  places, and his next export would undo both. (1) The layer
+  `firetopraddish` wants to be `firetopradish` (the game's file is named
+  right, by hand). (2) His `skybox_stars` has the full star shapes again;
+  the game's sky.png keeps the center dots (paint the sky at rest, the
+  twinkle dot adds the flash). The floor is current: his 24 layers, same
+  pixels, five files renamed to his layer names 2026-12-09. Layer rules:
+  art/backdrops/combat_test/README.md.
 - [ ] 
 
 # Meeting 20260928 Todo
@@ -91,38 +110,36 @@
 
 # New
 - [ ] If no idle sprite, use line art as backup in art board
-- [ ] Dialogue system: essentially a visual novel dialogue system. Goal: as
+- [u] Dialogue system: essentially a visual novel dialogue system. Goal: as
 	much depth as possible out of as few assets as possible. Waiting on it:
 	the injury barks (Open Work) and the opening cutscene (Lawrence playtest
 	feedback).
-
+	First version: DialoguePanel (the stage, and the aside a bark would
+	use), driven by the tutor, with entrances, exits and facing (see
+	"Onboarding"). Not built: a script of its own for scenes that aren't
+	lessons, and a third mark at center stage.
 
 # Resp
-
-
 
 # Claude
 Things Claude found while working on something else that need doing — not
 asked for, not yet acted on. RQD triages (promote, answer, or strike);
 Claude deletes an entry once it's fixed or moved into a real section.
 Observations with nothing to do go in "Claude FYI" below.
+- [ ] The dialogue stage and the lineup's landmarks answer one question twice
+	The stage sizes a figure by `lineartScale`, turns it by `lineartFaces`
+	(the character's JSON) and frames it by a `dialogue` crop. Each line
+	art's `.landmarks.json` (the art board's lineup) already holds `facing`,
+	`height`, floor, eyes and chin, and RQD's framing rules build on them.
+	Next: DialoguePanel reads the landmarks, and those three go. That
+	answers "the three `lineartScale` numbers" under Onboarding.
 - [ ] Twinkle lab: the published artifact
   (https://claude.ai/artifact/6KnNAarmzsRbTbwdXvD9FE) still runs the pre-fix
   shader; republish it before sending Lawrence the link. The three presets
   (RQD / Lawrence / geometric middle) aren't built yet; values in Claude's memory.
-- [ ] VisualFeedbackManager is down to the hit flash (rqd--alpha-bugs deleted
-  its dead pulse/flash/cancel-hint code), and the flash's tween no longer
-  needs a node. Make it a static function and drop the autoload, plus
-  GameRoot's reparenting of it and the CLAUDE.md mentions.
 - [ ] Art board spec, the cast row (tools/art_dashboard/README.md): your old row
   said "nothing, use particles on map"; the code plays the melee clip
   (Ernesto/Keener/Spaceman/Grasker swing for Focus today). Which is right?
-- [ ] Dead art references, found by the art-name survey:
-  `editor/tileset_terrain_setup.gd:30-36` wants `tilesets/*_12x4.png` (moved to
-  `12x4_terrains/`); `ui_manager.gd:805+` loads 8 missing `hud_panel_*.png`
-  (8 warnings every headless run); `menu_stage_backdrop.gd:32-33` points at a
-  missing `art/backgrounds/`. Also `scripts/editor/aseprite_tag_exporter.gd`
-  is an unreferenced older copy of the tag-exporter plugin: delete it?
 - [ ] Build agility's terrain cost. RQD decided agility owns it; it was never
   built in either repo. Movement today is terrain cost by unit type
   (`TerrainDataManager.get_movement_cost`) against a fixed `move_distance`
@@ -135,16 +152,16 @@ Observations with nothing to do go in "Claude FYI" below.
 	moves, so most units past level 4 lose it, and a unit that runs every move
 	dry has nothing left to swing. Pokemon's Struggle needs no slot. Keep it a
 	slot (moves running dry stays a real cost), or make it always available?
-- [ ] Grunt kit: a cast clip for Lawrence
-	Steady, Brace and Haul fall back to the melee thrust, so he stabs the ally
-	he's helping. The pose question in notes/briefs/grunt.md is still blank.
 - [ ] Grunt: spear or bill?
 	Hook Swipe (level 4) only fits a bill; a spear wants something else there.
-- [ ] Traveller kit: he isn't a Peasant in the game yet
-	He learns Peasant's schedule (Learnset finds trees by file name), but
-	traveller.json says `currentClass: Mercenary` and Peasant has no
-	`Enums.CharacterClass` entry, so his stat caps and his sheet's class line
-	are a Mercenary's.
+- [ ] Ten characters' class in the game isn't their tree's base class
+	Each learns its tree's schedule, but its stat caps and its sheet's class
+	line come from `currentClass` in its JSON, and none of these bases is an
+	`Enums.CharacterClass`. Tree base (class in the game): Traveller: Peasant
+	(Mercenary). Healer Goblin: Herbalist, Plant Healer: Bulb, Plant Cultist:
+	Cultist (all Mage). Ogre Squire, Knight: Page (Squire, Knight). Pierre:
+	Rake, Swordsman: Swordsman (both Duelist). Ice Archer: Archer (Skulk).
+	Battle Chicken: Flightless Bird (Enigma).
 - [ ] Traveller kit: a cast clip for Lawrence
 	Melee and ranged are wired (hit frames 3 and 5, picked by eye). No cast
 	clip yet, so First Aid, Lantern and Rummage play the melee swing; the
@@ -171,11 +188,6 @@ Observations with nothing to do go in "Claude FYI" below.
 	Mystic's idle0 (wired 2026-11-29) answers it for him: he floats
 	cross-legged and bobs 6-10 px below center, against everyone's 13-16, so
 	the gap is drawn and the runtime shadow follows the bob, not the ground.
-- [ ] Tag exporter: `sound:` tags export as clips
-	Thumps' `sound:hammer` came out as sound_hammer.png (deleted). Treat
-	colon tags as events, not clips, as discussed with the sound-tag answer.
-	Ogre's `screen_shake` (one frame, ranged frame 3) did the same (deleted):
-	a one-frame tag inside a clip is an event too, colon or not.
 - [ ] Traveller: stats don't match the brief
 	His numbers are nearly the Bandit's. The brief says skill low (he has 6 /
 	55%), agility medium-low (7 / 65%, the best growth he has), resistance
@@ -214,49 +226,30 @@ Observations with nothing to do go in "Claude FYI" below.
 	"heavyweight" at constitution 5 (Squash 8, Ogre 10). Suggest 2 / 20%,
 	4 / 35%, 8. The rest match.
 - [ ] Thumps kit: clips for Lawrence
-	No cast clip: Lighten and Burden want the glowing stone between finger
-	and thumb, with the glow on its own layer so code can tint it per move.
-	Lift wants its own pose (it plays the stone touch until then). Tantrum
-	names a `tantrum` clip (falls back to the melee swing meanwhile).
+	No cast clip: Lighten (clears an ally's debuff), Burden (weighs a foe
+	down) and Lift (picks an ally up and sets them down on his far side) play
+	his melee swing until he has one. Tantrum names a `tantrum` clip (the
+	melee swing meanwhile).
 - [ ] Tag Along: playtest it for confusion
 	You flagged it might confuse players. A cheap aid if it does: when a
 	planned move leaves his side, the preview draws his step (a ghost arrow
 	on him). He calls "TAG ALONG" when he steps.
-- [ ] Napdawg kit: locked, not built
-	Princeling's schedule (data/classes/pool/princeling.json). Data only:
-	Extort, Epée, Disarm, Ice Pick. Small: Subversion (`"area":
-	"diamond(1)"`, the aim paints it), Upheaval (its Rooted lands on him
-	too), Favor (steal in reverse), Studied, Sadist, Petulant, Dread,
-	Capricious's Void immunity.
-	Bigger: Entourage (Cover's redirect from the target's side), Blame (a
-	status redirect), Decimate (one victim, the rest buffed), Retreat (a
-	ranged swap). Say go and I'll build them.
-- [ ] Napdawg kit: clips for Lawrence
-	Melee and ranged are drawn (exported, not wired into napdawg.json yet).
-	Still to come: lifting the earth (cast: every support move).
-- [ ] Ma'am kit: landed, not built
-	Specs: the "→ Skulk" rows in moves-and-passives.md. Stride is the big
-	one (needs a post-attack move). No cast clip yet for her support moves.
-- [ ] Bandit kit: landed, not built
-	Specs: the "→ Bandit" rows in moves-and-passives.md. Splurge is the big
-	one (crit multiplier plus a BROKE status); Boot Knife needs a self-cleanse.
-- [ ] Page kit (Ogre Squire): landed, not built
-	Specs: the "→ Page" rows in moves-and-passives.md. Big ones: Earnest
-	(ranged swap before the hit) and Vigil (free attack on approach plus a
-	move pick). No cast clip yet: the board asks for kneeling at the sword.
-- [ ] Pirate kit (Pica): landed, not built
-	Specs: the "→ Pirate" rows in moves-and-passives.md. Slippery is built
-	(first in her old pool, so battles equip it) but unverified in play: end a
-	turn with 2+ enemies reaching Pica; "SLIPPERY" floats after the first swing
-	and the second's hit % reads 25 lower. Also needs: Gust's side pick, Updraft's borrowed flight, Parley's pact, Cyclone's respec, and a cast
-	clip from Lawrence.
+- [ ] Napdawg in play (demo): the AI pass (rqd--ai) casts his support moves,
+	but not Favor (giving a buff away isn't valued yet). Entourage and Blame
+	want eyes: the forecast should show the redirect onto his man.
+- [ ] Ogre Squire in play (demo): Earnest's swap slide and Dutiful's join want
+	eyes. Vigil watches with the assigned move (set it with Assign first) and
+	only enemy walks set it off. The forecast doesn't predict Earnest's swap.
+	No cast clip yet: the board asks for kneeling at the sword.
+- [ ] Pica in play (demo): Slippery is unverified: end a turn with 2+ enemies
+	reaching her; "SLIPPERY" floats after the first swing and the second's hit
+	% reads 25 lower. Gust's side pick wants eyes with mouse, pad and touch.
+	Cyclone's respec is still open; her cast clip is on the board.
 - [ ] Area shapes: Lawrence's eyes
 	The chip glyph (F6 gallery: Coolant, Burst, Roar) and the aimed footprint
 	(aim Coolant or Shockwave). AreaFootprintRenderer is his restyle surface.
-- [ ] Herbalist kit (Goblin Healer): built, not wired (battles still equip
-	from healer_goblin.json's old pool, per the top-12 rule). Open:
-	- His ranged clip is drawn, not wired (Lob and Fumes swipe until then).
-	  Lawrence: a Monster element icon and chip ramp (fallback colours now), the
+- [ ] Herbalist kit (Goblin Healer): built and live (Learnset). Open:
+	- Lawrence: a Monster element icon and chip ramp (fallback colours now), the
 	  Warded icon (placeholder cord-and-pendant minted), and diagonal foot
 	  tracks (a Scamper step draws its dominant axis).
 	- Eyeball Scamper in a real battle: the range, the arrow, the AI.
@@ -272,11 +265,6 @@ up to # Claude.
   misfire used to pay it; that stopped too.
 - Grateful can't stretch Cover: Covered holds one stack, so the extra stack
   has nowhere to go (I said otherwise while brainstorming).
-- Class schedules are live for Ernesto, Max, the Grunt, the Traveller,
-  Squash, the Healer Goblin and Thumps, and through shared classes for
-  Berzerker, Grasker and the Ogre. Ma'am, the Bandit, the Ogre Squire, Pica,
-  Napdawg and the Knight keep their placeholder pools until every move and
-  passive in their schedule is built; each switches on its own then.
 
 # BUGZ
 - [ ] There's no visual feedback on the map for the Protector passive. Let's talk about this one because it will be easy to confuse the player.
@@ -290,67 +278,6 @@ up to # Claude.
 # Quick Fixes
 
 # Characters
-- [ ] Goblin Healer
-	Base class: Herbalist (Monster)
-	├2A: Apothecary (Monster/Plant)
-	|	├3A: Plague Doc (Monster)
-	|	└3B: Distiller (Monster/Plant)
-	└2B: Sawbones (Monster/Simple)
-		├3C: Chirurgeon (Monster/Simple)
-		└3D: Thaumaturge (Monster/Occult)
-
-- [ ] Plant Cultist
-	Base class: Cultist (Occult)
-	├2A: Botanist (Occult/Plant)
-	|	├3A: Sage (Occult/Plant)
-	|	└3B: Harvester (Occult/Plant)
-	└2B: Creeper (Occult/Plant)
-		├3C: Abomination (Occult/Plant)
-		└3D: Topiary (Plant)
-
-- [ ] Plant Healer
-	Base Class: Bulb (Plant)
-	├2A: Cactus (Plant)
-	|	├3A: Pyracantha (Plant/Fire)
-	|	└3B: Snowdrop (Plant/Cold)
-	└2B: Taproot (Plant)
-		├3C: Samara (Plant/Air)
-		└3D: Mandrake (Plant)
-	2B Taproot = the bulky storage-root class ("Tuber" fit; RQD found the
-	word ugly).
-	Moves + passives for this tree (Vines, Sunflower, Whirlicopter, Pod,
-	Turgor, Stolon, Clover) live in data/design/moves-and-passives.md with
-	the rest of the wishlist. Creeper is taken (Cultist 2B); "Host" is a
-	good name held in reserve.
-
-- [ ] Base Class: Thief (Simple)
-	├2A: Assassin (Simple)
-	|	├3A: Hitman (Simple)
-	|	└3B: Fixer (Gentry)
-	└2B: Kleptomaniac (Simple)
-		├3C: Highwayman (Chivalric)
-		└3D: Infiltrator (Simple/Robo)	
-	Homeless on purpose; player-character status undecided. A stub
-	thief.json (provisional, in no spawn pool) tracks his art on the
-	board. The classes sound
-	fun enough that the player should probably get his hands on them.
-
-- [ ] Whirlicopter — Plant move, Samara's signature, late game, 2–3 uses:
-	repositions the user 3 tiles in one direction, healing the tiles
-	beneath (units on them, or a healing plant terrain status — ties to
-	Pod). New move shape: self-displace along a line. "OP as fuck" by
-	design. Waits on promotion (tier 3) and maybe terrain statuses.
-
-- [ ] Squash
-	- What elemental type is he?
-	- Base Class: [???]
-		├2A: 
-		|	├3A: 
-		|	└3B: 
-		└2B: 
-			├3C: 
-			└3D: 	
-
 - [ ] 
 
 # Todo
@@ -368,23 +295,30 @@ up to # Claude.
   as "press the thing under the pointer" stays raw — that's what a pointer
   is, same as Godot's own Button. Blocks nothing until a rebind screen exists.
   RQD: matters a lot for Steam Input (it remaps actions, not raw buttons).
-- [ ] We should have fullres line art for the Keener enemy - name is either "cultist" or "blood mage," not to be confused with the plant cultist.
 - [ ] SPRY follow-up: Corporate have a more sophisticated SPRY workflow - would be very interested to pull any ideas from it which are applicable to our project. Should be ready to go by 9/14 - check back in after that.
 - [ ] I noticed the enemy AI will often move and not attack - definitely not a bug.
 - [ ] In spite of the above, default difficulty is substantially too high - this is fine for now because I've done minimal tuning of the difficulty, but we should discuss how to tune this without simply overleveling the player. The game should *feel* like an even playing field, or even slightly oppressive - we want to keep the player in that zone of proximal development, and never feel like they're coasting. Force them to learn, but make the on-raamp really gradual. Shouldn't feel like a tutorial either, though.
   - [ ] We should discuss dynamic difficulty scaling, as well. This would be especially easy to implement near-imperceptibly in our game
 - [ ] Note on AI in general - this needs a complete rework. I want the AI to be smart. We're not there yet - I want to get the systems in a good place first. But this is a high priority task, when the time comes.
 	Moving up the list, right after a solid set of class kits (more moves = more material for the AI work).
-	- [ ] Cast support moves
-		EnemyAI._pick_attack_move skips every Support move, so buffs, cleanses
-		and shoves on allies do nothing on enemies (the Grunt's Steady, Brace
-		and Haul; a Grunt that draws all three fields one attack plus Bonk).
-		Squash adds Staredown and Cover, and Elbows: a self-cast fails
-		can_target against a foe, so the AI never picks it either. Thumps adds
-		Lighten, Burden and Lift, and Tantrum (a self-cast, like Elbows); his
-		Grateful needs allies that cast. Napdawg is the one it hurts most: half
-		his tier-1 moves are support casts, and the brief's "fearsome support
-		kit" is all in them.
+	The scorer is in: EnemyTactics scores every (stand, move, target)
+	in HP (ActionValue), weighed by a personality rolled from the character's
+	pool. What's left:
+	- [ ] Roles on top of the personality core (the healer behind the front,
+		ranged units keeping their distance). The five presets and the pools
+		stay as they are. The Fable brief asks for roles (question 4).
+	- [ ] Show the personality and the map's order (hold, guard) on the unit
+		(detail panel): waits on the unit_detail_panel split.
+	- [ ] Displacement is worth nothing to the scorer yet: the AI never casts a
+		pure shove on an ally (Haul, Lift, Pull Back, Tailwind), and swings
+		Shove or Gust for the damage alone.
+	- [u] Team plans: step 1 is in (EnemyPlan: the side
+		masses, crosses your reach together, marks one of yours, acts in a
+		chosen order). The design, the later steps and RQD's calls are in
+		[ai-plans.md](ai-plans.md).
+	- [ ] Difficulty: a setting that sets EnemyAI.pick_margin (0 = always the best).
+	- [ ] Dev overlay: each enemy's top options on the map (the `ai` debug flag
+		logs the top 3 today).
 - [ ] Victory screen popping up needs more dopamine - discuss
   (Mockup session, HTML first.)
 - [ ] Mix the audio so every bus sounds right at 80% — the default for all
@@ -417,14 +351,10 @@ up to # Claude.
   it fight the tile cursor or the selection highlight?
 
 # Combat scene — follow-ups
-- [ ] **Cast clips never play.** Heals nudge, other support moves have no
-  approach at all, self-casts pulse; only damaging hits resolve a clip. So
-  the wired casts (bugler bugle, squash, grunt, healer_goblin, healer_plant)
-  sit unused, and healer_plant's `cast_fx` (tendrils that rise on the
-  TARGET during his cast) has no path either. RQD's rule for casts
-  (2026-11-29): when contact lands under 2 s, hand control back at contact
-  and let the tail keep running. Squash's cast (4.9 s, contact 1.6 s) stays
-  long on purpose: it's funny.
+- [ ] **Casts: what's left.** Ally and self casts play the caster's cast
+  clip now. Still missing: healer_plant's `cast_fx` (tendrils that rise on
+  the TARGET during his cast) has no path, and a self-cast that is all for
+  others (Roar, Shriek) pulses instead of playing the clip.
 - [ ] **Attacks over 2 s: feel them in-game, probably speed up.** The skip
   button covers it meanwhile. maam ranged 3.0, pyro melee 2.95 (contact
   2.35), desert_sniper ranged 2.95 (contact 2.1), ogre_squire melee 2.6,
@@ -447,12 +377,6 @@ up to # Claude.
 
 # More ideas
 - [ ] Longer ranged moves should carray an accuracy penalty for striking further away. For example, the sidearm can hit units 3 spaces away, but I'd like for it to be optimal at 2, and a risky shot (~50% accuracy for an average unit targeting an average agility enemy) at 3 spaces. We may want to reconsider allowing it to shoot 1 space, as well.
-- [ ] **Correction (2026-08-11): those icons don't exist.** Full sweep of
-    art/sprites/ui/: elemental, move-type (dmg), injury, status-effect, and
-    buff icon sets — nothing for Pow/Range/AOE/Uses. Closest is
-    `infinity_7x4/9x6.png` (for infinite uses). Needs a Lawrence ask: four
-    ~10×10 glyphs; the tap-tooltip pattern already exists (TapTooltip).
-    Text labels stay until the art lands.
 
 # TBT Game — Open Work
 
@@ -505,7 +429,7 @@ as a bug.
 ## Lawrence meeting 2026-08-05 — shadow system
 
 *(bEXP screen notes and the displacement items from this meeting are DONE —
-see the mockup and §6. These three are the remainder.)*
+see the mockup and §6. These two are the remainder.)*
 
 - [ ] **Shadow system should accommodate `SMOOSH_X` above 1.0.** The drop shadow
   probably shouldn't distort on the X axis at all — a cast shadow stretches along
@@ -528,9 +452,6 @@ see the mockup and §6. These three are the remainder.)*
 - [ ] **Playtest the low caps.** A Mage starts DEF 5 against a cap of 9 —
   four growth points and its DEF is done, plausibly by level 10. Intended
   shape, but the likeliest thing to feel bad first.
-- [ ] CharacterSheetPanel's HP bar still fills against `get_stat_cap` alone
-  (now class-correct) without showing the class-vs-global track. Convert it
-  to StatCapBar for consistency, or decide HP reads better as a plain bar.
 
 - [ ] **bEXP income to ~400 pooled/mission** (≈2× current) so it closes the
   last ~0.5 levels/mission the combat award doesn't. Sized against the pacing
@@ -644,7 +565,7 @@ features.
   support casts award no XP; Steady's existence + its cleanse list.
 - [ ] **Blood Mage shadow fix.** Fixed 2026-08-03 (atlas-path characters never set
   `_art_feet_drop`, so shadows cast from the waist). Verify in-game, then **delete
-  `image.png`, `image-1.png`, `image-2.png`, `image-3.png` from `.claude/`.**
+  `.claude/image-1.png`** (the other three are gone).
 - [ ] **Grid live-paint on chip focus.** Intent colors (red damaging / green
   healing / blue neither) over the green movement tint, static intensity, and
   whether the preview readout's chips deserve the same on hover.
@@ -678,6 +599,8 @@ Nothing here is code-blocked; all have placeholders shipping today.
   replacement; the missing-art resource error is gone but the art is still
   Lawrence's. Covered is Cover's: "attacks on this unit hit its bodyguard";
   the placeholder is an umbrella.)
+- [ ] Four ~10×10 glyphs for a move's **Pow / Range / AOE / Uses** (text
+  labels until then; `infinity_7x4/9x6.png` covers infinite uses).
 - [ ] A **broken-link / denied glyph** to sit beside the OUT OF RANGE callout, so
   the meaning isn't carried entirely by 5px type.
 - [ ] **Monster** and **Beast** type icons (both types shipped 2026-07-06; missing
@@ -705,9 +628,6 @@ Nothing here is code-blocked; all have placeholders shipping today.
   but doesn't count them. `bugler.png` and `pirate_boss` aren't wired: no
   character matches them yet. All are opaque page photos, 4–15 MB. A
   transparent re-export to the same file name replaces each one.
-- [ ] **Sprites for the new characters** once their kits settle: swordsman,
-  gentry prince, wooly beast, tipsy goblin (all on the 16px
-  `placeholder_unit` today), then the three NPCs and the Thief.
 
 ### LOD work list
 - [ ] Stylized arrows showing displacement.
@@ -740,7 +660,6 @@ foundation shipped. What's left is **deliberate deferral, not loose ends**:
   trigger on enter/within/leave? stop-on-hit or continue? one-per-turn or
   per-move?
 
-- [ ] GUT coverage per remaining handler.
 - [ ] **Batch-testing guide** — how to load specific move/passive sets in-game to
   eyeball passives efficiently (Extendo reach, Protector body-block + preview, the
   aura passives). Was explicitly deferred until Phase 2 closed; it's close enough
@@ -757,8 +676,6 @@ foundation shipped. What's left is **deliberate deferral, not loose ends**:
   today; they just need authoring. **Stampede** and **Razor Wing**
   (charge = `subject:self` + `toward_target` + `fall_through`, landing past the
   target), and **Roar-knockback**.
-- [ ] **Keep the callout convention inviolate:** OUT OF RANGE always floats over
-  the unit that LOST its attack.
 
 ---
 
@@ -862,30 +779,17 @@ Each of these is blocked on a decision, not on work.
     neutral matchup, orange x1.2 = a type edge without STAB
     (`CombatPreviewPanel.displayed_multiplier`).
 
-- [ ] **CLASS & PROMOTION SYSTEM** — design doc written 2026-08-05
-  ([class-and-promotion.md](../data/design/class-and-promotion.md)), nothing
-  implemented. **RQD 2026-10-11, after the Lawrence meeting: tree DESIGN is
-  priority #1**, in art-board order (tools/art_dashboard/ranking.js), so
-  Lawrence can draw the class variants. Every unit gets 7 classes: base, two
-  tier-2, two tier-3 under each (Bugler's shape); Spaceman's and Squire's
-  trees are four classes short. Promotion mechanics can follow. **This is the largest unscoped commitment in the project**, and by
-  RQD's own framing it's load-bearing twice over: it's the progression spine
-  (promotion at levels 21 and 41 is the biggest choice moment in the loop) *and*
-  it's the actual answer to the supersquad problem, since class-carried typings
-  and passives are what make a narrow squad lose fights.
-  - Today it is **enum-only**: 15 tier-1 classes, 3 tier-2, 3 tier-3. No class
-    data, no `data/classes/`, no `CLASS_INFO` table, no promotion trigger, no
-    class-choice screen.
-  - **Content scope: ~30–45 classes** to author if each base class gets 2–3
-    promotion options — each needing stat mods, granted passives, typing,
-    growths, caps, a name, and eventually art. The obvious lever if that's too
-    many is shared promotion pools across base classes (open question in the doc).
-  - **Not alpha-blocking**: alpha units start at levels 1/5/11 over two missions,
-    so nobody reaches 21. But it should be scoped before it surprises us.
-  - Open questions live in the doc §6 — reclassing, stat caps, whether enemies
-    promote, and how the UI communicates a class that's worse on paper but better
-    in play.
-
+- [ ] **CLASS & PROMOTION SYSTEM**: design in
+  [class-and-promotion.md](../data/design/class-and-promotion.md). Built:
+  the class pool (122 classes, 12 with a schedule) and a seven-class tree
+  for each of 28 units (`data/classes/`, ClassTrees), and tier-1 learning
+  (Learnset). Not built: promotion itself (the trigger at 21 and 41, the
+  class-choice screen, a tier-2 or tier-3 class's stats, typing and
+  passives). **RQD 2026-10-11: tree DESIGN is priority #1**, in art-board
+  order (tools/art_dashboard/ranking.js), so Lawrence can draw the class
+  variants. It's the progression spine and the answer to the supersquad
+  problem: class-carried typings and passives are what make a narrow squad
+  lose fights. Open questions: the doc's §6.
 - [ ] **Generated displacement diagrams.** A schematic renderer drawing an
   Into-the-Breach-style vignette straight from the declarative displace params:
   3–5 mini tiles, caster/target pips, arrow with distance notches, ghost pip at
@@ -954,12 +858,9 @@ Each of these is blocked on a decision, not on work.
   or passive decoration? (c) authoring surface — `.tscn` placement vs programmatic
   spawn. Then plumb through `TurnManager` and the AI so non-PLAYER/non-ENEMY
   factions get turns and decisions.
-- [ ] **Ally-target support moves** (e.g. Rally). Combat selection doesn't support
-  ally-target yet; defer until a move needs it.
 - [ ] **Unit "I'm injured, I gotta fall back" barks** on first injury. **Needs a
   dialogue system first.**
 - [ ] **Art pipeline: normal maps** through Aseprite → Aseprite Wizard → Godot.
-- [ ] **Art pipeline: frame timing** through the same workflow.
 - [ ] **Fog missions (design filed 2026-08-31 — the 4A talk).** Fog of war as a
   RARE mission modifier (3–4 per campaign, FE-style spice), never systemic.
   Standing doctrine: **full-information board** — systemic uncertainty lives in

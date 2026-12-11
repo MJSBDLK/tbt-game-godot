@@ -96,6 +96,11 @@ func select_unit(unit: Unit) -> void:
 func deselect_unit() -> void:
 	if _selected_unit == null:
 		return
+	# Every way out of a Stride but the walk itself (Escape, a press outside the
+	# range, another unit) passes here, and stays put.
+	if _selected_unit.striding:
+		_selected_unit.set_acted()
+		TurnManager.check_end_player_turn.call_deferred()
 	_selected_unit.set_selected(false)
 	_selected_unit.clear_waypoints()
 	GridManager.clear_movement_range()
@@ -463,7 +468,7 @@ func _handle_escape() -> void:
 
 	match state:
 		Enums.InputState.ATTACK_TARGETING:
-			cancel_attack_targeting()
+			_step_back_from_targeting()
 		Enums.InputState.UNIT_SELECTED, Enums.InputState.MOVEMENT_PLANNING:
 			_cancel_and_deselect()
 			state_manager.clear_state_stack()
@@ -531,16 +536,19 @@ func _handle_movement_planning_press(clicked_tile: Tile) -> void:
 		# Opt-in (Settings, default off): new players kept attacking enemies they
 		# meant to inspect. Disabled, the click falls through to show-unit-info
 		# and attacks go through the action menu's explicit target step.
-		if Settings.click_to_attack_enabled \
-				and _selected_unit != null and clicked_unit.faction != _selected_unit.faction:
+		if Settings.click_to_attack_enabled and _selected_unit != null \
+				and not _selected_unit.striding and clicked_unit.faction != _selected_unit.faction:
 			if not clicked_unit.is_defeated() and _selected_unit.assigned_move != null:
 				if MoveTargeting.can_target(_selected_unit, clicked_unit, _selected_unit.assigned_move):
 					_execute_direct_combat(clicked_unit)
 					return
 
-		# Click own selected unit → action menu (act in place)
+		# Click own selected unit → action menu (act in place); mid-Stride, stay put.
 		if clicked_unit == _selected_unit:
-			_show_action_menu_for_unit(_selected_unit)
+			if _selected_unit.striding:
+				_finish_unit_action()
+			else:
+				_show_action_menu_for_unit(_selected_unit)
 			return
 
 		# Click different player unit → switch selection
@@ -589,9 +597,33 @@ func _handle_movement_planning_press(clicked_tile: Tile) -> void:
 ## click semantics; the keyboard path can only arrive with a valid tile.
 func _try_attack_tile(tile: Tile) -> void:
 	if not _targeting.is_target_tile(tile):
+		_step_back_from_targeting()
+		return
+	if _targeting.is_picking_side():
+		_targeting.choose_side(tile)
+		_execute_attack(_targeting.locked_target)
+	elif _targeting.lock_target(tile):
+		_relight_targets()
+	else:
+		_execute_attack(tile.current_unit as Unit)
+
+
+## One step back: from a side pick (Gust) to the targets, else out of targeting.
+func _step_back_from_targeting() -> void:
+	if not _targeting.is_picking_side():
 		cancel_attack_targeting()
 		return
-	_execute_attack(tile.current_unit as Unit)
+	_targeting.unlock()
+	_relight_targets()
+
+
+## The valid set changed (a side pick opened or closed): light it, re-aim.
+func _relight_targets() -> void:
+	_set_target_armed(false)
+	GridManager.clear_displacement_preview()
+	GridManager.display_attack_range(_targeting.tiles)
+	if InputSource.is_cursor_driven():
+		_adopt_initial_target()
 
 
 ## Touch: the first tap on a target arms it and shows the forecast, a second
@@ -604,7 +636,7 @@ func _tap_attack_tile(tile: Tile) -> void:
 			_update_combat_preview(tile)
 			_set_target_armed(true)
 		AttackTargeting.TargetTap.CANCEL:
-			cancel_attack_targeting()
+			_step_back_from_targeting()
 
 
 func _set_target_armed(armed: bool) -> void:
@@ -815,10 +847,14 @@ func _execute_movement() -> void:
 		return
 	GridManager.clear_movement_range()
 	await _selected_unit.execute_planned_movement()
+	if _selected_unit.striding:
+		await _selected_unit.play_deferred_walk()
+		_finish_unit_action()
+		return
 	_unit_has_moved = true
 	var cam := _get_camera()
 	if cam:
-		cam.center_on(_get_post_move_camera_target(_selected_unit))
+		cam.center_on(CameraController.post_move_view(_selected_unit))
 	_camera_precentered = true
 	_show_action_menu_for_unit(_selected_unit)
 
@@ -845,7 +881,7 @@ func _execute_direct_combat(target: Unit) -> void:
 	if cam:
 		cam.center_on((_selected_unit.global_position + target.global_position) / 2.0)
 	await _selected_unit.execute_combat_sequence(target, _selected_unit.assigned_move)
-	_finish_unit_action()
+	_stride_or_finish(target)
 
 
 func _execute_attack(target: Unit) -> void:
@@ -879,11 +915,28 @@ func _execute_attack(target: Unit) -> void:
 	# (the unit acted in place).
 	await attacker.play_deferred_walk()
 	await attacker.execute_combat_sequence(target, move)
+	move.displace_side = 0
 
 	if ui_manager != null:
 		ui_manager.refresh()
 
-	_finish_unit_action()
+	_stride_or_finish(target)
+
+
+## After the player's attack: a Stride kill reopens movement planning with what's
+## left (the walk that led here is final now); otherwise the unit is done.
+func _stride_or_finish(target: Unit) -> void:
+	var unit := _selected_unit
+	if not StridePassive.earned(unit, target):
+		_finish_unit_action()
+		return
+	_unit_has_moved = false
+	deselect_unit()
+	unit.commit_walk()
+	unit.striding = true
+	unit.spawn_text_callout("STRIDE", GameColors.TEXT_SECONDARY)
+	GameStateManager.clear_state_stack()
+	select_unit(unit)
 
 
 func _finish_unit_action() -> void:
@@ -921,29 +974,6 @@ func _show_action_menu_for_unit(unit: Unit) -> void:
 # =============================================================================
 # HELPERS
 # =============================================================================
-
-func _get_post_move_camera_target(unit: Unit) -> Vector2:
-	## After movement, pan to the bounding box center of the unit and all reachable targets.
-	## Falls back to the unit's own position if no targets are in range.
-	## Anchored on current_tile, not global_position: the sprite is still at
-	## the origin here (deferred walk) — the tile is where the plan (ghost,
-	## ranges, the action about to be chosen) lives.
-	var unit_anchor: Vector2 = unit.current_tile.global_position \
-			if unit.current_tile != null else unit.global_position
-	var positions: Array[Vector2] = [unit_anchor]
-	for move: Move in unit.get_usable_moves():
-		for tile: Tile in MoveTargeting.get_valid_target_tiles(unit, move):
-			if tile.current_unit != null:
-				positions.append(tile.current_unit.global_position)
-	if positions.size() == 1:
-		return unit.global_position
-	var min_pos := positions[0]
-	var max_pos := positions[0]
-	for pos: Vector2 in positions:
-		min_pos = min_pos.min(pos)
-		max_pos = max_pos.max(pos)
-	return (min_pos + max_pos) / 2.0
-
 
 func _get_ui_manager() -> Node:
 	return UIManager

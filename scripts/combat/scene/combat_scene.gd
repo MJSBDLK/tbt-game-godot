@@ -659,13 +659,13 @@ func _refresh_uses(hud: Dictionary, move: Move) -> void:
 ## and the type multiplier against `target`; the target's bar shows the
 ## projected loss of THIS strike as a pulsing band (before the roll — a crit
 ## drains past it, a miss clears it).
-func show_strike(actor: Node2D, target: Node2D, move: Move) -> void:
+func show_strike(actor: Node2D, target: Node2D, move: Move, counter := false) -> void:
 	show_move(actor, move)
 	var hud: Dictionary = hud_for(actor)
 	if hud.is_empty() or move == null:
 		return
 	var hit_label: Label = hud["hit"]
-	hit_label.text = "%d%%" % DamageCalculator.hit_chance_pct(actor, target, move)
+	hit_label.text = "%d%%" % DamageCalculator.hit_chance_pct(actor, target, move, counter)
 	var effectiveness: float = DamageCalculator.get_type_effectiveness(actor, target, move)
 	var multiplier_label: Label = hud["multiplier"]
 	multiplier_label.text = format_multiplier(effectiveness)

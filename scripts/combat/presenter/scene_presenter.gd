@@ -103,9 +103,9 @@ func strike_to_contact(actor: Node2D, target: Node2D, strike_move: Move) -> void
 	# Move, hit %, multiplier on the actor's row; the projected loss of THIS
 	# strike pulses on the target's bar. Refreshed every swing — a counter's
 	# row fills in when it swings.
-	scene.show_strike(actor, target, strike_move)
+	scene.show_strike(actor, target, strike_move, actor != attacker)
 	var clip: Dictionary = _clip_for(actor, target, strike_move)
-	var played: bool = await puppet.strike_to_contact(clip, is_skipping())
+	var played: bool = await puppet.strike_to_contact(clip, is_skipping(), volley_hit > 0)
 	if not played:
 		await puppet.lunge(is_skipping())
 

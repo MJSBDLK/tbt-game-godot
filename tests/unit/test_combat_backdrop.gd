@@ -114,6 +114,18 @@ func test_each_fighter_answers_for_its_own_side() -> void:
 	assert_gt(hidden, 0, "the regolith has layers no crater calls for")
 
 
+func test_only_the_air_the_ground_and_the_hills_show_with_no_scenery_near() -> void:
+	# A misspelled layer ("volvano") is named after no scenery, so it would
+	# show in every fight without a word.
+	var vocabulary := CombatBackdrop.scenery_names()
+	var always_shown: Array[String] = []
+	for file_name: String in CombatBackdrop.floor_files(CombatBackdrop.DIRECTORY + CombatBackdrop.FLOOR_FOLDER):
+		var layer := CombatBackdrop.layer_name(file_name)
+		if CombatBackdrop.shows(layer, {}, {}, vocabulary) and not layer.begins_with("hill_"):
+			always_shown.append(layer)
+	assert_eq(always_shown, ["atmosphere", "ground_regolith"] as Array[String])
+
+
 # =============================================================================
 # The art and the map
 # =============================================================================

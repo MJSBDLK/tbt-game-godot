@@ -214,7 +214,7 @@ func _update_defender_section(attacker: Node, defender: Node, move: Move) -> voi
 		var counter_hits := DamageCalculator.hits_in_exchange(defender, attacker, counter_move)
 		_defender_damage_label.text = str(counter_damage)
 		_set_hits_label(_defender_hits_label, counter_hits)
-		_defender_hit_label.text = "%d%%" % DamageCalculator.hit_chance_pct(defender, attacker, counter_move)
+		_defender_hit_label.text = "%d%%" % DamageCalculator.hit_chance_pct(defender, attacker, counter_move, true)
 
 		_defender_secondary_label.text = _secondary_chance_text(defender, counter_move)
 

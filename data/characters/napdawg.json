@@ -1,4 +1,5 @@
 {
+	"personalities": ["cautious"],
 	"characterName": "Napdawg",
 	"primaryType": "Gentry",
 	"secondaryType": "None",
@@ -13,6 +14,20 @@
 		"sheetPath": "res://art/sprites/characters/napdawg/idle0.png",
 		"atlasPath": "",
 		"frameIndex": 0
+	},
+	"animations": {
+		"melee": {
+			"path": "res://art/sprites/characters/napdawg/melee.png",
+			"frames": 17,
+			"fps": 10,
+			"hit_frame": 10
+		},
+		"ranged": {
+			"path": "res://art/sprites/characters/napdawg/ranged.png",
+			"frames": 8,
+			"fps": 10,
+			"hit_frame": 6
+		}
 	},
 	"baseStats": {
 		"maxHP": 14,

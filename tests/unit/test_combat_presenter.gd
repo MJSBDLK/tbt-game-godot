@@ -11,10 +11,15 @@ extends GutTest
 const UNIT_SCENE: String = "res://scenes/battle/unit.tscn"
 const SPACEMAN_PATH: String = "res://data/characters/spaceman.json"
 const GRUNT_PATH: String = "res://data/characters/grunt.json"
+const MAAM_PATH: String = "res://data/characters/maam.json"
 
 
 func before_each() -> void:
 	GridManager.clear_grid()
+
+
+func after_each() -> void:
+	Engine.time_scale = 1.0
 
 
 func after_all() -> void:
@@ -270,6 +275,144 @@ func test_clip_playback_falls_back_to_fps_without_a_sidecar() -> void:
 	var durations: Array[float] = playback["durations_s"]
 	assert_almost_eq(durations[2], 0.125, 0.0001)
 	assert_eq(int(playback["hit_frame"]), 2, "no hit_frame anywhere → frames / 2")
+
+
+## Writes down what a clip shows and how long it holds, without the clock.
+class TimedClipPlayer extends ClipPlayer:
+	var timeline: Array[String] = []
+
+	func _show_frame(frame_index: int) -> void:
+		super(frame_index)
+		timeline.append("frame %d" % frame_index)
+
+	func _wait(seconds: float) -> void:
+		timeline.append("hold %d ms" % roundi(seconds * 1000.0))
+
+
+func test_every_frame_of_a_clip_holds_for_its_own_time() -> void:
+	var sprite := Sprite2D.new()
+	add_child_autofree(sprite)
+	var player := TimedClipPlayer.new(sprite)
+	var clip := { "path": "res://art/sprites/ui/white_pixel.png", "frames": 4, "hit_frame": 1 }
+	assert_true(player.begin(clip, false), "precondition: the strip loads")
+	var holds: Array[float] = [0.1, 0.2, 0.3, 0.4]
+	player._durations_s = holds
+	await player.play_to_hit()
+	assert_eq(player.timeline, ["frame 0", "hold 100 ms", "frame 1"] as Array[String],
+			"contact is the hit frame arriving")
+	await player.play_after_hit()
+	assert_eq(player.timeline.slice(3), [
+		"hold 200 ms", "frame 2", "hold 300 ms", "frame 3", "hold 400 ms",
+	] as Array[String], "the hit frame holds for its own time, and so does each one after")
+	assert_false(player.is_playing(), "and the clip is over")
+
+
+## Ma'am's strip: one playback draws both shots.
+const WHOLE_ATTACK_CLIP: Dictionary = {
+	"path": "res://art/sprites/characters/maam/ranged.png", "frames": 19, "hit_frame": 5,
+	"plays_once_per_attack": true,
+}
+
+
+## A player on a live sprite, stopped on the hit frame with its tail running.
+func _player_in_its_tail(clip: Dictionary) -> ClipPlayer:
+	var sprite := Sprite2D.new()
+	add_child_autofree(sprite)
+	var player := ClipPlayer.new(sprite)
+	assert_true(player.begin(clip, false), "precondition: the strip loads")
+	await player.play_to_hit(true)
+	player.play_after_hit()
+	return player
+
+
+func _shown_frame(player: ClipPlayer) -> int:
+	return roundi(player.sprite.region_rect.position.x / player.sprite.region_rect.size.x)
+
+
+func test_a_whole_attack_clip_is_not_started_over_by_the_volleys_next_hit() -> void:
+	var player: ClipPlayer = await _player_in_its_tail(WHOLE_ATTACK_CLIP)
+	assert_true(player.begin(WHOLE_ATTACK_CLIP, false, true), "the second hit still has its clip")
+	await player.play_to_hit()
+	assert_eq(_shown_frame(player), 5, "at contact at once, and the strip was not rewound")
+	await player.play_after_hit()
+	assert_true(player.is_playing(), "the first hit's tail carries on to the end")
+	player.begin(WHOLE_ATTACK_CLIP, false)
+	player.play_after_hit(true)
+
+
+func test_a_new_attack_starts_a_whole_attack_clip_over() -> void:
+	var player: ClipPlayer = await _player_in_its_tail(WHOLE_ATTACK_CLIP)
+	assert_true(player.begin(WHOLE_ATTACK_CLIP, false), "a bonus swing, a counter: another attack")
+	assert_eq(_shown_frame(player), 0)
+	player.play_after_hit(true)
+
+
+func test_an_ordinary_clip_swings_again_for_every_hit() -> void:
+	var clip := WHOLE_ATTACK_CLIP.duplicate()
+	clip.erase("plays_once_per_attack")
+	var player: ClipPlayer = await _player_in_its_tail(clip)
+	assert_true(player.begin(clip, false, true))
+	assert_eq(_shown_frame(player), 0, "one swing per hit, as drawn")
+	player.play_after_hit(true)
+
+
+func test_a_skip_on_the_riding_hit_ends_the_clip() -> void:
+	var player: ClipPlayer = await _player_in_its_tail(WHOLE_ATTACK_CLIP)
+	player.begin(WHOLE_ATTACK_CLIP, false, true)
+	await player.play_after_hit(true)
+	assert_false(player.is_playing())
+	assert_false(player.sprite.region_enabled, "the sprite is handed back")
+
+
+func test_maams_ranged_clip_plays_once_per_attack() -> void:
+	var maam := CharacterDataLoader.load_character("res://data/characters/maam.json")
+	assert_true(bool(maam.attack_animations["ranged"].get("plays_once_per_attack", false)),
+			"her strip draws both shots: a second playback is a third shot")
+
+
+## Ma'am on the map, sped up, stopped at the hit of her ranged clip with the
+## tail let go, the way the exchange leaves her.
+func _maam_in_her_tail(presenter: MapPresenter) -> Unit:
+	_open_grid(0, 2, 0, 0)
+	var maam := _spawn(MAAM_PATH, "maam", 0, 0)
+	var foe := _spawn(SPACEMAN_PATH, "foe", 2, 0)
+	Engine.time_scale = 10.0
+	await presenter.strike_to_contact(maam, foe, MoveData.get_move("Double Tap"))
+	assert_true(maam.clip_player.is_playing(), "precondition: her clip is the swing, not the nudge")
+	assert_eq(maam._attack_raise_count, 1, "precondition: the swing raised her over her row")
+	presenter.release_contact(maam)
+	return maam
+
+
+func _wait_for_the_tail(player: ClipPlayer) -> void:
+	var deadline: int = Time.get_ticks_msec() + 3000
+	while player.is_playing() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	await get_tree().process_frame
+
+
+## The exchange moves on while a tail plays, and its presenter goes with it.
+func test_a_unit_is_lowered_after_its_tail_though_the_presenter_is_gone() -> void:
+	var presenter := MapPresenter.new()
+	var maam: Unit = await _maam_in_her_tail(presenter)
+	var slot_before: int = maam._attack_raised_original_index
+	presenter = null
+
+	await _wait_for_the_tail(maam.clip_player)
+
+	assert_false(maam.clip_player.is_playing(), "precondition: the tail ran to its end")
+	assert_eq(maam._attack_raise_count, 0, "the raise was handed back")
+	assert_eq(maam.get_index(), slot_before, "and she is back in her own slot among the units")
+
+
+func test_a_tail_that_outlives_its_unit_ends_quietly() -> void:
+	var maam: Unit = await _maam_in_her_tail(MapPresenter.new())
+	var player: ClipPlayer = maam.clip_player
+	maam.free()
+
+	await _wait_for_the_tail(player)
+
+	assert_false(is_instance_valid(maam), "nothing was asked of the unit that left")
 
 
 func test_clip_player_begin_refuses_a_missing_strip() -> void:

@@ -78,6 +78,9 @@ var current_uses: int = 0
 # If true, the status effect applies to the caster instead of the move's target.
 # This is how rider buffs work — a damage move that buffs the user on hit.
 @export var status_effect_self_target: bool = false
+# A self-cast area's status is for the units around the caster, never the
+# caster itself (statusEffect target "area"). (Upheaval, Decimate.)
+@export var status_effect_area_only: bool = false
 
 # Conditional-by-target status (Phase 4). Alternative to the flat status fields
 # above — the applied effect depends on a predicate evaluated per TARGET.
@@ -106,9 +109,16 @@ var current_uses: int = 0
 @export var displace_distance: int = 0
 @export var displace_subject: String = "target"  # target | self | others_in_shape
 @export var displace_shape: PackedStringArray = PackedStringArray(["1"])  # an AreaShape picture
-@export var displace_vector: String = ""  # away/toward_attacker, away/toward_target, away/toward_point, rotate_cw/ccw
+@export var displace_vector: String = ""  # away/toward_attacker, away/toward_target, away/toward_point, sideways, rotate_cw/ccw
+# A sideways push's side, +1 or -1 (DisplacementSystem.sideways_direction): the
+# player's pick while aiming (AttackTargeting), one swing's worth. 0 lets the
+# push take the open side (the AI, counters).
+var displace_side: int = 0
 @export var displace_contest_stat: String = ""  # "" = no save; else a CharacterData stat (constitution)
 @export var displace_contest_margin: int = 0  # displaced when caster.stat - subject.stat > margin
+# The subject's side of the contest, summed; empty = the same stat. (Gust:
+# the user's special against constitution + strength.)
+@export var displace_contest_against: PackedStringArray = PackedStringArray()
 @export var displace_on_blocked: String = "stop"  # stop | swap | bonus_damage | fall_through | push_chain
 
 # Healing. When true, the move heals the target instead of dealing damage.
@@ -119,6 +129,8 @@ var current_uses: int = 0
 # Names match Enums.StatusEffectType keys (case-insensitive — normalized in MoveData).
 # "BUFF" / "DEBUFF" remove whatever the target holds in that slot (Pry).
 @export var cleanse_effects: PackedStringArray = PackedStringArray()
+# The same, cleared from the USER on hit. (Boot Knife frees him from Rooted.)
+@export var self_cleanse_effects: PackedStringArray = PackedStringArray()
 
 # Fraction of the target's defense (or resistance) this move ignores, 0..1.
 # Applied in DamageCalculator.calculate_damage. (Pick.)
@@ -137,6 +149,24 @@ var current_uses: int = 0
 # Status slots ("BUFF" / "DEBUFF") whose contents move from the target to the
 # user on hit, stacks and all. Applied by StealEffect. (Shake Down.)
 @export var steal_slots: PackedStringArray = PackedStringArray()
+# The reverse: these slots move from the user to the target. (Favor.)
+@export var give_slots: PackedStringArray = PackedStringArray()
+
+# On hit, the user and the target trade tiles, at any distance. Applied by
+# SwapEffect. (Retreat.)
+@export var swaps_places: bool = false
+
+# A self-cast area: one unit in it, picked at random, loses this share of its
+# max HP; the rest take the move's payload. 0 = none. (Decimate.)
+@export var decimate_share: float = 0.0
+
+# On hit, the user and the target make a pact: until the user's next turn
+# neither can aim at the other. Applied by PactEffect. (Parley.)
+@export var makes_pact: bool = false
+
+# A watch cast: picking it from the menu leaves the assigned move alone, since
+# that's the move the watch swings with. (Vigil.)
+@export var keeps_watch: bool = false
 
 # Scheduled effect (Phase 4): something happens N turns AFTER this move hits.
 # Normalized by MoveData from JSON onHit.scheduled into:

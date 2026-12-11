@@ -382,13 +382,19 @@ static func _find_builder_in(node: Node) -> TilemapGridBuilder:
 ## The difficulty comes from the tile's "spawn_difficulty" custom data — empty
 ## or unrecognized values fall back to EnemyDifficulty.DEFAULT.
 func get_spawn_points() -> Dictionary:
+	return spawn_points_in(_spawn_layer)
+
+
+## The spawns painted on `layer`, in game-grid coords. Static so a test can
+## read a map scene's spawns without building its grid.
+static func spawn_points_in(layer: TileMapLayer) -> Dictionary:
 	var result: Dictionary = {"Player": [], "Enemy": []}
 
-	if _spawn_layer == null:
+	if layer == null:
 		return result
 
-	for cell: Vector2i in _spawn_layer.get_used_cells():
-		var tile_data := _spawn_layer.get_cell_tile_data(cell)
+	for cell: Vector2i in layer.get_used_cells():
+		var tile_data := layer.get_cell_tile_data(cell)
 		if tile_data == null:
 			continue
 

@@ -152,6 +152,44 @@ static func get_default_configs() -> Dictionary:
 	slippery.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/slippery_0000.png"
 	configs["SLIPPERY"] = slippery
 
+	# Updraft's borrowed flight: GridManager's terrain key reads Air while it's
+	# held. 2 stacks, cast on the holder's own side: through its next turn.
+	# StatusEffectSystem keeps it up while it's over ground it couldn't stand on.
+	var aloft := StatusEffectData.new()
+	aloft.effect_type = "ALOFT"
+	aloft.category = Enums.EffectCategory.BUFF
+	aloft.abbrev_name = "Aloft"
+	aloft.description = "Moves like a flier, over walls, water and volcanoes. Stays up while it's over ground it can't stand on."
+	aloft.max_stacks = 2
+	aloft.default_apply_stacks = 2
+	aloft.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/aloft_0000.png"
+	configs["ALOFT"] = aloft
+
+	# Parley's pact, held by the user; source_unit is the foe it's with.
+	# MoveTargeting.can_target refuses single-target moves between the two.
+	# 1 stack: gone when the user's side starts its next turn.
+	var pact := StatusEffectData.new()
+	pact.effect_type = "PACT"
+	pact.category = Enums.EffectCategory.BUFF
+	pact.abbrev_name = "Pact"
+	pact.description = "It and the foe it parleyed with can't attack each other."
+	pact.max_stacks = 1
+	pact.default_apply_stacks = 1
+	pact.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/pact_0000.png"
+	configs["PACT"] = pact
+
+	# Vigil's watch, spent by VigilWatch on the first foe that walks into reach.
+	# 1 stack, cast on the holder's own side: gone when its next turn starts.
+	var vigil := StatusEffectData.new()
+	vigil.effect_type = "VIGIL"
+	vigil.category = Enums.EffectCategory.BUFF
+	vigil.abbrev_name = "Vigil"
+	vigil.description = "On watch: the first foe that ends a move within reach of its assigned move takes a swing of it."
+	vigil.max_stacks = 1
+	vigil.default_apply_stacks = 1
+	vigil.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/vigil_0000.png"
+	configs["VIGIL"] = vigil
+
 	# =========================================================================
 	# DEBUFFS
 	# =========================================================================
@@ -307,5 +345,19 @@ static func get_default_configs() -> Dictionary:
 	challenged.default_apply_stacks = 3
 	challenged.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/challenged_0000.png"
 	configs["CHALLENGED"] = challenged
+
+	# Left by the Splurge passive after a crit. The halving is the status's, in
+	# DamageCalculator.calculate_damage, so it follows whoever holds it. Spent
+	# when its holder's next attack is over (CombatExchange.run), not by turns.
+	var broke := StatusEffectData.new()
+	broke.effect_type = "BROKE"
+	broke.category = Enums.EffectCategory.DEBUFF
+	broke.abbrev_name = "Broke"
+	broke.description = "Deals half damage until its next attack is over."
+	broke.max_stacks = 1
+	broke.default_apply_stacks = 1
+	broke.tick_trigger = "on_attack"
+	broke.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/broke_0000.png"
+	configs["BROKE"] = broke
 
 	return configs

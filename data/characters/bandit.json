@@ -1,4 +1,5 @@
 {
+	"personalities": ["reckless", "ruthless"],
 	"characterName": "Bandit",
 	"primaryType": "Simple",
 	"secondaryType": "None",

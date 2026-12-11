@@ -89,6 +89,10 @@ enum StatusEffectType {
 	COVERED,          # Buff: attacks on this unit hit its bodyguard (source_unit) instead
 	WARDED,           # Buff: the next debuff aimed at this unit fails, spending it (Charm)
 	SLIPPERY,         # Buff: swings at this unit lose accuracy (DamageCalculator.SLIPPERY_ACCURACY)
+	BROKE,            # Debuff: half damage until its holder's next attack is over (Splurge)
+	ALOFT,            # Buff: moves like a flier (Updraft); GridManager reads it as Air
+	PACT,             # Buff: it and its partner (source_unit) can't aim at each other (Parley)
+	VIGIL,            # Buff: on watch, swings at the first foe that walks into reach (VigilWatch)
 }
 
 enum TerrainStatus {
@@ -199,9 +203,10 @@ enum SupportLevel {
 }
 
 
-## Per-spawn-tile enemy strength bucket. DEFAULT = full Gaussian over the squad
-## level range (legacy behavior). The 5 quintiles divide the squad range; the 2
-## boss tiers extend beyond max. See CampaignManager.pick_enemy_level().
+## Per-spawn-tile enemy strength bucket, inside the band of levels enemies come
+## from. DEFAULT = anywhere in the band, mostly its middle. The five named
+## buckets are its fifths; the two boss tiers sit above it. See
+## CampaignManager.enemy_level_for().
 enum EnemyDifficulty {
 	DEFAULT,
 	VERY_LOW,
@@ -250,7 +255,7 @@ enum InputState {
 	ACTION_MENU_OPEN,
 	ATTACK_TARGETING,
 	UNIT_DETAIL,
-	DIALOGUE,
+	DIALOGUE,         # The tutor is speaking and the game waits (Tutor)
 	PAUSED,
 	BATTLE_RESULT,    # End-of-mission result overlay is up
 	POST_MISSION_REPORT,  # Post-mission chain is up (banner → BattleResultPanel)
@@ -276,10 +281,12 @@ enum TurnPhase {
 	BATTLE_END,
 }
 
+## An enemy's order from the map (mission_manifest.json "enemies"); EnemyAI.choose
+## applies it. Saves store the int, so keep the values in place.
 enum AIBehaviorType {
-	AGGRESSIVE,
-	TACTICAL,
-	DEFENSIVE,
+	CHARGE,           # Fights by its personality alone
+	GUARD,            # Stays near the ally it guards (EnemyAI.GUARD_REACH)
+	HOLD,             # Stays put until a foe steps into its danger zone
 }
 
 enum TargetType {

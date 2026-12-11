@@ -18,21 +18,29 @@
 ##                 damageType: Physical | Special | Support
 ##   hits          swings per use, damage split between them  default: 1
 ##   randomTargets self-cast AoE: each hit picks one unit in the area
+##   watch         true: casting it keeps the assigned move (Vigil)
+##   decimate      self-cast area: one unit picked at random loses this share
+##                 of its max HP, the rest take the payload (Decimate)
 ##   usagesOffset  added to the PP tier derived from basePower
 ##                 (≤3→30, ≤7→15, ≤11→8, else 5), clamped 1..99
 ##   heal          true → heals (caster.special + basePower) instead of damaging
 ##   immune        predicate name; matching targets take nothing ("brave")
-##   statusEffect  {effect, chance, stacks, replaces, target: target|self,
+##   statusEffect  {effect, chance, stacks, replaces, target: target|self|area,
 ##                  conditional: {predicate, then: {...}, else: {...}}}
 ##   defensePierce share of defense/resistance ignored, 0..1  default: 0
-##   onHit         {cleanse: [names], displace: {...}, scheduled: {...}, oneOf: [...],
-##                  selfEffect: {...}, steal: [...]}
+##   onHit         {cleanse: [names], selfCleanse: [names], displace: {...},
+##                  scheduled: {...}, oneOf: [...], selfEffect: {...}, steal: [...], pact}
 ##                 cleanse: status names, or "Buff" / "Debuff" for the whole slot
+##                 selfCleanse: the same, cleared from the user (Boot Knife)
 ##                 selfEffect: {effect, stacks} the user takes on hit (Arm Twist)
 ##                 steal: "Buff" / "Debuff": that slot moves from target to user
+##                 give: the same, from user to target (Favor)
+##                 swap: true: user and target trade tiles (Retreat)
+##                 pact: true: user and target can't attack each other until the
+##                       user's next turn (Parley)
 ##                 displace: {subject: target|self|others_in_shape, shape, distance, vector,
 ##                            on_blocked: stop|bonus_damage|swap|fall_through,
-##                            save: {contest, margin}}
+##                            save: {contest, against, margin}}
 ##                 scheduled: {effect, delay, marker, stacks, + effect params}
 ##                 oneOf: one picked per cast: {healPct} or {effect, stacks, replaces}
 ##   animationClip / animationStyle                   "" / auto
@@ -120,6 +128,8 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 	move.hits = int(data.get("hits", 1))
 	assert(move.hits >= 1, "MoveData: '%s' hits must be 1 or more" % move_name)
 	move.random_targets = bool(data.get("randomTargets", false))
+	move.keeps_watch = bool(data.get("watch", false))
+	move.decimate_share = float(data.get("decimate", 0.0))
 
 	# PP from power tier + optional offset
 	var base_pp := Move.calculate_max_uses_from_power(move.base_power)
@@ -177,12 +187,9 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 			if save_data is Dictionary:
 				move.displace_contest_stat = String(save_data.get("contest", "constitution"))
 				move.displace_contest_margin = int(save_data.get("margin", 0))
-		var cleanse_data: Variant = on_hit_data.get("cleanse", null)
-		if cleanse_data is Array:
-			var cleansed: PackedStringArray = PackedStringArray()
-			for entry: Variant in cleanse_data:
-				cleansed.append(String(entry).to_upper())
-			move.cleanse_effects = cleansed
+				move.displace_contest_against = PackedStringArray(save_data.get("against", []))
+		move.cleanse_effects = _upper_names(on_hit_data.get("cleanse", []))
+		move.self_cleanse_effects = _upper_names(on_hit_data.get("selfCleanse", []))
 		var one_of_data: Variant = on_hit_data.get("oneOf", null)
 		if one_of_data is Array:
 			for entry: Variant in one_of_data:
@@ -206,6 +213,15 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 				assert(CleanseEffect.SLOT_NAMES.has(slot),
 						"MoveData: '%s' steal takes \"Buff\" or \"Debuff\", not '%s'" % [move_name, entry])
 				move.steal_slots.append(slot)
+		var give_data: Variant = on_hit_data.get("give", null)
+		if give_data is Array:
+			for entry: Variant in give_data:
+				var slot := String(entry).to_upper()
+				assert(CleanseEffect.SLOT_NAMES.has(slot),
+						"MoveData: '%s' give takes \"Buff\" or \"Debuff\", not '%s'" % [move_name, entry])
+				move.give_slots.append(slot)
+		move.swaps_places = bool(on_hit_data.get("swap", false))
+		move.makes_pact = bool(on_hit_data.get("pact", false))
 		var scheduled_data: Variant = on_hit_data.get("scheduled", null)
 		if scheduled_data is Dictionary:
 			# Everything that isn't schema plumbing rides through as a handler
@@ -250,9 +266,13 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 			move.status_effect_stacks = int(status_data.get("stacks", 0))
 			move.status_effect_replaces = bool(status_data.get("replaces", false))
 			move.status_effect_self_target = status_target == "self"
+			move.status_effect_area_only = status_target == "area"
 
 	assert(not move.random_targets or (move.target_type == Enums.TargetType.SELF and move.has_area()),
 			"MoveData: '%s' randomTargets needs a self-cast AoE to pick from" % move_name)
+	assert((not move.status_effect_area_only and move.decimate_share <= 0.0)
+			or (move.target_type == Enums.TargetType.SELF and move.has_area()),
+			"MoveData: '%s' status target \"area\" and decimate need a self-cast AoE" % move_name)
 	# The AoE pass gives each victim one hit; only randomTargets spends a swing's hits.
 	assert(move.hits == 1 or not move.has_area() or move.random_targets,
 			"MoveData: '%s' is a multi-hit area move without randomTargets" % move_name)
@@ -298,3 +318,12 @@ static func _parse_status_effect(effect_name: String) -> Enums.StatusEffectType:
 		if key == upper:
 			return Enums.StatusEffectType[key]
 	return Enums.StatusEffectType.NONE
+
+
+## A JSON list of status names, upper-cased the way StatusEffectSystem keys them.
+static func _upper_names(names: Variant) -> PackedStringArray:
+	var upper := PackedStringArray()
+	if names is Array:
+		for entry: Variant in names:
+			upper.append(String(entry).to_upper())
+	return upper

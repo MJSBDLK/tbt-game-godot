@@ -122,7 +122,7 @@ Final Stat = Base Stat + Growth Gains + Allocated Stat Ups + Bond Bonuses + Pass
 
 ### Passive System *(Equipment as Passives)*
 - **Passive Pool**: All learnable passive abilities per character
-- **Slot Limitation**: 1–2 passives equipped at once (class-and-promotion.md §9)
+- **Slot Limitation**: 1–4 passives equipped at once, opening by level (class-and-promotion.md §9)
 - **Equipment Representation**: "Night Vision Goggles" passive instead of inventory items
 - **Class-Based Access**: Each class provides unique passive library
 - **Retention on Reclass**: Keep learned passives when changing classes
@@ -144,7 +144,7 @@ Each class provides access to a unique "library" of learnable passives:
 **Mechanics:**
 - Characters **retain** all learned passives when reclassing
 - Characters **gain access** to new class passive pools upon reclassing
-- Only **1–2 passives can be slotted** at once, creating strategic choices
+- Only **1–4 passives can be slotted** at once, creating strategic choices
 - Encourages hybrid builds and makes reclassing strategically valuable
 
 ### Learning System

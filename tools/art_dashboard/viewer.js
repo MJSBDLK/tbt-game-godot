@@ -1,18 +1,21 @@
 // The art board's clips in motion: a box's clip plays on hover, and a click
 // opens the full view. There a clip plays its whole canvas (so its placement
 // on the canvas shows) at the biggest whole-device-pixel scale that fits;
-// line art shows whole. A re-check while it's open (alt-tab back from
-// Aseprite) redraws it from the fresh export. dashboard.js draws the boxes:
-// it remembers each one's source here and calls refresh() after a render.
+// line art shows whole, beside its landmarks panel (landmarks.js), and ← →
+// step through every character's line art in board order. A re-check while
+// it's open (alt-tab back from Aseprite) redraws it from the fresh export. dashboard.js draws the boxes: it remembers each one's source
+// here and calls refresh() after a render.
 "use strict";
 
 (function (global) {
 
 const { frameCount, frameDurations, spriteGeometry } = global.ArtBoardLogic;
 const VIEWER_MARGIN = 24;  // CSS px between the art and the window
+const CLIP_KEYS = "Space or click: pause · ← →: step · Esc: close";
+const LINE_ART_KEYS = "Click the art to place the lit point · drag a point to move it · ← →: other line art · Esc: close";
 
-const sources = new WeakMap();  // thumbnail → {title, path, timing, lineArt}
-let page = null;  // dashboard.js's {probes, element, thumbnailElement}, from wire()
+const sources = new WeakMap();  // thumbnail → {title, path, timing, lineArt, crop}
+let page = null;  // dashboard.js's {probes, element, thumbnailElement, lineArt}, from wire()
 
 
 // -------------------------------------------------------------- hover play ----
@@ -56,16 +59,31 @@ const Viewer = {
 
 	open(source) {
 		stopPlayback();
+		this.load(source);
+		document.getElementById("viewer").showModal();
+		this.draw();
+	},
+
+	load(source) {
 		Object.assign(this, { source, frame: 0, paused: false });
 		document.getElementById("viewer-title").textContent = source.title;
 		document.getElementById("viewer-path").textContent = source.path;
-		document.getElementById("viewer-keys").hidden = source.lineArt;
-		document.getElementById("viewer").showModal();
+		document.getElementById("viewer-keys").textContent = source.lineArt ? LINE_ART_KEYS : CLIP_KEYS;
+		document.getElementById("viewer-browse").hidden = !source.lineArt;
+	},
+
+	// Line art only: the one before or after it on the board, wrapping round.
+	browse(delta) {
+		const list = page.lineArt();
+		if (list.length < 2) return;
+		const index = list.findIndex((each) => each.path === this.source.path);
+		this.load(list[index < 0 ? 0 : (index + delta + list.length) % list.length]);
 		this.draw();
 	},
 
 	close() {
 		global.clearTimeout(this.timer);
+		global.ArtBoardLandmarks.hide();
 		Object.assign(this, { source: null, sprite: null });
 	},
 
@@ -82,11 +100,14 @@ const Viewer = {
 			return;
 		}
 		if (this.source.lineArt) {
+			const list = page.lineArt();
+			const index = list.findIndex((each) => each.path === this.source.path);
+			label.textContent = `${probeResult.width} × ${probeResult.height}` + (index < 0 ? "" : ` · ${index + 1} of ${list.length}`);
+			if (global.ArtBoardLandmarks.show(stage, this.source, probeResult)) return;
 			const image = page.element("img", "viewer-line-art");
 			image.src = probeResult.url;
 			image.alt = this.source.title;
 			stage.replaceChildren(image);
-			label.textContent = `${probeResult.width} × ${probeResult.height}`;
 			return;
 		}
 		const deviceRatio = global.devicePixelRatio || 1;
@@ -148,8 +169,21 @@ function wire(grid, dashboard) {
 	dialog.addEventListener("close", () => Viewer.close());
 	document.getElementById("viewer-close").addEventListener("click", () => dialog.close());
 	document.getElementById("viewer-stage").addEventListener("click", (event) => {
+		// Line art takes clicks for its landmarks: only Esc or Close close it.
 		if (Viewer.sprite && Viewer.sprite.contains(event.target)) Viewer.togglePause();
-		else dialog.close();
+		else if (!Viewer.source.lineArt) dialog.close();
+	});
+	document.getElementById("viewer-previous").addEventListener("click", () => Viewer.browse(-1));
+	document.getElementById("viewer-next").addEventListener("click", () => Viewer.browse(1));
+	// On the document, not the dialog: browsing rebuilds the landmarks panel,
+	// so focus on one of its buttons drops out of the dialog.
+	document.addEventListener("keydown", (event) => {
+		if (!dialog.open || !Viewer.source || !Viewer.source.lineArt) return;
+		const delta = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+		// A focused slider or field keeps its arrows.
+		if (!delta || event.target.closest("input, textarea, select")) return;
+		event.preventDefault();
+		Viewer.browse(delta);
 	});
 	dialog.addEventListener("keydown", (event) => {
 		if (!Viewer.sprite) return;
@@ -167,6 +201,8 @@ global.ArtBoardViewer = {
 	wire,
 	// What the full view shows when this box is clicked.
 	remember: (thumbnail, source) => sources.set(thumbnail, source),
+	// Straight to a full view, for a click outside the grid (the lineup).
+	open: (source) => Viewer.open(source),
 	// After a render: the hovered box is gone; an open full view redraws.
 	refresh() {
 		stopPlayback();

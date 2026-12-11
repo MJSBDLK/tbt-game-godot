@@ -381,3 +381,30 @@ func test_parse_layers_finds_object_and_shadow_in_test_asset() -> void:
 	var names: Array[String] = ContextMenu._parse_layers(global_path)
 	assert_true(names.has("Object"), "Object layer must be detected (found: %s)" % str(names))
 	assert_true(names.has("Shadow"), "Shadow layer must be detected (found: %s)" % str(names))
+
+
+# =============================================================================
+# Cue tags: a sound or a shake on one frame of a clip is not a clip
+# =============================================================================
+
+func _tag(tag_name: String, from_frame: int, to_frame: int) -> Dictionary:
+	return { "name": tag_name, "from_frame": from_frame, "to_frame": to_frame }
+
+
+func test_a_colon_tag_is_a_cue() -> void:
+	var tags: Array[Dictionary] = [_tag("melee", 10, 22), _tag("sound:hammer", 16, 16)]
+	assert_true(ContextMenu._is_cue_tag(tags[1], tags))
+	assert_false(ContextMenu._is_cue_tag(tags[0], tags), "the clip it sits on is still a clip")
+
+
+func test_a_one_frame_tag_inside_a_clip_is_a_cue() -> void:
+	var tags: Array[Dictionary] = [_tag("ranged", 17, 24), _tag("screen_shake", 20, 20)]
+	assert_true(ContextMenu._is_cue_tag(tags[1], tags))
+
+
+func test_a_one_frame_tag_on_its_own_is_a_sprite() -> void:
+	# An icon sheet or a terrain bundle: every tag is one frame, none inside another.
+	var tags: Array[Dictionary] = [_tag("crater_a_1x1", 0, 0), _tag("arch_a_1x1", 1, 1), _tag("idle0", 2, 5)]
+	assert_false(ContextMenu._is_cue_tag(tags[0], tags))
+	assert_false(ContextMenu._is_cue_tag(tags[1], tags))
+	assert_false(ContextMenu._is_cue_tag(tags[2], tags))

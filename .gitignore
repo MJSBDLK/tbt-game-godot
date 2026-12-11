@@ -20,6 +20,6 @@
 Thumbs.db
 
 # Build
-export/
+/export/
 *.pck
 godot.log

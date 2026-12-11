@@ -53,6 +53,15 @@ extends Resource
 # region name; if missing, falls back to lineart_path (whole image).
 @export var lineart_atlases: Dictionary = {}
 
+## How big this character's line art is drawn next to everyone else's. The
+## pages come in at any size: 1.0 is as drawn, 1.2 a fifth larger. The
+## dialogue stage sizes a figure by this, never by its crop.
+@export var lineart_scale: float = 1.0
+
+## The way the drawing faces. The dialogue stage mirrors it to face where the
+## scene wants.
+@export var lineart_faces_right: bool = false
+
 # Sprite sheet reference (Aseprite JSON atlas)
 @export var sprite_sheet_path: String = ""
 @export var sprite_atlas_path: String = ""
@@ -794,8 +803,8 @@ func process_bexp_level_up() -> void:
 ## XP per level, flat. Radiant Dawn uses 100 too; the per-level threshold
 ## doesn't scale with level in RD — what scales is how much XP each *action*
 ## awards (CombatXpCalculator). THE one constant for the threshold: grant_xp,
-## the on-map XP bar (Unit), CharacterSheetPanel, UnitSheet, and the bEXP
-## screen all read it from here — they used to each hardcode 100.
+## the on-map XP bar (Unit), UnitSheet, and the bEXP screen all read it from
+## here.
 const XP_PER_LEVEL: int = 100
 
 

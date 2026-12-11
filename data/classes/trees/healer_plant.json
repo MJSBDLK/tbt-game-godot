@@ -54,5 +54,5 @@
 			]
 		}
 	],
-	"notes": "Moves and passives for this tree (Vines, Sunflower, Whirlicopter, Pod, Turgor, Stolon, Clover): data/design/moves-and-passives.md."
+	"notes": "Moves and passives for this tree (Vines, Sunflower, Whirlicopter, Pod, Turgor, Stolon, Clover): data/design/moves-and-passives.md. \"Host\" is a good class name held in reserve."
 }

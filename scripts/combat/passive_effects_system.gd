@@ -129,15 +129,29 @@ func recompute_faction(units: Array[Unit]) -> void:
 
 
 ## A hit by `killer` just defeated `fallen`: every live unit on the fallen's side
-## gets its passives' on_ally_defeated (Grudge). Called by CombatExchange.execute_single_hit
+## gets its passives' on_ally_defeated (Grudge), every live unit on the other
+## side on_foe_defeated (Sadist). Called by CombatExchange.execute_single_hit
 ## while the fallen still holds its tile, so handlers can measure distance to it.
 func notify_defeated_by(fallen: Unit, killer: Unit) -> void:
 	assert(fallen != null and fallen.is_defeated(), "notify_defeated_by: the fallen unit must be defeated")
 	for unit: Unit in _every_unit():
-		if unit == fallen or not _is_live(unit) or unit.faction != fallen.faction:
+		if unit == fallen or not _is_live(unit):
 			continue
 		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
-			handler.on_ally_defeated(unit, fallen, killer)
+			if unit.faction == fallen.faction:
+				handler.on_ally_defeated(unit, fallen, killer)
+			else:
+				handler.on_foe_defeated(unit, fallen, killer)
+
+
+## The battle is about to begin: every live unit's passives get at_battle_start
+## (Swagger). Called by TurnManager.initialize_battle, never on a resumed save.
+func notify_battle_started() -> void:
+	for unit: Unit in _every_unit():
+		if not _is_live(unit):
+			continue
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+			handler.at_battle_start(unit)
 
 
 ## `unit` just fell, by any cause: its own passives get on_defeated (Dead Weight).
@@ -175,7 +189,7 @@ func notify_attacked(defender: Unit, attacker: Unit, move: Move, presenter: Comb
 				break
 
 
-## The reaction swings queued by notify_attacked during the exchange that just
+## The reaction swings queued by notify_attacked and notify_attacking during the exchange that just
 ## closed, in order. Each re-checks that both still stand, the owner's swing is
 ## unspent and the foe is still in range (a bounce or a step back may have
 ## moved it), then spends it. Awaited by Unit.execute_combat_sequence after
@@ -227,6 +241,27 @@ func notify_attacking(attacker: Unit, target: Unit, target_cell: Vector2i, move:
 	for handler: CombatEffect in PassiveRegistry.get_handlers_for(attacker.character_data, attacker):
 		@warning_ignore("redundant_await")
 		await handler.after_attacking(attacker, target, target_cell, move, presenter)
+	# The attacker's allies may join in (Dutiful), after the exchange closes.
+	if attacker.is_defeated() or target.is_defeated():
+		return
+	for unit: Unit in _every_unit():
+		if unit == attacker or not _is_live(unit) or unit.faction != attacker.faction:
+			continue
+		for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+			var callout: String = handler.ally_attack_join(unit, attacker, target, move)
+			if callout != "":
+				_reaction_swings.append({"unit": unit, "target": target, "callout": callout})
+				break
+
+
+## `striker`'s swing at `unit` missed, and it wasn't a counter (CombatExchange.
+## execute_single_hit): each of the unit's passives gets after_dodging (Footwork).
+func notify_dodged(unit: Unit, striker: Unit, move: Move, presenter: CombatPresenter) -> void:
+	if unit.is_defeated() or striker.is_defeated() or unit.character_data == null:
+		return
+	for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
+		@warning_ignore("redundant_await")
+		await handler.after_dodging(unit, striker, move, presenter)
 
 
 ## `mover` committed a walk that started on `tiles[0]` (Unit.path_traversed,
@@ -249,7 +284,6 @@ func notify_walked(mover: Unit, tiles: Array) -> void:
 	recompute_all()
 
 
-## Both sides' units as TurnManager tracks them; empty outside a battle.
 ## The ally whose passive saves `defender` from a hit that would drop it
 ## (save_ally_from_fall: Stabilize), its save now spent; null when no one can.
 func ally_saver_for(defender: Unit) -> Unit:
@@ -262,6 +296,7 @@ func ally_saver_for(defender: Unit) -> Unit:
 	return null
 
 
+## Both sides' units as TurnManager tracks them; empty outside a battle.
 func _every_unit() -> Array[Unit]:
 	var everyone: Array[Unit] = []
 	var turn_manager: Node = get_node_or_null("/root/TurnManager")
