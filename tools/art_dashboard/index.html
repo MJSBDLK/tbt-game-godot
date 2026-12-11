@@ -27,6 +27,7 @@
 	<span class="legend-item"><span class="badge badge-uses legend-badge">= Melee</span> another clip covers it</span>
 	<span class="legend-item"><span class="badge badge-placeholder legend-badge">placeholder</span> in the game for now, doesn't count</span>
 	<span class="legend-item"><span class="badge badge-hit legend-badge">hit?</span> needs a <code>hit</code> tag on its contact frame</span>
+	<span class="legend-item"><span class="badge badge-landmarks legend-badge">mark</span> line art without its eyes, chin and floor marked</span>
 	<span class="legend-item">Hover a box to play it, click it to see it full size.</span>
 	<span class="legend-actions">
 		<button id="open-all" type="button">Open all</button>
@@ -50,6 +51,11 @@
 	<div class="class-trees-body"></div>
 </details>
 
+<details id="lineup" class="panel lineup">
+	<summary>Lineup</summary>
+	<div class="lineup-body"></div>
+</details>
+
 <main id="grid"></main>
 
 <dialog id="note-dialog" class="note-dialog">
@@ -71,7 +77,11 @@
 		<code id="viewer-path" class="viewer-path"></code>
 		<span id="viewer-frame" class="viewer-frame"></span>
 		<span class="viewer-end">
-			<span id="viewer-keys" class="viewer-keys">Space or click: pause · ← →: step · Esc: close</span>
+			<span id="viewer-keys" class="viewer-keys"></span>
+			<span id="viewer-browse" class="viewer-browse" hidden>
+				<button id="viewer-previous" class="notes-button" type="button" title="The line art before this one (←)">‹ Previous</button>
+				<button id="viewer-next" class="notes-button" type="button" title="The line art after this one (→)">Next ›</button>
+			</span>
 			<button id="viewer-close" class="notes-button" type="button">Close</button>
 		</span>
 	</div>
@@ -85,7 +95,9 @@
 <script src="aseprite_tags.js"></script>
 <script src="folders.js"></script>
 <script src="notes.js"></script>
+<script src="landmarks.js"></script>
 <script src="viewer.js"></script>
+<script src="lineup.js"></script>
 <script src="dashboard.js"></script>
 </body>
 </html>

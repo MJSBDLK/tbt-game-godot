@@ -27,9 +27,12 @@
 // box set. A variant box without its own art shows, dimmed, what the class it
 // promotes from shows.
 //
-// Notes and the .aseprite scan need the File System Access API; the page is
-// only ever granted the two folders folders.js names, and works without them.
-// Notes live in notes.js; clips playing (hover, full view) in viewer.js.
+// Notes, the .aseprite scan and landmarks need the File System Access API;
+// the page is only ever granted the three folders folders.js names, and works
+// without them. Notes live in notes.js; clips playing (hover, full view) in
+// viewer.js; line-art landmarks (the eyes, chin and floor portrait crops are
+// worked out from) in landmarks.js; the "Lineup" panel (everyone at one
+// scale by height, under the draft dialogue screen) in lineup.js.
 "use strict";
 
 (function (global) {
@@ -38,11 +41,13 @@ const {
 	NEXT_TIER, TOP_TIER, frameCount, boxState, evaluateCharacter, unitTree, treeStatus,
 	resolveBoxes, variantProgress, sortCharacters, pendingRenames, folderName, boxHint,
 	keyframeIndex, frameDurations, spriteGeometry, lineArtGeometry, needsHitMarker, asepriteSource,
-	movesetGroups, sharesMoveset,
+	movesetGroups, sharesMoveset, shownCandidate,
 } = global.ArtBoardLogic;
 const { Sources } = global.ArtBoardFolders;
 const Notes = global.ArtBoardNotes;
 const Viewer = global.ArtBoardViewer;
+const Landmarks = global.ArtBoardLandmarks;
+const Lineup = global.ArtBoardLineup;
 // How a variant's art gets made: its tree slot's `art` (data/classes/README.md).
 const ART_KINDS = {
 	palette: "a palette swap of the clothes layer",
@@ -241,6 +246,7 @@ function render(data, ranking) {
 	renderNextUp(next, evaluations, ranking, columns);
 	renderRenames(pendingRenames(characters, probes), characters);
 	renderGrid(characters, evaluations, columns, ranking, data.classes);
+	Lineup.render(characters);
 	Notes.decorate();
 	Viewer.refresh();
 }
@@ -771,6 +777,11 @@ function renderCell(character, evaluation, column, columns, inherited = {}) {
 		cell.append(element("span", "badge badge-new", "new"));
 		notes.push("Drawn, not in the game yet: Claude wires it in.");
 	}
+	const unmarked = column.id === "line_art" ? Landmarks.missing(shown.path) : null;
+	if (unmarked && unmarked.length > 0) {
+		cell.append(element("span", "badge badge-landmarks", "mark"));
+		notes.push(`Landmarks to place: ${unmarked.join(", ")}. Click the box to place them.`);
+	}
 	if (needsHitMarker(column, shown, character.clips[shown.path])) {
 		cell.append(element("span", "badge badge-hit", "hit?"));
 		notes.push(`No hit marker: the hit lands on the middle frame for now. Tag the contact frame "hit" in ${asepriteSource(shown.path).file.split("/").pop()}, then Export Tags as PNGs.`);
@@ -797,7 +808,7 @@ function cellThumbnail(character, column, shown) {
 	}
 	const thumbnail = thumbnailElement(probeResult, geometry);
 	Viewer.remember(thumbnail, { title: `${character.name} · ${column.label}`, path: shown.path,
-		timing: character.clips[shown.path], lineArt: column.id === "line_art" });
+		timing: character.clips[shown.path], lineArt: column.id === "line_art", crop: character.crop });
 	if (column.id === "line_art") thumbnail.classList.add("thumbnail-smooth");
 	if (playback) {
 		thumbnail.dataset.frames = playback.frames;
@@ -806,6 +817,18 @@ function cellThumbnail(character, column, shown) {
 		thumbnail.dataset.durations = JSON.stringify(playback.durations);
 	}
 	return thumbnail;
+}
+
+
+// Every character's line art on disk, in board order: what the full view's
+// ← → step through.
+function lineArtSources(data, ranking) {
+	const label = data.columns.find((column) => column.id === "line_art").label;
+	return sortCharacters(data.characters, ranking).flatMap((character) => {
+		const requirement = character.requirements.find((each) => each.id === "line_art");
+		const shown = requirement && shownCandidate(requirement, probes);
+		return shown ? [{ title: `${character.name} · ${label}`, path: shown.path, lineArt: true, crop: character.crop }] : [];
+	});
 }
 
 
@@ -826,6 +849,7 @@ async function start() {
 	}
 	renderBoxKey(data.columns);
 	renderClassTrees(data.classes, sortCharacters(data.characters, ranking), data.designs || []);
+	Lineup.wire({ probes, element, open: (source) => Viewer.open(source), redraw: () => render(data, ranking) });
 	const cachedAt = loadCache();
 	if (cachedAt) {
 		render(data, ranking);
@@ -837,7 +861,7 @@ async function start() {
 
 	const refresh = async (fullReload) => {
 		document.body.classList.add("checking");
-		const [elapsed, readSources] = await Promise.all([checkFiles(data, { fullReload }), Sources.read()]);
+		const [elapsed, readSources] = await Promise.all([checkFiles(data, { fullReload }), Sources.read(), Landmarks.read()]);
 		render(data, ranking);
 		saveCache();
 		document.body.classList.remove("checking");
@@ -853,12 +877,17 @@ async function start() {
 		await Sources.connect();
 		await refresh(true);
 	});
-	await Sources.restore();
+	Landmarks.wire(element);
+	await Promise.all([Sources.restore(), Landmarks.restore()]);
 	await refresh(true);
 	global.addEventListener("focus", () => refresh(false));
 
 	const grid = document.getElementById("grid");
-	Viewer.wire(grid, { probes, element, thumbnailElement });
+	Viewer.wire(grid, { probes, element, thumbnailElement, lineArt: () => lineArtSources(data, ranking) });
+	// Landmarks saved in the full view: their boxes' "mark" badges go.
+	document.getElementById("viewer").addEventListener("close", () => {
+		if (Landmarks.takeChanged()) render(data, ranking);
+	});
 	// toggle doesn't bubble. Renders set `open` too; only a change the viewer
 	// made differs from isOpen, and only those are remembered.
 	grid.addEventListener("toggle", (event) => {

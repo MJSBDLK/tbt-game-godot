@@ -411,6 +411,112 @@ test("line art uses the portrait crop only when it's on the same file", () => {
 	assert.equal(uncropped.height, 64);
 });
 
+test("the portrait square is sized by eyes-to-chin and hangs from the eye line", () => {
+	const { faceLengths, eyeLine, turnShift } = board.PORTRAIT_FRAMING;
+	assert.equal(board.portraitCrop({ eyes: [0.5, 0.25] }, 1000, 1000), null, "no chin, no crop");
+	const front = board.portraitCrop({ eyes: [0.5, 0.25], chin: [0.5, 0.35] }, 1000, 1000);
+	const side = Math.round(100 * faceLengths);
+	assert.deepEqual(front, { x: Math.round(500 - side / 2), y: Math.round(250 - eyeLine * side), width: side, height: side });
+	const left = board.portraitCrop({ eyes: [0.5, 0.25], chin: [0.5, 0.35], facing: "left" }, 1000, 1000);
+	assert.equal(left.x, Math.round(500 - side / 2 + turnShift * side), "a face turned left: the square shifts right, onto the head");
+	const wider = board.portraitCrop({ eyes: [0.5, 0.25], chin: [0.5, 0.35], crop_scale: 1.5 }, 1000, 1000);
+	assert.equal(wider.width, Math.round(side * 1.5));
+	const tilted = board.portraitCrop({ eyes: [0.5, 0.5], chin: [0.53, 0.54] }, 1000, 1000);
+	assert.equal(tilted.width, Math.round(50 * faceLengths), "a tilted face measures along the tilt");
+	const tall = board.portraitCrop({ eyes: [0.5, 0.25], chin: [0.5, 0.275] }, 1000, 4000);
+	assert.equal(tall.width, side, "fractions of each axis, so a tall canvas measures in its own pixels");
+});
+
+test("the floor is the bottom of the lowest inked row; specks and page photos don't count", () => {
+	const width = 10;
+	const height = 6;
+	const image = (solidRows) => {
+		const rgba = new Uint8Array(width * height * 4);
+		for (const [row, count] of Object.entries(solidRows)) {
+			for (let column = 0; column < count; column++) rgba[(Number(row) * width + column) * 4 + 3] = 255;
+		}
+		return rgba;
+	};
+	assert.equal(board.measureFloor(image({ 1: 6, 3: 5 }), width, height), 4 / 6);
+	assert.equal(board.measureFloor(image({ 1: 6, 3: 5, 5: 2 }), width, height), 4 / 6, "two stray pixels aren't feet");
+	const page = Object.fromEntries([...Array(height).keys()].map((row) => [row, width]));
+	assert.equal(board.measureFloor(image(page), width, height), null, "nothing transparent");
+	assert.equal(board.measureFloor(image({}), width, height), null, "nothing drawn");
+});
+
+test("landmark files round-trip, drop bad fields and diff cleanly", () => {
+	const landmarks = { eyes: [0.51234567, 0.2], chin: [0.5, 0.3], floor: 0.95, facing: "left", crop_scale: 1.2 };
+	const text = board.landmarksText(landmarks);
+	assert.equal(text, '{\n\t"eyes": [0.5123, 0.2],\n\t"chin": [0.5, 0.3],\n\t"floor": 0.95,\n\t"facing": "left",\n\t"crop_scale": 1.2\n}\n');
+	assert.deepEqual(board.parseLandmarks(text), { ...landmarks, eyes: [0.5123, 0.2] });
+	assert.ok(!board.landmarksText({ eyes: [0.5, 0.2], crop_scale: 1 }).includes("crop_scale"), "1 is the default");
+	assert.deepEqual(board.parseLandmarks('{"eyes": [0.5, 1.4], "chin": [0.5], "floor": "low", "facing": "up"}'), {});
+	assert.deepEqual(board.missingLandmarks({ eyes: [0.5, 0.2], floor: 0 }), ["chin"], "a floor at 0 is placed");
+	assert.deepEqual(board.missingLandmarks(null), ["eyes", "chin", "floor"]);
+	assert.equal(board.landmarksFileName("art/lineart_fullres/ex-plant_cultist.png"), "ex-plant_cultist.landmarks.json");
+	const withHeight = board.landmarksText({ eyes: [0.5, 0.2], height: 84 });
+	assert.ok(withHeight.endsWith('"facing": "front",\n\t"height": 84\n}\n'), "height last, in inches");
+	const withTop = board.landmarksText({ floor: 0.9, top: 0.31234, height: 84 });
+	assert.equal(withTop, '{\n\t"floor": 0.9,\n\t"top": 0.3123,\n\t"facing": "front",\n\t"height": 84\n}\n', "top beside the floor");
+	assert.equal(board.parseLandmarks(withTop).top, 0.3123);
+	assert.equal(board.parseLandmarks('{"top": 1.5}').top, undefined);
+	assert.equal(board.parseLandmarks(withHeight).height, 84);
+	assert.equal(board.parseLandmarks('{"height": -3}').height, undefined);
+});
+
+test("the ink's edges and top; specks and page photos don't count", () => {
+	const width = 10;
+	const height = 6;
+	const rgba = new Uint8Array(width * height * 4);
+	for (let row = 1; row < 5; row++) {
+		for (let column = 2; column < 7; column++) rgba[(row * width + column) * 4 + 3] = 255;
+	}
+	rgba[(0 * width + 9) * 4 + 3] = 255;
+	assert.deepEqual(board.measureInk(rgba, width, height), { left: 0.2, right: 0.7, top: 1 / 6 }, "one stray pixel isn't ink");
+	assert.equal(board.measureInk(new Uint8Array(width * height * 4).fill(255), width, height), null, "nothing transparent");
+	assert.equal(board.measureInk(new Uint8Array(width * height * 4), width, height), null, "nothing drawn");
+});
+
+test("a character stands floor to top of head, and the dialogue screen hangs under the anchor's chin", () => {
+	// Eyes at 0.2, chin at 0.25: the top of the head is at 0.15, so 0.8 of the art stands above a 0.95 floor.
+	const tall = { eyes: [0.5, 0.2], chin: [0.5, 0.25], floor: 0.95 };
+	assert.ok(Math.abs(board.standingHeight(tall) - 0.8) < 1e-9);
+	assert.equal(board.standingHeight({ eyes: [0.5, 0.2], chin: [0.5, 0.25] }), null, "no floor, no height");
+	assert.equal(board.standingHeight({ eyes: [0.5, 0.9], chin: [0.5, 0.95], floor: 0.5 }), null, "a floor over the head");
+	assert.ok(Math.abs(board.inchesUp(tall, tall.chin[1], 80) - 70) < 1e-9, "an 80-inch figure's chin is 70 inches up");
+	const stooped = { ...tall, top: 0.05 };
+	assert.ok(Math.abs(board.standingHeight(stooped) - 0.9) < 1e-9, "a Height to line replaces the head's top");
+	assert.ok(Math.abs(board.headTop(stooped) - 0.15) < 1e-9, "the head's own top doesn't move");
+	assert.equal(board.standingHeight({ ...tall, top: 0.96 }), null, "a Height to line under the floor");
+
+	const { underChin, shows, dialogBox } = board.DIALOGUE_SCREEN;
+	const screen = board.dialogueScreen(tall, 80);
+	assert.ok(Math.abs(screen.top - (70 - underChin)) < 1e-9);
+	assert.ok(Math.abs(screen.bottom - (70 - underChin - shows)) < 1e-9);
+	assert.ok(Math.abs(screen.dialogBoxTop - (screen.bottom + dialogBox * shows)) < 1e-9);
+	assert.equal(board.dialogueScreen(tall, undefined), null, "no height yet, no screen");
+
+	assert.equal(board.screenFraming(tall, 80, screen), "above", "the anchor's face is off the top");
+	assert.equal(board.screenFraming(tall, 64, screen), "shown");
+	assert.equal(board.dialogueRaise(tall, 64, screen), 0, "a chin clear of the box stays put");
+	const { chinClearance } = board.DIALOGUE_SCREEN;
+	const raise = board.dialogueRaise(tall, 30, screen);
+	assert.ok(Math.abs(board.inchesUp(tall, tall.chin[1], 30) + raise - (screen.dialogBoxTop + chinClearance)) < 1e-9,
+		"a short character's chin is raised to the clearance over the box");
+	assert.equal(board.screenFraming(tall, 30, screen), "raised");
+	assert.equal(board.screenFraming(tall, 3, screen), "box", "raised so far its feet clear the box");
+});
+
+test("heights read the way people write them", () => {
+	for (const [typed, inches] of [["6'3\"", 75], ["6' 3", 75], ["6ft 3in", 75], ["6’3”", 75], ["7'", 84],
+		["75", 75], ["75in", 75], ["6", 72], ["5.5", 66], ["9in", 9]]) {
+		assert.equal(board.parseHeight(typed), inches, typed);
+	}
+	for (const typed of ["", "tall", "6'3'3", "0", "99'"]) assert.equal(board.parseHeight(typed), null, typed);
+	assert.equal(board.formatHeight(75), "6'3\"");
+	assert.equal(board.formatHeight(84), "7'0\"");
+});
+
 test("the real generated data evaluates: nothing on disk is red, everything is green, variants too", () => {
 	const source = fs.readFileSync(path.join(__dirname, "game_data.js"), "utf8");
 	const sandbox = { window: {} };

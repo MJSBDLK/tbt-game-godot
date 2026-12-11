@@ -305,11 +305,216 @@ function sharesMoveset(characters, character) {
 		&& other.tree.class === character.tree.class);
 }
 
+// ----------------------------------------------------- line-art landmarks ----
+
+// Landmarks (landmarks.js) are fractions of the art's width and height, so a
+// re-export at another size keeps them. Draft framing: nothing in the game
+// reads landmarks yet. When it does, these numbers move to the game and the
+// board reads them from game_data.js: one copy.
+const PORTRAIT_FRAMING = {
+	faceLengths: 6,  // the square's side, in eyes-to-chin lengths
+	eyeLine: 0.38,  // how far down the square the eyes sit
+	// Of the side. A turned face has its eyes off the head's middle, toward
+	// where it faces: the square shifts the other way, to center the head.
+	turnShift: 0.06,
+};
+const LANDMARK_KEYS = ["eyes", "chin", "floor"];
+const FACINGS = ["left", "front", "right"];
+const SOLID_ALPHA = 32;
+const INK_MIN_PIXELS = 4;  // fewer solid pixels in a row or column are specks, not ink
+
+// The portrait's square in the art's pixels, null until eyes and chin are
+// placed. It may run past the art's edges: that part is transparent padding.
+function portraitCrop(landmarks, width, height) {
+	if (!landmarks || !landmarks.eyes || !landmarks.chin) return null;
+	const eyeX = landmarks.eyes[0] * width;
+	const eyeY = landmarks.eyes[1] * height;
+	const faceLength = Math.hypot(landmarks.chin[0] * width - eyeX, landmarks.chin[1] * height - eyeY);
+	const side = Math.max(1, Math.round(faceLength * PORTRAIT_FRAMING.faceLengths * (landmarks.crop_scale || 1)));
+	const towardBackOfHead = { left: 1, front: 0, right: -1 }[landmarks.facing || "front"];
+	return {
+		x: Math.round(eyeX - side / 2 + towardBackOfHead * PORTRAIT_FRAMING.turnShift * side),
+		y: Math.round(eyeY - PORTRAIT_FRAMING.eyeLine * side),
+		width: side,
+		height: side,
+	};
+}
+
+// From RGBA bytes: the bottom edge of the lowest inked row, as a fraction of
+// the height. null when nothing is transparent (a page photo has no floor to find).
+function measureFloor(rgba, width, height) {
+	let lowest = -1;
+	let anyClear = false;
+	for (let row = height - 1; row >= 0 && !(lowest >= 0 && anyClear); row--) {
+		let solid = 0;
+		for (let index = row * width * 4 + 3, end = index + width * 4; index < end; index += 4) {
+			if (rgba[index] > SOLID_ALPHA) solid++;
+		}
+		if (solid < width) anyClear = true;
+		if (lowest < 0 && solid >= INK_MIN_PIXELS) lowest = row;
+	}
+	return anyClear && lowest >= 0 ? (lowest + 1) / height : null;
+}
+
+// Which of eyes, chin and floor aren't placed yet.
+function missingLandmarks(landmarks) {
+	return LANDMARK_KEYS.filter((key) => !landmarks || landmarks[key] === undefined);
+}
+
+// A landmarks file's text → its well-formed fields; anything else is dropped.
+function parseLandmarks(text) {
+	const raw = JSON.parse(text) || {};
+	const fraction = (value) => typeof value === "number" && value >= 0 && value <= 1;
+	const landmarks = {};
+	for (const key of ["eyes", "chin"]) {
+		if (Array.isArray(raw[key]) && raw[key].length === 2 && raw[key].every(fraction)) landmarks[key] = raw[key];
+	}
+	if (fraction(raw.floor)) landmarks.floor = raw.floor;
+	if (fraction(raw.top)) landmarks.top = raw.top;
+	if (FACINGS.includes(raw.facing)) landmarks.facing = raw.facing;
+	if (typeof raw.crop_scale === "number" && raw.crop_scale > 0) landmarks.crop_scale = raw.crop_scale;
+	if (typeof raw.height === "number" && raw.height > 0) landmarks.height = raw.height;
+	return landmarks;
+}
+
+// Fixed key order and 4 decimals (under half a pixel on 4032 px), so saves
+// diff cleanly. top only once placed; crop_scale only when it isn't 1;
+// height (inches) once set.
+function landmarksText(landmarks) {
+	const number = (value) => String(Number(value.toFixed(4)));
+	const lines = [];
+	for (const key of ["eyes", "chin"]) {
+		if (landmarks[key]) lines.push(`"${key}": [${landmarks[key].map(number).join(", ")}]`);
+	}
+	if (landmarks.floor !== undefined) lines.push(`"floor": ${number(landmarks.floor)}`);
+	if (landmarks.top !== undefined) lines.push(`"top": ${number(landmarks.top)}`);
+	lines.push(`"facing": "${landmarks.facing || "front"}"`);
+	if (landmarks.crop_scale && landmarks.crop_scale !== 1) lines.push(`"crop_scale": ${number(landmarks.crop_scale)}`);
+	if (landmarks.height) lines.push(`"height": ${number(landmarks.height)}`);
+	return `{\n\t${lines.join(",\n\t")}\n}\n`;
+}
+
+// art/lineart_fullres/assassin.png → assassin.landmarks.json, beside it.
+function landmarksFileName(lineArtPath) {
+	return lineArtPath.split("/").pop().replace(/\.png$/i, "") + ".landmarks.json";
+}
+
+// From RGBA bytes: the ink's left and right edges, as fractions of the width,
+// and its top, of the height. null when nothing is transparent (a page photo)
+// or nothing is drawn.
+function measureInk(rgba, width, height) {
+	const columns = new Uint32Array(width);
+	const rows = new Uint32Array(height);
+	let anyClear = false;
+	for (let index = 3, pixel = 0; index < rgba.length; index += 4, pixel++) {
+		if (rgba[index] > SOLID_ALPHA) {
+			columns[pixel % width]++;
+			rows[Math.floor(pixel / width)]++;
+		} else {
+			anyClear = true;
+		}
+	}
+	const inked = (counts) => [...counts.keys()].filter((line) => counts[line] >= INK_MIN_PIXELS);
+	const inkedColumns = inked(columns);
+	const inkedRows = inked(rows);
+	if (!anyClear || !inkedColumns.length || !inkedRows.length) return null;
+	return { left: inkedColumns[0] / width, right: (inkedColumns[inkedColumns.length - 1] + 1) / width, top: inkedRows[0] / height };
+}
+
+// ------------------------------------------------------------- the lineup ----
+
+// The dialogue screen, a draft: nothing in the game draws dialogue yet.
+// Everyone stands on one floor at one scale, by height. The top edge hangs
+// just under the anchor's chin, so his face is off the top (Ernesto's running
+// gag, on purpose). Anyone whose chin would sit low gets raised clear of the
+// dialog box: the floor is off screen, so only their size says they're short.
+const DIALOGUE_SCREEN = {
+	anchor: "ernesto",  // whose chin the top edge hangs under (character id)
+	underChin: 0.5,  // inches from that chin down to the top edge
+	shows: 60,  // inches of standing height the screen shows, top to bottom
+	dialogBox: 0.3,  // the dialog box's share of the screen, up from its bottom
+	chinClearance: 4,  // inches: the least room between the dialog box's top and a chin
+};
+const UNSET_HEIGHT = 68;  // inches: where a character with no height yet stands
+const HEIGHT_LIMITS = [6, 300];  // inches
+
+// How tall the drawn character stands, as a fraction of the art's height: the
+// floor up to its "Height to" line (top) when one is placed, else to the top
+// of the head. The line is for a pose the head doesn't measure (hunched,
+// crouched, sitting, floating): where the head would be standing straight on
+// the floor. A floater's floor stays the ground, so it keeps its hover. null
+// until eyes, chin and floor are placed, or when they don't stack.
+function standingHeight(landmarks) {
+	if (!landmarks || !landmarks.eyes || !landmarks.chin || landmarks.floor === undefined) return null;
+	const height = landmarks.floor - (landmarks.top !== undefined ? landmarks.top : headTop(landmarks));
+	return height > 0 ? height : null;
+}
+
+// The top of the head, estimated: eyes sit halfway down a head, so it's one
+// eyes-to-chin length above them. Hats and hair don't count.
+function headTop(landmarks) {
+	return 2 * landmarks.eyes[1] - landmarks.chin[1];
+}
+
+// A point's height off the floor, in inches, for art standing `inches` tall.
+function inchesUp(landmarks, y, inches) {
+	return ((landmarks.floor - y) / standingHeight(landmarks)) * inches;
+}
+
+// The screen's edges, in inches off the floor. null until the anchor stands
+// and has a height.
+function dialogueScreen(anchorLandmarks, anchorInches) {
+	if (!standingHeight(anchorLandmarks) || !anchorInches) return null;
+	const top = inchesUp(anchorLandmarks, anchorLandmarks.chin[1], anchorInches) - DIALOGUE_SCREEN.underChin;
+	const bottom = top - DIALOGUE_SCREEN.shows;
+	return { top, dialogBoxTop: bottom + DIALOGUE_SCREEN.dialogBox * DIALOGUE_SCREEN.shows, bottom };
+}
+
+// How far the dialogue raises a character, in inches: enough that its chin
+// clears the dialog box by chinClearance. 0 when it already does.
+function dialogueRaise(landmarks, inches, screen) {
+	const chin = inchesUp(landmarks, landmarks.chin[1], inches);
+	return Math.max(0, screen.dialogBoxTop + DIALOGUE_SCREEN.chinClearance - chin);
+}
+
+// Where a face lands on that screen, raise included. "above": off the top
+// edge. "raised": lifted clear of the dialog box, its feet still behind it.
+// "box": lifted so far its feet show over the box, so it needs something to
+// stand on. "shown": the rest.
+function screenFraming(landmarks, inches, screen) {
+	const raise = dialogueRaise(landmarks, inches, screen);
+	if (raise > screen.dialogBoxTop) return "box";
+	if (raise > 0) return "raised";
+	return inchesUp(landmarks, landmarks.eyes[1], inches) > screen.top ? "above" : "shown";
+}
+
+// 75 → 6'3"
+function formatHeight(inches) {
+	return `${Math.floor(inches / 12)}'${inches % 12}"`;
+}
+
+// Whole inches from 6'3", 6' 3", 6ft 3in, 6.5 (a lone number under 10 is
+// feet), 75 or 75in. null for anything else, or past HEIGHT_LIMITS.
+function parseHeight(text) {
+	const typed = String(text).trim().toLowerCase().replace(/[’′]/g, "'").replace(/[”″]|''/g, '"');
+	let inches = null;
+	const lone = typed.match(/^(\d+(?:\.\d+)?)\s*(in|inches|")?$/);
+	const feet = typed.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft|feet|foot)\s*(?:(\d+(?:\.\d+)?)\s*(?:"|in|inches)?)?$/);
+	if (lone) inches = Number(lone[1]) * (!lone[2] && Number(lone[1]) < 10 ? 12 : 1);
+	else if (feet) inches = Number(feet[1]) * 12 + Number(feet[2] || 0);
+	if (inches === null) return null;
+	inches = Math.round(inches);
+	return inches >= HEIGHT_LIMITS[0] && inches <= HEIGHT_LIMITS[1] ? inches : null;
+}
+
 const logic = {
 	NEXT_TIER, TOP_TIER, frameCount, shownCandidate, isStandIn, boxState, evaluateCharacter, unitTree,
 	treeStatus, resolveBoxes, variantProgress, sortCharacters, pendingRenames, folderName, asepriteSource,
 	renameInstruction, deliveryHint, boxHint, keyframeIndex, frameDurations, spriteGeometry, lineArtGeometry,
 	needsHitMarker, movesetGroups, sharesMoveset,
+	PORTRAIT_FRAMING, FACINGS, portraitCrop, measureFloor, missingLandmarks, parseLandmarks, landmarksText,
+	landmarksFileName, measureInk, DIALOGUE_SCREEN, UNSET_HEIGHT, HEIGHT_LIMITS, standingHeight, headTop, inchesUp,
+	dialogueScreen, dialogueRaise, screenFraming, formatHeight, parseHeight,
 };
 if (typeof module !== "undefined") module.exports = logic;
 else global.ArtBoardLogic = logic;
