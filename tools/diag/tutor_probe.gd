@@ -9,6 +9,8 @@
 ## (plain, corpo or off; default corpo). --shots also saves each beat of the
 ## hub's opening scene. --motion=on leaves UI motion on. --slides=on saves the
 ## hub's stage with each kind of slide stopped partway, and nothing else.
+## --statups=on gives a unit a StatUp after the hub's scene, opens Manage
+## Units, and walks her StatUp lesson (each pointed-at spot, with --shots).
 ## It turns settings saving off and points saves at .godot/, so the player's
 ## own settings and save slots are not touched.
 ## -s gotchas: autoloads are fetched by path, and no class_name is named here.
@@ -114,6 +116,28 @@ func _press_through(tutor: Node, shots_stop: String = "") -> void:
 			_hub_menu()])
 
 
+## --statups: one StatUp to spend, then Manage Units and her lesson on it.
+## Prints where each line points, and the spot's rect on the stage.
+func _walk_the_statups(tutor: Node) -> void:
+	var roster: Array = _auto("SquadManager").get_active_roster()
+	var unit: Object = roster[mini(1, roster.size() - 1)]
+	unit.available_stat_ups = unit.allocated_total() + 1
+	_auto("SceneRouter").change_scene_to("res://scenes/ui/manage_units_screen.tscn")
+	await _wait_for_her(tutor)
+	var screen: Node = _auto("SceneRouter").get_current_scene()
+	print("[tutor] 6_statups: sheet shows %s (the unit with one: %s)" % [
+			screen._rail.get_selected_id(), unit.character_id])
+	var beat: int = 0
+	while tutor.is_speaking() and tutor.panel() != null and beat < 8:
+		beat += 1
+		var box: Control = tutor.panel()
+		await _frames(20)
+		print("[tutor]     \"%s\" spot=%s" % [box.line_on_screen(), box.spot_on_screen()])
+		await _shoot("6_statups_beat%d" % beat, 0)
+		await _tap_action(&"ui_accept")
+	print("[tutor]   heard: %s" % [_auto("CampaignManager").lessons_heard()])
+
+
 func _tap_action(action: StringName) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventAction.new()
@@ -206,6 +230,10 @@ func _run() -> void:
 	await _report("1_hub", tutor)
 	await _press_through(tutor, "1_hub")
 	print("[tutor]   heard: %s" % [campaign.lessons_heard()])
+	if _arg("statups", "off") == "on":
+		await _walk_the_statups(tutor)
+		quit()
+		return
 
 	router.get_current_scene()._on_begin_pressed()
 	await _frames(SETTLE_FRAMES)

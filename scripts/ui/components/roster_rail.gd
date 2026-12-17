@@ -541,13 +541,14 @@ func _make_card(roster_index: int) -> Button:
 	# UNSPENT StatUps advertise in the INFO voice (a live value, like the hub
 	# sub-line); once SPENT they become modifiers and switch to SECONDARY —
 	# see the sheet's tally.
-	var unspent: int = character.available_stat_ups - character.allocated_total()
+	var unspent: int = character.unspent_stat_ups()
 	if unspent > 0:
 		var star := GlowLabel.styled("★%d" % unspent, UIManager.font_8px, 8,
 				GameColors.TEXT_INFO, GameColors.TEXT_INFO_GLOW)
 		star.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		star.tooltip_text = "%d StatUp unspent" % unspent
 		star.mouse_filter = Control.MOUSE_FILTER_PASS
+		Tutor.mark(star, "statup_badge")
 		row.add_child(star)
 
 	# The sort readout is a live value — INFO voice, like the pool.

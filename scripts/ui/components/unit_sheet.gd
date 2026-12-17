@@ -358,7 +358,7 @@ func _make_stat_row(stat_name: String, abbrev: String) -> Button:
 	var points: int = _character.get_allocated_points(stat_name)
 	var level_value: int = _character.get_base_plus_growth(stat_name)
 	var capped: bool = level_value >= _character.get_stat_cap(stat_name)
-	var remaining: int = _character.available_stat_ups - _character.allocated_total()
+	var remaining: int = _character.unspent_stat_ups()
 	var current_value: int = int(_character.get(stat_name))
 	var after_spend: int = alloc_preview_value(_character, stat_name, points + 1)
 	var after_refund: int = alloc_preview_value(_character, stat_name, points - 1)
@@ -448,6 +448,7 @@ func _make_stat_row(stat_name: String, abbrev: String) -> Button:
 			alloc_tooltip(_character, stat_name, abbrev, -1) if points > 0 else "nothing allocated here",
 			_on_stat_decrement.bind(stat_name), show_preview.bind(after_refund), end_preview)
 	minus.name = "Minus"
+	Tutor.mark(minus, "stat_minus")
 	content.add_child(minus)
 	var can_add: bool = remaining > 0 and points < StatAllocation.PER_STAT_CAP
 	var plus_tip: String = alloc_tooltip(_character, stat_name, abbrev, 1)
@@ -458,6 +459,7 @@ func _make_stat_row(stat_name: String, abbrev: String) -> Button:
 	var plus := _make_alloc_button("+", can_add, plus_tip,
 			_on_stat_increment.bind(stat_name), show_preview.bind(after_spend), end_preview)
 	plus.name = "Plus"
+	Tutor.mark(plus, "stat_plus")
 	content.add_child(plus)
 	return row
 
@@ -603,7 +605,7 @@ func _on_stat_increment(stat_name: String) -> void:
 	var points: int = _character.get_allocated_points(stat_name)
 	if points >= StatAllocation.PER_STAT_CAP:
 		return
-	if _character.allocated_total() >= _character.available_stat_ups:
+	if _character.unspent_stat_ups() <= 0:
 		return
 	# No stat-cap gate, on purpose: StatUps may exceed the class ceiling.
 	_character.set_allocated_points(stat_name, points + 1)
@@ -635,10 +637,11 @@ func _make_stats_header() -> Control:
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(spacer)
 
-	var unspent: int = _character.available_stat_ups - _character.allocated_total()
+	var unspent: int = _character.unspent_stat_ups()
 	if unspent > 0:
 		var key := dim_label("StatUps")
 		key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		Tutor.mark(key, "statup_pool")
 		row.add_child(key)
 		# UNSPENT pips advertise in the INFO voice (matching the rail's ★N
 		# and the hub sub-line); they turn SECONDARY only once spent.
@@ -655,6 +658,7 @@ func _make_stats_header() -> Control:
 			pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			pips.add_child(pip)
+		Tutor.mark(pips, "statup_pool")
 		row.add_child(pips)
 		if unspent > 10:
 			row.add_child(dim_label("…"))

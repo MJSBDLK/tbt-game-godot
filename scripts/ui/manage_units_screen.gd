@@ -55,12 +55,40 @@ func _ready() -> void:
 	_build_content()
 	_seed_rail()
 	SquadManager.bonus_xp_changed.connect(_on_pool_changed)
+	UIManager.tutor.speaking_changed.connect(_on_tutor_speaking_changed)
 	if open_sorted_by_level:
 		open_sorted_by_level = false
 		_rail.set_sort("lv", true)
 		# The deep link is "Allocate Bonus EXP" — land IN the spend view, not
 		# a click away from it (§3g, extended by slice 4).
 		_set_bexp_mode(true)
+
+
+## True when the sheet is up and someone on the roster has a StatUp to
+## spend: the moment the tutor's StatUp lesson answers.
+func has_statups_waiting() -> bool:
+	return _sheet.visible and _first_with_statups() != ""
+
+
+## She points at the sheet's StatUps while she talks here: show a unit that
+## has some, if the one on the sheet doesn't.
+func _on_tutor_speaking_changed(speaking: bool) -> void:
+	if not speaking:
+		return
+	var shown: CharacterData = SquadManager.get_character_by_id(_rail.get_selected_id())
+	if shown != null and shown.unspent_stat_ups() > 0:
+		return
+	var waiting: String = _first_with_statups()
+	if waiting != "":
+		_rail.select_unit(waiting)
+		_show_unit(waiting)
+
+
+func _first_with_statups() -> String:
+	for character: CharacterData in SquadManager.get_active_roster():
+		if character.unspent_stat_ups() > 0:
+			return character.character_id
+	return ""
 
 
 # =============================================================================

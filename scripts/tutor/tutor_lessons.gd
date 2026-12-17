@@ -46,6 +46,11 @@
 ## A line with a direction and no words ({ "who": "maam", "exits": "right" })
 ## only moves its speaker: it takes no press.
 ##
+## Pointing, on any line of a lesson that holds:
+##   "points_at": one of TARGETS             the scene stays dimmed but for that
+##                                           spot, while the line is up. The
+##                                           next line points again or doesn't.
+##
 ## A lesson is heard once a campaign. When a moment comes, the first lesson in
 ## the file that fits it and hasn't been heard is the one she says.
 class_name TutorLessons
@@ -65,7 +70,17 @@ const FACINGS: Array[String] = ["center", "left", "right"]
 ## A line's stage directions, and what each can say.
 const DIRECTIONS: Dictionary = { "enters": EDGES, "exits": EDGES, "faces": FACINGS }
 ## What a line can hold besides one text per voice.
-const LINE_FIELDS: Array[String] = ["who", "says", "choose_voice", OFF, "enters", "exits", "faces"]
+const LINE_FIELDS: Array[String] = ["who", "says", "choose_voice", OFF, "enters", "exits", "faces",
+		"points_at"]
+
+## The spots on screen a line can point at, and where each is. A screen marks
+## the Controls behind a spot (Tutor.mark); she lights whichever are showing.
+const TARGETS: Dictionary = {
+	"statup_badge": "Manage Units: the star on a roster card with a StatUp to spend",
+	"statup_pool": "Manage Units: the sheet's unspent StatUps, right of STATS",
+	"stat_plus": "Manage Units: the sheet's + on every stat row",
+	"stat_minus": "Manage Units: the sheet's - on every stat row",
+}
 
 ## Every moment the Tutor raises.
 const MOMENTS: Array[String] = [
@@ -80,6 +95,7 @@ const MOMENTS: Array[String] = [
 	"enemy_fell",
 	"ally_fell",
 	"enemies_turn",   # the enemy's turn began
+	"statups_waiting",  # Manage Units opened while a unit has a StatUp to spend
 ]
 
 ## Moments with no rest to wait for: a step in progress, the enemy's turn.
@@ -197,6 +213,11 @@ static func direction_of(line: Variant, direction: String) -> String:
 	return str(line.get(direction, "")) if line is Dictionary else ""
 
 
+## The spot a line points at, one of TARGETS. Empty when it points at none.
+static func points_at(line: Variant) -> String:
+	return str(line.get("points_at", "")) if line is Dictionary else ""
+
+
 ## True for a line that only moves its speaker: directions, and no words in
 ## any voice.
 static func is_direction_only(line: Variant) -> bool:
@@ -283,6 +304,11 @@ static func _line_problems(id: String, lesson: Dictionary, voice_ids: Array,
 				found.append("'%s' has a line that %s '%s', which it can't" % [id, direction, said])
 			if not said.is_empty() and not holds(lesson):
 				found.append("'%s' is a prompt, and a prompt has no stage to direct" % id)
+		var pointed: String = points_at(line)
+		if not pointed.is_empty() and not TARGETS.has(pointed):
+			found.append("'%s' points at '%s', which is no spot on screen" % [id, pointed])
+		if not pointed.is_empty() and not holds(lesson):
+			found.append("'%s' is a prompt, and a prompt has no stage to point from" % id)
 		if not holds(lesson) and (line is Dictionary) \
 				and (line.has("who") or not choice_of(line).is_empty()):
 			found.append("'%s' is a prompt, and only the robot's own line can be one" % id)

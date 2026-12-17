@@ -463,3 +463,106 @@ func test_the_box_sits_over_the_bottom_clear_of_the_hint_bars_row() -> void:
 	assert_almost_eq(box.get_center().x, whole.get_center().x, 1.0, "centered, whatever the canvas's width")
 	assert_almost_eq(panel._figure_area.get_global_rect().size.x, whole.size.x, 0.5,
 			"the figures' room is the screen's whole width: they slide in from its edges")
+
+
+# =============================================================================
+# Pointing
+# =============================================================================
+
+## A Control at `rect` beside the stage, in `group`.
+func _spot(panel: DialoguePanel, rect: Rect2, group: StringName) -> Control:
+	var control := Control.new()
+	panel.get_parent().add_child(control)
+	control.position = rect.position
+	control.size = rect.size
+	control.add_to_group(group)
+	return control
+
+
+func test_the_stage_dims_everything_until_it_points() -> void:
+	var panel: DialoguePanel = await _laid_out_stage()
+	assert_false(panel.spot_on_screen().has_area())
+
+
+func test_pointing_lights_what_is_showing_in_the_group_ringed_a_little_out() -> void:
+	var panel: DialoguePanel = await _laid_out_stage()
+	_spot(panel, Rect2(100, 40, 9, 9), &"test_spot")
+	_spot(panel, Rect2(100, 60, 9, 9), &"test_spot")
+	_spot(panel, Rect2(300, 200, 9, 9), &"test_spot").visible = false
+	panel.point_at(&"test_spot")
+	var margin: int = DialoguePanel.SPOT_MARGIN
+	assert_eq(panel.spot_on_screen(), Rect2(100 - margin, 40 - margin, 9 + margin * 2, 29 + margin * 2),
+			"both showing, together; the hidden one is left out")
+
+
+func test_the_spot_follows_what_it_lights() -> void:
+	var panel: DialoguePanel = await _laid_out_stage()
+	var spot := _spot(panel, Rect2(100, 40, 9, 9), &"test_spot")
+	panel.point_at(&"test_spot")
+	spot.position = Vector2(200, 80)
+	await wait_process_frames(1)
+	var margin: int = DialoguePanel.SPOT_MARGIN
+	assert_eq(panel.spot_on_screen().position, Vector2(200 - margin, 80 - margin),
+			"a screen that lays out or rebuilds moves it")
+
+
+func test_pointing_at_nothing_puts_the_whole_dim_back() -> void:
+	var panel: DialoguePanel = await _laid_out_stage()
+	_spot(panel, Rect2(100, 40, 9, 9), &"test_spot")
+	panel.point_at(&"test_spot")
+	panel.point_at(&"")
+	assert_false(panel.spot_on_screen().has_area())
+
+
+func test_a_group_with_nothing_showing_lights_nothing() -> void:
+	var hidden: Control = add_child_autofree(Control.new())
+	hidden.size = Vector2(9, 9)
+	hidden.visible = false
+	assert_false(DialoguePanel.spot_of([hidden] as Array[Node], Rect2()).has_area())
+	assert_false(DialoguePanel.spot_of([] as Array[Node], Rect2()).has_area())
+
+
+func test_a_figure_over_the_spot_steps_off_the_stage_until_it_goes() -> void:
+	Settings.ui_motion_enabled = false
+	var panel: DialoguePanel = await _laid_out_stage()
+	panel.enter(_robot, DialoguePanel.StageSide.LEFT)
+	panel.enter(_maam, DialoguePanel.StageSide.RIGHT)
+	var robot: DialoguePanel.Figure = panel.figure_of(_robot)
+	var maam: DialoguePanel.Figure = panel.figure_of(_maam)
+	_spot(panel, Rect2(robot.get_global_rect().get_center(), Vector2(4, 4)), &"test_spot")
+	panel.point_at(&"test_spot")
+	assert_true(robot.aside, "line art draws over the HUD: she makes way")
+	assert_eq(robot.off, 1.0, "off the stage")
+	assert_false(maam.aside, "nobody else moves")
+	assert_eq(maam.off, 0.0)
+	panel.point_at(&"")
+	assert_false(robot.aside)
+	assert_eq(robot.off, 0.0, "back on her mark")
+
+
+func test_someone_entering_over_the_spot_waits_off_the_stage() -> void:
+	Settings.ui_motion_enabled = false
+	var panel: DialoguePanel = await _laid_out_stage()
+	panel.enter(_robot, DialoguePanel.StageSide.LEFT)
+	var mark: Rect2 = panel.figure_of(_robot).get_global_rect()
+	panel.leave(_robot)
+	_spot(panel, Rect2(mark.get_center(), Vector2(4, 4)), &"test_spot")
+	panel.point_at(&"test_spot")
+	Settings.ui_motion_enabled = true
+	panel.enter(_robot, DialoguePanel.StageSide.LEFT)
+	var robot: DialoguePanel.Figure = panel.figure_of(_robot)
+	assert_true(robot.aside)
+	assert_eq(robot.off, 1.0)
+	assert_null(robot.slide, "no slide on only to slide off")
+
+
+func test_while_the_stage_is_up_only_its_own_hd_art_shows() -> void:
+	var portrait: HDPortraitSlot = add_child_autofree(HDPortraitSlot.new())
+	assert_true(portrait._shows())
+	var panel: DialoguePanel = await _laid_out_stage()
+	assert_false(portrait._shows(), "HD art draws above the HUD: it would cover the box")
+	panel.enter(_robot, DialoguePanel.StageSide.LEFT)
+	assert_true(panel.figure_of(_robot)._shows(), "the stage's own figures do show")
+	panel.get_parent().free()
+	assert_false(HDPortraitSlot.stage_up)
+	assert_true(portrait._shows(), "back once the stage is gone")

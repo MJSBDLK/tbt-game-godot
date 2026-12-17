@@ -18,12 +18,23 @@
 ##     rendered. The slot reappears as a magenta debug rect when
 ##     `show_debug_rect` is enabled in the inspector.
 ##
+## While a dialogue stage holds the screen (stage_up), only the stage's own
+## figures show: any other HD art would draw over the stage's box, since HDLayer
+## sits above the whole HUD.
+##
 ## Why a mirror instead of just putting the TextureRect in HDLayer directly:
 ## by tracking a pixel-UI slot, the HD portrait participates in normal Container
 ## layout, theme spacing, panel scrolling, animations, and tween transforms —
 ## so authors compose UI as they always have and the HD asset "just follows."
 class_name HDPortraitSlot
 extends Control
+
+
+## Every slot, so a stage going up or down reaches them all.
+const GROUP: StringName = &"hd_portrait_slots"
+
+## A dialogue stage holds the screen: only slots `on_stage` show.
+static var stage_up: bool = false
 
 
 ## The HD texture (e.g. a line-art portrait) to render at native resolution
@@ -107,6 +118,9 @@ extends Control
 ## HD art draws over the pixel UI, so nothing else can hide them.
 var clip_to: Control = null
 
+## A dialogue stage's own figure: it shows while the stage is up.
+var on_stage: bool = false
+
 
 var _mirror: TextureRect = null
 # The mirror's parent in HDLayer when `clip_to` is set: it does the cutting.
@@ -146,6 +160,7 @@ func _ready() -> void:
 	set_notify_transform(true)
 	visibility_changed.connect(_sync_mirror_visibility)
 	tree_exiting.connect(_destroy_mirror)
+	add_to_group(GROUP)
 	_ensure_mirror()
 	_sync_mirror_geometry()
 	_sync_mirror_visibility()
@@ -184,7 +199,7 @@ func _apply_effects_state() -> void:
 	if _mirror != null and is_instance_valid(_mirror):
 		_mirror.material = null if disabled else projection_material
 	if _overlay != null and is_instance_valid(_overlay):
-		_overlay.visible = not disabled and is_visible_in_tree()
+		_overlay.visible = not disabled and _shows()
 
 
 func _notification(what: int) -> void:
@@ -365,14 +380,24 @@ static func portrait_rect_in_area(area_size: Vector2, aspect: float) -> Rect2:
 			area_size.y - drawn_height, drawn_width, drawn_height)
 
 
+## A stage going up hides every slot not on it; going down shows them again.
+static func set_stage_up(tree: SceneTree, up: bool) -> void:
+	stage_up = up
+	tree.call_group(GROUP, "_sync_mirror_visibility")
+
+
+func _shows() -> bool:
+	return is_visible_in_tree() and (on_stage or not stage_up)
+
+
 func _sync_mirror_visibility() -> void:
-	var visible_in_tree: bool = is_visible_in_tree()
+	var shows: bool = _shows()
 	if _mirror != null and is_instance_valid(_mirror):
-		_mirror.visible = visible_in_tree
+		_mirror.visible = shows
 	if _overlay != null and is_instance_valid(_overlay):
 		# Honor the effects state here too — when effects are disabled, the
 		# overlay stays hidden regardless of slot visibility.
-		_overlay.visible = visible_in_tree and not _effects_disabled()
+		_overlay.visible = shows and not _effects_disabled()
 
 
 func _refresh_mirror_texture() -> void:
