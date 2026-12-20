@@ -135,6 +135,20 @@ func test_a_line_with_directions_and_no_words_only_moves_its_speaker() -> void:
 
 
 # =============================================================================
+# Pointing
+# =============================================================================
+
+func test_a_line_can_point_at_a_spot_on_screen() -> void:
+	var line: Dictionary = { "plain": "Here.", "corpo": "Here.", "points_at": "stat_plus" }
+	assert_eq(TutorLessons.points_at(line), "stat_plus")
+	assert_eq(TutorLessons.text_of(line, "plain"), "Here.", "the spot is not a word of the line")
+	assert_eq(TutorLessons.points_at({ "plain": "x" }), "", "a line points at nothing unless told")
+	assert_eq(TutorLessons.points_at("Here."), "")
+	var lesson: Dictionary = { "id": "a", "when": "turn_started", "holds": true, "lines": [line] }
+	assert_eq(TutorLessons.problems(_script_of([lesson])), [] as Array[String])
+
+
+# =============================================================================
 # Is a script sound
 # =============================================================================
 
@@ -175,6 +189,10 @@ func test_each_fault_in_a_lesson_is_named() -> void:
 				"lines": [{ "who": "maam", "says": "x", "faces": "bottom" }] }],
 		"'a' is a prompt, and a prompt has no stage to direct": [
 			{ "id": "a", "when": "unit_selected", "lines": [{ "plain": "x", "corpo": "y", "exits": "left" }] }],
+		"'a' points at 'the_moon', which is no spot on screen": [
+			{ "id": "a", "when": "turn_started", "holds": true, "lines": [{ "says": "x", "points_at": "the_moon" }] }],
+		"'a' is a prompt, and a prompt has no stage to point from": [
+			{ "id": "a", "when": "unit_selected", "lines": [{ "plain": "x", "corpo": "y", "points_at": "stat_plus" }] }],
 	}
 	for fault: String in faults:
 		assert_has(TutorLessons.problems(_script_of(faults[fault])), fault)

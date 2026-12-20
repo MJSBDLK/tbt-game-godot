@@ -23,6 +23,12 @@
 ##                                 backing out. The stage only.
 ##   close()                       ends it from outside. Emits moved_on("")
 ##                                 once, so a host awaiting the box is let go.
+##   point_at(group)               the stage's dim spares one spot of the scene:
+##                                 the Controls in `group` that are showing,
+##                                 ringed in the NOTICE border ("look here, it's
+##                                 not a button"). It follows them while lit. A
+##                                 figure standing over it steps off the stage
+##                                 until it goes. An empty group lights none.
 ##
 ## A figure is the character's "dialogue" crop of their line art
 ## (lineartAtlases); a character with none is named but doesn't stand. Its
@@ -31,6 +37,8 @@
 ## It faces the middle of the stage unless told, mirrored when the drawing
 ## faces the other way (lineart_faces_right).
 ## The stage sits over the bottom of the screen, clear of the hint bar's row.
+## While it does, HD art that isn't on it is hidden (HDPortraitSlot.stage_up):
+## it would draw over the box.
 ## The aside sits top-center: the info panels own the sides.
 ##
 ## On the stage the box takes every press in _input, ahead of whatever has
@@ -61,6 +69,52 @@ class Figure extends HDPortraitSlot:
 	var edge: StageEdge = StageEdge.LEFT
 	var off: float = 0.0
 	var slide: Tween = null
+	## Off the stage while the spot it would cover is lit.
+	var aside: bool = false
+
+
+## The scene's dim, with a hole where the stage points (point_at).
+class Spotlight extends Control:
+	signal hole_moved
+	## The group whose showing Controls are the spot. Empty: no hole.
+	var group: StringName = &""
+	## In this Control's own space. No area: no hole.
+	var hole: Rect2 = Rect2()
+
+	func _ready() -> void:
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_process(false)
+
+	func aim(at: StringName) -> void:
+		group = at
+		set_process(not group.is_empty())
+		_process(0.0)
+
+	## A spot moves when its screen lays out or rebuilds: found anew each frame.
+	func _process(_delta: float) -> void:
+		var found := Rect2()
+		if not group.is_empty():
+			found = DialoguePanel.spot_of(get_tree().get_nodes_in_group(group),
+					get_global_rect()).intersection(Rect2(Vector2.ZERO, size))
+		if found == hole:
+			return
+		hole = found
+		queue_redraw()
+		hole_moved.emit()
+
+	func _draw() -> void:
+		if not hole.has_area():
+			draw_rect(Rect2(Vector2.ZERO, size),
+					GameColors.with_alpha(Color.BLACK, DialoguePanel.SCENE_DIM))
+			return
+		var dim := GameColors.with_alpha(Color.BLACK, DialoguePanel.SPOT_DIM)
+		draw_rect(Rect2(0, 0, size.x, hole.position.y), dim)
+		draw_rect(Rect2(0, hole.end.y, size.x, size.y - hole.end.y), dim)
+		draw_rect(Rect2(0, hole.position.y, hole.position.x, hole.size.y), dim)
+		draw_rect(Rect2(hole.end.x, hole.position.y, size.x - hole.end.x, hole.size.y), dim)
+		draw_rect(Rect2(hole.position + Vector2(0.5, 0.5), hole.size - Vector2.ONE),
+				GameColors.NOTICE_BORDER, false, 1.0)
 
 
 ## A line that wraps past this many rows is cut off: test_tutor_lessons holds
@@ -79,6 +133,11 @@ const MARK_INSET: int = 85
 const SLIDE_SECONDS: float = 0.2
 ## The scene behind the stage, and whoever isn't speaking.
 const SCENE_DIM: float = 0.4
+## While a spot is lit the rest dims harder: on a dark screen the stage's
+## own dim barely reads as "not this".
+const SPOT_DIM: float = 0.7
+## A lit spot's border stands this far out from what it rings.
+const SPOT_MARGIN: int = 2
 const LISTENER_TINT: Color = Color(0.42, 0.42, 0.48)
 ## The line art region a figure is drawn from.
 const FIGURE_REGION: String = "dialogue"
@@ -108,6 +167,7 @@ var _closed: bool = false
 ## The room above the box, the screen's whole width. Figures are placed in
 ## it by hand, and their art is cut off at its edges.
 var _figure_area: Control = null
+var _spotlight: Spotlight = null
 var _box: PanelContainer = null
 var _standing: Dictionary = {}  # StageSide → Figure
 var _portrait: TextureRect = null  # the aside's head-shot
@@ -134,6 +194,7 @@ func open(holds: bool) -> void:
 	theme = UIManager.battle_theme
 	if _holds:
 		_build_stage()
+		HDPortraitSlot.set_stage_up(get_tree(), true)
 	else:
 		_build_aside()
 	set_process(false)
@@ -216,6 +277,7 @@ func enter(speaker: CharacterData, side: StageSide = StageSide.LEFT,
 	if not speaker.lineart_atlases.has(FIGURE_REGION):
 		return
 	var figure := Figure.new()
+	figure.on_stage = true
 	figure.character = speaker
 	figure.side = side
 	figure.edge = _edge_for(side, from)
@@ -226,9 +288,10 @@ func enter(speaker: CharacterData, side: StageSide = StageSide.LEFT,
 	_standing[side] = figure
 	_light_the_speaker()
 	_turn(figure)
-	figure.off = 1.0 if Settings.ui_motion_enabled else 0.0
+	figure.aside = _covers_the_spot(figure)
+	figure.off = 1.0 if Settings.ui_motion_enabled or figure.aside else 0.0
 	_place(figure)
-	if Settings.ui_motion_enabled:
+	if Settings.ui_motion_enabled and not figure.aside:
 		_slide(figure, 0.0, wait)
 
 
@@ -266,6 +329,34 @@ func figure_of(speaker: CharacterData) -> Figure:
 static func figure_size(speaker: CharacterData) -> Vector2:
 	var art: Texture2D = CharacterPortrait.hd_art_for(speaker, FIGURE_REGION)
 	return (art.get_size() * speaker.lineart_scale * ART_SCALE).round()
+
+
+## Lights the showing Controls in `group` through the dim, or none (&"").
+func point_at(group: StringName) -> void:
+	assert(_holds, "DialoguePanel: only the stage can point")
+	_spotlight.aim(group)
+
+
+## The lit spot in the stage's space. No area while nothing is lit.
+func spot_on_screen() -> Rect2:
+	return _spotlight.hole if _spotlight != null else Rect2()
+
+
+## The spot that rings `nodes`: the Controls among them showing, together, as
+## seen from `origin` (a rect in the same global space), grown by SPOT_MARGIN.
+## No area when none is showing.
+static func spot_of(nodes: Array[Node], origin: Rect2) -> Rect2:
+	var spot := Rect2()
+	for node: Node in nodes:
+		var control := node as Control
+		if control == null or not control.is_visible_in_tree():
+			continue
+		var rect := control.get_global_rect()
+		spot = rect if not spot.has_area() else spot.merge(rect)
+	if not spot.has_area():
+		return Rect2()
+	spot.position -= origin.position
+	return Rect2(spot.position.floor(), Vector2.ZERO).expand(spot.end.ceil()).grow(SPOT_MARGIN)
 
 
 ## Picks an option on offer: what its button does.
@@ -366,6 +457,11 @@ func _process(_delta: float) -> void:
 	_text.visible_characters = shown
 
 
+func _exit_tree() -> void:
+	if _holds:
+		HDPortraitSlot.set_stage_up(get_tree(), false)
+
+
 func _input(event: InputEvent) -> void:
 	if not _holds or _closed:
 		return
@@ -396,11 +492,9 @@ func _gui_input(event: InputEvent) -> void:
 # =============================================================================
 
 func _build_stage() -> void:
-	var dim := ColorRect.new()
-	dim.color = GameColors.with_alpha(Color.BLACK, SCENE_DIM)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(dim)
+	_spotlight = Spotlight.new()
+	add_child(_spotlight)
+	_spotlight.hole_moved.connect(_clear_the_spot)
 
 	var placement := MarginContainer.new()
 	placement.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -471,11 +565,14 @@ func _build_aside() -> void:
 	_build_words(column, ASIDE_TEXT_WIDTH)
 
 
-## The plate both forms sit their words on.
+## The plate both forms sit their words on. The stage's is opaque: it can sit
+## over a busy screen (Manage Units), and the words must not share it.
 func _plate() -> PanelContainer:
 	var box := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = GameColors.HUD_PANEL_BACKGROUND
+	if _holds:
+		style.bg_color = GameColors.with_alpha(style.bg_color, 1.0)
 	style.border_color = GameColorPalette.get_color("Straw2", 3)
 	style.set_border_width_all(1)
 	style.content_margin_left = 8
@@ -531,9 +628,7 @@ func _edge_for(side: StageSide, edge: StageEdge) -> StageEdge:
 ## out of sight past its edge.
 func _place(figure: Figure) -> void:
 	var room: Vector2 = _figure_area.size
-	var mark: float = _box.position.x + MARK_INSET if figure.side == StageSide.LEFT \
-			else _box.position.x + _box.size.x - MARK_INSET
-	var on_mark := Vector2(roundf(mark - figure.size.x / 2.0), room.y - figure.size.y)
+	var on_mark := _on_mark(figure)
 	var out_of_sight := on_mark
 	match figure.edge:
 		StageEdge.LEFT:
@@ -545,10 +640,44 @@ func _place(figure: Figure) -> void:
 	figure.position = on_mark.lerp(out_of_sight, figure.off)
 
 
+## Where a figure stands on its mark, in the figure area: bottom on the box.
+func _on_mark(figure: Figure) -> Vector2:
+	var mark: float = _box.position.x + MARK_INSET if figure.side == StageSide.LEFT \
+			else _box.position.x + _box.size.x - MARK_INSET
+	return Vector2(roundf(mark - figure.size.x / 2.0), _figure_area.size.y - figure.size.y)
+
+
 func _place_everyone() -> void:
 	for child: Node in _figure_area.get_children():
 		if child is Figure and not child.is_queued_for_deletion():
 			_place(child)
+	# The marks moved, so who covers the spot may have changed.
+	_clear_the_spot()
+
+
+## Line art draws above the whole HUD: a figure that would cover the lit spot
+## steps off the stage while it's lit, and back on once it isn't.
+func _clear_the_spot() -> void:
+	for side: StageSide in _standing:
+		var figure: Figure = _standing[side]
+		var aside: bool = _covers_the_spot(figure)
+		if aside == figure.aside:
+			continue
+		figure.aside = aside
+		if Settings.ui_motion_enabled:
+			_slide(figure, 1.0 if aside else 0.0, 0.0)
+		else:
+			figure.off = 1.0 if aside else 0.0
+			_place(figure)
+
+
+## True when `figure`, on its mark, would stand over the lit spot.
+func _covers_the_spot(figure: Figure) -> bool:
+	if not _spotlight.hole.has_area():
+		return false
+	var mark_rect := Rect2(_on_mark(figure) + _figure_area.global_position
+			- _spotlight.global_position, figure.size)
+	return mark_rect.intersects(_spotlight.hole)
 
 
 func _slide(figure: Figure, to_off: float, wait: float) -> Tween:

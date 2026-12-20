@@ -502,11 +502,15 @@ func set_allocated_points(stat_name: String, value: int) -> void:
 		"resistance": allocated_resistance = value
 
 
-## Sum of points spent across all 8 stats. Pair with `available_stat_ups` to
-## know how many remain (`available - allocated_total`).
+## Sum of points spent across all 8 stats.
 func allocated_total() -> int:
 	return (allocated_hp + allocated_strength + allocated_special + allocated_skill
 		+ allocated_agility + allocated_athleticism + allocated_defense + allocated_resistance)
+
+
+## StatUps earned and not yet spent on a stat.
+func unspent_stat_ups() -> int:
+	return maxi(0, available_stat_ups - allocated_total())
 
 
 ## Returns spent points to the pool. Used by the prep screen's reset button.

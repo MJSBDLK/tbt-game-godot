@@ -380,6 +380,71 @@ func test_the_deep_link_lands_in_the_spend_view() -> void:
 
 
 # =============================================================================
+# THE TUTOR — her StatUp lesson points at this screen
+# =============================================================================
+
+## Gives the roster unit at `index` a StatUp to spend; returns what it had.
+func _give_a_statup(index: int) -> int:
+	var unit: CharacterData = SquadManager.get_active_roster()[index]
+	var before: int = unit.available_stat_ups
+	unit.available_stat_ups = unit.allocated_total() + 1
+	return before
+
+
+func test_every_spot_the_tutor_can_point_at_is_marked_here() -> void:
+	var before: int = _give_a_statup(0)
+	var screen := ManageUnitsScreen.new()
+	add_child_autofree(screen)
+	for target: String in TutorLessons.TARGETS:
+		var marked: Array = get_tree().get_nodes_in_group(Tutor.target_group(target)).filter(
+				func(node: Node) -> bool: return screen.is_ancestor_of(node))
+		assert_false(marked.is_empty(), "'%s' is marked on the screen" % target)
+	SquadManager.get_active_roster()[0].available_stat_ups = before
+
+
+func test_statups_wait_only_while_the_sheet_shows_them() -> void:
+	var screen := ManageUnitsScreen.new()
+	add_child_autofree(screen)
+	assert_false(screen.has_statups_waiting(), "nobody has one")
+	var before: int = _give_a_statup(1)
+	assert_true(screen.has_statups_waiting())
+	screen._set_bexp_mode(true)
+	assert_false(screen.has_statups_waiting(), "the bEXP view has the sheet's column")
+	SquadManager.get_active_roster()[1].available_stat_ups = before
+
+
+func test_when_she_talks_the_sheet_shows_a_unit_with_a_statup() -> void:
+	var screen := ManageUnitsScreen.new()
+	add_child_autofree(screen)
+	var first: String = screen._rail.get_selected_id()
+	var roster: Array[CharacterData] = SquadManager.get_active_roster()
+	var index: int = 2 if roster[2].character_id != first else 1
+	var before: int = _give_a_statup(index)
+	UIManager.tutor.speaking_changed.emit(true)
+	assert_eq(screen._rail.get_selected_id(), roster[index].character_id)
+	assert_eq(screen._sheet._character, roster[index], "the sheet followed")
+	UIManager.tutor.speaking_changed.emit(false)
+	assert_eq(screen._rail.get_selected_id(), roster[index].character_id, "and stays when she's done")
+	roster[index].available_stat_ups = before
+
+
+func test_a_unit_on_the_sheet_with_a_statup_keeps_the_sheet() -> void:
+	var screen := ManageUnitsScreen.new()
+	add_child_autofree(screen)
+	var shown: String = screen._rail.get_selected_id()
+	var roster: Array[CharacterData] = SquadManager.get_active_roster()
+	var shown_index: int = roster.find(SquadManager.get_character_by_id(shown))
+	var before_shown: int = _give_a_statup(shown_index)
+	var other: int = 0 if shown_index != 0 else 1
+	var before_other: int = _give_a_statup(other)
+	UIManager.tutor.speaking_changed.emit(true)
+	assert_eq(screen._rail.get_selected_id(), shown)
+	UIManager.tutor.speaking_changed.emit(false)
+	roster[shown_index].available_stat_ups = before_shown
+	roster[other].available_stat_ups = before_other
+
+
+# =============================================================================
 # THE SPAWN FILTER — BattleScene reads the same unset/empty split
 # =============================================================================
 

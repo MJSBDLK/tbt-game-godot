@@ -28,6 +28,12 @@ const LESSONS: Array[Dictionary] = [
 		{ "who": "max", "exits": "left" },
 		{ "who": "maam", "says": "Done." },
 	] },
+	# She points at a spot, then lets it go.
+	{ "id": "pointing", "when": "turn_started", "turn": 4, "holds": true, "lines": [
+		{ "points_at": "stat_plus", "says": "Here." },
+		"Then on.",
+	] },
+	{ "id": "statups", "when": "statups_waiting", "holds": true, "lines": ["Spend it."] },
 ]
 
 var _tutor: Tutor = null
@@ -438,6 +444,70 @@ func test_a_battle_ending_silences_her() -> void:
 	TurnManager.battle_ended.emit(true)
 	assert_null(_tutor.panel())
 	assert_false(_tutor.is_at_rest(), "the battle's scene is not the hub")
+
+
+# =============================================================================
+# Pointing, and Manage Units
+# =============================================================================
+
+func test_a_line_lights_its_spot_while_it_is_up() -> void:
+	var plus: Control = add_child_autofree(Control.new())
+	plus.position = Vector2(20, 10)
+	plus.size = Vector2(9, 9)
+	Tutor.mark(plus, "stat_plus")
+	TurnManager.turn_count = 4
+	TurnManager.player_phase_started.emit(4)
+	await wait_process_frames(2)
+	var box: DialoguePanel = _tutor.panel()
+	assert_eq(box.line_on_screen(), "Here.")
+	assert_true(box.spot_on_screen().encloses(plus.get_global_rect()), "what she points at is lit")
+	box.press()
+	assert_eq(box.line_on_screen(), "Then on.")
+	assert_false(box.spot_on_screen().has_area(), "a line that points at nothing lets it go")
+
+
+## Manage Units on screen as the current scene, with `waiting` (if any) holding
+## a StatUp to spend. Returns what to put back.
+func _open_manage_units(waiting: CharacterData) -> Dictionary:
+	var put_back: Dictionary = { "scene": SceneRouter._current_scene }
+	if waiting != null:
+		put_back["unit"] = waiting
+		put_back["stat_ups"] = waiting.available_stat_ups
+		waiting.available_stat_ups = waiting.allocated_total() + 1
+	_tutor._in_battle = false
+	var screen := ManageUnitsScreen.new()
+	add_child_autofree(screen)
+	put_back["screen"] = screen
+	SceneRouter._current_scene = screen
+	_tutor._on_scene_changed(screen)
+	await wait_process_frames(3)
+	return put_back
+
+
+func _put_back(put_back: Dictionary) -> void:
+	SceneRouter._current_scene = put_back["scene"]
+	if put_back.has("unit"):
+		(put_back["unit"] as CharacterData).available_stat_ups = put_back["stat_ups"]
+
+
+func test_in_manage_units_a_waiting_statup_is_explained_on_a_unit_that_has_it() -> void:
+	var roster: Array[CharacterData] = SquadManager.get_active_roster()
+	assert_gt(roster.size(), 1, "a roster to pick from")
+	var waiting: CharacterData = roster[1]
+	var put_back: Dictionary = await _open_manage_units(waiting)
+	assert_true(_tutor.is_at_rest(), "Manage Units is a place to stop and talk")
+	assert_true(_tutor.is_speaking())
+	assert_eq(_tutor.panel().line_on_screen(), "Spend it.")
+	var screen: ManageUnitsScreen = put_back["screen"]
+	assert_eq(screen._rail.get_selected_id(), waiting.character_id,
+			"the sheet shows a unit with a StatUp, so what she points at is there")
+	_put_back(put_back)
+
+
+func test_in_manage_units_she_waits_for_a_statup() -> void:
+	var put_back: Dictionary = await _open_manage_units(null)
+	assert_false(_tutor.is_speaking(), "nothing to spend, nothing to explain")
+	_put_back(put_back)
 
 
 # =============================================================================

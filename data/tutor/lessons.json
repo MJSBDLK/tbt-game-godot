@@ -21,7 +21,7 @@
 				{ "who": "max", "enters": "bottom", "choose_voice": { "plain": "Talk normal.", "corpo": "Keep it on corpo mode.", "off": "Power it off." } },
 				{ "who": "max", "corpo": "It's funnier when she talks like this." },
 				{
-					"plain": "Thank you for your feedback! Your pre###### I'm the ship's robot, and I'll talk you through this.",
+					"plain": "Friendly reminder: unauthorized modification of company assets is a violation of policy and may result in disciplinary action, up to and including termi###### I'm Polly, and I'll talk you through this.",
 					"corpo": "Thank you for your feedback! Your preferences have been logged and are important to us.",
 					"off": "Powering down. To re-engage my services, please visit Options. Thank you for choo#####"
 				},
@@ -43,11 +43,11 @@
 			"holds": true,
 			"lines": [
 				{
-					"plain": "Put every enemy down and the mission is won.",
+					"plain": "For your first mission, learn the controls, and eliminate the enemy.",
 					"corpo": "Today's key deliverable: put every enemy down. Do that and the mission is a win for the whole team."
 				},
 				{
-					"plain": "On your turn each of your units can walk once and act once. Then the enemy does the same.",
+					"plain": "On your turn, each of your units can move and act once.",
 					"corpo": "Each turn, every unit of yours is budgeted one walk and one action. The competition then gets the same."
 				},
 				{
@@ -61,7 +61,7 @@
 			"when": "unit_selected",
 			"lines": [
 				{
-					"plain": "The lit tiles are where this unit can walk. Pick one. Nothing is final until it acts.",
+					"plain": "The lit tiles are where this unit can walk. Pick one. Until it attacks or waits, you may cancel the move.",
 					"corpo": "The lit tiles are this unit's approved destinations. Pick one. Nothing is binding until it acts."
 				}
 			]
@@ -71,7 +71,7 @@
 			"when": "path_marked",
 			"lines": [
 				{
-					"plain": "The marker is where it will stand. Select the marker again to confirm, or another tile to add a stop.",
+					"plain": "The marker is where the unit will stand. Select the marker again to confirm, or another tile to add a stop.",
 					"corpo": "The marker is its proposed position. Select the marker again to sign off, or another tile to add a stop."
 				}
 			]
@@ -81,7 +81,7 @@
 			"when": "menu_opened",
 			"lines": [
 				{
-					"plain": "These are its moves. Point at one to see what it reaches. Wait ends its turn without attacking.",
+					"plain": "These are its moves. Point the cursor at one to see what it reaches. Wait ends its turn without attacking.",
 					"corpo": "These are its core competencies. Point at one to preview its reach. Wait closes out its turn, no attack."
 				}
 			]
@@ -91,7 +91,7 @@
 			"when": "targeting",
 			"lines": [
 				{
-					"plain": "The forecast shows both sides before you commit: damage, chance to hit, and HP after. It's a readout, not a button.",
+					"plain": "The forecast shows both sides before you commit: damage, chance to hit, and HP after. It's just a readout - nothing to click here.",
 					"corpo": "The forecast projects both sides before you commit: damage, chance to hit, HP after. A report, not a button."
 				}
 			]
@@ -102,11 +102,11 @@
 			"holds": true,
 			"lines": [
 				{
-					"plain": "It hit back. A unit you attack answers with its own move if you stand inside that move's range.",
+					"plain": "The enemy hit back. A unit you attack answers with its own move if you stand inside that move's range.",
 					"corpo": "You have received pushback. A unit you attack answers with its own move if you stand inside its range."
 				},
 				{
-					"plain": "Hit it from further than it can reach and it can't answer. The forecast shows a counter before you commit.",
+					"plain": "Use ranged moves to avoid a counter-attack! Hit the enemy from further than it can reach, and it can't answer. The forecast shows whether the enemy will counter, before you commit.",
 					"corpo": "Best practice: attack from beyond its reach and it cannot answer. The forecast flags a counter in advance."
 				}
 			]
@@ -116,7 +116,7 @@
 			"when": "unit_acted",
 			"lines": [
 				{
-					"plain": "A grey unit has acted and is done for the turn. When all of yours are done, the enemy's turn starts by itself.",
+					"plain": "A grey unit has acted and is done for the turn. When all of yours are done, end your turn.",
 					"corpo": "A grey unit is out of bandwidth for this turn. Once all of yours are, the enemy's turn starts by itself."
 				}
 			]
@@ -184,8 +184,35 @@
 					"corpo": "Please join me in welcoming our newest hire!"
 				},
 				{
-					"plain": "Manage Units is where you choose who deploys, set each unit's moves and spend the StatUps that levels earn.",
-					"corpo": "Manage Units is your staffing portal: choose who deploys, set each unit's moves, invest the StatUps levels earn."
+					"plain": "Manage Units is where you choose who deploys and set each unit's moves.",
+					"corpo": "Manage Units is your staffing portal: choose who deploys and set each unit's moves."
+				}
+			]
+		},
+		{
+			"id": "statups",
+			"when": "statups_waiting",
+			"holds": true,
+			"lines": [
+				{
+					"points_at": "statup_pool",
+					"plain": "This is a StatUp. A unit earns one every sixth level, and it can go into any stat.",
+					"corpo": "This is a StatUp, a performance incentive awarded every sixth level. It can be invested in any stat."
+				},
+				{
+					"points_at": "stat_plus",
+					"plain": "Each one raises a stat by 10%, up to four on one stat. That pays most on a unit's best stats. On a low one it can round to nothing.",
+					"corpo": "Each one grows a stat by 10%, up to four per stat. For best returns, invest in existing strengths. Small stats may see no growth."
+				},
+				{
+					"points_at": "stat_minus",
+					"plain": "None of it is permanent. The minus takes a StatUp back, so you can move them around before any mission.",
+					"corpo": "No investment is final. The minus reallocates a StatUp at no cost to you, before any mission."
+				},
+				{
+					"points_at": "statup_badge",
+					"plain": "A star on a unit's card means it has a StatUp to spend.",
+					"corpo": "A star on a team member's card flags a StatUp awaiting investment."
 				}
 			]
 		},

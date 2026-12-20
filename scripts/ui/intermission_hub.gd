@@ -169,7 +169,7 @@ func _can_begin() -> bool:
 func _unspent_statups() -> int:
 	var total: int = 0
 	for character: CharacterData in SquadManager.get_active_roster():
-		total += maxi(0, character.available_stat_ups - character.allocated_total())
+		total += character.unspent_stat_ups()
 	return total
 
 

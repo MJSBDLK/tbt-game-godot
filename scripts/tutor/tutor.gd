@@ -4,9 +4,10 @@
 ##
 ## She speaks two ways:
 ##   A lesson that `holds` waits until the game is at rest (the player's turn
-##   with nothing selected, or the hub), then stops the game: its speakers
-##   take the stage and the player presses through it. `speaking_changed`
-##   tells a screen to step aside meanwhile (the hub hides its menu).
+##   with nothing selected, the hub, or Manage Units), then stops the game:
+##   its speakers take the stage and the player presses through it.
+##   `speaking_changed` tells a screen to make way meanwhile (the hub hides
+##   its menu; Manage Units shows a unit with a StatUp to spend).
 ##   Any other lesson is a prompt, an aside. It sits beside the step it
 ##   explains and leaves when the step does. One that left before it could be
 ##   read comes back the next time (PROMPT_READ_SECONDS).
@@ -32,6 +33,9 @@ signal speaking_changed(speaking: bool)
 
 ## A prompt counts as heard once it has been up this long.
 const PROMPT_READ_SECONDS: float = 2.0
+
+## A spot on screen is the group of the Controls marked with it.
+const _TARGET_GROUP_PREFIX: String = "tutor_target_"
 
 ## The step each input state is, as a moment.
 const _MOMENT_OF_STATE: Dictionary = {
@@ -95,6 +99,18 @@ func raise(moment: String) -> void:
 		_say_waiting()
 
 
+## Marks `control` as (part of) a spot a line can point at, one of
+## TutorLessons.TARGETS. A spot is every marked Control that is showing.
+static func mark(control: Control, target: String) -> void:
+	assert(TutorLessons.TARGETS.has(target), "Tutor: '%s' is no spot on screen" % target)
+	control.add_to_group(target_group(target))
+
+
+## The group behind a spot. Empty for none.
+static func target_group(target: String) -> StringName:
+	return &"" if target.is_empty() else StringName(_TARGET_GROUP_PREFIX + target)
+
+
 ## True while she has anything to say: on in Options, in a campaign, and not
 ## powered off in it.
 func is_on() -> bool:
@@ -108,7 +124,8 @@ func is_at_rest() -> bool:
 		return TurnManager.is_player_phase() and not TurnManager.is_battle_ended() \
 				and GameStateManager.current_state == Enums.InputState.DEFAULT \
 				and InputManager.input_enabled
-	return SceneRouter.get_current_scene() is IntermissionHub
+	var scene: Node = SceneRouter.get_current_scene()
+	return scene is IntermissionHub or scene is ManageUnitsScreen
 
 
 ## The box on screen, or null.
@@ -165,6 +182,7 @@ func _speak(lesson: Dictionary) -> void:
 		if options.is_empty() and text.is_empty():
 			continue
 		_direct_on(box, line, who)
+		box.point_at(target_group(TutorLessons.points_at(line)))
 		if options.is_empty():
 			box.say(_speaker(who), text, _side(who))
 		else:
@@ -269,6 +287,16 @@ func _on_scene_changed(new_scene: Node) -> void:
 	# At once, not next frame: the hub's menu must not show and then hide.
 	if new_scene is IntermissionHub:
 		raise("hub_opened")
+	elif new_scene is ManageUnitsScreen:
+		_raise_in_manage_units(new_scene)
+
+
+## A frame later: what she points at has to find its place first.
+func _raise_in_manage_units(screen: ManageUnitsScreen) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(screen) and SceneRouter.get_current_scene() == screen \
+			and screen.has_statups_waiting():
+		raise("statups_waiting")
 
 
 func _on_battle_started(_player_units: Array[Unit]) -> void:
