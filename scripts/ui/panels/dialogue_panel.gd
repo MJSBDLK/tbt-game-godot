@@ -29,6 +29,11 @@
 ##                                 not a button"). It follows them while lit. A
 ##                                 figure standing over it steps off the stage
 ##                                 until it goes. An empty group lights none.
+##   tag_line(id)                  the line's ID, for playtest reports. Shown
+##                                 small in the box's corner (the stage's name
+##                                 row; a row under an aside's words) while
+##                                 DebugConfig.debug_dialogue_line_ids is on.
+##                                 It stays until tagged again.
 ##
 ## A figure is the character's "dialogue" crop of their line art
 ## (lineartAtlases); a character with none is named but doesn't stand. Its
@@ -173,6 +178,8 @@ var _standing: Dictionary = {}  # StageSide → Figure
 var _portrait: TextureRect = null  # the aside's head-shot
 var _speaker: CharacterData = null
 var _name: GlowLabel = null
+## The line's ID. Null while DebugConfig.debug_dialogue_line_ids is off.
+var _line_tag: GlowLabel = null
 var _words: VBoxContainer = null
 var _text: GlowLabel = null
 var _line: String = ""
@@ -329,6 +336,12 @@ func figure_of(speaker: CharacterData) -> Figure:
 static func figure_size(speaker: CharacterData) -> Vector2:
 	var art: Texture2D = CharacterPortrait.hd_art_for(speaker, FIGURE_REGION)
 	return (art.get_size() * speaker.lineart_scale * ART_SCALE).round()
+
+
+func tag_line(id: String) -> void:
+	assert(_text != null, "DialoguePanel: tag a line after open")
+	if _line_tag != null:
+		_line_tag.text = id
 
 
 ## Lights the showing Controls in `group` through the dim, or none (&"").
@@ -519,8 +532,13 @@ func _build_stage() -> void:
 	# The marks hang off the box, and neither has a size until the first layout.
 	_figure_area.resized.connect(_place_everyone)
 	_box.item_rect_changed.connect(_place_everyone)
+	var name_row := HBoxContainer.new()
+	name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(name_row)
 	_name = UnitSheet.dim_label("")
-	column.add_child(_name)
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_row.add_child(_name)
+	_build_line_tag(name_row)
 	_build_words(column, STAGE_TEXT_WIDTH)
 
 	# The options stand where the words do, in the same room.
@@ -563,6 +581,7 @@ func _build_aside() -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(column)
 	_build_words(column, ASIDE_TEXT_WIDTH)
+	_build_line_tag(column)
 
 
 ## The plate both forms sit their words on. The stage's is opaque: it can sit
@@ -612,6 +631,17 @@ func _build_words(column: VBoxContainer, text_width: int) -> void:
 	_continue.modulate.a = 0.0
 	_continue.visible = _holds
 	_words.add_child(_continue)
+
+
+## Muted: a note for a report, not a word of the line. 8 px, not 5: a tester
+## copies it out, and the 5 px lowercase blurs e into c and h into k.
+func _build_line_tag(parent: Control) -> void:
+	if not DebugConfig.debug_dialogue_line_ids:
+		return
+	_line_tag = UnitSheet.muted_label("")
+	_line_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_line_tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	parent.add_child(_line_tag)
 
 
 # =============================================================================

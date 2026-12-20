@@ -107,6 +107,17 @@ func test_only_the_lines_with_text_for_the_voice_are_spoken() -> void:
 	assert_eq(TutorLessons.spoken_lines(lesson, "corpo").size(), 2, "a blank text is no text")
 
 
+func test_a_lines_id_is_its_lesson_its_place_from_one_and_its_voice() -> void:
+	var lesson: Dictionary = { "id": "hub_welcome", "lines": [
+		"Hello.",
+		{ "who": "maam", "exits": "right" },
+		{ "plain": "Sorry.", "corpo": "Logged." },
+	] }
+	assert_eq(TutorLessons.line_id(lesson, 0, "plain"), "hub_welcome.1.plain")
+	assert_eq(TutorLessons.line_id(lesson, 2, "corpo"), "hub_welcome.3.corpo",
+			"a line that says nothing still counts: the place is the file's")
+
+
 # =============================================================================
 # Stage directions
 # =============================================================================
@@ -283,6 +294,14 @@ func test_every_shipped_line_fits_the_box_and_the_font() -> void:
 				assert_lte(UIManager.font_8px.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x,
 						float(DialoguePanel.STAGE_TEXT_WIDTH - 8), "%s: the option \"%s\" is too long" % [lesson["id"], said])
 				_assert_the_font_has(said, str(lesson["id"]))
+
+
+func test_every_shipped_line_id_is_in_the_font() -> void:
+	var script := TutorLessons.read(TutorLessons.PATH)
+	for lesson: Dictionary in script["lessons"]:
+		for voice: String in script["voices"].keys() + [TutorLessons.OFF]:
+			var id := TutorLessons.line_id(lesson, 0, voice)
+			_assert_the_font_has(id, id)
 
 
 func _assert_the_font_has(text: String, lesson_id: String) -> void:

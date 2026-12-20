@@ -48,6 +48,7 @@ func _who(box: DialoguePanel) -> String:
 
 var _motion_before: bool = true
 var _voice_before: String = ""
+var _line_ids_before: bool = true
 
 
 func before_each() -> void:
@@ -58,6 +59,8 @@ func before_each() -> void:
 	Settings.tutor_enabled = true
 	_voice_before = Settings.tutor_voice
 	Settings.tutor_voice = "plain"
+	_line_ids_before = DebugConfig.debug_dialogue_line_ids
+	DebugConfig.debug_dialogue_line_ids = true
 	TutorLessons._script = {
 		"voices": { "plain": "Normal", "corpo": "Corpo" },
 		"speakers": {
@@ -90,6 +93,7 @@ func after_each() -> void:
 	Settings.tutor_enabled = false
 	Settings.tutor_voice = _voice_before
 	Settings.ui_motion_enabled = _motion_before
+	DebugConfig.debug_dialogue_line_ids = _line_ids_before
 	# Empty: the next reader loads the shipped script again.
 	TutorLessons._script = {}
 	CampaignManager._mission_paths.clear()
@@ -290,6 +294,22 @@ func test_keeping_the_voice_gets_the_lines_only_it_has() -> void:
 	box.press()
 	await wait_process_frames(2)
 	assert_false(_tutor.is_speaking())
+
+
+func test_each_line_is_tagged_with_its_place_in_the_file_and_the_voice() -> void:
+	var box: DialoguePanel = await _open_the_voices_scene()
+	assert_eq(box._line_tag.text, "voices.3.plain", "a choice is tagged too")
+	box.choose("plain")
+	assert_eq(box.line_on_screen(), "Sorry.")
+	assert_eq(box._line_tag.text, "voices.5.plain", "Max's corpo-only line 4 is skipped, not uncounted")
+	box.press()
+	assert_eq(box._line_tag.text, "voices.6.plain")
+
+
+func test_a_prompt_is_tagged_too() -> void:
+	Settings.tutor_voice = "corpo"
+	GameStateManager.change_state(Enums.InputState.UNIT_SELECTED)
+	assert_eq(_tutor.panel()._line_tag.text, "walk.1.corpo")
 
 
 func test_powering_her_off_ends_the_lesson_and_the_tutor() -> void:
