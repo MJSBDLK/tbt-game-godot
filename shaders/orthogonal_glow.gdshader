@@ -81,7 +81,7 @@ void fragment() {
 			float dl = texture(TEXTURE, UV + vec2(-pixel_size.x, pixel_size.y)).a;
 			float dr = texture(TEXTURE, UV + vec2(pixel_size.x, pixel_size.y)).a;
 			float outer = max(max(max(up2, down2), max(left2, right2)),
-			                  max(max(ul, ur), max(dl, dr)));
+							  max(max(ul, ur), max(dl, dr)));
 			// Outer ring is dimmer than inner ring.
 			neighbor = max(neighbor, outer * 0.6);
 		}
