@@ -1,7 +1,7 @@
 {
 	"eyes": [0.4483, 0.2796],
 	"chin": [0.4198, 0.3144],
-	"floor": 0.6762,
+	"floor": 0.6955,
 	"facing": "left",
 	"crop_scale": 1.2,
 	"height": 67

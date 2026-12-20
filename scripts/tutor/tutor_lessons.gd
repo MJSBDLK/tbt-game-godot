@@ -53,6 +53,12 @@
 ##
 ## A lesson is heard once a campaign. When a moment comes, the first lesson in
 ## the file that fits it and hasn't been heard is the one she says.
+##
+## A line's ID (line_id), shown in the box while DebugConfig.debug_dialogue_line_ids
+## is on, is how a playtester names it: "hub_welcome.5.corpo" is the fifth entry
+## in hub_welcome's lines, read in the corpo voice. The count is the file's,
+## direction-only lines and lines for other voices included, so it moves when
+## a line is added above.
 class_name TutorLessons
 extends RefCounted
 
@@ -230,6 +236,13 @@ static func is_direction_only(line: Variant) -> bool:
 		elif field != "who":
 			return false
 	return directed
+
+
+## The ID of the line at `index` in a lesson's lines, read in `voice`.
+static func line_id(lesson: Dictionary, index: int, voice: String) -> String:
+	assert(index >= 0 and index < (lesson.get("lines", []) as Array).size(),
+			"TutorLessons: '%s' has no line %d" % [lesson.get("id", ""), index])
+	return "%s.%d.%s" % [lesson.get("id", ""), index + 1, voice]
 
 
 ## A lesson's lines that say something in `voice`, in order.

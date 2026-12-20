@@ -9,6 +9,7 @@ const CHOICE: Dictionary = { "plain": "Talk normal.", "corpo": "Keep it on corpo
 const STATIC_LINE: String = "Thank you for your pre###### I'm the ship's robot."
 
 var _motion_before: bool = true
+var _line_ids_before: bool = true
 var _robot: CharacterData = null
 var _maam: CharacterData = null
 var _max: CharacterData = null
@@ -23,10 +24,13 @@ func before_all() -> void:
 func before_each() -> void:
 	_motion_before = Settings.ui_motion_enabled
 	Settings.ui_motion_enabled = true
+	_line_ids_before = DebugConfig.debug_dialogue_line_ids
+	DebugConfig.debug_dialogue_line_ids = true
 
 
 func after_each() -> void:
 	Settings.ui_motion_enabled = _motion_before
+	DebugConfig.debug_dialogue_line_ids = _line_ids_before
 
 
 func _panel(holds: bool) -> DialoguePanel:
@@ -428,7 +432,7 @@ func test_a_choice_holds_focus_and_gives_it_back() -> void:
 
 func test_three_options_stand_in_the_room_the_words_had() -> void:
 	var panel := _panel(true)
-	var box: Control = panel._name.get_parent().get_parent()
+	var box: Control = panel._box
 	panel.say(_robot, "One.")
 	await wait_process_frames(2)
 	var height_with_words: float = box.size.y
@@ -449,6 +453,42 @@ func test_a_line_after_a_choice_puts_the_words_back() -> void:
 	assert_eq(panel.line_on_screen(), "Logged.")
 	assert_false(panel._options.visible)
 	assert_true(panel._words.visible)
+
+
+# =============================================================================
+# Line IDs
+# =============================================================================
+
+func test_a_line_id_shows_on_the_stages_name_row_through_a_choice() -> void:
+	var panel := _panel(true)
+	panel.tag_line("voices.3.plain")
+	panel.offer(_max, CHOICE)
+	assert_eq(panel._line_tag.text, "voices.3.plain")
+	assert_eq(panel._line_tag.get_parent(), panel._name.get_parent(), "beside the speaker's name")
+	assert_true(panel._line_tag.is_visible_in_tree(), "the options don't hide it")
+	panel.choose("plain")
+	panel.tag_line("voices.5.plain")
+	panel.say(_robot, "Sorry.")
+	assert_eq(panel._line_tag.text, "voices.5.plain")
+
+
+func test_an_asides_line_id_is_a_row_under_its_words() -> void:
+	var panel := _panel(false)
+	panel.tag_line("walk.1.corpo")
+	panel.say(_robot, "Select an approved tile.")
+	assert_eq(panel._line_tag.text, "walk.1.corpo")
+	var column: Node = panel._words.get_parent()
+	assert_eq(panel._line_tag.get_parent(), column)
+	assert_gt(panel._line_tag.get_index(), panel._words.get_index(), "under the words")
+
+
+func test_with_the_flag_off_no_line_id_is_built() -> void:
+	DebugConfig.debug_dialogue_line_ids = false
+	for holds: bool in [true, false]:
+		var panel := _panel(holds)
+		panel.tag_line("walk.1.plain")
+		panel.say(_robot, "Pick a tile.")
+		assert_null(panel._line_tag, "holds: %s" % holds)
 
 
 # =============================================================================

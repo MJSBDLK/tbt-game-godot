@@ -168,7 +168,9 @@ func _speak(lesson: Dictionary) -> void:
 	add_child(box)
 	box.open(true)
 	var reading: String = voice()
-	for line: Variant in lesson.get("lines", []):
+	var lines: Array = lesson.get("lines", [])
+	for index: int in lines.size():
+		var line: Variant = lines[index]
 		var turned_off: bool = reading == TutorLessons.OFF
 		var who := TutorLessons.speaker_of(line)
 		# A line that only moves its speaker takes no press.
@@ -183,6 +185,7 @@ func _speak(lesson: Dictionary) -> void:
 			continue
 		_direct_on(box, line, who)
 		box.point_at(target_group(TutorLessons.points_at(line)))
+		box.tag_line(TutorLessons.line_id(lesson, index, reading))
 		if options.is_empty():
 			box.say(_speaker(who), text, _side(who))
 		else:
@@ -241,6 +244,8 @@ func _show_prompt(lesson: Dictionary) -> void:
 	_panel.open(false)
 	# A prompt is one line of hers in each voice (TutorLessons.problems).
 	var line: Variant = TutorLessons.spoken_lines(lesson, voice())[0]
+	# By value, and exact: no other line of a prompt speaks in this voice.
+	_panel.tag_line(TutorLessons.line_id(lesson, (lesson["lines"] as Array).find(line), voice()))
 	_panel.say(_speaker(TutorLessons.ROBOT), TutorLessons.text_of(line, voice()))
 
 
