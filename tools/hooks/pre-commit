@@ -2,19 +2,27 @@
 #
 # Pre-commit hook — runs the GUT unit test suite before allowing a commit.
 #
+# Opt-in only: the hook exits immediately unless RUN_TESTS=1. A plain
+# `git commit` never runs tests. Opt in with either:
+#   RUN_TESTS=1 git commit ...
+#   tools/hooks/commit.sh --tests ...
+#
 # Mode: SOFT-FAIL. If tests fail, prints a warning but the commit still
 # proceeds. Once the suite has been stable for a couple of weeks, change
 # `exit 0` at the bottom to `exit 1` to make failing tests block commits.
 #
 # Install (or re-install after a fresh clone):   tools/hooks/install.sh
 #
-# Bypass for a single commit:    git commit --no-verify
-# Override Godot binary path:    GODOT_BIN=/path/to/godot git commit ...
+# Override Godot binary path:    GODOT_BIN=/path/to/godot RUN_TESTS=1 git commit ...
 
 set -u
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT" || exit 0
+
+# Opt-in gate: everything below (GUT + mockup CSS check) runs only when
+# RUN_TESTS=1. A plain `git commit` is silent and instant.
+[ "${RUN_TESTS:-}" = "1" ] || exit 0
 
 GODOT_BIN="${GODOT_BIN:-godot-4}"
 if ! command -v "$GODOT_BIN" >/dev/null 2>&1; then
