@@ -42,9 +42,6 @@ function startBrowser(binary, profile, width, height) {
 	delete environment.LD_LIBRARY_PATH;
 	const child = spawn(binary, [
 		"--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
-		// Root / unprivileged containers can't move into new namespaces; the
-		// setuid sandbox then kills the zygote before any test runs.
-		"--no-sandbox",
 		"--no-default-browser-check", "--disable-gpu", "--hide-scrollbars", `--window-size=${width},${height}`, "about:blank",
 	], { env: environment, stdio: ["ignore", "ignore", "pipe"], detached: true });
 	const endpoint = new Promise((resolve, reject) => {
