@@ -17,18 +17,19 @@ where that's won.
 
 ## 0. No character named
 
-List `tools/art_dashboard/notes/briefs/<id>.md` in `tools/art_dashboard/ranking.js`
-order: filled, thin (sections empty), or none, and whether its base class has a
-`schedule` yet. Suggest the first ranked one that's filled with no schedule. Stop.
+`node tools/character.js --list`: the roster in ranking order with brief,
+sheet, tree and class status. A brief's ✓ only means the file exists. Open the
+front runners with `node tools/character.js <id>` (says whether the base class
+has a `schedule` yet) and `--dump brief` (filled, or thin: sections empty).
+Suggest the first ranked one that's filled with no schedule. Stop.
 
 ## 1. Read
 
-- The brief (missing or thin: step 2). It's RQD's newest word on them.
-- Their sheet, if one exists, in `../tbt-game-unity/Assets/Docs/Characters/`
-  (names drift: `ma'am.js`, `ogreSquire.js`). Older and longer than the
-  brief; where the two disagree, the brief wins.
-- `data/characters/<id>.json`: stats, growths, types, `currentClass`, `animations`.
-- `data/classes/trees/<id>.json` and each of its classes in `data/classes/pool/`.
+- `node tools/character.js <id> --dump`: brief, sheet, data, tree and classes
+  in reading order (map mode without `--dump` shows what exists first).
+  The brief is RQD's newest word on them; where the older, longer sheet
+  disagrees, the brief wins. Brief missing or thin: step 2. If the output is
+  cut off, dump by section: `--dump brief sheet`, then `--dump data tree classes`.
 - §9, and the header, Rules and "Mechanics no move can use yet" of
   `data/design/moves-and-passives.md`.
 
@@ -142,6 +143,7 @@ starts with it.
 - One line in the tree's `notes`: why the kit is what it is.
 - Regenerate the art board, which lists the kit and draws its needs from it:
   `godot-4 --headless --path . -s tools/art_dashboard/game_data_generator.gd`.
-- Then `node --test tools/art_dashboard/class_tree_test.js` and GUT
-  `test_class_trees`, `test_art_dashboard_data` and `test_passive_index`.
+- Then `node --test tools/art_dashboard/class_tree_test.js`,
+  `node --test tools/character_test.js`, and GUT `test_class_trees`,
+  `test_art_dashboard_data` and `test_passive_index`.
   Building moves and handlers is separate work. Don't commit.

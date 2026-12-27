@@ -128,6 +128,15 @@ match the reference. Panels with `anchors_preset = 15` fill the canvas
 correctly. Panels with fixed positions (e.g., `Vector2(640, ...)`) won't span
 the full HUD on non-1080p monitors.
 
+## Character docs
+
+Character docs are scattered across both repos. Before working on a character,
+run `node tools/character.js <name>` (doc map) or
+`node tools/character.js <name> --dump` (content, in reading order); `--list`
+shows the whole roster with doc status. Keep it true: after a rename, new
+character, or moved doc, `node --test tools/character_test.js` must pass —
+the alias table is `tools/aliases.json`.
+
 ## Key Reference Files
 
 When porting a system, read the Unity source first:

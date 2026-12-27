@@ -1,0 +1,20 @@
+{
+	"aliases": {
+		"max stellar": "spaceman",
+		"rex": "spaceman",
+		"wade": "spaceman",
+		"josh abraham": "spaceman",
+		"ma'am": "maam",
+		"commander": "maam",
+		"woolly beast": "wooly_beast"
+	},
+	"sheets": {
+		"elf_pirate": "elfPirate.js",
+		"ernesto": "ernesto.js",
+		"grasker": "grasker.js",
+		"gravity_captain": "gravityCaptain.js",
+		"maam": "ma'am.js",
+		"ogre_squire": "ogreSquire.js",
+		"spaceman": "spaceman.js"
+	}
+}
