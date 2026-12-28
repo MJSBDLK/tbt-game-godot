@@ -17,6 +17,8 @@ func before_all() -> void:
 	SaveManager.save_root = "user://test_saves_turn_start_deaths"
 	_banner = UIManager._phase_transition_overlay
 	UIManager._phase_transition_overlay = null
+	# A battle ends here: its result screen would wait for a Continue into later tests.
+	SquadManager.post_mission_report_ready.disconnect(UIManager._battle_result_panel.play_post_mission)
 
 
 func before_each() -> void:
@@ -31,11 +33,13 @@ func after_each() -> void:
 	TurnManager._is_processing_phase = false
 	TurnManager.turn_count = 0
 	TurnManager.current_phase = Enums.TurnPhase.PLAYER_PHASE
+	UIManager._battle_result_panel.release_outcome_hold()
 	InputManager.enable_input()
 
 
 func after_all() -> void:
 	UIManager._phase_transition_overlay = _banner
+	SquadManager.post_mission_report_ready.connect(UIManager._battle_result_panel.play_post_mission)
 	CampaignManager.restore_save_state(_pristine_campaign)
 	SaveManager.save_root = SaveManager.DEFAULT_SAVE_ROOT
 

@@ -16,13 +16,13 @@ var _health_line: int = -1
 var _health_unit: Unit = null
 
 
+## No lambdas on these: one would hold a reference to us, and we'd never be freed.
 func _init() -> void:
-	TurnManager.battle_started.connect(func(_player_units: Array[Unit]) -> void: _meet_everyone())
+	TurnManager.battle_started.connect(_meet_everyone.unbind(1))
 	TurnManager.player_phase_started.connect(_on_player_phase_started)
-	TurnManager.enemy_phase_started.connect(func() -> void: _lines.append("-- Enemy turn --"))
+	TurnManager.enemy_phase_started.connect(note.bind("-- Enemy turn --"))
 	# Deferred: the battle ends inside the last unit's fall, before we hear of it.
-	TurnManager.battle_ended.connect(func(is_victory: bool) -> void:
-		_lines.append("-- %s --" % ("Victory" if is_victory else "Defeat")), CONNECT_DEFERRED)
+	TurnManager.battle_ended.connect(_on_battle_ended, CONNECT_DEFERRED)
 
 
 ## The lines so far, and a clean slate.
@@ -102,6 +102,10 @@ func _on_player_phase_started(turn_count: int) -> void:
 	if not _handles.has(TurnManager.get_player_units().front()):
 		_meet_everyone()  # a battle loaded from a save never "starts"
 	_lines.append("-- Your turn %d --" % turn_count)
+
+
+func _on_battle_ended(is_victory: bool) -> void:
+	_lines.append("-- %s --" % ("Victory" if is_victory else "Defeat"))
 
 
 func _on_movement_completed(unit: Unit) -> void:

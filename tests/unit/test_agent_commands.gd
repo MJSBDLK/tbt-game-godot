@@ -111,6 +111,11 @@ func test_units_sharing_a_name_are_numbered() -> void:
 	assert_eq(AgentEvents.handle_for_name("Ma'am"), "maam")
 
 
+func test_a_dropped_recorder_stops_listening() -> void:
+	var recorder: WeakRef = weakref(AgentEvents.new())
+	assert_null(recorder.get_ref(), "its signals don't keep it alive")
+
+
 # =============================================================================
 # CHECKING IT
 # =============================================================================
