@@ -275,7 +275,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("ui_accept") and _cursor.has_free():
-			_press_board_cursor_tile()
+			press_tile(_cursor.free_tile)
 			get_viewport().set_input_as_handled()
 			return
 
@@ -372,20 +372,25 @@ func _update_combat_preview(tile: Tile) -> void:
 # =============================================================================
 
 func _handle_left_click() -> void:
-	var state_manager: Node = get_node("/root/GameStateManager")
-	var state: Enums.InputState = state_manager.current_state
 	var tile := GridManager.get_tile_at_position(_get_world_mouse_position())
+	if InputSource.is_touch_driven() \
+			and GameStateManager.current_state == Enums.InputState.ATTACK_TARGETING:
+		_tap_attack_tile(tile)
+	else:
+		press_tile(tile)
 
-	match state:
+
+## A press on `tile`, read by the current state: pick a unit, mark or confirm a
+## walk, aim. The mouse, the board cursor and the agent CLI (AgentCommands) all
+## act on the board through here.
+func press_tile(tile: Tile) -> void:
+	match GameStateManager.current_state:
 		Enums.InputState.DEFAULT:
 			_handle_default_press(tile)
 		Enums.InputState.UNIT_SELECTED, Enums.InputState.MOVEMENT_PLANNING:
 			_handle_movement_planning_press(tile)
 		Enums.InputState.ATTACK_TARGETING:
-			if InputSource.is_touch_driven():
-				_tap_attack_tile(tile)
-			else:
-				_try_attack_tile(tile)
+			_try_attack_tile(tile)
 
 
 func _handle_unit_info_hotkey() -> void:
@@ -737,15 +742,6 @@ func _first_actable_player_unit_tile() -> Tile:
 				and unit.can_act and unit.current_tile != null:
 			return unit.current_tile
 	return null
-
-
-func _press_board_cursor_tile() -> void:
-	var state_manager: Node = get_node("/root/GameStateManager")
-	match state_manager.current_state:
-		Enums.InputState.DEFAULT:
-			_handle_default_press(_cursor.free_tile)
-		Enums.InputState.UNIT_SELECTED, Enums.InputState.MOVEMENT_PLANNING:
-			_handle_movement_planning_press(_cursor.free_tile)
 
 
 ## Hold-to-repeat (called from _process; `now` injected for GUT): steps

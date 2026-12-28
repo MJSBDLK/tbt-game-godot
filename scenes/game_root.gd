@@ -34,6 +34,8 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_resize_hud_display)
 
 	_reparent_ui_autoloads()
+	if AgentLink.is_requested():
+		add_child(AgentLink.new())  # before the first scene: it seeds the dice
 	SceneRouter.register_game_root(world_root, hud_viewport, hud_display, hd_layer)
 	if DebugConfig.cheats_enabled:
 		DevConsole.mount(hud_viewport)  # ` — live ArtVariables

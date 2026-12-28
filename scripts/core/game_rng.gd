@@ -99,6 +99,11 @@ static func restore_state(snapshot: Dictionary) -> void:
 	_rng.state = int(str(snapshot["state"]).to_int())
 
 
+## The same rolls every run (the agent CLI's --seed).
+static func use_seed(value: int) -> void:
+	_rng.seed = value
+
+
 ## Fresh entropy — used on new campaigns, and on load when the player has
 ## turned Settings.seeded_reload off (reload = re-roll fate).
 static func reseed() -> void:
