@@ -375,23 +375,13 @@ static func capricious_post_combat_reroll(combatant: Unit) -> void:
 	if combatant.assigned_move != null:
 		combatant.last_used_move_index = data.equipped_moves.find(combatant.assigned_move)
 
-	var usable_indices: Array[int] = []
-	for index: int in range(data.equipped_moves.size()):
-		var move: Move = data.equipped_moves[index]
-		if move.has_uses_remaining() and not combatant.is_move_index_locked(index):
-			usable_indices.append(index)
-
 	# Prefer a move different from the one just used. If only one usable
 	# move remains, keep the current assignment — Capricious can't conjure
 	# variety out of nothing.
-	var different: Array[int] = []
-	for idx: int in usable_indices:
-		if idx != combatant.last_used_move_index:
-			different.append(idx)
-	if different.is_empty():
-		return
-	var chosen: int = different[GameRng.randi() % different.size()]
-	combatant.assigned_move = data.equipped_moves[chosen]
+	var different := combatant.get_usable_moves().filter(func(move: Move) -> bool:
+		return data.equipped_moves.find(move) != combatant.last_used_move_index)
+	if not different.is_empty():
+		combatant.assigned_move = different[GameRng.randi() % different.size()]
 
 
 ## One swing of `move` by `striker` at `target`: DamageCalculator.volley_hits

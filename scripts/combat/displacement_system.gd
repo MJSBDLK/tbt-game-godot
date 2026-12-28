@@ -710,10 +710,13 @@ static func sideways_direction(caster: Node2D, subject: Node2D, side: int) -> Ve
 	return _turned(forward, side)
 
 
-## The tiles a sideways push could put `subject` on, by side: {1: Tile, -1:
-## Tile}, a side off the board left out. What the player picks between.
-static func side_landings(caster: Node2D, subject: Node2D) -> Dictionary:
+## The tiles `move` could put `subject` on when it pushes sideways, by side:
+## {1: Tile, -1: Tile}, a side off the board left out. What the player picks
+## between; empty for any other move.
+static func side_landings(caster: Node2D, subject: Node2D, move: Move) -> Dictionary:
 	var landings: Dictionary = {}
+	if move.displace_vector != "sideways" or move.displace_distance <= 0:
+		return landings
 	var forward := GridGeometry.direction_toward(_cell_of(caster), _cell_of(subject))
 	for side: int in [1, -1]:
 		var cell := _cell_of(subject) + _turned(forward, side)

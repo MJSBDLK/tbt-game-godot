@@ -7,16 +7,15 @@
 ## revival, RQD 2026-07-26 — parked brackets retired with it). A chip holding
 ## attention (focus or hover) live-paints its reach on the grid via
 ## GridManager.display_move_range_preview (RQD 2026-07-30).
-## Signals back to ActionMenuManager for business logic.
+## What's on it is Actions.for_unit; a press goes to ActionMenuManager.
 class_name ActionMenuPanel
 extends PanelContainer
 
 
-signal move_selected(move: Move)
-signal wait_selected()
+signal action_selected(action: GameAction)
+# Ways around the menu, not things to do.
 signal cancel_selected()
 signal assign_submenu_requested()
-signal assign_move_selected(move: Move)
 signal unit_info_requested()
 
 const BUTTON_HEIGHT: int = 14
@@ -92,10 +91,6 @@ func hide_menu() -> void:
 	_active_unit = null
 
 
-func get_active_unit() -> Unit:
-	return _active_unit
-
-
 func is_assign_submenu() -> bool:
 	return _is_assign_submenu
 
@@ -121,29 +116,16 @@ func _populate_main_menu(unit: Unit) -> void:
 	# Moves, per the §7/§14 gameplay rules: out-of-range HIDDEN, depleted
 	# GRAYED (disabled tier, press explains why), VOID-locked grayed with the
 	# lock scrim so the player sees what the lock took away.
-	var data: CharacterData = unit.character_data
-	var equipped: Array[Move] = data.equipped_moves if data != null else []
-	for i: int in range(equipped.size()):
-		var move: Move = equipped[i]
-		if move == null:
-			continue
-		var captured_move := move
-		if unit.is_move_index_locked(i):
-			_create_move_chip(captured_move, false, Callable(), true)
-			continue
-		if MoveTargeting.get_valid_target_tiles(unit, move).size() == 0:
-			continue  # out of range: hidden
-		if not move.has_uses_remaining():
-			_create_move_chip(captured_move, false, Callable())  # depleted: grayed
-			continue
-		var is_assigned := (unit.assigned_move == move)
-		_create_move_chip(captured_move, is_assigned,
-				func() -> void: move_selected.emit(captured_move))
+	var actions := Actions.for_unit(unit)
+	for action: GameAction in actions:
+		if action.needs_target() and action.blocked != GameAction.REACHES_NOBODY:
+			_create_move_chip(action)
 
-	# Text buttons for non-move actions.
 	_create_button("Unit Info", func() -> void: unit_info_requested.emit())
 	_create_button("Assign Move", func() -> void: assign_submenu_requested.emit())
-	_create_button("Wait", func() -> void: wait_selected.emit())
+	for action: GameAction in actions:
+		if not action.needs_target() and not action.is_free():
+			_create_button(action.label, func() -> void: action_selected.emit(action))
 	_create_button("Cancel", func() -> void: cancel_selected.emit())
 
 	_resize_panel()
@@ -154,23 +136,9 @@ func _populate_assign_submenu(unit: Unit) -> void:
 	_clear_items()
 	_is_assign_submenu = true
 
-	var data: CharacterData = unit.character_data
-	var equipped: Array[Move] = data.equipped_moves if data != null else []
-	for i: int in range(equipped.size()):
-		var move: Move = equipped[i]
-		if move == null:
-			continue
-		var captured_move := move
-		if unit.is_move_index_locked(i):
-			_create_move_chip(captured_move, false, Callable(), true)
-		elif not move.has_uses_remaining():
-			# Depleted: grayed, not hidden — assigning it would be pointless
-			# and the deny says why.
-			_create_move_chip(captured_move, false, Callable())
-		else:
-			var is_assigned := (unit.assigned_move == move)
-			_create_move_chip(captured_move, is_assigned,
-					func() -> void: assign_move_selected.emit(captured_move))
+	for action: GameAction in Actions.for_unit(unit):
+		if action.is_free():
+			_create_move_chip(action)
 
 	_create_button("Back", func() -> void:
 		_is_assign_submenu = false
@@ -184,11 +152,12 @@ func _populate_assign_submenu(unit: Unit) -> void:
 # MOVE CHIP BUILDING
 # =============================================================================
 
-func _create_move_chip(move: Move, is_assigned: bool, callback: Callable, locked: bool = false) -> MoveChipButton:
+func _create_move_chip(action: GameAction) -> void:
 	var chip_button := MoveChipButton.new()
 	chip_button.custom_minimum_size = Vector2(BUTTON_WIDTH, CHIP_HEIGHT)
-	if callback.is_valid():
-		chip_button.pressed.connect(callback)
+	var is_open := action.blocked.is_empty()
+	if is_open:
+		chip_button.pressed.connect(func() -> void: action_selected.emit(action))
 	# Disabled chips (depleted/locked) refuse with a reason instead of dying
 	# silently — §14 press-for-why. setup() decides disabled from the move.
 	chip_button.denied.connect(_on_chip_denied.bind(chip_button))
@@ -199,8 +168,8 @@ func _create_move_chip(move: Move, is_assigned: bool, callback: Callable, locked
 	chip_button.focus_exited.connect(_on_chip_attention_lost)
 	chip_button.mouse_exited.connect(_on_chip_attention_lost)
 	_content_container.add_child(chip_button)
-	chip_button.setup(move, is_assigned, locked)
-	return chip_button
+	chip_button.setup(action.move, is_open and action.unit.assigned_move == action.move,
+			action.blocked == GameAction.LOCKED)
 
 
 # =============================================================================

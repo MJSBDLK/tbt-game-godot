@@ -161,8 +161,8 @@ func _build_row(entry: Dictionary, ui_manager: Node) -> Button:
 	var kind: String = str(entry.get("kind", ""))
 	var row := Button.new()
 	row.text = "%s   %s" % [entry.get("label", "saved game"),
-			_format_timestamp(int(entry.get("created_unix", 0)))]
-	row.tooltip_text = _kind_display_name(kind)
+			SaveManager.local_time(int(entry.get("created_unix", 0)))]
+	row.tooltip_text = SaveManager.kind_name(kind)
 	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
 	if ui_manager != null:
@@ -215,28 +215,3 @@ static func _kind_color(kind: String) -> Color:
 		SaveManager.KIND_AUTO_BASE:
 			return GameColors.SAVE_AUTO_BASE
 	return GameColors.TEXT_PRIMARY
-
-
-static func _kind_display_name(kind: String) -> String:
-	match kind:
-		SaveManager.KIND_AUTO_BATTLE:
-			return "Autosave — battle start"
-		SaveManager.KIND_AUTO_TURN:
-			return "Autosave — turn start"
-		SaveManager.KIND_AUTO_BASE:
-			return "Autosave — between missions"
-	return "Manual save"
-
-
-## "YYYY-MM-DDTHH:MM:SS" → "MM-DD HH:MM" in the player's local time. Year and
-## seconds are noise at the row scale; the full stamp lives in the file if
-## anyone needs it. Godot's from_unix_time formatters are UTC-only, so the
-## stamp is shifted by the system zone first (today's bias, not the save
-## day's — a DST flip between save and load is an hour off, fine at this scale).
-static func _format_timestamp(unix: int) -> String:
-	if unix <= 0:
-		return ""
-	var local_unix: int = unix + int(Time.get_time_zone_from_system().get("bias", 0)) * 60
-	var stamp: String = Time.get_datetime_string_from_unix_time(local_unix).substr(5, 11).replace("T", " ")
-	assert(stamp.length() == 11, "timestamp shape drifted: %s" % stamp)
-	return stamp

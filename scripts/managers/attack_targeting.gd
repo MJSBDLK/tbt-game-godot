@@ -67,9 +67,7 @@ func is_picking_side() -> bool:
 ## Locks `tile`'s unit in and asks for the side: true when the move pushes
 ## sideways and a side is on the board.
 func lock_target(tile: Tile) -> bool:
-	if move.displace_vector != "sideways" or move.displace_distance <= 0:
-		return false
-	var landings := DisplacementSystem.side_landings(attacker, tile.current_unit)
+	var landings := DisplacementSystem.side_landings(attacker, tile.current_unit, move)
 	if landings.is_empty():
 		return false
 	locked_target = tile.current_unit as Unit

@@ -76,7 +76,7 @@ res://
 
 ## Autoloads
 
-`DebugConfig`, `InputSource`, `Settings`, `SceneRouter`, `TerrainDataManager`, `GridManager`, `GameStateManager`, `InputManager`, `TurnManager`, `ActionMenuManager`, `TypeChartManager`, `StatusEffectSystem`, `UIManager`
+`DebugConfig`, `InputSource`, `Settings`, `SceneRouter`, `TerrainDataManager`, `GridManager`, `GameStateManager`, `InputManager`, `TurnManager`, `Actions`, `ActionMenuManager`, `TypeChartManager`, `StatusEffectSystem`, `UIManager`
 
 ## Rendering Architecture
 
@@ -140,14 +140,20 @@ the alias table is `tools/aliases.json`.
 ## Agent Play
 
 AI agents play the real game from a terminal: `node tools/play/play.js help`,
-skill `play-game`, code in `scripts/agent/`. The CLI has no rules of its own:
-it presses what a player presses and reads what the screen reads. So:
+skill `play-game`, code in `scripts/agent/`. Everything the player can do is one
+list, `Actions` ([scripts/managers/actions.gd](scripts/managers/actions.gd)): the
+screens and the CLI offer what it lists and do it with `Actions.perform`; the
+enemy AI attacks through it too. So:
 
+- **A new feature starts as an action**: add it to `Actions`, play it from the
+  CLI, and only then build its screen. The screen gets no rules of its own.
+- `test_action_drift` fails when a screen changes the game by itself. Its
+  `NOT_MOVED_YET` list is the screens still to move; never add to it.
+- What the screen tells the player, the CLI must too: a new number or
+  description goes in `AgentView` with its panel.
 - A new screen or panel that waits on the player needs a `Kind` in
   `AgentPrompt`, its words in `AgentView`, and its press in `AgentCommands`.
   Without them an agent gets `STUCK`.
-- A new thing a unit can do goes through `InputManager.press_tile` or the
-  action menu, never only through mouse handling.
 
 ## Key Reference Files
 

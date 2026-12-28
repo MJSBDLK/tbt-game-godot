@@ -391,6 +391,31 @@ func list_saves() -> Array[Dictionary]:
 	return out
 
 
+static func kind_name(kind: String) -> String:
+	match kind:
+		KIND_AUTO_BATTLE:
+			return "Autosave — battle start"
+		KIND_AUTO_TURN:
+			return "Autosave — turn start"
+		KIND_AUTO_BASE:
+			return "Autosave — between missions"
+	return "Manual save"
+
+
+## "YYYY-MM-DDTHH:MM:SS" → "MM-DD HH:MM" in the player's local time. Year and
+## seconds are noise at the row scale; the full stamp lives in the file if
+## anyone needs it. Godot's from_unix_time formatters are UTC-only, so the
+## stamp is shifted by the system zone first (today's bias, not the save
+## day's — a DST flip between save and load is an hour off, fine at this scale).
+static func local_time(unix: int) -> String:
+	if unix <= 0:
+		return ""
+	var local_unix: int = unix + int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+	var stamp: String = Time.get_datetime_string_from_unix_time(local_unix).substr(5, 11).replace("T", " ")
+	assert(stamp.length() == 11, "timestamp shape drifted: %s" % stamp)
+	return stamp
+
+
 # =============================================================================
 # RESTORE
 # =============================================================================

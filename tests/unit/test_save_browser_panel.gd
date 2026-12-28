@@ -183,5 +183,5 @@ func test_row_timestamp_is_local_time_not_utc() -> void:
 			break
 	var expected: String = "%02d-%02d %02d:%02d" % [
 			local_now["month"], local_now["day"], local_now["hour"], local_now["minute"]]
-	assert_eq(SaveBrowserPanel._format_timestamp(now_unix), expected)
-	assert_eq(SaveBrowserPanel._format_timestamp(0), "", "no stamp for an unset save")
+	assert_eq(SaveManager.local_time(now_unix), expected)
+	assert_eq(SaveManager.local_time(0), "", "no stamp for an unset save")

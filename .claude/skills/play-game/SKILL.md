@@ -6,7 +6,8 @@ description: Plays the actual game from a terminal through tools/play/play.js - 
 # Play the game (CLI)
 
 `node tools/play/play.js help` is the reference. It drives the real game: your
-orders press what a player would press, so what you meet is what players meet.
+orders are the same actions the menus offer, so what you meet is what players
+meet.
 
 In a VS Code terminal, prefix with `env -u LD_LIBRARY_PATH`. In OMP, `start`
 needs `pty: true` (the Godot snap can't launch otherwise), or, without a pty,
@@ -23,6 +24,9 @@ needs `pty: true` (the Godot snap can't launch otherwise), or, without a pty,
    One `act` is a unit's whole turn. The enemy goes by itself once everyone has
    acted, or on `end`.
 4. `look` redraws the map; `danger` counts the enemies that reach each cell.
+5. `save` before something you may want to try twice, then `load`. These saves
+   are the CLI's own; the player's are never touched. A load may renumber the
+   enemies (grunt2 → grunt1), so read the board again.
 
 Capital letters on the map are yours, small ones are enemies. A refused order
 changes nothing and says what would work.
@@ -35,7 +39,7 @@ changes nothing and says what would work.
   On its own turn it may use any of its moves; `unit <enemy>` lists them.
 - Not every enemy comes to you. Some hold until you're in reach.
 - Attacking arms the move you used, so it decides your own next counter.
-  `act <unit> arm <move> wait` changes it without attacking.
+  `act <unit> arm <move>` changes it, free, before the unit takes its turn.
 - Between missions, spend StatUps and bonus XP, and seat the new recruit.
 
 ## Reporting a playtest
@@ -55,6 +59,8 @@ screen: say nothing about looks, timing or feel.
 
 ## Changing the CLI
 
+A new thing the player can do is an action in `scripts/managers/actions.gd`, and
+then `act` (or its own word, like `save`) already takes it. For the rest,
 `scripts/agent/agent_link.gd`'s header is the map. After a change, run
-`node --test tools/play/tests/play_test.js` and GUT `test_agent_commands`, then
-play a turn.
+`node --test tools/play/tests/play_test.js` and GUT `test_agent_commands`,
+`test_actions` and `test_action_drift`, then play a turn.

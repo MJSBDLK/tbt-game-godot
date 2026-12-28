@@ -123,7 +123,7 @@ render pipeline, the versioned pre-commit hook.
 
 | File | Lines | Verdict |
 |---|---|---|
-| `scripts/units/unit.gd` | 1827 | justified: the central type (state, movement, health, XP, board look); its header says so. The exchange lives in CombatExchange |
+| `scripts/units/unit.gd` | 1824 | justified: the central type (state, movement, health, XP, board look); its header says so. The exchange lives in CombatExchange |
 | `scripts/ui/panels/unit_detail_panel.gd` | 1649 | split pending |
 | `addons/aseprite_tag_exporter/context_menu.gd` | 1334 | split pending |
 | `scripts/ui/components/unit_workbench.gd` | 1062 | split pending |
@@ -133,7 +133,7 @@ render pipeline, the versioned pre-commit hook.
 Third-party addons (`gut`, `AsepriteWizard`, `importality`) are exempt. Update
 this table when a file crosses the line in either direction.
 
-**Globals (2026-09-10):** 20 autoloads; 24 `get_node("/root/...")` absolute
+**Globals (2026-12-28):** 20 autoloads; 17 `get_node("/root/...")` absolute
 lookups. A new one of either needs a stated reason.
 
 **Comment baseline (2026-09-10):** 24% of `scripts/` lines are comments

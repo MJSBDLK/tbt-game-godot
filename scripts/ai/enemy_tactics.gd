@@ -345,7 +345,7 @@ static func _moves_for(unit: Unit) -> Array[Move]:
 	for handler: CombatEffect in PassiveRegistry.get_handlers_for(unit.character_data, unit):
 		if handler.randomizes_move():
 			var rolled: Array[Move] = []
-			if unit.assigned_move != null and unit.assigned_move.has_uses_remaining():
+			if unit.assigned_move != null and unit.why_move_blocked(unit.assigned_move).is_empty():
 				rolled.append(unit.assigned_move)
 			return rolled
 	return unit.get_usable_moves()

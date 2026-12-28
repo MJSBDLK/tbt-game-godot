@@ -234,7 +234,7 @@ func hide_system_menu() -> void:
 ## menu's button. Units still able to act + Settings.end_turn_warning → the
 ## menu asks first (SystemMenuPanel.show_end_turn_confirm); otherwise it ends.
 func request_end_turn() -> void:
-	if not TurnManager.is_player_phase():
+	if not Actions.end_turn().blocked.is_empty():
 		return
 	var waiting: Array[Unit] = TurnManager.unacted_player_units()
 	if waiting.is_empty() or not Settings.end_turn_warning or _system_menu_panel == null:
@@ -250,8 +250,9 @@ func request_end_turn() -> void:
 func _end_player_turn() -> void:
 	if _system_menu_panel != null and _system_menu_panel.visible:
 		hide_system_menu()
-	if TurnManager.is_player_phase():
-		TurnManager.force_end_player_turn()
+	var ending := Actions.end_turn()
+	if ending.blocked.is_empty():
+		Actions.perform(ending)
 
 
 # =============================================================================

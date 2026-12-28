@@ -151,7 +151,7 @@ func _units_text() -> String:
 		lines.append("%s can walk again (Stride), until you order someone else:\n> act %s to x,y  |  act %s wait" % [
 				handle, handle, handle])
 	else:
-		lines.append("> act <unit> ...  |  options <unit>  |  end")
+		lines.append("> act <unit> ...  |  options <unit>" + _general_text())
 	return "\n".join(lines)
 
 
@@ -255,51 +255,49 @@ static func _type_name(type: Enums.ElementalType) -> String:
 # WHAT IT COULD DO
 # =============================================================================
 
-## The tiles `unit` can end its walk on, the one it stands on first.
-static func stands_of(unit: Unit) -> Array[Tile]:
-	var stands: Array[Tile] = [unit.current_tile]
-	var reach := GridManager.get_remaining_movement_range(unit) if unit.striding \
-			else GridManager.get_movement_range(unit)
-	for tile: Tile in reach:
-		if tile.current_unit == null:
-			stands.append(tile)
-	return stands
-
-
-## Asks `question` as if `unit` stood on `stand` (EnemyTactics.stage).
-static func standing_at(unit: Unit, stand: Tile, question: Callable) -> Variant:
-	var origin := unit.current_tile
-	if stand == origin:
-		return question.call()
-	var side := EnemyTactics.live_side(unit, true)
-	EnemyTactics.stage(unit, stand, side)
-	var answer: Variant = question.call()
-	EnemyTactics.stage(unit, origin, side)
-	return answer
-
-
+## Every action on the list, by whom it's aimed at and where from.
 func options(unit: Unit) -> String:
-	var stands := stands_of(unit)
 	var handle := _events.handle_of(unit)
-	var lines: PackedStringArray = ["%s can end its walk at: %s" % [handle, cells_text(stands)]]
-	if unit.striding:
-		return lines[0]
-	var chances: Dictionary = {}  # target -> {move name: [stands]}
+	if not unit.can_act:
+		return "%s has already acted this turn." % handle
+	var stands := Actions.stands_for(unit)
+	var chances: Dictionary = {}  # target, or null for none → {label: [stands]}
+	var blocked: Dictionary = {}  # label → why
+	var free: PackedStringArray = []
 	for stand: Tile in stands:
-		standing_at(unit, stand, func() -> void:
-			for move: Move in unit.get_usable_moves():
-				for tile: Tile in MoveTargeting.get_valid_target_tiles(unit, move):
-					var by_move: Dictionary = chances.get_or_add(tile.current_unit, {})
-					(by_move.get_or_add(move.move_name, []) as Array).append(stand))
-	if chances.is_empty():
+		for action: GameAction in Actions.for_unit(unit, stand):
+			if action.is_free():
+				if stand == unit.current_tile and action.blocked.is_empty():
+					free.append(action.label)
+				continue
+			if not action.blocked.is_empty():
+				if action.blocked != GameAction.REACHES_NOBODY:
+					blocked[action.label] = action.blocked
+				continue
+			for target: Unit in (action.targets if action.needs_target() else [null]):
+				var by_label: Dictionary = chances.get_or_add(target, {})
+				(by_label.get_or_add(action.label, []) as Array).append(stand)
+	var lines: PackedStringArray = ["%s can end its walk at: %s" % [handle, cells_text(stands)]]
+	var unaimed: Dictionary = chances.get(null, {})
+	chances.erase(null)
+	if chances.is_empty() and not unit.striding:
 		lines.append("Nobody in reach of a move this turn.")
 	for target: Unit in chances:
 		lines.append("On %s:" % ("itself" if target == unit else _events.handle_of(target)))
-		for move_name: String in chances[target]:
-			var from: Array = chances[target][move_name]
-			lines.append("  %s from %s" % [move_name,
-					"anywhere" if from.size() == stands.size() else cells_text(from)])
+		for label: String in chances[target]:
+			lines.append("  %s from %s" % [label, _from_text(chances[target][label], stands)])
+	for label: String in blocked:
+		lines.append("Not %s: %s." % [label, blocked[label]])
+	if unit.faction == Enums.UnitFaction.PLAYER:
+		for label: String in unaimed:
+			lines.append("%s from %s" % [label, _from_text(unaimed[label], stands)])
+		if not free.is_empty():
+			lines.append("Free, before its turn: %s" % ", ".join(free))
 	return "\n".join(lines)
+
+
+static func _from_text(from: Array, stands: Array[Tile]) -> String:
+	return "anywhere" if from.size() == stands.size() else cells_text(from)
 
 
 static func cells_text(tiles: Array) -> String:
@@ -310,7 +308,7 @@ static func cells_text(tiles: Array) -> String:
 
 
 ## The forecast panel's numbers for `move` at `aimed_at`, from where `attacker`
-## stands (see standing_at).
+## stands (see Actions.as_if_standing).
 func forecast(attacker: Unit, move: Move, aimed_at: Unit) -> String:
 	var user := _events.handle_of(attacker)
 	if move.heals:
@@ -411,18 +409,50 @@ static func spoken_line() -> String:
 
 
 func _menu_text() -> String:
+	var list := _choices_text() + _general_text()
 	if SceneRouter.get_current_scene() is IntermissionHub:
 		return "%s. Before it starts: roster, deploy, bench, statup, equip, bexp.\n%s" % [
 				IntermissionHub.eyebrow_text(CampaignManager.get_current_mission_index(),
-						CampaignManager.get_mission_count()), _choices_text()]
-	return "Main menu:\n%s" % _choices_text()
+						CampaignManager.get_mission_count()), list]
+	return "Main menu:\n%s" % list
 
 
 func _choices_text() -> String:
-	var lines: PackedStringArray = []
+	var labels: PackedStringArray = []
 	for choice: Dictionary in choices():
-		lines.append("  %d. %s" % [lines.size() + 1, choice.label])
-	return "\n".join(lines) + "\n\n> choose <number>"
+		labels.append(choice.label)
+	return numbered(labels) + "\n\n> choose <number>"
+
+
+static func numbered(labels: PackedStringArray) -> String:
+	var lines: PackedStringArray = []
+	for label: String in labels:
+		lines.append("  %d. %s" % [lines.size() + 1, label])
+	return "\n".join(lines)
+
+
+## The end of a prompt: what can be done now that belongs to no unit.
+static func _general_text() -> String:
+	var text := ""
+	for action: GameAction in Actions.general():
+		if action.blocked.is_empty():
+			text += "  |  " + verb_of(action)
+	return text
+
+
+## What an order calls an action that belongs to no unit.
+static func verb_of(action: GameAction) -> String:
+	return action.label.get_slice(" ", 0).to_lower()
+
+
+## A save as SaveManager lists it, in the save browser's words.
+static func save_text(entry: Dictionary) -> String:
+	if entry.get("empty", false):
+		return "Slot %d (empty)" % (int(entry.slot_index) + 1)
+	if entry.get("unreadable", false):
+		return "Slot %d (unreadable)" % (int(entry.slot_index) + 1)
+	return "%s, %s, %s" % [entry.label, SaveManager.kind_name(entry.kind).to_lower(),
+			SaveManager.local_time(entry.created_unix)]
 
 
 ## What the list on screen offers: [{label, press}].

@@ -1,6 +1,10 @@
-## The agent CLI's commands. One that acts presses what a player would press:
-## InputManager.press_tile, the action menu's own signals, a panel's button.
-## An order is checked whole before the first press: a refused one changes nothing.
+## The agent CLI's commands. What can be done, and doing it, is Actions': an
+## order names an action by the words on its button, so a new one works here
+## without a line of code. An order is checked whole first: a refused one
+## changes nothing.
+##
+## Whatever else waits on the player (a level-up, a result, a recruit) is still
+## answered by pressing its panel, and the squad by AgentRoster.
 ##
 ## The words are listed in tools/play/play.js (HELP).
 class_name AgentCommands
@@ -48,16 +52,16 @@ func run(args: PackedStringArray) -> Dictionary:
 			answer = _danger(words)
 		"act":
 			_act(words)
-		"end":
-			if _is_at("end", AgentPrompt.Kind.BOARD):
-				UIManager.request_end_turn()
 		"continue":
 			await _continue()
 		"choose":
 			_choose(" ".join(words))
 		_:
-			if not AgentRoster.VERBS.has(verb):
-				_problem = "No command '%s'. `help` lists them." % verb
+			var action := _general_action(verb)
+			if action != null:
+				await _take(action, " ".join(words))
+			elif not AgentRoster.VERBS.has(verb):
+				_problem = "No command '%s' here. `help` lists them." % verb
 			elif not SceneRouter.get_current_scene() is IntermissionHub:
 				_problem = "%s works between missions, from the hub." % verb
 			else:
@@ -104,12 +108,10 @@ static func parse_cell(word: String) -> Variant:
 	return Vector2i(int(parts[0]), int(parts[1]))
 
 
-## An order's words: {unit, to, move, target, side, arm, waits, problem}.
-##   <unit> [to x,y] <move> on <target> [side x,y]
-##   <unit> [to x,y] [arm <move>] wait
+## An order's words: {unit, to, action, target, side, problem}.
+##   <unit> [to x,y] <action> [on <target>] [side x,y]
 static func parse_order(words: PackedStringArray) -> Dictionary:
-	var order := {"unit": "", "to": null, "move": "", "target": "", "side": null, "arm": "",
-			"waits": false, "problem": ""}
+	var order := {"unit": "", "to": null, "action": "", "target": "", "side": null, "problem": ""}
 	if words.is_empty():
 		order.problem = "Who? Name a unit."
 		return order
@@ -121,14 +123,6 @@ static func parse_order(words: PackedStringArray) -> Dictionary:
 			order.problem = "`to` needs a cell, like: to 3,-2"
 			return order
 		rest = rest.slice(2)
-	if not rest.is_empty() and rest[-1] == "wait":
-		order.waits = true
-		rest = rest.slice(0, -1)
-		if not rest.is_empty() and rest[0] == "arm":
-			order.arm = " ".join(rest.slice(1))
-		elif not rest.is_empty():
-			order.problem = "A unit attacks or waits, not both. To change its counter: arm <move> wait"
-		return order
 	var side_at := rest.find("side")
 	if side_at >= 0:
 		order.side = parse_cell(rest[side_at + 1]) if rest.size() > side_at + 1 else null
@@ -140,7 +134,7 @@ static func parse_order(words: PackedStringArray) -> Dictionary:
 	if target_at >= 0:
 		order.target = " ".join(rest.slice(target_at + 1))
 		rest = rest.slice(0, target_at)
-	order.move = " ".join(rest)
+	order.action = " ".join(rest)
 	return order
 
 
@@ -171,28 +165,6 @@ func _find_unit(word: String) -> Unit:
 	return null
 
 
-## One of `unit`'s moves it could use now.
-func _find_move(unit: Unit, move_name: String) -> Move:
-	var wanted := AgentEvents.handle_for_name(move_name)
-	var names: PackedStringArray = []
-	for index: int in unit.character_data.equipped_moves.size():
-		var move: Move = unit.character_data.equipped_moves[index]
-		if UnitSheet.is_empty_move(move):
-			continue
-		names.append(move.move_name)
-		if AgentEvents.handle_for_name(move.move_name) != wanted:
-			continue
-		if unit.is_move_index_locked(index):
-			_problem = "%s is locked right now." % move.move_name
-		elif not move.has_uses_remaining():
-			_problem = "%s has no uses left." % move.move_name
-		else:
-			return move
-		return null
-	_problem = "%s has no move '%s'. It has %s." % [_events.handle_of(unit), move_name, ", ".join(names)]
-	return null
-
-
 # =============================================================================
 # QUESTIONS
 # =============================================================================
@@ -220,58 +192,53 @@ func _danger(words: PackedStringArray) -> String:
 func _forecast(words: PackedStringArray) -> String:
 	if not _is_at("forecast", AgentPrompt.Kind.BOARD):
 		return ""
-	var plan := _plan(words)
-	if not _problem.is_empty():
+	var action := _plan(words)
+	if action == null:
 		return ""
-	if plan.move == null:
+	if not action.needs_target():
 		_problem = "Forecast what? forecast <unit> [to x,y] <move> on <target>"
 		return ""
-	return AgentView.standing_at(plan.unit, plan.stand, func() -> String:
-		return _view.forecast(plan.unit, plan.move, plan.aim.current_unit))
+	return Actions.as_if_standing(action.unit, action.stand,
+			_view.forecast.bind(action.unit, action.move, action.target))
 
 
 # =============================================================================
 # A UNIT'S TURN
 # =============================================================================
 
-## Checks an order against the board: {unit, stand, move, aim, side, arm}.
-## `aim` and `side` are tiles. Sets the problem and stops at the first thing wrong.
-func _plan(words: PackedStringArray) -> Dictionary:
+## The action an order describes, filled in and ready to perform; null, with
+## the problem set, at the first thing wrong.
+func _plan(words: PackedStringArray) -> GameAction:
 	var order := parse_order(words)
-	var plan := {"unit": null, "stand": null, "move": null, "aim": null, "side": null, "arm": null, "waits": order.waits}
 	_problem = order.problem
 	if not _problem.is_empty():
-		return plan
+		return null
 	var unit := _find_unit(order.unit)
 	if unit == null:
-		return plan
-	plan.unit = unit
+		return null
 	if unit.faction != Enums.UnitFaction.PLAYER:
 		_problem = "%s isn't yours." % _events.handle_of(unit)
-		return plan
+		return null
 	if not unit.can_act:
 		_problem = "%s has already acted this turn." % _events.handle_of(unit)
-		return plan
-	plan.stand = unit.current_tile
+		return null
+	var stand := unit.current_tile
 	if order.to != null:
-		var stands := AgentView.stands_of(unit)
-		plan.stand = GridManager.get_tile(order.to.x, order.to.y)
-		if not stands.has(plan.stand):
+		var stands := Actions.stands_for(unit)
+		stand = GridManager.get_tile(order.to.x, order.to.y)
+		if not stands.has(stand):
 			_problem = _why_not_there(unit, order.to, stands)
-			return plan
-	if unit.striding:
-		if not order.move.is_empty() or not order.arm.is_empty():
-			_problem = "%s has struck already. It can only walk or wait." % _events.handle_of(unit)
-		return plan
-	if not order.arm.is_empty():
-		plan.arm = _find_move(unit, order.arm)
-	elif not order.move.is_empty():
-		plan.move = _find_move(unit, order.move)
-		if plan.move != null:
-			AgentView.standing_at(unit, plan.stand, _take_aim.bind(plan, order))
-	elif not order.waits:
-		_problem = "Then what? Add a move and a target, or wait."
-	return plan
+			return null
+	var action := _named_action(unit, stand, order.action)
+	if action == null:
+		return null
+	if action.is_free() and stand != unit.current_tile:
+		_problem = "%s doesn't take a turn, so it comes without a walk. Order it first, then the walk." % action.label
+	elif action.needs_target():
+		_take_aim(action, order)
+	elif not order.target.is_empty():
+		_problem = "%s isn't aimed at anyone." % action.label
+	return action if _problem.is_empty() else null
 
 
 func _why_not_there(unit: Unit, cell: Vector2i, stands: Array[Tile]) -> String:
@@ -289,80 +256,112 @@ func _why_not_there(unit: Unit, cell: Vector2i, stands: Array[Tile]) -> String:
 			cell.x, cell.y, reason, AgentView.cells_text(stands.slice(0, NEAREST_SHOWN))]
 
 
-## Who the move hits from the stand the unit is staged on, and for a sideways
-## push which way.
-func _take_aim(plan: Dictionary, order: Dictionary) -> void:
-	var unit: Unit = plan.unit
-	var move: Move = plan.move
-	var from := "%d,%d" % [plan.stand.grid_x, plan.stand.grid_y]
-	var tiles := MoveTargeting.get_valid_target_tiles(unit, move)
-	var names: PackedStringArray = []
-	for tile: Tile in tiles:
-		names.append(_events.handle_of(tile.current_unit))
-	if tiles.is_empty():
-		_problem = "%s has nobody to hit from %s." % [move.move_name, from]
-		return
-	if order.target.is_empty():
-		if tiles.size() > 1:
-			_problem = "%s on whom? From %s: %s." % [move.move_name, from, ", ".join(names)]
-			return
-		plan.aim = tiles[0]
+## The action called `words` that `unit` could take from `stand`.
+func _named_action(unit: Unit, stand: Tile, words: String) -> GameAction:
+	var wanted := AgentEvents.handle_for_name(words)
+	var labels: PackedStringArray = []
+	for action: GameAction in Actions.for_unit(unit, stand):
+		# A second walk (Stride) has nothing to do at the end of it but stop.
+		if AgentEvents.handle_for_name(action.label) == wanted or (unit.striding and wanted.is_empty()):
+			if action.blocked.is_empty():
+				return action
+			_problem = "Not %s from %s: %s." % [action.label, AgentView.cells_text([stand]), action.blocked]
+			return null
+		labels.append(action.label)
+	if unit.striding:
+		_problem = "%s has struck already. It can only walk or wait." % _events.handle_of(unit)
 	else:
-		var target := _find_unit(order.target)
-		if target == null:
+		_problem = "%s It can: %s." % ["Then what?" if wanted.is_empty()
+				else "%s has no '%s'." % [_events.handle_of(unit), words], ", ".join(labels)]
+	return null
+
+
+## Whom the action is aimed at, and for a sideways push which way.
+func _take_aim(action: GameAction, order: Dictionary) -> void:
+	var from := AgentView.cells_text([action.stand])
+	var names: PackedStringArray = []
+	for target: Unit in action.targets:
+		names.append(_events.handle_of(target))
+	if order.target.is_empty():
+		if action.targets.size() > 1:
+			_problem = "%s on whom? From %s: %s." % [action.label, from, ", ".join(names)]
 			return
-		if not tiles.has(target.current_tile):
-			_problem = "%s can't hit %s from %s. It can hit %s." % [move.move_name,
-					_events.handle_of(target), from, ", ".join(names)]
+		action.target = action.targets[0]
+	else:
+		action.target = _find_unit(order.target)
+		if action.target == null:
 			return
-		plan.aim = target.current_tile
-	if move.displace_vector != "sideways" or move.displace_distance <= 0:
-		return
-	var landings: Array = DisplacementSystem.side_landings(unit, plan.aim.current_unit).values()
-	if landings.is_empty():
-		return
-	for landing: Tile in landings:
-		if order.side == EnemyTactics.cell_of(landing):
-			plan.side = landing
-	if plan.side == null:
-		_problem = "%s pushes sideways. Add which cell: side %s" % [move.move_name,
-				" or side ".join(AgentView.cells_text(landings).split(" "))]
+		if not action.targets.has(action.target):
+			_problem = "%s can't hit %s from %s. It can hit %s." % [action.label,
+					_events.handle_of(action.target), from, ", ".join(names)]
+			return
+	var sides: Dictionary = action.landings.get(action.target, {})
+	for side: int in sides:
+		if order.side == EnemyTactics.cell_of(sides[side]):
+			action.side = side
+	if not sides.is_empty() and action.side == 0:
+		_problem = "%s pushes sideways. Add which cell: side %s" % [action.label,
+				" or side ".join(AgentView.cells_text(sides.values()).split(" "))]
 
 
 func _act(words: PackedStringArray) -> void:
 	if not _is_at("act", AgentPrompt.Kind.BOARD):
 		return
-	var plan := _plan(words)
-	if _problem.is_empty():
-		_press(plan)
+	var action := _plan(words)
+	if action == null:
+		return
+	_hear_the_steps(action)
+	Actions.perform(action)  # not awaited: it may stop for a level-up, which `continue` answers
 
 
-func _press(plan: Dictionary) -> void:
-	var unit: Unit = plan.unit
-	var is_striding := unit.striding
-	if not is_striding:
-		InputManager.press_tile(unit.current_tile)
+## The tutor's asides sit beside the screen steps an order skips. She'd have
+## said them to a player taking the same turn, so they are raised here.
+func _hear_the_steps(action: GameAction) -> void:
+	if action.is_free() or action.unit.striding:
+		return
+	var steps: Array[String] = ["unit_selected", "menu_opened"]
+	if action.stand != action.unit.current_tile:
+		steps.insert(1, "path_marked")
+	if action.needs_target():
+		steps.append("targeting")
+	for step: String in steps:
+		UIManager.tutor.raise(step)
 		_events.note_aside()
-	# The stand twice marks the walk and confirms it; its own tile stays put.
-	if plan.stand != unit.current_tile:
-		InputManager.press_tile(plan.stand)
-	InputManager.press_tile(plan.stand)
-	if is_striding:
+
+
+# =============================================================================
+# WHAT BELONGS TO NO UNIT
+# =============================================================================
+
+## End Turn, Save, Load: called by the first word on their button.
+func _general_action(verb: String) -> GameAction:
+	for action: GameAction in Actions.general():
+		if AgentView.verb_of(action) == verb:
+			return action
+	return null
+
+
+## `wanted`: which save or slot, when it asks.
+func _take(action: GameAction, wanted: String) -> void:
+	if AgentPrompt.kind() != AgentPrompt.Kind.BOARD and AgentPrompt.kind() != AgentPrompt.Kind.MENU:
+		_problem = "Can't %s now. The game is waiting on this:\n\n%s" % [AgentView.verb_of(action), _view.now(true)]
 		return
-	assert(GameStateManager.current_state == Enums.InputState.ACTION_MENU_OPEN,
-			"AgentCommands: the walk should end in the action menu")
-	_events.note_aside()
-	var menu := UIManager.get_action_menu_panel() as ActionMenuPanel
-	if plan.arm != null:
-		menu.assign_move_selected.emit(plan.arm)
-	if plan.move == null:
-		menu.wait_selected.emit()
-		return
-	menu.move_selected.emit(plan.move)
-	_events.note_aside()
-	InputManager.press_tile(plan.aim)
-	if plan.side != null:
-		InputManager.press_tile(plan.side)
+	var choices := Actions.choices_for(action) if action.blocked.is_empty() else ([] as Array[Dictionary])
+	if not choices.is_empty():
+		var labels: PackedStringArray = []
+		for choice: Dictionary in choices:
+			labels.append(AgentView.save_text(choice))
+		var picked := _pick(labels, wanted)
+		if picked < 0:
+			_problem = "%s which?\n%s\n\n> %s <number>" % [action.label, AgentView.numbered(labels),
+					AgentView.verb_of(action)]
+			return
+		action.save_path = choices[picked].path
+	var reason := Actions.why_not(action)
+	if not reason.is_empty():
+		_problem = "Can't %s: %s." % [AgentView.verb_of(action), reason]
+	elif not await Actions.perform(action):
+		_problem = "%s failed." % action.label
 
 
 # =============================================================================
@@ -407,14 +406,21 @@ func _choose(wanted: String) -> void:
 	if choices.is_empty():
 		_problem = "Nothing to choose. The game is waiting on this:\n\n%s" % _view.now(true)
 		return
-	var picked: Dictionary = {}
-	if wanted.is_valid_int() and int(wanted) >= 1 and int(wanted) <= choices.size():
-		picked = choices[int(wanted) - 1]
+	var labels: PackedStringArray = []
 	for choice: Dictionary in choices:
-		if picked.is_empty() and not wanted.is_empty() \
-				and str(choice.label).to_lower().begins_with(wanted.to_lower()):
-			picked = choice
-	if picked.is_empty():
+		labels.append(choice.label)
+	var picked := _pick(labels, wanted)
+	if picked < 0:
 		_problem = "'%s' isn't on the list.\n\n%s" % [wanted, _view.now()]
 		return
-	(picked.press as Callable).call()
+	(choices[picked].press as Callable).call()
+
+
+## The place in `labels` of a number, or of how one begins; -1 for neither.
+static func _pick(labels: PackedStringArray, wanted: String) -> int:
+	if wanted.is_valid_int() and int(wanted) >= 1 and int(wanted) <= labels.size():
+		return int(wanted) - 1
+	for index: int in labels.size():
+		if not wanted.is_empty() and labels[index].to_lower().begins_with(wanted.to_lower()):
+			return index
+	return -1

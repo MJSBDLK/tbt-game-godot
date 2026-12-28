@@ -1,5 +1,5 @@
-## Orchestrates the action menu: state transitions, move selection, cancel/wait.
-## Delegates visual rendering to ActionMenuPanel via UIManager.
+## Orchestrates the action menu: opening and closing it, and what a press in it
+## leads to. ActionMenuPanel draws the list, Actions does what's picked.
 ## Registered as Autoload "ActionMenuManager".
 extends Node
 
@@ -8,7 +8,6 @@ signal action_menu_opened(unit: Unit)
 signal action_menu_closed()
 
 var _active_unit: Unit = null
-var _selected_move_for_attack: Move = null
 var _is_visible: bool = false
 var _panel_connected: bool = false
 
@@ -54,14 +53,6 @@ func hide_action_menu() -> void:
 	action_menu_closed.emit()
 
 
-func get_selected_move_for_attack() -> Move:
-	return _selected_move_for_attack
-
-
-func clear_selected_move() -> void:
-	_selected_move_for_attack = null
-
-
 # =============================================================================
 # INPUT HANDLING (escape while menu is open)
 # =============================================================================
@@ -89,11 +80,9 @@ func _connect_panel_signals(ui_manager: Node) -> void:
 	if panel == null:
 		return
 
-	panel.move_selected.connect(_on_move_selected)
-	panel.wait_selected.connect(_on_wait)
+	panel.action_selected.connect(_on_action_selected)
 	panel.cancel_selected.connect(_on_cancel)
 	panel.assign_submenu_requested.connect(_on_assign_submenu)
-	panel.assign_move_selected.connect(_on_assign_move_selected)
 	panel.unit_info_requested.connect(_on_unit_info_requested)
 	_panel_connected = true
 
@@ -102,19 +91,23 @@ func _connect_panel_signals(ui_manager: Node) -> void:
 # CALLBACKS
 # =============================================================================
 
-func _on_move_selected(move: Move) -> void:
+func _on_action_selected(action: GameAction) -> void:
 	if _active_unit == null:
 		return
-	_selected_move_for_attack = move
-	if not move.keeps_watch:
-		_active_unit.assign_move(move)
-	hide_action_menu()
-
-	var input_manager: Node = get_node("/root/InputManager")
-	input_manager.enable_input()
-	input_manager.start_attack_targeting(_active_unit, move)
-
-	DebugConfig.log_action_menu("ActionMenu: Move '%s' selected for attack" % move.move_name)
+	DebugConfig.log_action_menu("ActionMenu: '%s' chose '%s'" % [_active_unit.unit_name, action.label])
+	if action.needs_target():
+		# Armed at the pick, not the swing: backing out of the aim keeps it.
+		Actions.arm_by_use(_active_unit, action.move)
+		hide_action_menu()
+		InputManager.enable_input()
+		InputManager.start_attack_targeting(_active_unit, action.move)
+	elif action.is_free():
+		Actions.perform(action)
+		UIManager.refresh()
+		UIManager.get_action_menu_panel().show_main_menu()
+	else:
+		hide_action_menu()
+		Actions.perform(action)
 
 
 func _on_assign_submenu() -> void:
@@ -125,20 +118,6 @@ func _on_assign_submenu() -> void:
 		var panel: Node = ui_manager.get_action_menu_panel()
 		if panel != null and panel.has_method("show_assign_submenu"):
 			panel.show_assign_submenu()
-
-
-func _on_assign_move_selected(move: Move) -> void:
-	if _active_unit == null:
-		return
-	_active_unit.assign_move(move)
-	DebugConfig.log_action_menu("ActionMenu: Assigned '%s' to '%s'" % [move.move_name, _active_unit.unit_name])
-
-	var ui_manager: Node = UIManager
-	if ui_manager != null:
-		ui_manager.refresh()
-		var panel: Node = ui_manager.get_action_menu_panel()
-		if panel != null and panel.has_method("show_main_menu"):
-			panel.show_main_menu()
 
 
 func _on_unit_info_requested() -> void:
@@ -153,38 +132,6 @@ func _on_unit_info_requested() -> void:
 	if ui_manager != null:
 		ui_manager.show_unit_detail(_active_unit)
 	DebugConfig.log_action_menu("ActionMenu: Unit Info requested for '%s'" % _active_unit.unit_name)
-
-
-func _on_wait() -> void:
-	if _active_unit == null:
-		return
-	var unit := _active_unit
-	hide_action_menu()
-
-	# Deferred walk: Wait IS the commit — the staged walk plays before the
-	# turn seals (set_acted lays the foot tracks the walk just made). Input
-	# stays disabled until the tail of this handler re-enables it, so the
-	# walk can't be interrupted. No-op when nothing is staged.
-	await unit.play_deferred_walk()
-
-	unit.set_acted()
-	unit.set_selected(false)
-	GridManager.clear_movement_range()
-	GridManager.clear_selected_tile()
-
-	var input_manager: Node = get_node("/root/InputManager")
-	input_manager.enable_input()
-	input_manager.deselect_unit()
-
-	var state_manager: Node = get_node("/root/GameStateManager")
-	state_manager.clear_state_stack()
-	state_manager.change_state(Enums.InputState.DEFAULT)
-
-	var turn_manager: Node = get_node_or_null("/root/TurnManager")
-	if turn_manager != null:
-		turn_manager.check_end_player_turn()
-
-	DebugConfig.log_action_menu("ActionMenu: '%s' chose Wait" % unit.unit_name)
 
 
 func _on_cancel() -> void:

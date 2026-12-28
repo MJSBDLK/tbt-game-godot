@@ -41,12 +41,16 @@ const HELP = `Play the game from a terminal. Cells are x,y: x east, y north.
   danger [x,y]             how many enemies could strike each cell next turn
 
   act <unit> [to x,y] <move> on <target> [side x,y]
-  act <unit> [to x,y] [arm <move>] wait
-                           a unit's whole turn. The armed move is the one it
-                           counters with; attacking arms the move you used.
-                           side: which way a sideways push goes, if it asks.
+  act <unit> [to x,y] wait
+                           a unit's whole turn. side: which way a sideways
+                           push goes, if it asks.
+  act <unit> arm <move>    pick the move it counters with. Free: it still has
+                           its turn. Attacking arms the move you used.
   end                      end your turn early; it ends by itself once
                            everyone has acted
+  save [slot]              save the campaign, in battle or between missions.
+                           With every slot taken it asks which to overwrite.
+  load [number]            list the saves, or go back to one
 
   continue                 press on through a level-up, a result or dialogue
   choose <number or name>  pick from the list the game is showing

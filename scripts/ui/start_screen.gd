@@ -158,7 +158,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # =============================================================================
 
 func _on_continue_pressed(save_path: String) -> void:
-	if not SaveManager.load_save_and_continue(save_path):
+	if not await Actions.perform(Actions.load_from(save_path)):
 		push_warning("StartScreen: failed to load '%s'" % save_path)
 
 
@@ -176,7 +176,7 @@ func _on_load_pressed() -> void:
 
 func _on_browser_save_chosen(path: String) -> void:
 	_save_browser.visible = false
-	if not SaveManager.load_save_and_continue(path):
+	if not await Actions.perform(Actions.load_from(path)):
 		push_warning("StartScreen: failed to load '%s'" % path)
 		_save_browser.show_panel()
 

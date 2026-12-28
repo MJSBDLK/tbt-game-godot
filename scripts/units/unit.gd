@@ -1006,20 +1006,24 @@ func is_passive_index_locked(index: int) -> bool:
 func auto_assign_first_usable_move() -> void:
 	if character_data == null:
 		return
-	for move: Move in character_data.equipped_moves:
-		if move.has_uses_remaining() and not is_move_index_locked(character_data.equipped_moves.find(move)):
-			assigned_move = move
-			return
-	assigned_move = null
+	var usable := get_usable_moves()
+	assigned_move = null if usable.is_empty() else usable[0]
+
+
+## Why `move`, one it has equipped, can't be used now: GameAction.LOCKED or
+## SPENT, empty when it can. Menu, CLI and AI all ask here.
+func why_move_blocked(move: Move) -> String:
+	if is_move_index_locked(character_data.equipped_moves.find(move)):
+		return GameAction.LOCKED
+	return "" if move.has_uses_remaining() else GameAction.SPENT
 
 
 func get_usable_moves() -> Array[Move]:
 	var usable: Array[Move] = []
 	if character_data == null:
 		return usable
-	for index: int in range(character_data.equipped_moves.size()):
-		var move: Move = character_data.equipped_moves[index]
-		if move.has_uses_remaining() and not is_move_index_locked(index):
+	for move: Move in character_data.equipped_moves:
+		if why_move_blocked(move).is_empty():
 			usable.append(move)
 	return usable
 

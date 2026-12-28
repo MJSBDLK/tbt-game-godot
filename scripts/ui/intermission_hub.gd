@@ -369,19 +369,19 @@ func _on_briefing_pressed() -> void:
 	pass
 
 
-## Only latches on an actual write. write_manual_save() returns "" when there
-## is no active campaign or the disk write fails — latching regardless would
-## put "Game saved!" on screen for a save that doesn't exist, which is the one
-## lie a save button must never tell. A full manual ring routes through the
+## Only latches on an actual write: with no campaign or a failed disk write,
+## "Game saved!" would name a save that doesn't exist, which is the one lie a
+## save button must never tell. A full manual ring routes through the
 ## overwrite picker instead (§2d): the write, and the latch, wait for the
 ## player to name a slot; a cancel leaves the entry armed.
 func _on_save_pressed() -> void:
 	if not _dirty:
 		return
-	if SaveManager.find_free_manual_slot().is_empty():
+	var saving := Actions.save()
+	if not Actions.choices_for(saving).is_empty():
 		_open_overwrite_picker()
 		return
-	if SaveManager.write_manual_save() != "":
+	if saving.blocked.is_empty() and await Actions.perform(saving):
 		_dirty = false
 	_refresh_save_entry()
 
@@ -399,7 +399,7 @@ func _open_overwrite_picker() -> void:
 
 
 func _on_overwrite_slot_chosen(path: String) -> void:
-	if SaveManager.write_manual_save_to(path) != "":
+	if await Actions.perform(Actions.save(path)):
 		_dirty = false
 	# Refresh BEFORE hiding: the closed handler reads the entry's inert flag
 	# to decide where the cursor lands.
