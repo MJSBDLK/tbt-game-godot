@@ -26,7 +26,8 @@
 ##   strike_to_contact(actor, target, move)   windup through the hit frame
 ##                                      (or the boop lunge). AWAITED — the
 ##                                      logic resolves damage while the
-##                                      actor is frozen at contact.
+##                                      actor is frozen at contact. A scene
+##                                      lets its last swing play out first.
 ##   nudge_to_contact(actor, target)    the friendly contact (heal, buff):
 ##                                      a lunge, never a swing. AWAITED.
 ##   hold(seconds)                      hitlag. Skip → returns at once.
@@ -52,8 +53,9 @@
 ##                                      the scene echoes on the puppet and
 ##                                      slides the map unit after its
 ##                                      wipe-out. AWAITED.
-##   close()                            before XP feedback; a scene wipes out
-##                                      and then replays deferred shoves.
+##   close()                            before XP feedback; a scene lets the
+##                                      last swing play out, wipes out and
+##                                      then replays deferred shoves.
 ##
 ## RULES (the anti-spaghetti contract):
 ##   • Presenters never roll dice, never mutate HP, never consume PP. They

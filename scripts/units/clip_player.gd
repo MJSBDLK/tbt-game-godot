@@ -57,8 +57,7 @@ func _init(target_sprite: Sprite2D, idle_restorer: Callable = Callable()) -> voi
 func begin(clip: Dictionary, flip_h: bool, same_attack: bool = false) -> bool:
 	if sprite == null or clip.is_empty():
 		return false
-	if same_attack and _in_tail and bool(clip.get("plays_once_per_attack", false)) \
-			and clip.get("path", "") == _clip.get("path", ""):
+	if would_ride(clip, same_attack):
 		_riding = true
 		return true
 	var strip_path: String = clip.get("path", "")
@@ -87,8 +86,19 @@ func begin(clip: Dictionary, flip_h: bool, same_attack: bool = false) -> bool:
 	return true
 
 
+## Whether begin() would keep the tail now running instead of starting over.
+func would_ride(clip: Dictionary, same_attack: bool) -> bool:
+	return same_attack and _in_tail and bool(clip.get("plays_once_per_attack", false)) \
+			and clip.get("path", "") == _clip.get("path", "")
+
+
 func is_playing() -> bool:
 	return not _clip.is_empty()
+
+
+## Past its hit, with frames still to show.
+func is_in_tail() -> bool:
+	return _in_tail
 
 
 func hit_frame() -> int:

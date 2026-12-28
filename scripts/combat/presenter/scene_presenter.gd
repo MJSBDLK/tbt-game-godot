@@ -50,11 +50,20 @@ func open(exchange_attacker: Node2D, exchange_defender: Node2D, exchange_move: M
 func close() -> void:
 	super.close()
 	if scene != null:
+		await _let_swings_finish(scene.puppets())
 		await _settle(CLOSE_SETTLE_SECONDS)  # the result sits on stage for a beat
 		await scene.wipe_out(is_skipping())
 		scene.queue_free()
 		scene = null
 	await _replay_displacements()
+
+
+## A clip can run seconds past its hit frame: neither the wipe-out nor the same
+## unit's next swing cuts it off. A press skips the rest.
+func _let_swings_finish(puppets: Array) -> void:
+	while not is_skipping() and puppets.any(
+			func(puppet: CombatPuppet) -> bool: return puppet.is_following_through()):
+		await scene.get_tree().process_frame
 
 
 ## A settle point: the timed hold — or, under DebugConfig.combat_scene_step_pauses,
@@ -100,12 +109,15 @@ func strike_to_contact(actor: Node2D, target: Node2D, strike_move: Move) -> void
 	var puppet := _puppet(actor)
 	if puppet == null:
 		return
+	var clip: Dictionary = _clip_for(actor, target, strike_move)
+	var same_attack: bool = volley_hit > 0
+	if not puppet.clip_player.would_ride(clip, same_attack):
+		await _let_swings_finish([puppet])
 	# Move, hit %, multiplier on the actor's row; the projected loss of THIS
 	# strike pulses on the target's bar. Refreshed every swing — a counter's
 	# row fills in when it swings.
 	scene.show_strike(actor, target, strike_move, actor != attacker)
-	var clip: Dictionary = _clip_for(actor, target, strike_move)
-	var played: bool = await puppet.strike_to_contact(clip, is_skipping(), volley_hit > 0)
+	var played: bool = await puppet.strike_to_contact(clip, is_skipping(), same_attack)
 	if not played:
 		await puppet.lunge(is_skipping())
 

@@ -252,12 +252,102 @@ func test_a_kill_on_stage_still_clears_the_tile() -> void:
 	assert_null(GridManager.get_tile(1, 0).current_unit)
 
 
+func test_a_fallen_unit_fades_out_on_stage_with_ui_motion_off() -> void:
+	Settings.ui_motion_enabled = false
+	var attacker := _spawn(GRUNT_PATH, Enums.UnitFaction.ENEMY, 0, 0)
+	var defender := _spawn(GRUNT_PATH, Enums.UnitFaction.ENEMY, 1, 0)
+	defender.current_hp = 1
+	var presenter := ScenePresenter.new()
+	var alphas: Array[float] = []
+	var note_alpha := func() -> void:
+		if presenter.scene != null:
+			var alpha: float = presenter.scene.puppet_for(defender).modulate.a
+			if not alphas.has(alpha):
+				alphas.append(alpha)
+	get_tree().process_frame.connect(note_alpha)
+	await attacker.execute_combat_sequence(defender, _strike_move(), presenter)
+	get_tree().process_frame.disconnect(note_alpha)
+	assert_eq(alphas, [1.0, 0.75, 0.5, 0.25, 0.0] as Array[float], "step by step, not all at once")
+
+
+## Opens the stage and lands the spaceman's swing, its last frame held for
+## `tail_seconds` after the hit.
+func _land_a_long_swing(presenter: ScenePresenter, tail_seconds: float) -> ClipPlayer:
+	var attacker := _spawn(SPACEMAN_PATH, Enums.UnitFaction.PLAYER, 0, 0)
+	var defender := _spawn(GRUNT_PATH, Enums.UnitFaction.ENEMY, 1, 0)
+	await presenter.open(attacker, defender, _strike_move())
+	await presenter.strike_to_contact(attacker, defender, _strike_move())
+	var clip_player: ClipPlayer = presenter.scene.puppet_for(attacker).clip_player
+	clip_player._durations_s[-1] = tail_seconds
+	presenter.release_contact(attacker)
+	assert_true(clip_player.is_in_tail(), "the hit landed with the swing still going")
+	return clip_player
+
+
+func test_the_stage_stays_up_until_the_swing_has_played_out() -> void:
+	var presenter := ScenePresenter.new()
+	var clip_player: ClipPlayer = await _land_a_long_swing(presenter, 1.0)
+	await presenter.close()
+	assert_false(clip_player.is_playing(), "back to idle before the stage went")
+
+
+func test_a_press_skips_the_rest_of_the_swing() -> void:
+	var presenter := ScenePresenter.new()
+	var clip_player: ClipPlayer = await _land_a_long_swing(presenter, 5.0)
+	get_tree().create_timer(0.1).timeout.connect(func() -> void: _press(presenter.scene))
+	var started: int = Time.get_ticks_msec()
+	await presenter.close()
+	assert_lt(Time.get_ticks_msec() - started, 1000, "the stage doesn't wait it out")
+	assert_true(clip_player.is_playing(), "the swing was cut short")
+
+
+func test_a_units_second_swing_waits_for_its_first_to_play_out() -> void:
+	var presenter := ScenePresenter.new()
+	var clip_player: ClipPlayer = await _land_a_long_swing(presenter, 1.0)
+	var finished: Array[bool] = []
+	clip_player.restore_idle = func() -> void: finished.append(true)
+	await presenter.strike_to_contact(presenter.attacker, presenter.defender, _strike_move())
+	assert_eq(finished.size(), 1, "the first swing reached its end")
+	presenter.request_skip()
+	await presenter.close()
+
+
+func test_a_volley_drawn_in_one_strip_doesnt_wait_between_hits() -> void:
+	var presenter := ScenePresenter.new()
+	var clip_player: ClipPlayer = await _land_a_long_swing(presenter, 5.0)
+	var attacker: Unit = presenter.attacker
+	var clips: Dictionary = attacker.character_data.attack_animations.duplicate(true)
+	clips["melee"]["plays_once_per_attack"] = true
+	attacker.character_data.attack_animations = clips
+	presenter.volley_hit = 1
+	var started: int = Time.get_ticks_msec()
+	await presenter.strike_to_contact(attacker, presenter.defender, _strike_move())
+	assert_lt(Time.get_ticks_msec() - started, 1000, "the second hit lands on the running strip")
+	assert_true(clip_player.is_in_tail(), "which plays on")
+	presenter.request_skip()
+	await presenter.close()
+
+
+func test_ui_motion_off_stops_the_shake_and_not_the_lunge() -> void:
+	Settings.ui_motion_enabled = false
+	var attacker := _spawn(GRUNT_PATH, Enums.UnitFaction.ENEMY, 0, 0)
+	var defender := _spawn(GRUNT_PATH, Enums.UnitFaction.ENEMY, 1, 0)
+	var presenter := ScenePresenter.new()
+	await presenter.open(attacker, defender, _strike_move())
+	presenter.scene.shake(1.0)
+	assert_eq(presenter.scene._stage.position, Vector2.ZERO)
+	var puppet: CombatPuppet = presenter.scene.puppet_for(attacker)
+	puppet.lunge(false)
+	assert_eq(puppet.sprite.position, Vector2.ZERO, "on its way, not there already")
+	presenter.request_skip()
+	await presenter.close()
+
+
 func test_the_default_factory_path_uses_the_scene_end_to_end() -> void:
 	# No presenter passed: for_exchange picks the scene under ALWAYS, and the
 	# whole sequence still completes with the results on the units.
 	var attacker := _spawn(GRUNT_PATH, Enums.UnitFaction.PLAYER, 0, 0)
 	var defender := _spawn(GRUNT_PATH, Enums.UnitFaction.ENEMY, 1, 0)
-	Settings.ui_motion_enabled = false  # instant wipes keep the test quick
 	await attacker.execute_combat_sequence(defender, _strike_move())
 	assert_true(defender.current_hp < 50)
 	await get_tree().process_frame

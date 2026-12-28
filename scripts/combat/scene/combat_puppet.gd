@@ -172,6 +172,11 @@ func release(instant: bool) -> void:
 		await _return_from_lunge(instant)
 
 
+## Its swing has landed and is still playing out. Nobody waits on a fallen one's.
+func is_following_through() -> bool:
+	return clip_player.is_in_tail() and modulate.a > 0.0
+
+
 ## The procedural approach: a short push toward the opponent.
 func lunge(instant: bool) -> void:
 	_lunged = true
