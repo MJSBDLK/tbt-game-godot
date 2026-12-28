@@ -49,3 +49,7 @@ var is_support: bool = false
 # The defender answering the attacker's swing (CombatExchange.execute_single_hit's
 # `counter`). (Fencing Lessons, Catch Me.)
 var is_counter: bool = false
+
+# Asked ahead of the swing (DamageCalculator.forecast_damage). The number must
+# hold still and spend nothing: a handler rolls no dice and banks nothing.
+var is_forecast: bool = false

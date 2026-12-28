@@ -137,6 +137,18 @@ shows the whole roster with doc status. Keep it true: after a rename, new
 character, or moved doc, `node --test tools/character_test.js` must pass —
 the alias table is `tools/aliases.json`.
 
+## Agent Play
+
+AI agents play the real game from a terminal: `node tools/play/play.js help`,
+skill `play-game`, code in `scripts/agent/`. The CLI has no rules of its own:
+it presses what a player presses and reads what the screen reads. So:
+
+- A new screen or panel that waits on the player needs a `Kind` in
+  `AgentPrompt`, its words in `AgentView`, and its press in `AgentCommands`.
+  Without them an agent gets `STUCK`.
+- A new thing a unit can do goes through `InputManager.press_tile` or the
+  action menu, never only through mouse handling.
+
 ## Key Reference Files
 
 When porting a system, read the Unity source first:

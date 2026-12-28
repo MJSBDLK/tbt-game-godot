@@ -27,6 +27,8 @@ signal unit_defeated(unit: Unit)
 signal combat_started(attacker: Unit, defender: Unit)
 signal combat_hit(attacker: Unit, defender: Unit, damage: int)
 signal combat_completed(attacker: Unit, defender: Unit)
+## Words floated over this unit: MISS, CRIT!, a status, an enemy's move name.
+signal callout_shown(unit: Unit, text: String)
 
 
 # =============================================================================
@@ -1315,6 +1317,7 @@ func _spawn_heal_popup(target: Unit, amount: int) -> void:
 ## commits to an attack so the player knows what's about to land). Spawned
 ## higher than damage popups so they can stack without overlap.
 func spawn_text_callout(text: String, color: Color) -> void:
+	callout_shown.emit(self, text)
 	var popup_scene := preload("res://scenes/ui/damage_popup.tscn")
 	var popup: Node2D = popup_scene.instantiate()
 	popup.z_index = z_index + 2

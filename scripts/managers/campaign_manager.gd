@@ -49,7 +49,7 @@ const RESTART_MISSION_ON_LOSS: bool = true
 
 # Per-character starting levels. Lookup by character_id. Anyone not listed
 # defaults to the squad's current average level at the moment they're recruited
-# (see _resolve_target_level). Move/passive pools are still shallow — once they
+# (see joining_level). Move/passive pools are still shallow — once they
 # fill out we can let the player pick start level instead.
 const CHARACTER_START_LEVELS: Dictionary = {
 	"spaceman": 1,
@@ -290,16 +290,12 @@ func _seat_recruit(character_id: String) -> void:
 func _auto_level_to_start(character: CharacterData) -> void:
 	if character == null:
 		return
-	var target: int = _resolve_target_level(character)
-	if character.level >= target:
-		return
-	character.simulate_levels_up_to(target)
+	character.simulate_levels_up_to(joining_level(character))
 
 
-func _resolve_target_level(character: CharacterData) -> int:
-	if CHARACTER_START_LEVELS.has(character.character_id):
-		return int(CHARACTER_START_LEVELS[character.character_id])
-	return _squad_average_level()
+## The level `character` would join the squad at now; never below their own.
+func joining_level(character: CharacterData) -> int:
+	return maxi(character.level, int(CHARACTER_START_LEVELS.get(character.character_id, _squad_average_level())))
 
 
 func _squad_average_level() -> int:

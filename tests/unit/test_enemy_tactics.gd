@@ -325,6 +325,20 @@ func test_the_danger_of_a_tile_counts_its_terrain() -> void:
 	assert_lt(float(_wait_on(enemy, 3, 0).parts.risk), in_the_open, "behind walls the same foe hurts less")
 
 
+func test_the_danger_of_a_tile_counts_who_stands_beside_it() -> void:
+	_open_grid(8, 3)
+	var enemy := _unit(Enums.UnitFaction.ENEMY, 1, 1)
+	_unit(Enums.UnitFaction.ENEMY, 3, 2)
+	_unit(Enums.UnitFaction.PLAYER, 5, 1, [_attack("Swing", 30)], 5)
+	enemy.character_data.base_defense = 20
+	enemy.character_data.equipped_passives = ["Close Ranks"]  # tougher next to an ally
+	PassiveEffectsSystem.recompute_all()
+	var alone: float = _wait_on(enemy, 2, 1).threats[0].damage
+	var beside_an_ally: float = _wait_on(enemy, 3, 1).threats[0].damage
+	assert_almost_eq(alone - beside_an_ally, float(CloseRanksPassive.bonus_for(enemy.character_data)), 0.01)
+	assert_eq(enemy.character_data.passive_bonus_defense, 0, "it still stands alone")
+
+
 func test_dying_takes_enough_of_them_to_pick_it() -> void:
 	var coin_flips := func() -> Array: return [[0.5, 10.0], [0.5, 10.0]]
 	assert_almost_eq(EnemyTactics._fatal_odds(coin_flips.call(), 0.0, 25), 0.0, 0.001, "both together fall short")

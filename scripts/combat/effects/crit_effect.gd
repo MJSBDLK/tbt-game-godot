@@ -40,9 +40,11 @@ func modify_damage(ctx: CombatHitContext) -> void:
 
 ## A crit of a passive's own (Fencing Lessons): rolls `chance` for the
 ## attacker, skill-scaled like a move's crit, and lands it on this hit. Not on
-## a hit that's already a crit, nor on a Wary defender. True when it landed.
+## a hit that's already a crit, nor on a Wary defender, nor in a forecast.
+## True when it landed.
 static func try_crit(ctx: CombatHitContext, chance: float) -> bool:
-	if ctx.is_crit or _defender_prevents_crits(ctx.defender) or not _roll_crit(ctx.attacker, chance):
+	if ctx.is_forecast or ctx.is_crit or _defender_prevents_crits(ctx.defender) \
+			or not _roll_crit(ctx.attacker, chance):
 		return false
 	_land(ctx)
 	return true

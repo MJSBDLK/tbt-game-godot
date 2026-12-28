@@ -119,7 +119,7 @@ func modify_accuracy(_ctx: CombatHitContext) -> void:
 
 
 ## Adjust outgoing damage after base calc, before the hit lands. Mutate
-## `ctx.damage`. (Crit lands here in Phase 1.)
+## `ctx.damage`. The preview asks too (`ctx.is_forecast`): no dice, no side effects.
 func modify_damage(_ctx: CombatHitContext) -> void:
 	pass
 

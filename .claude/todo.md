@@ -680,6 +680,16 @@ foundation shipped. What's left is **deliberate deferral, not loose ends**:
 ---
 
 ## 6. Bugs
+Found by an AI playing through the CLI (`tools/play/`):
+- [u] A unit killed by poison or bleed never left its tile, and blocked it
+  (`TurnManager._process_status_effects` plays the fall now).
+- [u] The combat preview left out passives that change damage mid-hit (Follow
+  Through, Impetuous, Fight Dirty, ...). `DamageCalculator.forecast_damage` is
+  the one number for the preview, the combat scene and the enemy AI.
+- [u] Slash previewed "x2" when its own step back put the second swing out of reach.
+- [u] Recruit cards showed level 1 stats and never the level they join at.
+- [u] The enemy AI weighed every tile with the nearby bonuses (Close Ranks,
+  Loner, Backbone…) of the one it stood on.
 - [ ] The mountain tiles - is it possible to make these as terrain modifier tiles, while also keeping their dynamic shadows?
 - [ ] We can't paint tilesets on the modifier/decoration layers. We were hoping to include some auto-tileable modifier/decos which could take advantage of the dynamic shadows system. How would we go about designing that?
 

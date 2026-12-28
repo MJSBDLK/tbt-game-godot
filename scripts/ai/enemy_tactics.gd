@@ -96,10 +96,10 @@ static func read(unit: Unit, shared_zones: Dictionary) -> Read:
 	for move: Move in moves:
 		reaches.append(MoveTargeting.effective_attack_range(unit, move))
 		candidates.append(_candidates(unit, move, result.foes, result.allies))
-	var hits_by_terrain: Dictionary = {}
+	var known_hits: Dictionary = {}
 	for stand: Tile in stands:
-		unit._claim_tile_keep_position(stand)
-		var threats := _threats_at(stand, stand, result, hits_by_terrain)
+		stage(unit, stand, result.allies)
+		var threats := _threats_at(stand, stand, result, known_hits)
 		result.options.append(_listed(stand, null, null, stand, {}, threats))
 		for index: int in range(moves.size()):
 			var move: Move = moves[index]
@@ -115,9 +115,16 @@ static func read(unit: Unit, shared_zones: Dictionary) -> Read:
 					continue
 				var landing: Tile = target.current_tile if move.swaps_places else stand
 				result.options.append(_listed(stand, move, target, landing, worth,
-						threats if landing == stand else _threats_at(landing, stand, result, hits_by_terrain)))
-	unit._claim_tile_keep_position(origin)
+						threats if landing == stand else _threats_at(landing, stand, result, known_hits)))
+	stage(unit, origin, result.allies)
 	return result
+
+
+## Stand `unit` on `tile` for the rules only: the bonuses it gives and gets by
+## who stands nearby follow, the sprite never moves. `side`: its live_side.
+static func stage(unit: Unit, tile: Tile, side: Array[Unit]) -> void:
+	unit._claim_tile_keep_position(tile)
+	PassiveEffectsSystem.recompute_faction(side)
 
 
 ## Weigh a read's options by `personality` and the side's `plan` (null: on
@@ -275,19 +282,23 @@ static func _crowds(result: Read, plan: EnemyPlan) -> Dictionary:
 
 
 ## The foes that reach `landing`, each with the expected damage of its best
-## hit on the unit: [{foe, damage}]. The hit is worked out on the terrain the
-## unit is staged on (`staged_on`; a swap's landing borrows its stand's).
-static func _threats_at(landing: Tile, staged_on: Tile, result: Read, hits_by_terrain: Dictionary) -> Array:
+## hit on the unit: [{foe, damage}]. The hit is worked out where the unit is
+## staged (`staged_on`; a swap's landing borrows its stand's), and kept in
+## `known_hits` for the tiles that would come out the same.
+static func _threats_at(landing: Tile, staged_on: Tile, result: Read, known_hits: Dictionary) -> Array:
 	var cell := cell_of(landing)
+	var data := result.unit.character_data
 	var threats: Array = []
 	for foe: Unit in result.foes:
 		if not result.zones[foe].has(cell):
 			continue
-		var key: Array = [foe, staged_on.terrain_type_name]
-		if not hits_by_terrain.has(key):
-			hits_by_terrain[key] = _threat_of(foe, result.unit)
-		if hits_by_terrain[key] > 0.0:
-			threats.append({"foe": foe, "damage": hits_by_terrain[key]})
+		# The terrain, and what allies nearby can change about being hit.
+		var key: Array = [foe, staged_on.terrain_type_name, data.defense, data.resistance,
+				data.agility, data.passive_bonus_avoid]
+		if not known_hits.has(key):
+			known_hits[key] = _threat_of(foe, result.unit)
+		if known_hits[key] > 0.0:
+			threats.append({"foe": foe, "damage": known_hits[key]})
 	return threats
 
 
@@ -297,7 +308,7 @@ static func _threat_of(foe: Unit, unit: Unit) -> float:
 	for move: Move in foe.get_usable_moves():
 		if move.base_power <= 0 or move.heals or move.damage_type == Enums.DamageType.SUPPORT:
 			continue
-		var per_hit: int = DamageCalculator.calculate_damage(foe, unit, move)
+		var per_hit: int = DamageCalculator.forecast_damage(foe, unit, move)
 		var chance: float = clampf(DamageCalculator.hit_chance_pct(foe, unit, move) / 100.0, 0.0, 1.0)
 		var outcome := ActionValue.expected_outcome(per_hit, DamageCalculator.volley_hits(foe, move),
 				chance, unit.current_hp)

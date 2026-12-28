@@ -41,10 +41,7 @@ const BUGLE_BONUS_DAMAGE: int = 1
 # TERRAIN COMBAT MULTIPLIERS
 # =============================================================================
 # Terrain attack/defense/avoid multipliers are applied HERE, in the pure
-# calculator — NOT in the CombatEffectPipeline — so the damage/hit preview
-# (which calls calculate_damage / hit_chance_pct directly and never runs the
-# pipeline) always matches what positioning actually does. Same reason the
-# Bellows fire multiplier lives here and not in a handler.
+# calculator, not in a CombatEffect handler: it bends terms inside the formula.
 #
 # Each multiplier is tied to ONE combatant's current tile and honors that unit's
 # typing (semantics defined in data/terrain_data.json):
@@ -58,9 +55,7 @@ const BUGLE_BONUS_DAMAGE: int = 1
 # Reckless ("Increased terrain bonuses and penalties") doubles the DEVIATION from
 # neutral (1.0) of the multipliers tied to the Reckless unit's OWN tile: good
 # terrain helps it twice as much, bad terrain hurts it twice as much. Fieldcraft
-# is the bonus half only, at half again. Both are calculator rules (like Bellows
-# above and the Maximum/Cavalier stat clamps), not CombatEffect handlers,
-# precisely because they must be visible in the preview.
+# is the bonus half only, at half again.
 
 ## How hard Reckless leans on terrain. 2.0 = "double the bonus AND the penalty".
 const RECKLESS_TERRAIN_FACTOR: float = 2.0
@@ -186,6 +181,26 @@ static func calculate_damage(attacker: Node2D, defender: Node2D, move: Move) -> 
 	return final_damage
 
 
+## What one hit will deal if it lands, crits aside: calculate_damage, then both
+## sides' passives as the swing itself asks them. The number to show a player,
+## and the one the enemy AI weighs.
+static func forecast_damage(attacker: Node2D, defender: Node2D, move: Move, counter := false) -> int:
+	var damage := calculate_damage(attacker, defender, move)
+	if attacker == null or defender == null or move == null:
+		return damage
+	var ctx := CombatHitContext.new()
+	ctx.attacker = attacker
+	ctx.defender = defender
+	ctx.move = move
+	ctx.is_counter = counter
+	ctx.is_forecast = true
+	ctx.base_damage = damage
+	ctx.damage = damage
+	for handler: CombatEffect in _passive_handlers(attacker, defender):
+		handler.modify_damage(ctx)
+	return ctx.damage
+
+
 ## Bugle: a marked unit takes BUGLE_BONUS_DAMAGE more from every Heraldic hit,
 ## flat, after the multipliers. Stacks are its duration, not its size.
 static func bugle_bonus(defender: Node2D, move: Move) -> int:
@@ -306,7 +321,7 @@ static func hit_chance_pct(attacker: Node2D, defender: Node2D, move: Move, count
 
 	# Run passive accuracy/avoid modifiers. Both combatants' handlers participate;
 	# each gates on the relevant unit (attacker for accuracy, defender for avoid).
-	for handler: CombatEffect in _accuracy_handlers(attacker, defender):
+	for handler: CombatEffect in _passive_handlers(attacker, defender):
 		handler.modify_accuracy(ctx)
 
 	# Terrain avoid: the defender's tile makes it harder to hit. A 1.2 avoid
@@ -322,9 +337,9 @@ static func hit_chance_pct(attacker: Node2D, defender: Node2D, move: Move, count
 	return clampi(roundi(ctx.accuracy), 0, 100)
 
 
-## Passive handlers from both combatants, deduped, for the accuracy phase. Takes
-## the units (not just their data) so VOID-locked passives are excluded.
-static func _accuracy_handlers(attacker: Node2D, defender: Node2D) -> Array[CombatEffect]:
+## Both combatants' passive handlers, the attacker's first, deduped. Takes the
+## units (not just their data) so VOID-locked passives are excluded.
+static func _passive_handlers(attacker: Node2D, defender: Node2D) -> Array[CombatEffect]:
 	var handlers: Array[CombatEffect] = []
 	for handler: CombatEffect in PassiveRegistry.get_handlers_for(attacker.get("character_data"), attacker):
 		if not handlers.has(handler):
@@ -350,10 +365,11 @@ static func volley_hits(attacker: Node2D, move: Move) -> int:
 
 
 ## Every hit `attacker` lands on `defender` with `move` in one exchange, if
-## nobody falls first: the speed swings times each swing's hits. What the
-## forecast's "xN" and the AI's damage estimate count.
+## nobody falls first: the speed swings times each swing's hits, less those the
+## move's own shove or step puts out of reach. The forecast's "xN".
 static func hits_in_exchange(attacker: Node2D, defender: Node2D, move: Move) -> int:
-	return calculate_attack_count(attacker, defender) * volley_hits(attacker, move)
+	return DisplacementSystem.hits_before_out_of_reach(attacker, defender, move,
+			calculate_attack_count(attacker, defender) * volley_hits(attacker, move))
 
 
 ## Calculate number of attacks based on athleticism ratio.

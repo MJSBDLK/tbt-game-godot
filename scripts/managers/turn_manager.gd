@@ -195,11 +195,13 @@ func start_player_phase() -> void:
 	if ui_manager != null:
 		await ui_manager.show_phase_transition("PLAYER PHASE - Turn %d" % turn_count, GameColors.PLAYER_UNIT)
 
-	_process_status_effects(_player_units)
+	await _process_status_effects(_player_units)
 	# Scheduled effects tick on the CASTER's faction clock, so this fires
 	# strikes queued by PLAYER casts — on victims of EITHER faction (the queue
 	# rides on the victim; the clock belongs to the caster's side).
 	await ScheduledEffects.tick_faction_phase(Enums.UnitFaction.PLAYER, _all_battle_units())
+	if _battle_ended:
+		return  # the last unit fell to a tick: leave input off
 	_refresh_units(_player_units)
 	# Control locks (ROOTED/FREEZE) and injury effects both run AFTER refresh so
 	# their can_move/can_act=false latches aren't immediately reset. Control locks
@@ -249,10 +251,12 @@ func start_enemy_phase() -> void:
 	if ui_manager != null:
 		await ui_manager.show_phase_transition("ENEMY PHASE", GameColors.ENEMY_UNIT)
 
-	_process_status_effects(_enemy_units)
+	await _process_status_effects(_enemy_units)
 	# Enemy-cast scheduled strikes (an enemy Shriek from last turn) land here —
 	# the player had exactly one full turn to scatter or cleanse the marks.
 	await ScheduledEffects.tick_faction_phase(Enums.UnitFaction.ENEMY, _all_battle_units())
+	if _battle_ended:
+		return
 	_refresh_units(_enemy_units)
 	_process_control_locks(_enemy_units)
 	_process_injury_turn_effects(_enemy_units)
@@ -446,8 +450,11 @@ func _process_status_effects(units: Array[Unit]) -> void:
 	if status_system == null:
 		return
 	for unit: Unit in units:
-		if not unit.is_defeated():
-			status_system.process_turn_start_effects(unit)
+		if unit.is_defeated():
+			continue
+		status_system.process_turn_start_effects(unit)
+		if unit.is_defeated():
+			await unit.handle_defeat()  # no exchange runs here to clear its tile
 
 
 func _process_control_locks(units: Array[Unit]) -> void:
