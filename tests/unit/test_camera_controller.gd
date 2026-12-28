@@ -212,6 +212,20 @@ func test_a_fighter_freed_mid_fight_does_not_lock_the_camera() -> void:
 	CombatExchange._fighters.clear()
 
 
+func test_ui_motion_off_stops_the_screenshake() -> void:
+	var motion_before: bool = Settings.ui_motion_enabled
+	var camera := _free_camera()
+	Settings.ui_motion_enabled = false
+	camera.screenshake(1.0)
+	camera._apply_screenshake(0.016)
+	assert_eq(camera.offset, Vector2.ZERO)
+	Settings.ui_motion_enabled = true
+	camera.screenshake(1.0)
+	camera._apply_screenshake(0.016)
+	assert_ne(camera.offset, Vector2.ZERO, "on, a hit shakes the map")
+	Settings.ui_motion_enabled = motion_before
+
+
 # =============================================================================
 # drag to pan: the camera_drag action (middle mouse), so a rebind reaches it
 # =============================================================================

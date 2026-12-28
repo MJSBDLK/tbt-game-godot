@@ -305,9 +305,8 @@ func _on_confirm_pressed() -> void:
 			changed.emit()
 			_level_value_label.text = "Lv %d" % _character.level
 			_pool_value_label.text = str(SquadManager.bonus_xp_pool)
-			_block.build(_character, before, not Settings.ui_motion_enabled, false)
-			if Settings.ui_motion_enabled:
-				await _block.play_reveal()
+			_block.build(_character, before, false)
+			await _block.play_reveal()
 			# Hold the +1 view until the player says so (round 4) — a timer
 			# yanking the gains away made the reveal feel like a glitch.
 			_awaiting_continue = true
@@ -383,7 +382,7 @@ func _refresh() -> void:
 	# live one Escape away on the manage screen; showing them here made the
 	# post-reveal "restore" read as the stats jumping. Stripped at rest and
 	# stripped in the reveal = nothing ever blends.
-	_block.build(_character, LevelUpStatBlock.stat_snapshot(_character), true, false)
+	_block.build(_character, LevelUpStatBlock.stat_snapshot(_character), false)
 	_rebuild_actions(staged)
 
 

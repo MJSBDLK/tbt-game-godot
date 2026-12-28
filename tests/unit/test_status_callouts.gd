@@ -11,17 +11,6 @@ extends GutTest
 const SPACEMAN_PATH: String = "res://data/characters/spaceman.json"
 const GRUNT_PATH: String = "res://data/characters/grunt.json"
 
-var _saved_motion: bool = true
-
-
-func before_each() -> void:
-	_saved_motion = Settings.ui_motion_enabled
-	Settings.ui_motion_enabled = true
-
-
-func after_each() -> void:
-	Settings.ui_motion_enabled = _saved_motion
-
 
 ## Real units from the scene, each in its own container so popup scans can't
 ## see another unit's callouts (same harness as test_combat_xp).
@@ -141,15 +130,6 @@ func test_the_icon_pops_when_a_status_lands() -> void:
 			"snaps to the pop scale the instant it lands…")
 	await wait_seconds(StatusEffectIndicator.POP_SECONDS + 0.1)
 	assert_almost_eq(indicator._icon_sprites[0].scale.x, 1.0, 0.01, "…and eases back to 1")
-
-
-func test_the_icon_pop_is_parked_under_reduce_motion() -> void:
-	Settings.ui_motion_enabled = false
-	var unit := _spawn_unit(GRUNT_PATH, Enums.UnitFaction.ENEMY)
-	StatusEffectSystem.apply_status_effect_by_name(null, unit, "BURN", 1)
-	assert_almost_eq(unit._status_indicator._icon_sprites[0].scale.x, 1.0, 0.001,
-			"no scale snap without motion")
-	assert_has(_callout_texts(unit), "BURN", "the callout still carries the event")
 
 
 # =============================================================================

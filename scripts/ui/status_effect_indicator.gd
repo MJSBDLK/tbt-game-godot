@@ -102,17 +102,15 @@ func _create_pip_bar(current_stacks: int, max_stacks: int) -> Node2D:
 	return bar
 
 
-## Pop the icon for `effect_type_name` (RQD 2026-08-21, todo #2A): it snaps
-## to POP_SCALE and eases back, so a status landing on a unit that already
-## showed the icon still reads as an event — the pips alone are one pixel.
-## No-op under reduce-motion, or when the effect isn't in a drawn slot.
+## Pop the icon for `effect_type_name`: it snaps to POP_SCALE and eases back,
+## so a status landing on a unit that already showed the icon still reads as
+## an event — the pips alone are one pixel.
+## No-op when the effect isn't in a drawn slot.
 func pop_icon(effect_type_name: String) -> void:
 	var index: int = _icon_effect_types.find(effect_type_name)
 	if index < 0 or index >= _icon_sprites.size():
 		return
 	var sprite: Sprite2D = _icon_sprites[index]
-	if Settings != null and not Settings.ui_motion_enabled:
-		return
 	sprite.scale = Vector2(POP_SCALE, POP_SCALE)
 	if not is_inside_tree():
 		sprite.scale = Vector2.ONE

@@ -217,9 +217,6 @@ func say(speaker: CharacterData, text: String, side: StageSide = StageSide.LEFT)
 	_text.text = text
 	# Only a line with static in it needs redrawing as it stands.
 	set_process(Settings.ui_motion_enabled and text.contains(STATIC_MARK))
-	if not Settings.ui_motion_enabled:
-		_show_whole_line()
-		return
 	_text.visible_characters = 0
 	_typing = create_tween()
 	_typing.tween_property(_text, "visible_characters", text.length(),
@@ -296,9 +293,9 @@ func enter(speaker: CharacterData, side: StageSide = StageSide.LEFT,
 	_light_the_speaker()
 	_turn(figure)
 	figure.aside = _covers_the_spot(figure)
-	figure.off = 1.0 if Settings.ui_motion_enabled or figure.aside else 0.0
+	figure.off = 1.0
 	_place(figure)
-	if Settings.ui_motion_enabled and not figure.aside:
+	if not figure.aside:
 		_slide(figure, 0.0, wait)
 
 
@@ -309,10 +306,7 @@ func leave(speaker: CharacterData, to: StageEdge = StageEdge.NEAREST) -> void:
 		return
 	_standing.erase(figure.side)
 	figure.edge = _edge_for(figure.side, to)
-	if Settings.ui_motion_enabled:
-		_slide(figure, 1.0, 0.0).tween_callback(figure.queue_free)
-	else:
-		figure.queue_free()
+	_slide(figure, 1.0, 0.0).tween_callback(figure.queue_free)
 
 
 ## Turns a speaker on the stage. It sticks until they are turned again.
@@ -694,11 +688,7 @@ func _clear_the_spot() -> void:
 		if aside == figure.aside:
 			continue
 		figure.aside = aside
-		if Settings.ui_motion_enabled:
-			_slide(figure, 1.0 if aside else 0.0, 0.0)
-		else:
-			figure.off = 1.0 if aside else 0.0
-			_place(figure)
+		_slide(figure, 1.0 if aside else 0.0, 0.0)
 
 
 ## True when `figure`, on its mark, would stand over the lit spot.

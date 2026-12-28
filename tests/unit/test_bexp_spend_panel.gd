@@ -7,19 +7,19 @@ extends GutTest
 
 
 var _saved_pool: int = 0
-var _saved_motion: bool = true
 
 
 func before_each() -> void:
 	_saved_pool = SquadManager.bonus_xp_pool
-	_saved_motion = Settings.ui_motion_enabled
-	# Reduced motion keeps the awaited confirm path fast under GUT.
-	Settings.ui_motion_enabled = false
 
 
 func after_each() -> void:
 	SquadManager.bonus_xp_pool = _saved_pool
-	Settings.ui_motion_enabled = _saved_motion
+
+
+## Waits out the "+1" reveal: the panel is holding for CONTINUE.
+func _until_it_holds(panel: BexpSpendPanel) -> void:
+	await wait_until(func() -> bool: return panel._awaiting_continue, 5.0)
 
 
 func _unit(id: String = "pour_test") -> CharacterData:
@@ -257,7 +257,7 @@ func test_confirm_at_the_boundary_rolls_exactly_one_level() -> void:
 	# A leveling confirm PARKS on the +1 view (round 4) — never await it
 	# bare, or the test hangs waiting for a CONTINUE nobody presses.
 	panel._on_confirm_pressed()
-	await get_tree().process_frame
+	await _until_it_holds(panel)
 	_action_button(panel, "CONTINUE").pressed.emit()
 	await get_tree().process_frame
 	assert_eq(unit.level, 4)
@@ -385,7 +385,7 @@ func test_the_level_up_reveal_holds_until_continue() -> void:
 	var panel := _bound_panel(unit)
 	panel._on_pour_pressed(100)
 	panel._on_confirm_pressed()
-	await get_tree().process_frame
+	await _until_it_holds(panel)
 	assert_true(panel._awaiting_continue,
 			"the +1 view parks — gains are acknowledged, never timer-yanked")
 	assert_not_null(_action_button(panel, "CONTINUE"),
@@ -404,7 +404,7 @@ func test_a_rebind_mid_hold_resolves_the_wait_instead_of_hanging() -> void:
 	var panel := _bound_panel(_unit())
 	panel._on_pour_pressed(100)
 	panel._on_confirm_pressed()
-	await get_tree().process_frame
+	await _until_it_holds(panel)
 	assert_true(panel._awaiting_continue)
 	panel.bind(_unit("pour_switch"))
 	await get_tree().process_frame

@@ -12,7 +12,7 @@
 ##
 ## Procedural beats (the PROCEDURAL terminal of the resolver): lunge /
 ## return (the map's boop, scaled), dodge hop, stepped death fade. All honour
-## `instant` (skip) and reduce-motion.
+## `instant` (skip).
 class_name CombatPuppet
 extends Node2D
 
@@ -129,7 +129,7 @@ func _restore_idle() -> void:
 func hit_flash(impact_weight: float, tint: Color = Color.TRANSPARENT) -> void:
 	var flash_color: Color = GameColorPalette.get_color("Gray", 10) if tint.a <= 0.0 else tint
 	sprite.modulate = flash_color * 3.0  # overbright for intensity
-	if not is_inside_tree() or not _motion():
+	if not is_inside_tree():
 		sprite.modulate = Color.WHITE
 		return
 	var tween := create_tween()
@@ -176,7 +176,7 @@ func release(instant: bool) -> void:
 func lunge(instant: bool) -> void:
 	_lunged = true
 	var offset := Vector2(LUNGE_PX * toward_opponent(), 0.0)
-	if instant or not _motion() or not is_inside_tree():
+	if instant or not is_inside_tree():
 		sprite.position = offset
 		return
 	var tween := create_tween()
@@ -186,7 +186,7 @@ func lunge(instant: bool) -> void:
 
 func _return_from_lunge(instant: bool) -> void:
 	_lunged = false
-	if instant or not _motion() or not is_inside_tree():
+	if instant or not is_inside_tree():
 		sprite.position = Vector2.ZERO
 		return
 	var tween := create_tween()
@@ -196,7 +196,7 @@ func _return_from_lunge(instant: bool) -> void:
 
 ## A miss: hop away from the opponent and back. Fire-and-forget.
 func dodge_hop(instant: bool) -> void:
-	if instant or not _motion() or not is_inside_tree():
+	if instant or not is_inside_tree():
 		return
 	var away := Vector2(-DODGE_HOP_PX * toward_opponent(), 0.0)
 	var tween := create_tween()
@@ -208,7 +208,7 @@ func dodge_hop(instant: bool) -> void:
 ## Stepped fade to nothing (the map's death fade, quantized). Awaitable.
 func play_death(instant: bool) -> void:
 	sprite.modulate = Color(0.4, 0.4, 0.4, 1.0)
-	if instant or not _motion() or not is_inside_tree():
+	if instant or not is_inside_tree():
 		modulate.a = 0.0
 		return
 	for step: int in range(1, DEATH_STEPS + 1):
@@ -218,13 +218,9 @@ func play_death(instant: bool) -> void:
 
 ## Support flourish: a quick scale pulse. Awaitable.
 func pulse(instant: bool) -> void:
-	if instant or not _motion() or not is_inside_tree():
+	if instant or not is_inside_tree():
 		return
 	var tween := create_tween()
 	tween.tween_property(sprite, "scale", Vector2(1.15, 1.15), 0.12).set_ease(Tween.EASE_OUT)
 	tween.tween_property(sprite, "scale", Vector2.ONE, 0.12).set_ease(Tween.EASE_IN)
 	await tween.finished
-
-
-static func _motion() -> bool:
-	return Settings.ui_motion_enabled

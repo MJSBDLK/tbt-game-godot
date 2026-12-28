@@ -81,11 +81,9 @@ func _init() -> void:
 	add_theme_constant_override("separation", 2)
 
 
-## Rebuilds the eight rows. `show_deltas_immediately` seats every grown "+1"
-## visible (reduced motion / at-rest hosts); otherwise they hide until
-## play_reveal gives each its beat.
-func build(character: CharacterData, before: Dictionary,
-		show_deltas_immediately: bool, show_modifiers: bool) -> void:
+## Rebuilds the eight rows. Each grown stat's "+1" hides until play_reveal
+## gives it its beat.
+func build(character: CharacterData, before: Dictionary, show_modifiers: bool) -> void:
 	# remove_child BEFORE queue_free so a rebuild's row indices are exact in
 	# the same frame (hosts and tests address rows by index) — a queued-free
 	# child still counts as a child until the frame ends.
@@ -98,13 +96,11 @@ func build(character: CharacterData, before: Dictionary,
 	var grown: Array[String] = grown_stats(before, character)
 	for entry: Array in UnitSheet.STAT_ROWS:
 		add_child(_stat_row(character, str(entry[0]), str(entry[1]),
-				grown.has(str(entry[0])), show_deltas_immediately, show_modifiers))
+				grown.has(str(entry[0])), show_modifiers))
 
 
 ## Staggered "+1" pops, one beat per grown stat. Awaitable; returns early if
-## abort_reveal() fires mid-run (skip-clicks). Callers gate on
-## Settings.ui_motion_enabled — with motion off, build with deltas shown
-## instead of calling this.
+## abort_reveal() fires mid-run (skip-clicks).
 func play_reveal() -> void:
 	for plus: GlowLabel in _plus_labels:
 		if _reveal_aborted:
@@ -151,7 +147,7 @@ func play_ding() -> void:
 
 
 func _stat_row(character: CharacterData, stat_name: String, abbrev: String,
-		grew: bool, show_delta: bool, show_modifiers: bool) -> Control:
+		grew: bool, show_modifiers: bool) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 
@@ -187,7 +183,7 @@ func _stat_row(character: CharacterData, stat_name: String, abbrev: String,
 			GameColors.TEXT_SUCCESS, GameColors.TEXT_SUCCESS_GLOW)
 	plus.custom_minimum_size.x = 14
 	plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	plus.visible = grew and show_delta
+	plus.visible = false
 	row.add_child(plus)
 	if grew:
 		_plus_labels.append(plus)

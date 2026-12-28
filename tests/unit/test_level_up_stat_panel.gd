@@ -1,10 +1,8 @@
-## LevelUpStatPanel — the mid-battle level-up celebration (RQD 2026-08-11),
-## and since 2026-09-09 the ONLY level-up screen (the post-battle report was
-## removed). Pins the snapshot/diff statics (pure) and the built panel's
-## contract: rows from the shared vocabulary, "+1" only on grown stats,
-## reduced motion shows everything at once, a skip never hides a gain — and
-## MANUAL ADVANCE: the panel holds for a press (skip while revealing,
-## dismiss once armed) and never leaves on its own.
+## LevelUpStatPanel — the mid-battle level-up celebration, the only level-up
+## screen. Pins the snapshot/diff statics (pure) and the built panel's
+## contract: rows from the shared vocabulary, "+1" only on grown stats, a
+## skip never hides a gain — and MANUAL ADVANCE: the panel holds for a press
+## (skip while revealing, dismiss once armed) and never leaves on its own.
 extends GutTest
 
 
@@ -105,7 +103,6 @@ func test_the_panel_fills_its_host_so_centering_and_click_anywhere_work() -> voi
 	# (the HintBar-shipped-invisible gotcha) — this panel sat top-left with
 	# no click target until a headless shot caught it (2026-09-09). Manual
 	# advance made that fatal for a mouse-only player.
-	Settings.ui_motion_enabled = false
 	var pair := _leveled_unit_and_snapshot()
 	var panel := _present(pair[0], pair[1])
 	assert_eq(panel.size, panel.get_viewport_rect().size, "the root spans its host")
@@ -114,24 +111,21 @@ func test_the_panel_fills_its_host_so_centering_and_click_anywhere_work() -> voi
 	assert_eq(center.size, panel.size, "the centering container spans the root")
 
 
-func test_reduced_motion_shows_every_gain_immediately_and_arms_at_once() -> void:
+func test_ui_motion_off_parks_the_prompts_blink_and_not_the_reveal() -> void:
 	Settings.ui_motion_enabled = false
 	var pair := _leveled_unit_and_snapshot()
 	var panel := _present(pair[0], pair[1])
-	assert_eq(panel._plus_labels.size(), 2, "one +1 seat per grown stat")
-	for plus: GlowLabel in panel._plus_labels:
-		assert_true(plus.visible, "no motion = no reveal choreography, all shown")
-	assert_true(panel._badge.visible, "the stat-up badge is up at once")
-	assert_eq(panel.phase, LevelUpStatPanel.Phase.ARMED, "nothing to play — armed immediately")
-	assert_true(panel._prompt.visible, "CONTINUE shows immediately")
-	assert_almost_eq(panel._prompt.modulate.a, 1.0, 0.001, "reduce-motion parks the blink")
+	assert_eq(panel.phase, LevelUpStatPanel.Phase.REVEALING, "the gains still land one by one")
+	panel._on_press()
+	assert_true(panel._prompt.visible)
+	assert_null(panel._prompt_tween, "only the loop is off")
 
 
-func test_motion_mode_holds_the_reveals_the_badge_and_the_prompt() -> void:
-	Settings.ui_motion_enabled = true
+func test_the_reveal_holds_the_badge_and_the_prompt() -> void:
 	var pair := _leveled_unit_and_snapshot()
 	var panel := _present(pair[0], pair[1])
-	assert_false(panel._plus_labels[0].visible, "with motion on, the +1 waits for its beat")
+	assert_eq(panel._plus_labels.size(), 2, "one +1 seat per grown stat")
+	assert_false(panel._plus_labels[0].visible, "the +1 waits for its beat")
 	assert_false(panel._badge.visible, "the badge lands on its own beat after the last +1")
 	assert_false(panel._prompt.visible, "no prompt until the reveal has played")
 	assert_eq(panel.phase, LevelUpStatPanel.Phase.REVEALING)
@@ -140,10 +134,10 @@ func test_motion_mode_holds_the_reveals_the_badge_and_the_prompt() -> void:
 func test_the_panel_waits_for_a_press_after_the_reveal() -> void:
 	# RQD 2026-09-09: "I like needing to manually advance after viewing a
 	# level-up" — the auto-dismiss linger is gone.
-	Settings.ui_motion_enabled = false
 	var pair := _leveled_unit_and_snapshot()
 	var panel := _present(pair[0], pair[1])
 	watch_signals(panel)
+	panel._on_press()  # past the reveal
 	await wait_seconds(0.3)
 	assert_signal_not_emitted(panel, "finished", "manual advance — the panel never leaves on its own")
 	panel._on_press()
@@ -153,7 +147,6 @@ func test_the_panel_waits_for_a_press_after_the_reveal() -> void:
 
 func test_a_press_mid_reveal_skips_to_the_end_and_a_second_press_dismisses() -> void:
 	# Dialogue-box semantics: first press completes the text, second advances.
-	Settings.ui_motion_enabled = true
 	var pair := _leveled_unit_and_snapshot()
 	var panel := _present(pair[0], pair[1])
 	watch_signals(panel)
@@ -169,7 +162,6 @@ func test_a_press_mid_reveal_skips_to_the_end_and_a_second_press_dismisses() -> 
 
 
 func test_the_reveal_arms_on_its_own_after_the_breath() -> void:
-	Settings.ui_motion_enabled = true
 	var unit := _unit()
 	var before: Dictionary = LevelUpStatPanel.stat_snapshot(unit)
 	unit.growth_gains_strength += 1
@@ -183,17 +175,16 @@ func test_the_reveal_arms_on_its_own_after_the_breath() -> void:
 
 
 func test_accept_and_cancel_both_advance_from_keyboard_and_pad() -> void:
-	Settings.ui_motion_enabled = false
 	for action: String in ["ui_accept", "ui_cancel"]:
 		var pair := _leveled_unit_and_snapshot()
 		var panel := _present(pair[0], pair[1])
 		watch_signals(panel)
+		panel._on_press()  # past the reveal
 		panel._unhandled_input(_action(action))
 		assert_signal_emitted(panel, "finished", "%s dismisses the armed panel" % action)
 
 
 func test_a_skip_never_hides_a_gain_and_finished_fires_once() -> void:
-	Settings.ui_motion_enabled = true
 	var unit := _unit()
 	var before: Dictionary = LevelUpStatPanel.stat_snapshot(unit)
 	unit.growth_gains_strength += 1
@@ -211,7 +202,6 @@ func test_a_skip_never_hides_a_gain_and_finished_fires_once() -> void:
 # =============================================================================
 
 func test_the_celebration_pushes_its_state_and_quiets_the_board() -> void:
-	Settings.ui_motion_enabled = false
 	GameStateManager.clear_state_stack()
 	GameStateManager.change_state(Enums.InputState.DEFAULT)
 	InputManager.enable_input()
@@ -222,6 +212,7 @@ func test_the_celebration_pushes_its_state_and_quiets_the_board() -> void:
 	assert_false(InputManager.input_enabled,
 			"the board must not react to the Continue press")
 	assert_not_null(UIManager._level_up_celebration, "the host exposes the live panel")
+	UIManager._level_up_celebration._on_press()  # past the reveal
 	UIManager._level_up_celebration._on_press()
 	await get_tree().process_frame
 	assert_eq(GameStateManager.current_state, Enums.InputState.DEFAULT, "popped back")
@@ -232,13 +223,13 @@ func test_the_celebration_pushes_its_state_and_quiets_the_board() -> void:
 func test_the_celebration_keeps_input_off_when_the_phase_had_it_off() -> void:
 	# The enemy's hit leveled our defender: TurnManager had input off for the
 	# AI phase, and popping back to DEFAULT must not switch it on.
-	Settings.ui_motion_enabled = false
 	GameStateManager.clear_state_stack()
 	GameStateManager.change_state(Enums.InputState.DEFAULT)
 	InputManager.disable_input()
 	var pair := _leveled_unit_and_snapshot()
 	UIManager.show_level_up_celebration(pair[0], pair[1])
 	assert_eq(GameStateManager.current_state, Enums.InputState.LEVEL_UP_CELEBRATION)
+	UIManager._level_up_celebration._on_press()  # past the reveal
 	UIManager._level_up_celebration._on_press()
 	await get_tree().process_frame
 	assert_eq(GameStateManager.current_state, Enums.InputState.DEFAULT)

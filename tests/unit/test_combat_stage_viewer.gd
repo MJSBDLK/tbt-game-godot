@@ -6,16 +6,8 @@ extends GutTest
 
 const VIEWER_SCENE: String = "res://scenes/debug/combat_stage_viewer.tscn"
 
-var _motion_before: bool = true
-
-
-func before_each() -> void:
-	_motion_before = Settings.ui_motion_enabled
-	Settings.ui_motion_enabled = false  # an instant wipe: nothing left awaiting when the viewer goes
-
 
 func after_each() -> void:
-	Settings.ui_motion_enabled = _motion_before
 	GridManager.clear_grid()
 
 
@@ -29,6 +21,7 @@ func test_the_viewer_holds_up_the_stage_with_every_layer_showing() -> void:
 	assert_gt(backdrop.floor_layers().size(), 0)
 	for art: TextureRect in backdrop.floor_layers():
 		assert_true(art.visible, "%s shows: every scenery is near" % art.name)
+	await wait_seconds(CombatScene.WIPE_SECONDS + 0.1)  # nothing left awaiting when the viewer goes
 	viewer.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame

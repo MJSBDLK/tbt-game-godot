@@ -46,16 +46,12 @@ func _who(box: DialoguePanel) -> String:
 			return who
 	return ""
 
-var _motion_before: bool = true
 var _voice_before: String = ""
 var _line_ids_before: bool = true
 
 
 func before_each() -> void:
 	_tutor = UIManager.tutor
-	_motion_before = Settings.ui_motion_enabled
-	# Without motion a press is a line: no typing to finish first.
-	Settings.ui_motion_enabled = false
 	Settings.tutor_enabled = true
 	_voice_before = Settings.tutor_voice
 	Settings.tutor_voice = "plain"
@@ -92,7 +88,6 @@ func after_each() -> void:
 	_tutor._in_battle = false
 	Settings.tutor_enabled = false
 	Settings.tutor_voice = _voice_before
-	Settings.ui_motion_enabled = _motion_before
 	DebugConfig.debug_dialogue_line_ids = _line_ids_before
 	# Empty: the next reader loads the shipped script again.
 	TutorLessons._script = {}
@@ -105,6 +100,13 @@ func after_each() -> void:
 	GameStateManager.clear_state_stack()
 	GameStateManager.change_state(Enums.InputState.DEFAULT)
 	await wait_process_frames(2)
+
+
+## Past the line on screen, typed out or not.
+func _press_on(box: DialoguePanel) -> void:
+	if box.is_typing():
+		box.press()
+	box.press()
 
 
 func _unit_of(faction: Enums.UnitFaction) -> Unit:
@@ -127,9 +129,9 @@ func test_a_holding_lesson_stops_the_game_until_it_is_pressed_through() -> void:
 	assert_eq(_tutor.panel().line_on_screen(), "Win.")
 	assert_eq(CampaignManager.lessons_heard(), [] as Array[String], "not heard until it is through")
 
-	_tutor.panel().press()
+	_press_on(_tutor.panel())
 	assert_eq(_tutor.panel().line_on_screen(), "Go.")
-	_tutor.panel().press()
+	_press_on(_tutor.panel())
 	await wait_process_frames(2)
 	assert_false(_tutor.is_speaking())
 	assert_null(_tutor.panel(), "the box is gone")
@@ -143,9 +145,9 @@ func test_she_says_when_she_takes_the_floor_and_when_she_gives_it_back() -> void
 	TurnManager.player_phase_started.emit(1)
 	await wait_process_frames(2)
 	assert_signal_emitted_with_parameters(_tutor, "speaking_changed", [true])
-	_tutor.panel().press()
+	_press_on(_tutor.panel())
 	assert_signal_emit_count(_tutor, "speaking_changed", 1, "one lesson, however many lines")
-	_tutor.panel().press()
+	_press_on(_tutor.panel())
 	await wait_process_frames(2)
 	assert_signal_emitted_with_parameters(_tutor, "speaking_changed", [false])
 	assert_signal_emit_count(_tutor, "speaking_changed", 2)
@@ -161,7 +163,7 @@ func test_a_prompt_does_not_take_the_floor() -> void:
 func test_a_lesson_cut_off_is_not_heard() -> void:
 	TurnManager.player_phase_started.emit(1)
 	await wait_process_frames(2)
-	_tutor.panel().press()
+	_press_on(_tutor.panel())
 	_tutor._fall_silent()
 	await wait_process_frames(2)
 	assert_null(_tutor.panel())
@@ -254,12 +256,12 @@ func _open_the_voices_scene() -> DialoguePanel:
 	await wait_process_frames(2)
 	var box := _tutor.panel()
 	assert_eq(box.line_on_screen(), "Welcome aboard.")
-	box.press()
+	_press_on(box)
 	assert_eq(_who(box), "maam", "someone else's line is theirs on the stage")
 	assert_eq(box.line_on_screen(), "Corpo mode again?")
 	assert_eq(box.standing_on(DialoguePanel.StageSide.RIGHT), _tutor._speaker("maam"), "on her side")
 	assert_eq(box.standing_on(DialoguePanel.StageSide.LEFT), _tutor._speaker("robot"), "the robot stays on hers")
-	box.press()
+	_press_on(box)
 	assert_eq(_who(box), "max")
 	assert_eq(box.options_on_screen(),
 			{ "plain": "Talk normal.", "corpo": "Keep it.", "off": "Power it off." })
@@ -273,9 +275,9 @@ func test_choosing_a_voice_sets_it_and_the_rest_is_said_in_it() -> void:
 	assert_eq(Settings.tutor_voice, "plain")
 	assert_eq(_who(box), "robot", "Max's corpo-only line is skipped")
 	assert_eq(box.line_on_screen(), "Sorry.")
-	box.press()
+	_press_on(box)
 	assert_eq(box.line_on_screen(), "Good.")
-	box.press()
+	_press_on(box)
 	await wait_process_frames(2)
 	assert_false(_tutor.is_speaking())
 	assert_has(CampaignManager.lessons_heard(), "voices")
@@ -287,11 +289,11 @@ func test_keeping_the_voice_gets_the_lines_only_it_has() -> void:
 	assert_eq(Settings.tutor_voice, "corpo")
 	assert_eq(_who(box), "max")
 	assert_eq(box.line_on_screen(), "It's funnier.")
-	box.press()
+	_press_on(box)
 	assert_eq(_who(box), "robot")
 	assert_eq(box.line_on_screen(), "Feedback logged.")
-	box.press()
-	box.press()
+	_press_on(box)
+	_press_on(box)
 	await wait_process_frames(2)
 	assert_false(_tutor.is_speaking())
 
@@ -302,7 +304,7 @@ func test_each_line_is_tagged_with_its_place_in_the_file_and_the_voice() -> void
 	box.choose("plain")
 	assert_eq(box.line_on_screen(), "Sorry.")
 	assert_eq(box._line_tag.text, "voices.5.plain", "Max's corpo-only line 4 is skipped, not uncounted")
-	box.press()
+	_press_on(box)
 	assert_eq(box._line_tag.text, "voices.6.plain")
 
 
@@ -321,7 +323,7 @@ func test_powering_her_off_ends_the_lesson_and_the_tutor() -> void:
 	assert_eq(Settings.tutor_voice, "plain", "her voice is left as it was")
 	assert_eq(_who(box), "robot")
 	assert_eq(box.line_on_screen(), "Powering down.", "only the lesson's off line is left")
-	box.press()
+	_press_on(box)
 	await wait_process_frames(2)
 	assert_null(_tutor.panel(), "Ma'am's line for every voice is skipped too")
 	assert_false(_tutor.is_speaking(), "and nothing that was waiting is said")
@@ -341,18 +343,18 @@ func test_a_lines_stage_directions_reach_the_stage() -> void:
 	assert_eq(box.line_on_screen(), "Here.")
 	assert_eq(max_figure.edge, DialoguePanel.StageEdge.BOTTOM, "he rose from behind the box")
 	assert_eq(max_figure.facing, DialoguePanel.Facing.RIGHT)
-	box.press()
+	_press_on(box)
 	assert_eq(box.line_on_screen(), "Noted.")
 	var robot_figure: DialoguePanel.Figure = box.figure_of(_tutor._speaker("robot"))
 	assert_not_null(robot_figure, "she stands while she speaks")
-	box.press()
+	_press_on(box)
 	assert_null(box.figure_of(_tutor._speaker("robot")), "she left once her line was done")
 	assert_eq(robot_figure.edge, DialoguePanel.StageEdge.BOTTOM)
 	assert_null(box.figure_of(_tutor._speaker("max")), "a line of nothing but directions takes no press")
 	assert_eq(max_figure.edge, DialoguePanel.StageEdge.LEFT)
 	assert_eq(box.line_on_screen(), "Done.")
 	assert_eq(_who(box), "maam")
-	box.press()
+	_press_on(box)
 	await wait_process_frames(2)
 	assert_false(_tutor.is_speaking())
 	assert_has(CampaignManager.lessons_heard(), "directed")
@@ -367,7 +369,7 @@ func test_every_direction_the_script_allows_has_a_place_on_the_stage() -> void:
 
 func test_a_press_cannot_skip_the_choice() -> void:
 	var box: DialoguePanel = await _open_the_voices_scene()
-	box.press()
+	_press_on(box)
 	assert_true(box.is_offering())
 	assert_eq(Settings.tutor_voice, "plain", "unchanged until an option is picked")
 	box.close()
@@ -481,7 +483,7 @@ func test_a_line_lights_its_spot_while_it_is_up() -> void:
 	var box: DialoguePanel = _tutor.panel()
 	assert_eq(box.line_on_screen(), "Here.")
 	assert_true(box.spot_on_screen().encloses(plus.get_global_rect()), "what she points at is lit")
-	box.press()
+	_press_on(box)
 	assert_eq(box.line_on_screen(), "Then on.")
 	assert_false(box.spot_on_screen().has_area(), "a line that points at nothing lets it go")
 

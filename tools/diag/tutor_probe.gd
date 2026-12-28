@@ -7,7 +7,7 @@
 ##
 ## --voice is the option picked when Max is asked how she should talk
 ## (plain, corpo or off; default corpo). --shots also saves each beat of the
-## hub's opening scene. --motion=on leaves UI motion on. --slides=on saves the
+## hub's opening scene. --motion=on lets static crackle. --slides=on saves the
 ## hub's stage with each kind of slide stopped partway, and nothing else.
 ## --statups=on gives a unit a StatUp after the hub's scene, opens Manage
 ## Units, and walks her StatUp lesson (each pointed-at spot, with --shots).
@@ -64,6 +64,7 @@ func _report(stop: String, tutor: Node) -> void:
 		print("[tutor] %s: %s \"%s\" hud=%s state=%s hub menu=%s" % [stop,
 				"SPEAKS" if tutor.is_speaking() else "prompts", box.line_on_screen(), box.size,
 				_auto("GameStateManager").current_state, _hub_menu()])
+		_settle(box)
 	await _shoot(stop)
 
 
@@ -87,6 +88,7 @@ func _press_through(tutor: Node, shots_stop: String = "") -> void:
 	var scene_before: Node = _auto("SceneRouter").get_current_scene()
 	while tutor.is_speaking() and tutor.panel() != null and said.size() < 16:
 		var box: Control = tutor.panel()
+		_settle(box)
 		if not shots_stop.is_empty():
 			await _shoot("%s_beat%d" % [shots_stop, said.size() + 1], 20)
 		if box.is_offering():
@@ -132,6 +134,7 @@ func _walk_the_statups(tutor: Node) -> void:
 		beat += 1
 		var box: Control = tutor.panel()
 		await _frames(20)
+		_settle(box)
 		print("[tutor]     \"%s\" spot=%s" % [box.line_on_screen(), box.spot_on_screen()])
 		await _shoot("6_statups_beat%d" % beat, 0)
 		await _tap_action(&"ui_accept")
@@ -197,6 +200,15 @@ func _finish(figure: Control) -> void:
 		figure.slide.custom_step(1.0)
 
 
+## The line whole and everyone on their mark: one press moves on, and no shot
+## catches her mid-word.
+func _settle(box: Control) -> void:
+	if box.is_typing():
+		box._show_whole_line()
+	for figure: Control in box._standing.values():
+		_finish(figure)
+
+
 func _shoot(stop: String, wait_frames: int = 4) -> void:
 	var shots := _arg("shots", "")
 	if shots.is_empty() or DisplayServer.get_name() == "headless":
@@ -213,9 +225,7 @@ func _run() -> void:
 	settings.persistence_enabled = false
 	settings.tutor_enabled = true
 	settings.tutor_voice = "corpo"
-	# Motion off: a press is a line. --motion=on types the lines out (two
-	# presses each) and lets static crackle, for looking at.
-	settings.ui_motion_enabled = _arg("motion", "off") == "on" or _arg("slides", "off") == "on"
+	settings.ui_motion_enabled = _arg("motion", "off") == "on"
 	_auto("SaveManager").save_root = ProjectSettings.globalize_path("res://.godot/probe_saves")
 	var router: Node = _auto("SceneRouter")
 	var tutor: Node = get_root().find_child("UIManager", true, false).tutor

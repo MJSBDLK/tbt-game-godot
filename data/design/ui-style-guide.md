@@ -595,6 +595,7 @@ Lawrence's.
 - One global clock (autoload tween or shared shader `time` uniform) drives all border
   animation — the UI breathes as one, and reduce-motion is a single kill switch
   (`Settings.ui_motion_enabled`; every state keeps its color, loses its motion).
+  It stops loops and shake; one-shot feedback always plays.
 - All motion is stepped/quantized to game pixels or discrete shades — nothing glides.
 - Marquee = perimeter-distance shader (or dashed Line2D loop); backlight = StyleBox
   bg-color tween quantized to 4 steps.

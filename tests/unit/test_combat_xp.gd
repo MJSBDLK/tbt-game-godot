@@ -8,16 +8,6 @@ extends GutTest
 const SPACEMAN_PATH: String = "res://data/characters/spaceman.json"
 const GRUNT_PATH: String = "res://data/characters/grunt.json"
 
-var _saved_motion: bool = true
-
-
-func before_each() -> void:
-	_saved_motion = Settings.ui_motion_enabled
-
-
-func after_each() -> void:
-	Settings.ui_motion_enabled = _saved_motion
-
 
 func _data(level: int) -> CharacterData:
 	var data := CharacterData.new()
@@ -260,12 +250,11 @@ func test_flush_with_nothing_earned_stays_silent() -> void:
 
 
 # =============================================================================
-# ON-MAP XP BAR (RQD 2026-08-21, todo #1)
+# ON-MAP XP BAR
 # =============================================================================
 # A yellow-on-black bar the health bar's size, one pixel beneath it, that
 # fades in, sweeps from the pre-combat XP to the new total (wrapping with a
-# flash on a level-up), holds, fades out. The sweep plan is pure; the
-# renderer is probed under reduce-motion where it parks deterministically.
+# flash on a level-up), holds, fades out. The sweep plan is pure.
 
 func test_xp_threshold_is_one_constant_everywhere() -> void:
 	# grant_xp, the bar, the sheet, and the bEXP screen used to each hardcode
@@ -329,21 +318,7 @@ func test_xp_bar_remembers_where_the_sequence_started() -> void:
 	assert_eq(unit._xp_before_sequence, -1, "flush closes the sequence")
 
 
-func test_xp_bar_parks_on_the_landing_fraction_under_reduce_motion() -> void:
-	Settings.ui_motion_enabled = false
-	var unit := _spawn_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER)
-	unit.character_data.experience = 40
-	unit._grant_combat_xp(25)
-	unit.flush_xp_feedback()
-	assert_true(unit._xp_bar.visible, "the bar shows for the hold")
-	assert_almost_eq(unit._xp_bar_fill.scale.x, 0.65, 0.001,
-			"reduce-motion snaps straight to 65/100 — no sweep")
-	await wait_seconds(Unit.XP_BAR_HOLD_SECONDS + 0.15)
-	assert_false(unit._xp_bar.visible, "…then hides")
-
-
-func test_xp_bar_sweeps_and_fades_with_motion_on() -> void:
-	Settings.ui_motion_enabled = true
+func test_xp_bar_sweeps_and_fades() -> void:
 	var unit := _spawn_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER)
 	unit.character_data.experience = 10
 	unit._grant_combat_xp(60)
@@ -358,7 +333,6 @@ func test_xp_bar_sweeps_and_fades_with_motion_on() -> void:
 
 
 func test_a_newer_xp_bar_play_takes_over_the_older_one() -> void:
-	Settings.ui_motion_enabled = true
 	var unit := _spawn_unit(SPACEMAN_PATH, Enums.UnitFaction.PLAYER)
 	unit._play_xp_bar(0, 50, 0)
 	var first_serial: int = unit._xp_bar_serial

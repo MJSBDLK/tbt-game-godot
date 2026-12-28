@@ -229,8 +229,8 @@ static func slide_along_plan(plan: DisplacementSystem.DisplacePlan) -> void:
 
 
 ## Every living mover snaps onto its committed tile — position AND z-order
-## (move_to_tile onto the tile it already holds). The skip / reduce-motion
-## path, and the last frame of the slide.
+## (move_to_tile onto the tile it already holds). The skip path, and the last
+## frame of the slide.
 static func settle_movers(plan: DisplacementSystem.DisplacePlan) -> void:
 	for mover: Dictionary in plan.movers:
 		var unit: Node2D = mover.unit

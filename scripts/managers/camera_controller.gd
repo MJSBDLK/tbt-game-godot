@@ -465,6 +465,8 @@ const SHAKE_DECAY_RATE: float = 12.0  # How fast shake dies out (higher = faster
 
 ## Trigger screenshake scaled by impact weight (0.0–1.0).
 func screenshake(impact_weight: float) -> void:
+	if not Settings.ui_motion_enabled:
+		return
 	var intensity := impact_weight * SHAKE_MAX_INTENSITY
 	# Don't weaken an ongoing stronger shake
 	_shake_intensity = maxf(_shake_intensity, intensity)

@@ -29,9 +29,10 @@ var portrait_effects_enabled: bool = true
 ## menu's Zoom Mode toggle.
 var integer_zoom_mode: bool = false
 
-## When false, the interactive-UI border vocabulary keeps its state COLORS but
-## drops all motion: selection brackets park, call-to-action rings vanish (the
-## border stays bright), the focus backlight snaps instead of fading.
+## Off: nothing loops and nothing shakes. Selection brackets park, call-to-
+## action rings vanish (the border stays bright), the focus backlight snaps,
+## the sky holds still. What plays once because something happened (a hit, a
+## fall, a gain, a line being said) plays either way: don't gate it on this.
 ## Accessibility setting, same spirit as portrait_effects_enabled. Default on.
 var ui_motion_enabled: bool = true
 

@@ -76,16 +76,6 @@ func test_a_press_finishes_the_line_and_the_next_moves_on() -> void:
 	assert_signal_emitted_with_parameters(panel, "moved_on", [""])
 
 
-func test_without_motion_each_press_moves_on() -> void:
-	Settings.ui_motion_enabled = false
-	var panel := _panel(true)
-	watch_signals(panel)
-	panel.say(_robot, "One.")
-	assert_false(panel.is_typing())
-	panel.press()
-	assert_signal_emit_count(panel, "moved_on", 1)
-
-
 func test_the_stage_takes_the_whole_screen_and_the_accept_key() -> void:
 	var panel := _panel(true)
 	watch_signals(panel)
@@ -183,7 +173,6 @@ func test_static_stands_still_without_motion() -> void:
 # =============================================================================
 
 func test_a_speaker_takes_their_side_of_the_stage_and_the_name_row() -> void:
-	Settings.ui_motion_enabled = false
 	var panel := _panel(true)
 	panel.say(_robot, "Welcome aboard.", DialoguePanel.StageSide.LEFT)
 	assert_eq(panel.speaker_on_screen(), _robot)
@@ -280,10 +269,11 @@ func test_the_scale_and_the_facing_are_read_from_the_characters_file() -> void:
 # =============================================================================
 
 func test_a_figure_stands_on_its_mark_with_its_bottom_on_the_box() -> void:
-	Settings.ui_motion_enabled = false
 	var panel: DialoguePanel = await _laid_out_stage()
 	panel.enter(_robot, DialoguePanel.StageSide.LEFT)
 	panel.enter(_maam, DialoguePanel.StageSide.RIGHT)
+	panel._set_off(0.0, panel.figure_of(_robot))
+	panel._set_off(0.0, panel.figure_of(_maam))
 	var box: Rect2 = panel._box.get_global_rect()
 	var left: Rect2 = panel.figure_of(_robot).get_global_rect()
 	var right: Rect2 = panel.figure_of(_maam).get_global_rect()
@@ -338,15 +328,15 @@ func test_leaving_slides_off_and_frees_the_figure() -> void:
 	assert_true(figure.is_queued_for_deletion(), "gone once it is out of sight")
 
 
-func test_without_motion_figures_appear_and_go_at_once() -> void:
+func test_ui_motion_off_parks_the_prompts_blink_and_not_the_line_or_the_slide() -> void:
 	Settings.ui_motion_enabled = false
 	var panel: DialoguePanel = await _laid_out_stage()
-	panel.enter(_maam, DialoguePanel.StageSide.RIGHT)
-	var figure: DialoguePanel.Figure = panel.figure_of(_maam)
-	assert_eq(figure.off, 0.0)
-	assert_null(figure.slide)
-	panel.leave(_maam)
-	assert_true(figure.is_queued_for_deletion())
+	panel.say(_maam, "A line long enough to type.", DialoguePanel.StageSide.RIGHT)
+	assert_true(panel.figure_of(_maam).slide.is_running(), "she still walks on")
+	assert_true(panel.is_typing(), "and the line still types out")
+	panel.press()
+	assert_eq(panel._continue.modulate.a, 1.0)
+	assert_null(panel._blink, "only the loop is off")
 
 
 func test_entering_where_they_already_stand_changes_nothing() -> void:
@@ -563,32 +553,34 @@ func test_a_group_with_nothing_showing_lights_nothing() -> void:
 
 
 func test_a_figure_over_the_spot_steps_off_the_stage_until_it_goes() -> void:
-	Settings.ui_motion_enabled = false
 	var panel: DialoguePanel = await _laid_out_stage()
 	panel.enter(_robot, DialoguePanel.StageSide.LEFT)
 	panel.enter(_maam, DialoguePanel.StageSide.RIGHT)
 	var robot: DialoguePanel.Figure = panel.figure_of(_robot)
 	var maam: DialoguePanel.Figure = panel.figure_of(_maam)
+	panel._set_off(0.0, robot)
+	panel._set_off(0.0, maam)
 	_spot(panel, Rect2(robot.get_global_rect().get_center(), Vector2(4, 4)), &"test_spot")
 	panel.point_at(&"test_spot")
 	assert_true(robot.aside, "line art draws over the HUD: she makes way")
+	robot.slide.custom_step(DialoguePanel.SLIDE_SECONDS + 0.1)
 	assert_eq(robot.off, 1.0, "off the stage")
 	assert_false(maam.aside, "nobody else moves")
 	assert_eq(maam.off, 0.0)
 	panel.point_at(&"")
 	assert_false(robot.aside)
+	robot.slide.custom_step(DialoguePanel.SLIDE_SECONDS + 0.1)
 	assert_eq(robot.off, 0.0, "back on her mark")
 
 
 func test_someone_entering_over_the_spot_waits_off_the_stage() -> void:
-	Settings.ui_motion_enabled = false
 	var panel: DialoguePanel = await _laid_out_stage()
 	panel.enter(_robot, DialoguePanel.StageSide.LEFT)
+	panel._set_off(0.0, panel.figure_of(_robot))
 	var mark: Rect2 = panel.figure_of(_robot).get_global_rect()
 	panel.leave(_robot)
 	_spot(panel, Rect2(mark.get_center(), Vector2(4, 4)), &"test_spot")
 	panel.point_at(&"test_spot")
-	Settings.ui_motion_enabled = true
 	panel.enter(_robot, DialoguePanel.StageSide.LEFT)
 	var robot: DialoguePanel.Figure = panel.figure_of(_robot)
 	assert_true(robot.aside)

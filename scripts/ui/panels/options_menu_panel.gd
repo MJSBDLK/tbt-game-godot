@@ -352,11 +352,11 @@ func _row_specs() -> Array[Dictionary]:
 			description = "Distortion and glass effects on the line-art portraits.",
 			choices = on_off, current = Settings.portrait_effects_enabled,
 			write = Settings.set_portrait_effects_enabled},
-		# Border-vocabulary animations (brackets, rings, backlight fade).
-		# Colors always stay — only motion stops. InteractiveButton reads the
-		# flag live every frame, so this applies instantly.
+		# Loops and shake only (Settings.ui_motion_enabled has the rule).
+		# InteractiveButton reads the flag live every frame, so this applies
+		# instantly.
 		{id = "ui_motion", tab = Tab.VIDEO, kind = RowKind.CHOICE, label = "UI Motion",
-			description = "Animated button borders.\nOff: the colors stay, the movement stops.",
+			description = "Screen shake, and what loops: moving borders, blinking prompts, drifting smoke.\nOff: they hold still. Everything else still plays.",
 			choices = on_off, current = Settings.ui_motion_enabled,
 			write = Settings.set_ui_motion_enabled},
 		# On-map type icons beside unit health bars. Off by default (noisy);

@@ -833,14 +833,11 @@ func test_the_replay_slides_the_map_unit_along_its_path() -> void:
 	var target := _spawn_scene_unit(GRUNT_PATH, Enums.UnitFaction.ENEMY, 1, 0)
 	var origin: Vector2 = target.global_position
 	var shove := _displace_move(2)
-	var motion_before: bool = Settings.ui_motion_enabled
-	Settings.ui_motion_enabled = true
 	var presenter := ScenePresenter.new()
 	await presenter.open(caster, target, shove)
 	await DisplacementSystem.resolve(caster, target, shove, presenter)
 	assert_eq(target.global_position, origin, "still standing at the origin while the stage is up")
 	await presenter.close()
-	Settings.ui_motion_enabled = motion_before
 	var landing := GridManager.get_tile(3, 0)
 	assert_eq(target.global_position, landing.global_position, "the real slide ran after the stage closed")
 	assert_eq(landing.current_unit, target)

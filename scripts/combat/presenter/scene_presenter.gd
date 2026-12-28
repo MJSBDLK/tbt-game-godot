@@ -80,13 +80,13 @@ func hold_until_press(seconds: float) -> void:
 
 
 ## The map half of every shove this exchange deferred, in order, now that the
-## stage is gone: the slide MapPresenter would have played at the time. Skip
-## or reduce-motion → everyone snaps onto their tiles.
+## stage is gone: the slide MapPresenter would have played at the time. Skip →
+## everyone snaps onto their tiles.
 func _replay_displacements() -> void:
 	var plans: Array = _deferred_plans
 	_deferred_plans = []
 	for plan: DisplacementSystem.DisplacePlan in plans:
-		if is_skipping() or not Settings.ui_motion_enabled:
+		if is_skipping():
 			MapPresenter.settle_movers(plan)
 		else:
 			await MapPresenter.slide_along_plan(plan)

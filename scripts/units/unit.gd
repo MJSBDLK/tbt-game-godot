@@ -256,13 +256,11 @@ const _STATIC_BAR_WIDTH: int = 24
 const _STATIC_BAR_HEIGHT: int = 2
 const _STATIC_TICK_INTERVAL: float = 0.12
 
-# On-map XP bar geometry + pacing (RQD 2026-08-21). Same footprint as the
-# health bar, parked one pixel BELOW it (above is the status-icon row; RQD:
-# "beneath seems more natural" — set XP_BAR_OFFSET_Y to -4.0 to try above;
-# the health bar spans y -1..1, so +2 leaves a 1px gap). Fade in fast, fill,
-# hold, fade out slow. A level wrap fills to full, flashes, restarts from 0.
-# Reduce-motion parks the bar at the final fraction for the hold and skips
-# every tween. All const-tunable; eyeball at playtest.
+# On-map XP bar geometry + pacing. Same footprint as the health bar, parked
+# one pixel BELOW it (above is the status-icon row; the health bar spans
+# y -1..1, so +2 leaves a 1px gap). Fade in fast, fill, hold, fade out slow.
+# A level wrap fills to full, flashes, restarts from 0. All const-tunable;
+# eyeball at playtest.
 const XP_BAR_WIDTH: int = 24
 const XP_BAR_HEIGHT: int = 2
 const XP_BAR_OFFSET_Y: float = 2.0
@@ -918,17 +916,9 @@ func _play_xp_bar(from_xp: int, to_xp: int, levels_gained: int) -> void:
 	_xp_bar.visible = true
 	_xp_bar_fill.color = GameColors.XP_BAR_FILL
 
-	var motion: bool = Settings == null or Settings.ui_motion_enabled
-	if not motion or not is_inside_tree():
-		# Reduce-motion (or no tree to tween in): park at the landing fraction
-		# for the hold, then hide. The callout still carries the number.
-		_xp_bar.modulate.a = 1.0
+	if not is_inside_tree():  # nothing to tween in
 		_xp_bar_fill.scale.x = segments.back()[1]
-		_play_xp_fill_sfx()
-		if is_inside_tree():
-			await get_tree().create_timer(XP_BAR_HOLD_SECONDS).timeout
-		if serial == _xp_bar_serial and is_instance_valid(_xp_bar):
-			_xp_bar.visible = false
+		_xp_bar.visible = false
 		return
 
 	_xp_bar.modulate.a = 0.0

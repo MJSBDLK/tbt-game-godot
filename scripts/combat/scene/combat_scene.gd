@@ -356,7 +356,7 @@ func respace(new_distance: int, mover: Node2D, instant: bool) -> void:
 		mover_puppet.stage_x = clamped
 		other.stage_x -= wanted - clamped  # the part that didn't fit, the other way
 	_refresh_tile_strip()  # the new tiles are there before anyone slides onto them
-	if instant or not Settings.ui_motion_enabled or not is_inside_tree():
+	if instant or not is_inside_tree():
 		for puppet: CombatPuppet in [left, right]:
 			_place_puppet(puppet)
 		return
@@ -798,7 +798,7 @@ func _on_status_effect_removed(unit: Node2D, _effect_type_name: String) -> void:
 ## "This one just changed" — a brief overbright on the chip, tween owned by
 ## the scene so a quick unmount takes it along.
 func _flash_chip(chip: Control) -> void:
-	if not Settings.ui_motion_enabled or not is_inside_tree() or not chip.visible:
+	if not is_inside_tree() or not chip.visible:
 		return
 	chip.modulate = Color(2.0, 2.0, 2.0, 1.0)
 	create_tween().tween_property(chip, "modulate", Color.WHITE, CHIP_FLASH_SECONDS)
@@ -832,7 +832,7 @@ func shake(impact_weight: float) -> void:
 	_stage.position = Vector2.ZERO
 
 
-## Stepped reveal / conceal. Instant under skip or reduce-motion.
+## Stepped reveal / conceal. Instant under skip.
 func wipe_in(instant: bool) -> void:
 	await _wipe(0.0, 1.0, instant)
 
@@ -847,7 +847,7 @@ func _wipe(from_alpha: float, to_alpha: float, instant: bool) -> void:
 	var revealing: bool = to_alpha > from_alpha
 	if not revealing:
 		_set_portraits_visible(false)
-	if instant or not Settings.ui_motion_enabled or not is_inside_tree():
+	if instant or not is_inside_tree():
 		_set_wipe_alpha(to_alpha)
 	else:
 		for step: int in range(1, WIPE_STEPS + 1):

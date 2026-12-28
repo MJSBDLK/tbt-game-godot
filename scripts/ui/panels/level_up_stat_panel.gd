@@ -34,8 +34,7 @@
 ##
 ## FLOW: Unit.flush_xp_feedback awaits UIManager.show_level_up_celebration,
 ## which awaits [signal finished] — so the battle holds its breath (FE-style),
-## on the enemy's turn too. Reduced motion (Settings.ui_motion_enabled = false)
-## shows everything at once and arms the prompt immediately.
+## on the enemy's turn too.
 ##
 ## The block renders MODIFIER-STRIPPED here (raw grown values, no bonus
 ## segments): the celebration tells the growth story, and there is no
@@ -186,7 +185,7 @@ func _build() -> void:
 	header.add_child(level_label)
 
 	_block = LevelUpStatBlock.new()
-	_block.build(_character, _before, not Settings.ui_motion_enabled, false)
+	_block.build(_character, _before, false)
 	column.add_child(_block)
 
 	var new_stat_ups: int = LevelUpStatBlock.stat_ups_gained(_before, _character)
@@ -195,8 +194,8 @@ func _build() -> void:
 				"" if new_stat_ups == 1 else "S"],
 				UIManager.font_8px, 8, GameColors.TEXT_INFO, GameColors.TEXT_INFO_GLOW)
 		_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		# With motion, the badge lands on its own beat after the last "+1".
-		_badge.visible = not Settings.ui_motion_enabled
+		# The badge lands on its own beat after the last "+1".
+		_badge.visible = false
 		column.add_child(_badge)
 
 	# A new toy never arrives silently: SUCCESS, growth's color.
@@ -204,7 +203,7 @@ func _build() -> void:
 		var line := GlowLabel.styled("LEARNED %s" % learned_name.to_upper(),
 				UIManager.font_8px, 8, GameColors.TEXT_SUCCESS, GameColors.TEXT_SUCCESS_GLOW)
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		line.visible = not Settings.ui_motion_enabled
+		line.visible = false
 		column.add_child(line)
 		_learned_lines.append(line)
 
@@ -219,17 +218,16 @@ func _build() -> void:
 
 
 func _run_reveal() -> void:
-	if Settings.ui_motion_enabled:
-		await _block.play_reveal()
-		if phase != Phase.REVEALING:
-			return  # skipped mid-reveal — _skip_to_armed owns the rest
-		for label: GlowLabel in ([_badge] if _badge != null else []) + _learned_lines:
-			await _punch(label)
-			if phase != Phase.REVEALING:
-				return
-		await get_tree().create_timer(BREATH_SECONDS).timeout
+	await _block.play_reveal()
+	if phase != Phase.REVEALING:
+		return  # skipped mid-reveal — _skip_to_armed owns the rest
+	for label: GlowLabel in ([_badge] if _badge != null else []) + _learned_lines:
+		await _punch(label)
 		if phase != Phase.REVEALING:
 			return
+	await get_tree().create_timer(BREATH_SECONDS).timeout
+	if phase != Phase.REVEALING:
+		return
 	_arm()
 
 

@@ -10,16 +10,9 @@ const UNIT_SCENE: String = "res://scenes/battle/unit.tscn"
 const SPACEMAN_PATH: String = "res://data/characters/spaceman.json"
 const GRUNT_PATH: String = "res://data/characters/grunt.json"
 
-var _saved_motion: bool = true
-
-
-func before_each() -> void:
-	_saved_motion = Settings.ui_motion_enabled
-
 
 func after_each() -> void:
 	UIManager._battle_result_panel.release_outcome_hold()
-	Settings.ui_motion_enabled = _saved_motion
 	Engine.time_scale = 1.0
 
 
@@ -92,7 +85,6 @@ func _wait_until(condition: Callable) -> void:
 ## has closed, long after the last blow started the chain: the banner and the
 ## result wait for the press on it, or Continue leaves with it still up.
 func test_a_level_up_on_the_winning_kill_is_pressed_through_before_the_banner() -> void:
-	Settings.ui_motion_enabled = false
 	Engine.time_scale = 10.0
 	GameStateManager.clear_state_stack()
 	GameStateManager.change_state(Enums.InputState.DEFAULT)
@@ -122,7 +114,10 @@ func test_a_level_up_on_the_winning_kill_is_pressed_through_before_the_banner() 
 	assert_false(banner.visible, "the banner holds while the level-up is up")
 	assert_false(panel.visible, "and so does the result screen")
 
-	UIManager._level_up_celebration._on_press()
+	# One press or two: at this speed the reveal may have finished by itself.
+	var reveal: LevelUpStatPanel = UIManager._level_up_celebration
+	while reveal.phase != LevelUpStatPanel.Phase.DONE:
+		reveal._on_press()
 	await _wait_until(func() -> bool: return panel.visible)
 
 	assert_null(UIManager._level_up_celebration, "the reveal is gone before anything follows")
