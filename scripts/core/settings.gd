@@ -190,13 +190,19 @@ const CURSOR_SPEED_STEP: float = 0.5
 ## throwaway path instead of clobbering the player's real settings file.
 var settings_path: String = DEFAULT_SETTINGS_PATH
 
-## False = setters still apply in memory but _save() never touches disk.
-## The GUT pre-run hook turns this off: the suite forces battle_animations =
-## MAP for speed, and one persisting setter call in any test would otherwise
-## write that (and every other suite-time value) into the PLAYER's
-## user://settings.cfg — exactly how RQD's build lost the combat scene on
-## 2026-09-07 ("doesn't trigger at all").
-var persistence_enabled: bool = true
+## False = setters still apply in memory but _save() never touches disk. A test
+## run starts that way: tests switch motion and the combat scene off, and any
+## one persisting setter would write it all into the player's own file.
+var persistence_enabled: bool = not is_test_run()
+
+
+## Read off the command line, not set by GUT's pre-run hook: a run without
+## .gutconfig.json (`-gconfig=`) has no hook.
+static func is_test_run() -> bool:
+	for argument: String in OS.get_cmdline_args():
+		if argument.contains("addons/gut/"):
+			return true
+	return false
 
 
 func _ready() -> void:

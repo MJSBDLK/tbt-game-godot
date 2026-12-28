@@ -29,6 +29,7 @@ func _make_settings() -> Object:
 	var settings: Object = _SettingsScript.new()
 	autofree(settings)
 	settings.settings_path = _TEST_PATH
+	settings.persistence_enabled = true
 	return settings
 
 

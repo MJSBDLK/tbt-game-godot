@@ -1,9 +1,6 @@
-## The suite must never write the player's user://settings.cfg. The GUT
-## pre-run hook (tests/gut_pre_run.gd) forces battle_animations = MAP for
-## speed; before Settings.persistence_enabled existed, one persisting setter
-## call in any test (a since-deleted Settings clamp test) wrote that — and
-## every other suite-time value — into the real file. RQD's build then
-## loaded MAP and the combat scene "never triggered" (2026-09-07).
+## A test run must never write the player's user://settings.cfg: tests switch
+## motion and the combat scene off, every save writes every setting, and the
+## next real game would load them.
 extends GutTest
 
 const PROBE_PATH: String = "user://_settings_persistence_probe.cfg"
@@ -28,8 +25,10 @@ func after_each() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PROBE_PATH))
 
 
-func test_the_hook_keeps_the_suite_off_disk() -> void:
-	assert_false(_persist_before, "tests/gut_pre_run.gd must disable persistence for the whole run")
+## Holds without .gutconfig.json too: run this file with `-gconfig=` to see it.
+func test_a_test_run_starts_off_disk() -> void:
+	assert_true(Settings.is_test_run())
+	assert_false(_persist_before, "no test or hook has to ask for it")
 
 
 func test_setters_apply_in_memory_but_do_not_write_while_disabled() -> void:

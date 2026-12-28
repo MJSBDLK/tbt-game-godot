@@ -8,11 +8,6 @@ extends GutHookScript
 
 
 func run() -> void:
-	# Never write the player's user://settings.cfg from the suite: the MAP
-	# value below (or any test's persisting setter call) would land in the
-	# real file. It did, 2026-09-07 — RQD's build loaded MAP and the combat
-	# scene "never triggered". test_settings_persistence.gd pins this.
-	Settings.persistence_enabled = false
 	Settings.battle_animations = Settings.BattleAnimations.MAP
 	# RELAXED (the player default) stretches every seam of every exchange to
 	# 0.8 s; the suite asserts beat order and the FAST timings. Pacing tests
