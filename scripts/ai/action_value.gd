@@ -110,7 +110,7 @@ static func _add_victim(worth: Dictionary, unit: Unit, victim: Unit, move: Move,
 ## chance to drop is a kill, a friend's is a loss.
 static func _add_strike(worth: Dictionary, unit: Unit, victim: Unit, move: Move, hits: float,
 		splash: bool, friendly: bool) -> void:
-	var per_hit: int = DamageCalculator.calculate_damage(unit, victim, move)
+	var per_hit: int = DamageCalculator.forecast_damage(unit, victim, move)
 	if splash:
 		per_hit = AreaShape.splash_damage(per_hit)
 	var chance: float = clampf(DamageCalculator.hit_chance_pct(unit, victim, move) / 100.0, 0.0, 1.0)
@@ -180,7 +180,7 @@ static func expected_outcome(per_hit: int, hits: float, chance: float, hp: int) 
 ## attacker's HP.
 static func _expected_counter(defender: Unit, attacker: Unit) -> float:
 	var counter_move: Move = defender.assigned_move
-	var per_hit: int = DamageCalculator.calculate_damage(defender, attacker, counter_move)
+	var per_hit: int = DamageCalculator.forecast_damage(defender, attacker, counter_move, true)
 	var chance: float = clampf(DamageCalculator.hit_chance_pct(defender, attacker, counter_move, true) / 100.0, 0.0, 1.0)
 	return expected_outcome(per_hit, DamageCalculator.volley_hits(defender, counter_move), chance,
 			attacker.current_hp).damage

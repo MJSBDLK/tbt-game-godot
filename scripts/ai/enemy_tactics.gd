@@ -297,7 +297,7 @@ static func _threat_of(foe: Unit, unit: Unit) -> float:
 	for move: Move in foe.get_usable_moves():
 		if move.base_power <= 0 or move.heals or move.damage_type == Enums.DamageType.SUPPORT:
 			continue
-		var per_hit: int = DamageCalculator.calculate_damage(foe, unit, move)
+		var per_hit: int = DamageCalculator.forecast_damage(foe, unit, move)
 		var chance: float = clampf(DamageCalculator.hit_chance_pct(foe, unit, move) / 100.0, 0.0, 1.0)
 		var outcome := ActionValue.expected_outcome(per_hit, DamageCalculator.volley_hits(foe, move),
 				chance, unit.current_hp)

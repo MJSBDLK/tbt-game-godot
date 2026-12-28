@@ -819,14 +819,35 @@ static func counter_granted_by_displacement(caster: Node2D, target: Node2D, move
 	return _plan_leaves_counter_in_range(plan, caster, target, counter_move)
 
 
+## How many of `hits` land before the move's own displacement opens the gap past
+## its range (Slash steps back, so its second swing can't reach). Every hit is
+## taken to open the gap as far as the first: distance-only, like the above.
+static func hits_before_out_of_reach(caster: Node2D, target: Node2D, move: Move, hits: int) -> int:
+	if move == null or hits <= 1:
+		return hits
+	var plan := build_plan(caster, target, move)
+	if plan == null:
+		return hits
+	var gap := DamageCalculator.get_manhattan_distance(caster, target)
+	var opened := _gap_after(plan, caster, target) - gap
+	if opened <= 0:
+		return hits
+	var reach := MoveTargeting.effective_attack_range(caster, move)
+	return clampi(1 + floori(float(reach - gap) / opened), 1, hits)
+
+
 ## Shared core of the two counter queries: post-plan Manhattan distance vs the
 ## counter move's effective range (Extendo included, reach-clear skipped).
 static func _plan_leaves_counter_in_range(plan: DisplacePlan, caster: Node2D,
 		target: Node2D, counter_move: Move) -> bool:
+	return _gap_after(plan, caster, target) <= MoveTargeting.effective_attack_range(target, counter_move)
+
+
+## Manhattan distance between the two once the plan resolves.
+static func _gap_after(plan: DisplacePlan, caster: Node2D, target: Node2D) -> int:
 	var caster_cell := _plan_final_cell(plan, caster)
 	var target_cell := _plan_final_cell(plan, target)
-	var distance := absi(caster_cell.x - target_cell.x) + absi(caster_cell.y - target_cell.y)
-	return distance <= MoveTargeting.effective_attack_range(target, counter_move)
+	return absi(caster_cell.x - target_cell.x) + absi(caster_cell.y - target_cell.y)
 
 
 ## A unit's cell after the plan resolves: its mover's destination, or where it

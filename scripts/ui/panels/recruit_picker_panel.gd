@@ -95,8 +95,6 @@ func _build_chrome() -> void:
 
 
 func _build_card(character: CharacterData, path: String) -> Control:
-	var ui_manager: Node = UIManager
-
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(150, 210)
 	button.pressed.connect(_on_card_pressed.bind(path))
@@ -131,45 +129,36 @@ func _build_card(character: CharacterData, path: String) -> Control:
 	portrait_wrap.add_child(portrait)
 	content.add_child(portrait_wrap)
 
-	var name_label := Label.new()
-	name_label.text = character.character_name
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if ui_manager != null:
-		name_label.add_theme_font_override("font", ui_manager.font_8px)
-		name_label.add_theme_font_size_override("font_size", 8)
-	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(name_label)
-
-	var type_class_label := Label.new()
+	_add_line(content, character.character_name, UIManager.font_8px, 8)
 	var type_str: String = Enums.elemental_type_to_string(character.primary_type).capitalize()
 	var class_str: String = Enums.CharacterClass.keys()[character.current_class].capitalize()
-	type_class_label.text = "%s %s" % [type_str, class_str]
-	type_class_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if ui_manager != null:
-		type_class_label.add_theme_font_override("font", ui_manager.font_5px)
-		type_class_label.add_theme_font_size_override("font_size", 5)
-	type_class_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(type_class_label)
+	_add_line(content, "%s %s" % [type_str, class_str], UIManager.font_5px, 5)
+	_add_line(content, "Joins at level %d" % CampaignManager.joining_level(character), UIManager.font_8px, 8)
 
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 4)
 	content.add_child(spacer)
 
-	var stats_label := Label.new()
-	stats_label.text = "HP %d  STR %d\nSPC %d  SKL %d\nAGL %d  ATH %d\nDEF %d  RES %d" % [
+	# The growths up to the joining level are rolled when they join.
+	_add_line(content, "At level %d:\nHP %d  STR %d\nSPC %d  SKL %d\nAGL %d  ATH %d\nDEF %d  RES %d" % [
+		character.level,
 		character.base_max_hp, character.base_strength,
 		character.base_special, character.base_skill,
 		character.base_agility, character.base_athleticism,
 		character.base_defense, character.base_resistance,
-	]
-	stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if ui_manager != null:
-		stats_label.add_theme_font_override("font", ui_manager.font_5px)
-		stats_label.add_theme_font_size_override("font_size", 5)
-	stats_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(stats_label)
+	], UIManager.font_5px, 5)
 
 	return button
+
+
+func _add_line(content: VBoxContainer, text: String, font: Font, font_size: int) -> void:
+	var line := Label.new()
+	line.text = text
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.add_theme_font_override("font", font)
+	line.add_theme_font_size_override("font_size", font_size)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(line)
 
 
 func _clear_cards() -> void:

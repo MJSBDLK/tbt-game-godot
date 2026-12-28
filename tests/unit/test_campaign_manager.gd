@@ -10,6 +10,15 @@ extends GutTest
 var _CampaignManager = preload("res://scripts/managers/campaign_manager.gd")
 
 
+func test_a_recruit_never_joins_below_their_own_level() -> void:
+	var recruit := CharacterData.new()
+	recruit.level = 60
+	assert_eq(CampaignManager.joining_level(recruit), 60)
+	recruit.level = 1
+	recruit.character_id = "maam"
+	assert_eq(CampaignManager.joining_level(recruit), 11, "her own start level, not the squad's")
+
+
 func test_victory_advances_with_restart_on() -> void:
 	assert_true(_CampaignManager._should_advance_after(true, true),
 			"A victory always advances to the next mission")

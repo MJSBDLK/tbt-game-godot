@@ -680,18 +680,19 @@ foundation shipped. What's left is **deliberate deferral, not loose ends**:
 ---
 
 ## 6. Bugs
-Found by an AI playing through the CLI (`tools/play/`). These four are next:
-- [ ] **A unit killed by poison or bleed never leaves its tile.** It blocks the
-  tile for the rest of the battle. `StatusEffectSystem.process_turn_start_effects`
-  deals the damage, but nothing then calls `Unit.handle_defeat`, which clears it.
-- [ ] **The combat preview leaves out passives that change damage mid-hit**, so
-  Ernesto's Klunk previews 18 and hits for 22 (Follow Through). Also Impetuous,
-  Fight Dirty, Cutthroat, Flippant, Temper, Pious: they act in `modify_damage`,
-  and the preview only asks `DamageCalculator.calculate_damage`.
-- [ ] **Slash can preview "x2" and hit once.** Its step back takes the user out of
-  range before the second swing; `DamageCalculator.hits_in_exchange` doesn't know.
-- [ ] **Recruit cards say level 1**, but recruits join at the squad's level
-  (`CampaignManager._resolve_target_level`).
+Found by an AI playing through the CLI (`tools/play/`):
+- [u] A unit killed by poison or bleed never left its tile, and blocked it
+  (`TurnManager._process_status_effects` plays the fall now).
+- [u] The combat preview left out passives that change damage mid-hit (Follow
+  Through, Impetuous, Fight Dirty, ...). `DamageCalculator.forecast_damage` is
+  the one number for the preview, the combat scene and the enemy AI.
+- [u] Slash previewed "x2" when its own step back put the second swing out of reach.
+- [u] Recruit cards showed level 1 stats and never the level they join at.
+- [ ] **The enemy AI misjudges bonuses from standing near somebody** (Loner,
+  Close Ranks, Competitive, Glib, Backbone, Stellar). `EnemyTactics.read` stages
+  a unit on each tile without `PassiveEffectsSystem.recompute_all`, so it weighs
+  every spot with the bonuses of the one it's on. Recomputing on every tile may
+  cost too much on a big side: measure first.
 - [ ] The mountain tiles - is it possible to make these as terrain modifier tiles, while also keeping their dynamic shadows?
 - [ ] We can't paint tilesets on the modifier/decoration layers. We were hoping to include some auto-tileable modifier/decos which could take advantage of the dynamic shadows system. How would we go about designing that?
 

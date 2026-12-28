@@ -143,6 +143,23 @@ func test_the_target_is_checked_from_where_the_walk_ends() -> void:
 	assert_eq(_hero.current_tile, GridManager.get_tile(0, 1), "only asked, not walked")
 
 
+func test_a_forecast_counts_who_stands_near_the_new_spot() -> void:
+	_give(_foe, ["Bonk"])
+	_foe.character_data.base_strength = 30
+	_hero.character_data.base_defense = 12
+	_hero.character_data.equipped_passives = ["Close Ranks"]  # tougher next to an ally
+	PassiveEffectsSystem.recompute_all()
+	var damage := func() -> int:
+		return DamageCalculator.forecast_damage(_foe, _hero, _foe.assigned_move, true)
+	var beside_an_ally: int = damage.call()
+	var staged: int = AgentView.standing_at(_hero, GridManager.get_tile(3, 1), damage)
+	assert_eq(damage.call(), beside_an_ally, "asking leaves no trace")
+	_hero.move_to_tile(GridManager.get_tile(3, 1))
+	PassiveEffectsSystem.recompute_all()
+	assert_eq(staged, damage.call())
+	assert_ne(staged, beside_an_ally)
+
+
 func test_a_spent_move_is_refused() -> void:
 	_give(_hero, ["Bonk"])
 	_hero.character_data.equipped_moves[0].current_uses = 0

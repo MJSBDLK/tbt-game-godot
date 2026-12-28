@@ -674,7 +674,7 @@ func show_strike(actor: Node2D, target: Node2D, move: Move, counter := false) ->
 	if move.heals:
 		clear_projection(target)
 	else:
-		set_projection(target, DamageCalculator.calculate_damage(actor, target, move))
+		set_projection(target, DamageCalculator.forecast_damage(actor, target, move, counter))
 
 
 ## The pulsing band: from (current − projected) to current HP.

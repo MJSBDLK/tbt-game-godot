@@ -266,15 +266,17 @@ static func stands_of(unit: Unit) -> Array[Tile]:
 	return stands
 
 
-## Asks `question` as if `unit` stood on `stand`, the way EnemyTactics.read
-## does: the rules see it there, the sprite never moves.
+## Asks `question` as if `unit` stood on `stand`: the rules see it there,
+## bonuses from who stands nearby included. The sprite never moves.
 static func standing_at(unit: Unit, stand: Tile, question: Callable) -> Variant:
 	var origin := unit.current_tile
 	if stand == origin:
 		return question.call()
 	unit._claim_tile_keep_position(stand)
+	PassiveEffectsSystem.recompute_all()
 	var answer: Variant = question.call()
 	unit._claim_tile_keep_position(origin)
+	PassiveEffectsSystem.recompute_all()
 	return answer
 
 
@@ -337,7 +339,7 @@ func forecast(attacker: Unit, move: Move, aimed_at: Unit) -> String:
 
 
 func _blow_text(striker: Unit, target: Unit, move: Move, is_counter: bool) -> String:
-	var damage := DamageCalculator.calculate_damage(striker, target, move)
+	var damage := DamageCalculator.forecast_damage(striker, target, move, is_counter)
 	var hits := DamageCalculator.hits_in_exchange(striker, target, move)
 	var text := "%s's %s on %s: %d damage" % [_events.handle_of(striker), move.move_name,
 			_events.handle_of(target), damage]
@@ -437,10 +439,9 @@ func choices() -> Array[Dictionary]:
 		AgentPrompt.Kind.RECRUIT:
 			var picker := UIManager._recruit_picker_panel as RecruitPickerPanel
 			for path: String in picker._candidates:
-				# The card shows the character as filed; they join at the squad's level.
 				var character: CharacterData = CharacterDataLoader.load_character(path)
 				offered.append({"label": "%s\n     Joins at level %d." % ["\n     ".join(character_lines(character)),
-								CampaignManager._resolve_target_level(character)],
+								CampaignManager.joining_level(character)],
 						"press": picker._on_card_pressed.bind(path)})
 		AgentPrompt.Kind.MENU:
 			for entry: MainMenuEntry in SceneRouter.get_current_scene()._menu_entries:
