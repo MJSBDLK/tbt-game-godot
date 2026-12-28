@@ -266,17 +266,15 @@ static func stands_of(unit: Unit) -> Array[Tile]:
 	return stands
 
 
-## Asks `question` as if `unit` stood on `stand`: the rules see it there,
-## bonuses from who stands nearby included. The sprite never moves.
+## Asks `question` as if `unit` stood on `stand` (EnemyTactics.stage).
 static func standing_at(unit: Unit, stand: Tile, question: Callable) -> Variant:
 	var origin := unit.current_tile
 	if stand == origin:
 		return question.call()
-	unit._claim_tile_keep_position(stand)
-	PassiveEffectsSystem.recompute_all()
+	var side := EnemyTactics.live_side(unit, true)
+	EnemyTactics.stage(unit, stand, side)
 	var answer: Variant = question.call()
-	unit._claim_tile_keep_position(origin)
-	PassiveEffectsSystem.recompute_all()
+	EnemyTactics.stage(unit, origin, side)
 	return answer
 
 
