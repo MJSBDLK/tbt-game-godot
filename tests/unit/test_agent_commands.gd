@@ -196,15 +196,18 @@ func test_every_action_can_be_ordered_by_its_label() -> void:
 		assert_eq(plan.label, action.label)
 
 
-func test_what_belongs_to_no_unit_has_a_word_of_its_own() -> void:
-	var taken: Array[String] = ["help", "start", "stop", "look", "unit", "options", "forecast",
-			"danger", "act", "continue", "choose"]
-	taken.append_array(AgentRoster.VERBS)
+func test_what_belongs_to_nobody_has_a_word_of_its_own() -> void:
+	for scene: Node in [null, autofree(IntermissionHub.new()), autofree(StartScreen.new())]:
+		var taken: Array[String] = ["help", "start", "stop", "look", "unit", "options", "forecast",
+				"danger", "act", "continue", "choose", "roster"]
+		var offered := Actions.general(scene)
+		offered.append(Actions.recruit())
+		for action: GameAction in offered:
+			var verb := AgentView.verb_of(action)
+			assert_does_not_have(taken, verb, "%s would never be reached" % action.label)
+			taken.append(verb)
 	for action: GameAction in Actions.general():
-		var verb := AgentView.verb_of(action)
-		assert_does_not_have(taken, verb, "%s would never be reached" % action.label)
-		taken.append(verb)
-		assert_eq(_commands._general_action(verb).label, action.label)
+		assert_eq(_commands._general_action(AgentView.verb_of(action)).label, action.label)
 
 
 func test_options_name_what_a_move_needs_and_what_blocks_it() -> void:

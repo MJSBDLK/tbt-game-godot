@@ -49,24 +49,6 @@ const GLOW_MATERIAL_PATH: String = "res://resources/hud_glow.tres"
 ## the numbers-only table.
 const SQUAD_COMPARE_BARS: bool = true
 
-## SERVICE-RECORD GAP MARKUP. Authors write unknown canon inline as
-## `[[note about the gap]]` — the note names what's missing ("Ernesto's last
-## name — undecided") and NEVER renders. In-game the span reads
-## [ DATA CORRUPTED ], muted, shaking when motion is enabled — diegetically,
-## the squad may have tampered with their own records.
-##
-## Second marker flavor (RQD 2026-08-11): `[[ NO DATA ]]` renders a still,
-## muted [ NO DATA ] — the corp AI never had the fact, nobody tampered, so it
-## doesn't shake. Case-insensitive; `[[ NO DATA: note ]]` attaches an author
-## note when the absence is also a canon gap to fill later (a bare
-## `[[ NO DATA ]]` is CANONICAL absence and stays off the backlog).
-## List every open gap:
-##   grep -o '\[\[[^]]*\]\]' data/characters/*.json
-const GAP_OPEN: String = "[["
-const GAP_CLOSE: String = "]]"
-const CORRUPTED_TEXT: String = "[ DATA CORRUPTED ]"
-const NO_DATA_TEXT: String = "[ NO DATA ]"
-const NO_DATA_MARKER: String = "NO DATA"
 const ELEMENTAL_ICON_DIR: String = "res://art/sprites/ui/elemental_type_icons_10x10/"
 ## Damage-type icons — the COLORED set in move_type_icons_10x10/ (the flat
 ## ui/ copies were black silhouettes and got retired 2026-08-10 when they
@@ -130,32 +112,18 @@ func _ready() -> void:
 
 
 # =============================================================================
-# PURE CORE — bank building and equip commits, pinned by tests
+# PURE CORE — the bank and the copy rules, pinned by tests
 # =============================================================================
 
-## The move bank: learnable pool minus what's equipped, alphabetized (the
+## The move bank: what the unit has spare (Learnset), alphabetized (the
 ## predictability rule — same reason rail search is substring). Filter sets
 ## hold enum values; an empty set means "no filter", not "nothing".
 static func move_bank(character: CharacterData, damage_filter: Dictionary,
 		element_filter: Dictionary) -> Array[String]:
-	var equipped_names: Dictionary = {}
-	for move: Move in character.equipped_moves:
-		if move != null:
-			equipped_names[move.move_name] = true
-	var available: Array[String] = []
-	for name: String in character.base_pool_moves:
-		if equipped_names.has(name):
-			continue
-		var move: Move = MoveData.get_move(name)
-		if move == null:
-			continue
-		if not damage_filter.is_empty() and not damage_filter.has(move.damage_type):
-			continue
-		if not element_filter.is_empty() and not element_filter.has(move.element_type):
-			continue
-		available.append(name)
-	available.sort()
-	return available
+	return Learnset.unequipped_moves(character).filter(func(move_name: String) -> bool:
+		var move: Move = MoveData.get_move(move_name)
+		return (damage_filter.is_empty() or damage_filter.has(move.damage_type)) \
+				and (element_filter.is_empty() or element_filter.has(move.element_type)))
 
 
 ## `R1` / `R1-3` — attack range is 1..N INCLUSIVE (move_targeting runs
@@ -176,42 +144,6 @@ static func range_text(move: Move) -> String:
 static func filter_chip_has_entries(character: CharacterData, chip_damage_filter: Dictionary,
 		chip_element_filter: Dictionary) -> bool:
 	return not move_bank(character, chip_damage_filter, chip_element_filter).is_empty()
-
-
-static func passive_bank(character: CharacterData) -> Array[String]:
-	var equipped_names: Dictionary = {}
-	for passive: Variant in character.equipped_passives:
-		if passive != null:
-			equipped_names[str(passive)] = true
-	var available: Array[String] = []
-	for name: String in character.base_pool_passives:
-		if not equipped_names.has(name):
-			available.append(name)
-	available.sort()
-	return available
-
-
-## Live commit of a bank move into an equipped slot. The displaced move falls
-## back into the bank automatically — the bank is always recomputed as pool
-## minus equipped. Appends empty slots when equipping past the current list
-## length (filling slot 3 of a unit with 2 moves).
-static func equip_move(character: CharacterData, slot_index: int, move_name: String) -> bool:
-	var new_move: Move = MoveData.get_move(move_name)
-	if new_move == null or slot_index < 0:
-		return false
-	while character.equipped_moves.size() <= slot_index:
-		character.equipped_moves.append(Move.EMPTY)
-	character.equipped_moves[slot_index] = new_move
-	return true
-
-
-static func equip_passive(character: CharacterData, slot_index: int, passive_name: String) -> bool:
-	if PassiveData.get_passive(passive_name) == null or slot_index < 0:
-		return false
-	while character.equipped_passives.size() <= slot_index:
-		character.equipped_passives.append(null)
-	character.equipped_passives[slot_index] = passive_name
-	return true
 
 
 ## `8 - capped` open stats — the number the at-cap explainer quotes.
@@ -431,16 +363,13 @@ func _build_swap_bar(is_move: bool, equipped: String) -> void:
 	equip_button.mouse_exited.connect(func() -> void:
 		outline.self_modulate = GameColors.INTERACTIVE_BORDER_IDLE)
 
-	equip_button.pressed.connect(_on_equip_pressed.bind(is_move))
+	equip_button.pressed.connect(_on_equip_pressed)
 	bar.add_child(equip_button)
 
 
-func _on_equip_pressed(is_move: bool) -> void:
+func _on_equip_pressed() -> void:
 	# Live commit, no confirm — squad_manager.md §6.
-	var committed: bool = equip_move(_character, int(_key), _bank_pick) if is_move \
-			else equip_passive(_character, int(_key), _bank_pick)
-	if not committed:
-		return
+	Actions.perform(Actions.equip(_character, _bank_pick, int(_key) + 1))
 	_bank_pick = ""
 	_rebuild()
 	changed.emit()
@@ -538,7 +467,7 @@ func _build_bank(is_move: bool) -> void:
 	scroll.add_child(list)
 
 	var names: Array[String] = move_bank(_character, _damage_filter, _element_filter) \
-			if is_move else passive_bank(_character)
+			if is_move else Learnset.unequipped_passives(_character)
 	if names.is_empty():
 		var empty := _muted_label("nothing matches those filters" \
 				if is_move and not (_damage_filter.is_empty() and _element_filter.is_empty()) \
@@ -848,92 +777,6 @@ func _frame_portrait(portrait: TextureRect, area: Control, ring: Control,
 	ring.size = rect.size + Vector2(6, 6)
 
 
-## Splits a record into segments: {text: String, kind: String} where kind is
-## "prose" | "corrupted" | "no_data". Marked segments carry the AUTHOR'S gap
-## note as their text ("" for a bare NO DATA) — callers decide whether to
-## render the placeholder (the game) or the note (tooling).
-static func service_record_segments(record: String) -> Array[Dictionary]:
-	var segments: Array[Dictionary] = []
-	var cursor: int = 0
-	while cursor < record.length():
-		var open: int = record.find(GAP_OPEN, cursor)
-		if open == -1:
-			segments.append({"text": record.substr(cursor), "kind": "prose"})
-			break
-		if open > cursor:
-			segments.append({"text": record.substr(cursor, open - cursor), "kind": "prose"})
-		var close: int = record.find(GAP_CLOSE, open + GAP_OPEN.length())
-		if close == -1:
-			# Unterminated marker — render the tail verbatim rather than eating it.
-			segments.append({"text": record.substr(open), "kind": "prose"})
-			break
-		segments.append(_classify_marker(record.substr(open + GAP_OPEN.length(),
-				close - open - GAP_OPEN.length())))
-		cursor = close + GAP_CLOSE.length()
-	return segments
-
-
-## What a [[...]] body means. "NO DATA" (any case, optional ": note") is the
-## still, untampered absence; everything else is a corrupted-record gap whose
-## body is the author's note. The NO DATA match is deliberately exact — a note
-## that merely STARTS with the words ("No data on next of kin recovered")
-## stays a corrupted note, only the bare marker or the colon form switch kind.
-static func _classify_marker(raw: String) -> Dictionary:
-	var stripped: String = raw.strip_edges()
-	if stripped.to_upper() == NO_DATA_MARKER:
-		return {"text": "", "kind": "no_data"}
-	var colon_form: String = NO_DATA_MARKER + ":"
-	if stripped.length() > colon_form.length() \
-			and stripped.substr(0, colon_form.length()).to_upper() == colon_form:
-		return {"text": stripped.substr(colon_form.length()).strip_edges(),
-				"kind": "no_data"}
-	return {"text": raw, "kind": "corrupted"}
-
-
-## Every open canon gap in a record — the notes inside [[...]]. A bare
-## [[ NO DATA ]] contributes nothing (canonical absence, not a to-do); the
-## colon form's note is a gap like any other. Tooling/tests sugar over the
-## segments.
-static func service_record_gaps(record: String) -> Array[String]:
-	var gaps: Array[String] = []
-	for segment: Dictionary in service_record_segments(record):
-		if segment["kind"] != "prose" and str(segment["text"]) != "":
-			gaps.append(str(segment["text"]))
-	return gaps
-
-
-## The record as bbcode: prose in PRIMARY; [[gap]]s as [ DATA CORRUPTED ] in
-## the MUTED body, shaking when motion is enabled, tamper story in a hover
-## hint; [[ NO DATA ]]s as a still muted [ NO DATA ] with its own hint. The
-## gap note itself never renders.
-static func service_record_bbcode(record: String, motion: bool) -> String:
-	var out: String = ""
-	var muted_hex: String = GameColors.TEXT_MUTED.to_html(false)
-	for segment: Dictionary in service_record_segments(record):
-		match str(segment["kind"]):
-			"corrupted":
-				var span: String = "[color=#%s]%s[/color]" % [muted_hex,
-						_escape_bbcode(CORRUPTED_TEXT)]
-				if motion:
-					span = "[shake rate=16.0 level=4]%s[/shake]" % span
-				out += "[hint=records integrity check failed]%s[/hint]" % span
-			"no_data":
-				# Never shakes: absence is bureaucratic, not tampered — the
-				# stillness IS the contrast with the corrupted spans.
-				out += "[hint=no record on file][color=#%s]%s[/color][/hint]" % [
-						muted_hex, _escape_bbcode(NO_DATA_TEXT)]
-			_:
-				out += _escape_bbcode(str(segment["text"]))
-	return out
-
-
-## Naive sequential replaces clobber each other — the "]" inside an inserted
-## "[lb]" gets re-escaped by the "]" pass. Route "[" through a sentinel first.
-static func _escape_bbcode(text: String) -> String:
-	var sentinel: String = char(1)
-	return text.replace("[", sentinel).replace("]", "[rb]").replace(sentinel, "[lb]")
-
-
 ## The corp AI's asset assessment, filed under the frame. Unwritten records
 ## read "— NO DATA —", which is itself in-fiction.
 func _service_record_block() -> Control:
@@ -975,7 +818,7 @@ func _service_record_block() -> Control:
 	inset.content_margin_top = 1
 	inset.content_margin_bottom = 1
 	body.add_theme_stylebox_override("normal", inset)
-	body.text = service_record_bbcode(_character.service_record,
+	body.text = ServiceRecord.to_bbcode(_character.service_record,
 			Settings.ui_motion_enabled)
 	column.add_child(body)
 	return margin

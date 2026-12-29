@@ -60,52 +60,6 @@ func test_an_empty_filter_set_means_no_filter() -> void:
 			"empty set = everything shows, not nothing")
 
 
-func test_the_passive_bank_mirrors_the_move_bank() -> void:
-	var unit := _unit()
-	unit.equipped_passives.append("Glib")
-	assert_eq(UnitWorkbench.passive_bank(unit),
-			["Anti-Gravity", "Extendo"] as Array[String])
-
-
-# =============================================================================
-# EQUIP — live commit (squad_manager.md §6)
-# =============================================================================
-
-func test_equipping_replaces_the_slot_and_frees_the_old_move() -> void:
-	var unit := _unit()
-	_equip(unit, "Bonk")
-	assert_true(UnitWorkbench.equip_move(unit, 0, "Laser"))
-	assert_eq(unit.equipped_moves[0].move_name, "Laser")
-	assert_has(UnitWorkbench.move_bank(unit, {}, {}), "Bonk",
-			"the displaced move falls back into the bank — nothing is ever lost")
-
-
-func test_equipping_past_the_list_end_pads_with_empty_slots() -> void:
-	# A unit with 2 moves equipping into slot 4 must not crash or compact —
-	# slot identity is positional.
-	var unit := _unit()
-	_equip(unit, "Bonk")
-	assert_true(UnitWorkbench.equip_move(unit, 2, "Laser"))
-	assert_eq(unit.equipped_moves.size(), 3)
-	assert_eq(unit.equipped_moves[2].move_name, "Laser")
-	assert_true(UnitSheet.is_empty_move(unit.equipped_moves[1]),
-			"the gap stays an empty slot (Move.EMPTY, the em-dash sentinel)")
-
-
-func test_an_unknown_move_never_commits() -> void:
-	var unit := _unit()
-	_equip(unit, "Bonk")
-	assert_false(UnitWorkbench.equip_move(unit, 0, "Spaghettify"))
-	assert_eq(unit.equipped_moves[0].move_name, "Bonk", "the slot is untouched")
-
-
-func test_equipping_a_passive_writes_the_name() -> void:
-	var unit := _unit()
-	assert_true(UnitWorkbench.equip_passive(unit, 1, "Extendo"))
-	assert_eq(str(unit.equipped_passives[1]), "Extendo")
-	assert_false(UnitWorkbench.equip_passive(unit, 0, "Not A Passive"))
-
-
 # =============================================================================
 # SHEET COPY RULES + STAT LANE ARITHMETIC
 # =============================================================================
@@ -152,35 +106,6 @@ func test_allocation_spends_from_the_pool_and_announces_itself() -> void:
 	assert_eq(unit.get_allocated_points("strength"), 1)
 	assert_signal_emitted(sheet, "changed",
 			"the rail badge and the save latch both hang off this")
-
-
-func test_the_pool_is_a_hard_floor() -> void:
-	var unit := _unit()
-	unit.available_stat_ups = 1
-	var sheet := _built_sheet(unit)
-	sheet._on_stat_increment("strength")
-	sheet._on_stat_increment("agility")
-	assert_eq(unit.allocated_total(), 1, "one point in the pool, one point spent")
-
-
-func test_the_per_stat_cap_is_a_hard_ceiling() -> void:
-	var unit := _unit()
-	unit.available_stat_ups = 10
-	var sheet := _built_sheet(unit)
-	for _i: int in 6:
-		sheet._on_stat_increment("strength")
-	assert_eq(unit.get_allocated_points("strength"), StatAllocation.PER_STAT_CAP)
-
-
-func test_refunds_stop_at_zero() -> void:
-	var unit := _unit()
-	unit.available_stat_ups = 2
-	var sheet := _built_sheet(unit)
-	sheet._on_stat_increment("strength")
-	sheet._on_stat_decrement("strength")
-	sheet._on_stat_decrement("strength")
-	assert_eq(unit.get_allocated_points("strength"), 0)
-	assert_eq(unit.allocated_total(), 0)
 
 
 # =============================================================================
@@ -259,7 +184,7 @@ func test_the_swap_is_a_second_explicit_step() -> void:
 
 	workbench._on_bank_row_pressed("Laser")
 	watch_signals(workbench)
-	workbench._on_equip_pressed(true)
+	workbench._on_equip_pressed()
 	assert_eq(unit.equipped_moves[0].move_name, "Laser", "Equip commits live")
 	assert_signal_emitted(workbench, "changed")
 	assert_eq(workbench._bank_pick, "", "the candidate is consumed")
@@ -310,8 +235,7 @@ func test_four_passive_slots_matching_the_engine_cap() -> void:
 	# is "Max 4" engine-side; the sheet renders all four.
 	assert_eq(UnitSheet.PASSIVE_SLOT_COUNT, 4)
 	var unit := _unit()
-	assert_true(UnitWorkbench.equip_passive(unit, 3, "Extendo"),
-			"slot 4 is reachable")
+	Learnset.equip_passive(unit, 3, "Extendo")
 	assert_eq(str(unit.equipped_passives[3]), "Extendo")
 
 
@@ -375,56 +299,6 @@ func test_the_starting_squad_has_service_records() -> void:
 				"%s ships with a service record" % id)
 
 
-func test_hd_art_detection_branches_the_crew_file() -> void:
-	# A synthetic unit has no line art — the lane falls to static/NO DATA.
-	assert_false(CharacterPortrait.has_hd_art(_unit()))
-	assert_null(CharacterPortrait.hd_art_for(_unit()))
-	# Ma'am ships line art, so she gets the HD treatment.
-	var maam: CharacterData = SquadManager.get_character_by_id("maam")
-	if maam != null:
-		assert_true(CharacterPortrait.has_hd_art(maam))
-
-
-# =============================================================================
-# SERVICE-RECORD GAP MARKUP — [[gap note]] -> [ DATA CORRUPTED ]
-# =============================================================================
-
-func test_gap_notes_never_reach_the_screen() -> void:
-	var record: String = "Asset X [[real name — undecided]]. Cleared for duty."
-	var rendered: String = UnitWorkbench.service_record_bbcode(record, false)
-	assert_false(rendered.contains("undecided"),
-			"the author's note is for the canon list, not the player")
-	assert_string_contains(rendered, "DATA CORRUPTED")
-	assert_string_contains(rendered, "Cleared for duty.")
-
-
-func test_gaps_are_listable_for_the_canon_backlog() -> void:
-	var record: String = "A [[first gap]] B [[second gap]] C"
-	assert_eq(UnitWorkbench.service_record_gaps(record),
-			["first gap", "second gap"] as Array[String])
-	assert_eq(UnitWorkbench.service_record_gaps("no gaps here").size(), 0)
-
-
-func test_prose_brackets_cannot_break_the_markup() -> void:
-	# A record containing literal [ ] must render as text, not parse as bbcode.
-	var rendered: String = UnitWorkbench.service_record_bbcode("Filed under [misc].", false)
-	assert_string_contains(rendered, "[lb]misc[rb]", "brackets escape to bbcode literals")
-
-
-func test_an_unterminated_marker_renders_verbatim_rather_than_eating_the_tail() -> void:
-	var record: String = "Asset Y [[oops no close"
-	var rendered: String = UnitWorkbench.service_record_bbcode(record, false)
-	assert_string_contains(rendered, "oops no close",
-			"a typo'd marker should be visible in playtests, not silently swallowed")
-
-
-func test_the_shake_effect_is_motion_gated() -> void:
-	var record: String = "[[gap]]"
-	assert_string_contains(UnitWorkbench.service_record_bbcode(record, true), "[shake")
-	assert_false(UnitWorkbench.service_record_bbcode(record, false).contains("[shake"),
-			"reduced-motion players get a still corrupted span")
-
-
 func test_shaking_glyphs_are_not_clipped_by_the_record_block() -> void:
 	# Round 9: RichTextLabel overrides clip_contents to true, which sheared
 	# the [shake] glyphs at the block's edges. The summary lane's body must
@@ -439,57 +313,14 @@ func test_shaking_glyphs_are_not_clipped_by_the_record_block() -> void:
 			"shake displacement must overflow the block, not shear at its edge")
 
 
-# =============================================================================
-# [[ NO DATA ]] — untampered absence, distinct from tampering
-# =============================================================================
-
-func test_a_bare_no_data_marker_renders_still_and_stays_off_the_backlog() -> void:
-	var record: String = "Next of kin: [[ NO DATA ]]."
-	var rendered: String = UnitWorkbench.service_record_bbcode(record, true)
-	assert_string_contains(rendered, "NO DATA")
-	assert_false(rendered.contains("DATA CORRUPTED"),
-			"absence is not tampering — the two placeholders never mix")
-	assert_false(rendered.contains("[shake"),
-			"nobody tampered with nothing: NO DATA holds still even with motion on")
-	assert_string_contains(rendered, "no record on file", "its own hover hint")
-	assert_eq(UnitWorkbench.service_record_gaps(record).size(), 0,
-			"a bare NO DATA is canonical absence, not a canon to-do")
-
-
-func test_the_marker_is_case_insensitive() -> void:
-	assert_string_contains(
-			UnitWorkbench.service_record_bbcode("[[no data]]", false), "NO DATA")
-	assert_false(UnitWorkbench.service_record_bbcode("[[No Data]]", false)
-			.contains("DATA CORRUPTED"))
-
-
-func test_the_colon_form_carries_an_author_note_onto_the_backlog() -> void:
-	var record: String = "Homeworld: [[ NO DATA: which planet — undecided ]]."
-	var rendered: String = UnitWorkbench.service_record_bbcode(record, false)
-	assert_string_contains(rendered, "NO DATA")
-	assert_false(rendered.contains("undecided"), "the note is for us, not the player")
-	assert_eq(UnitWorkbench.service_record_gaps(record),
-			["which planet — undecided"] as Array[String])
-
-
-func test_a_note_merely_starting_with_the_words_stays_corrupted() -> void:
-	# "No data recovered from the wreck" is an author note that happens to
-	# open with the magic words — only the bare marker or the colon form
-	# switch kind.
-	var record: String = "[[No data recovered from the wreck]]"
-	assert_string_contains(
-			UnitWorkbench.service_record_bbcode(record, false), "DATA CORRUPTED")
-	assert_eq(UnitWorkbench.service_record_gaps(record),
-			["No data recovered from the wreck"] as Array[String])
-
-
-func test_both_marker_kinds_coexist_in_one_record() -> void:
-	var record: String = "A [[real name — undecided]] B [[ NO DATA ]] C"
-	var rendered: String = UnitWorkbench.service_record_bbcode(record, false)
-	assert_string_contains(rendered, "DATA CORRUPTED")
-	assert_string_contains(rendered, "NO DATA")
-	assert_eq(UnitWorkbench.service_record_gaps(record),
-			["real name — undecided"] as Array[String])
+func test_hd_art_detection_branches_the_crew_file() -> void:
+	# A synthetic unit has no line art — the lane falls to static/NO DATA.
+	assert_false(CharacterPortrait.has_hd_art(_unit()))
+	assert_null(CharacterPortrait.hd_art_for(_unit()))
+	# Ma'am ships line art, so she gets the HD treatment.
+	var maam: CharacterData = SquadManager.get_character_by_id("maam")
+	if maam != null:
+		assert_true(CharacterPortrait.has_hd_art(maam))
 
 
 # =============================================================================

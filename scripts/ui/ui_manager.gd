@@ -336,23 +336,20 @@ func show_level_up_celebration(character_data: CharacterData, before: Dictionary
 		input_manager.disable_input()
 
 
-## Show the recruit picker with the given candidate JSON paths and await the
-## user's choice. Returns the chosen path, or "" if the picker can't be shown
-## (caller should treat that as "skip recruitment, keep going").
-func show_recruit_picker_and_wait(candidate_paths: Array[String]) -> String:
-	if _recruit_picker_panel == null or candidate_paths.is_empty():
-		return ""
-	if not _recruit_picker_panel.has_method("show_candidates"):
-		push_warning("UIManager: recruit picker panel missing show_candidates method")
-		return ""
-	var state_manager := get_node_or_null("/root/GameStateManager")
-	if state_manager != null:
-		state_manager.push_state(Enums.InputState.RECRUITING)
+## Shows who asks to join, until one of them has (CampaignManager.take_recruit).
+func show_recruit_picker_and_wait(candidate_paths: Array[String]) -> void:
+	GameStateManager.push_state(Enums.InputState.RECRUITING)
 	_recruit_picker_panel.show_candidates(candidate_paths)
-	var chosen_path: String = await _recruit_picker_panel.recruit_chosen
-	if state_manager != null and state_manager.current_state == Enums.InputState.RECRUITING:
-		state_manager.pop_state()
-	return chosen_path
+	await CampaignManager.recruit_taken
+	_recruit_picker_panel.hide_panel()
+	if GameStateManager.current_state == Enums.InputState.RECRUITING:
+		GameStateManager.pop_state()
+
+
+## The banner and the result screen, until the player leaves it. Returns whether
+## the battle was won. report: SquadManager.post_mission_report_ready's.
+func show_battle_result_and_wait(report: Array) -> bool:
+	return await _battle_result_panel.play_post_mission(report)
 
 
 # =============================================================================
@@ -608,7 +605,6 @@ func _instantiate_overlays() -> void:
 	_battle_result_panel = BATTLE_RESULT_SCENE.instantiate() as BattleResultPanel
 	assert(_battle_result_panel != null, "UIManager: battle_result_panel.tscn lost its script")
 	_overlay_layer.add_child(_battle_result_panel)
-	SquadManager.post_mission_report_ready.connect(_battle_result_panel.play_post_mission)
 
 	# Recruit picker panel (between-missions choice of N candidates)
 	var recruit_picker_scene := load("res://scenes/ui/panels/recruit_picker_panel.tscn")

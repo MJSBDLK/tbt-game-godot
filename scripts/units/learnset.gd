@@ -15,7 +15,7 @@
 ## Call sites: CharacterDataLoader.load_character (adopt), CharacterData's
 ## level-ups (on_level_reached) and save restore (learn_to_level +
 ## fit_equipment), BattleScene._create_unit (roll_enemy_loadout), UnitSheet
-## (passive_slots) and LevelUpStatPanel (learned_between).
+## (passive_slots), LevelUpStatPanel (learned_between) and Actions (equipping).
 class_name Learnset
 extends RefCounted
 
@@ -166,6 +166,39 @@ static func fit_equipment(character: CharacterData) -> void:
 	character.equipped_passives = passives
 	assert(character.equipped_moves.size() <= MOVE_SLOTS and character.equipped_passives.size() <= slots,
 			"Learnset.fit_equipment: %s's equipment overflows its slots" % character.character_name)
+
+
+## What `character` knows and hasn't equipped, by name.
+static func unequipped_moves(character: CharacterData) -> Array[String]:
+	var spare: Array[String] = []
+	for move_name: String in character.base_pool_moves:
+		if MoveData.has_move(move_name) and not _has_move_named(character.equipped_moves, move_name):
+			spare.append(move_name)
+	spare.sort()
+	return spare
+
+
+static func unequipped_passives(character: CharacterData) -> Array[String]:
+	var spare: Array[String] = []
+	for passive_name: String in character.base_pool_passives:
+		if not character.equipped_passives.has(passive_name):
+			spare.append(passive_name)
+	spare.sort()
+	return spare
+
+
+## Into slot `slot_index` (from 0); what was there is spare again. Slots
+## skipped on the way stay empty.
+static func equip_move(character: CharacterData, slot_index: int, move_name: String) -> void:
+	while character.equipped_moves.size() <= slot_index:
+		character.equipped_moves.append(Move.EMPTY)
+	character.equipped_moves[slot_index] = MoveData.get_move(move_name)
+
+
+static func equip_passive(character: CharacterData, slot_index: int, passive_name: String) -> void:
+	while character.equipped_passives.size() <= slot_index:
+		character.equipped_passives.append(null)
+	character.equipped_passives[slot_index] = passive_name
 
 
 ## Enemies field a random loadout from what their level taught (§9): 4 random

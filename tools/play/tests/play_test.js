@@ -64,7 +64,7 @@ test("a game from start to stop", (context) => {
 	assert.match(play("look").text, /No game is running/);
 	const started = play("start");
 	assert.equal(started.code, 0);
-	assert.match(started.text, /choose\|New Campaign/, "a campaign begins by itself");
+	assert.match(started.text, /^new$/m, "a campaign begins by itself");
 	assert.equal(fs.statSync(session).mode & 0o777, 0o600, "the token is the player's alone");
 	assert.match(play("start").text, /already running/);
 

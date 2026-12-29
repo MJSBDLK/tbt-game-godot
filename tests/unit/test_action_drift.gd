@@ -1,7 +1,8 @@
 ## Keeps the screens and the agent CLI from drifting away from Actions:
-##   - code on the screen's side changes the game through Actions only.
-##     NOT_MOVED_YET is what still doesn't, and it may only get shorter;
-##   - the battle menus offer exactly what Actions lists.
+##   - code on the screen's side changes the game through Actions only;
+##   - the battle menus offer exactly what Actions lists. Manage Units, the hub
+##     and the main menu are held to it in test_between_missions,
+##     test_intermission_hub and test_main_menu.
 ## What it can't catch: a number or a description the screen shows and the CLI
 ## never says.
 extends "res://tests/helpers/small_battle.gd"
@@ -14,7 +15,7 @@ const SCREEN_CODE: Array[String] = ["res://scripts/ui", "res://scripts/agent",
 ## The game's own data. Anything public on these counts as changing it unless
 ## its name says it reads (READS_LIKE) or it's named in READS.
 const GAME_DATA: Array[String] = ["res://scripts/units/unit.gd", "res://scripts/units/character_data.gd",
-	"res://scripts/combat/move.gd"]
+	"res://scripts/units/learnset.gd", "res://scripts/combat/move.gd"]
 
 ## Autoloads that hold no game state. A new one is watched until it's added.
 const NOT_THE_GAME: Array[String] = ["Actions", "ActionMenuManager", "DebugConfig", "GameStateManager",
@@ -23,31 +24,23 @@ const NOT_THE_GAME: Array[String] = ["Actions", "ActionMenuManager", "DebugConfi
 
 const READS_LIKE: String = "^(get|is|has|can|find|list)_"
 const READS: Array[String] = ["all_player_units_acted", "effective_primary_type", "effective_secondary_type",
-	"joining_level", "kind_name", "local_time", "screenshot_path_for", "secondary_chance",
-	"targets_allies", "unacted_player_units", "unspent_stat_ups", "why_move_blocked"]
+	"joining_level", "kind_name", "learned_between", "local_time", "passive_slots", "screenshot_path_for",
+	"secondary_chance", "targets_allies", "unacted_player_units", "unequipped_moves", "unequipped_passives",
+	"unspent_stat_ups", "why_move_blocked"]
 
 ## A walk being planned, an aim being shown, a selected unit's look: nothing in
 ## the game has happened yet.
 const ONLY_PLANS: Array[String] = ["add_waypoint", "cancel_movement", "clear_waypoints", "displace_side",
 	"execute_planned_movement", "set_selected", "truncate_waypoints_to"]
 
-## Setting the CLI's own session up, and a glyph that has an `area` as a Move does.
+## Setting the CLI's own session up; names a glyph (`area`) and the board cursor
+## (`adopt`) share with game data; and Options, whose settings (auto-end the turn,
+## the tutor off) aren't actions.
 const NOT_CHANGES: Dictionary = {
 	"agent/agent_link.gd": ["save_root", "use_seed"],
+	"managers/input_manager.gd": ["adopt"],
 	"ui/components/move_chip_button.gd": ["area"],
-}
-
-## Still changes the game by itself. Moving one to Actions takes it off here.
-const NOT_MOVED_YET: Dictionary = {
-	"agent/agent_roster.gd": ["commit_bexp_pour", "set_allocated_points", "set_deployment"],
-	"ui/components/bexp_spend_panel.gd": ["commit_bexp_pour"],
-	"ui/components/unit_sheet.gd": ["set_allocated_points"],
-	"ui/components/unit_workbench.gd": ["equipped_moves", "equipped_passives"],
-	"ui/intermission_hub.gd": ["deploy_to_current_mission", "set_deployment"],
-	"ui/manage_units_screen.gd": ["set_deployment"],
-	"ui/panels/battle_result_panel.gd": ["conclude_mission"],
 	"ui/panels/options_menu_panel.gd": ["check_end_player_turn", "set_tutor_powered_off"],
-	"ui/start_screen.gd": ["start_campaign"],
 }
 
 ## Buttons that only move around the menus, or leave the game.
@@ -69,14 +62,7 @@ func test_screens_change_the_game_only_through_actions() -> void:
 			changes.erase(known)
 		if not changes.is_empty():
 			found[file] = changes
-	for file: String in found:
-		for change: String in found[file]:
-			assert_has(NOT_MOVED_YET.get(file, []), change,
-					"scripts/%s changes the game by itself (%s). Make it an action in Actions" % [file, change])
-	for file: String in NOT_MOVED_YET:
-		for change: String in NOT_MOVED_YET[file]:
-			assert_has(found.get(file, []), change,
-					"scripts/%s no longer does %s: take it off NOT_MOVED_YET" % [file, change])
+	assert_eq(found, {}, "these change the game by themselves. Make each an action in Actions")
 
 
 func test_the_finder_sees_every_way_around() -> void:
@@ -84,9 +70,12 @@ func test_the_finder_sees_every_way_around() -> void:
 	for line: String in ["_selected_unit.set_acted()", "unit.current_hp -= 3", "data.equipped_moves[1] = move",
 			"data.equipped_passives.append(null)", "TurnManager.start_enemy_phase()",
 			"turn_manager.force_end_player_turn()", "SquadManager.bonus_xp_pool += 5",
-			"SaveManager.write_manual_save()"]:
+			"SaveManager.write_manual_save()", "Learnset.equip_move(data, 0, \"Bonk\")",
+			"button.pressed.connect(CampaignManager.deploy_to_current_mission)",
+			"report.connect(CampaignManager.conclude_mission.bind(true))"]:
 		assert_eq(_changes_in(line, finder).size(), 1, line)
 	for line: String in ["if unit.current_hp == 3:", "var hp := unit.current_hp", "TurnManager.get_player_units()",
+			"SquadManager.post_mission_report_ready.connect(_show)",
 			"# unit.set_acted()", "label.text = \"unit.set_acted()\"", "Actions.perform(Actions.wait_of(unit))"]:
 		assert_eq(_changes_in(line, finder).size(), 0, line)
 
@@ -103,11 +92,15 @@ func _change_finder() -> Array[RegEx]:
 			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 				names.append(property.name)
 	var holders: PackedStringArray = []
+	var holders_do: PackedStringArray = []
 	for setting: Dictionary in ProjectSettings.get_property_list():
 		var autoload := str(setting.name).trim_prefix("autoload/")
 		if autoload != setting.name and not NOT_THE_GAME.has(autoload):
 			holders.append(autoload)
 			holders.append(autoload.to_snake_case())
+			var script := load(str(ProjectSettings.get_setting(setting.name)).trim_prefix("*")) as Script
+			for method: Dictionary in script.get_script_method_list():
+				holders_do.append(method.name)
 	assert_gt(names.size(), 50, "the game's data was read")
 	assert_has(holders, "TurnManager")
 	var any_name := "|".join(names)
@@ -117,6 +110,7 @@ func _change_finder() -> Array[RegEx]:
 	var finder: Array[RegEx] = []
 	for pattern: String in [
 			"\\b(?:%s)\\.(\\w+)\\(" % any_holder,
+			"\\b(?:%s)\\.(%s)\\b" % [any_holder, "|".join(holders_do)],  # handed over, not called
 			"\\b(?:%s)\\.(\\w+)%s" % [any_holder, set_to],
 			"\\.(%s)\\(" % "|".join(calls),
 			"\\.(%s)%s" % [any_name, set_to],

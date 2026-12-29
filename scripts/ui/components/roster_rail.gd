@@ -9,22 +9,19 @@
 ## key that carries narrative: the roster doubles as the order these people
 ## joined.
 ##
-## DEPLOYMENT IS A SET, NEVER AN ORDER (§4d). `deployment_changed` always
-## emits ids in SquadManager roster order, whatever the rail is sorted by — a
-## sortable rail cannot also be the spawn order, or re-sorting to compare AGL
-## would silently rearrange the battlefield. Spawn position belongs to Show
-## Map when it ships; until then it stays roster order, stable.
+## DEPLOYMENT IS A SET, NEVER AN ORDER (§4d). It lives in CampaignManager, in
+## roster order whatever the rail is sorted by — a sortable rail cannot also be
+## the spawn order, or re-sorting to compare AGL would silently rearrange the
+## battlefield. Spawn position belongs to Show Map when it ships; until then it
+## stays roster order, stable.
 ##
 ## BENCHING IS A PIP, NOT A BUTTON (§4c). Filled = deployed, hollow = benched.
 ## Deployed cards always sort above the bench line whatever the key; benched
 ## cards stay in the same rail, dimmed — never on a separate tab, because the
 ## bEXP doctrine wants players not to permanently forget anyone. At cap,
-## bench→deploy pips go inert rather than silently ignoring the click. The
-## squad CAN reach zero (RQD 2026-08-16): the last deployed pip used to go
-## inert — and, being drawn hollow when disabled, read as "benched" while the
-## unit was in fact deployed. An empty selection is a real 0/N now
-## (CampaignManager.has_deployment splits it from the unset everyone-
-## sentinel) and the hub's Begin Mission is what refuses to launch it.
+## bench→deploy pips go inert rather than silently ignoring the click
+## (Actions.seating_of says which can be pressed, and why not). The squad CAN
+## reach zero: Begin Mission is what refuses to launch an empty one.
 class_name RosterRail
 extends PanelContainer
 
@@ -32,9 +29,8 @@ extends PanelContainer
 ## A unit card was clicked (not its pip). Fires even when re-clicking the
 ## already-selected unit — the workbench may want the re-focus.
 signal unit_selected(character_id: String)
-## A pip toggled. Ids arrive in ROSTER order (§4d), ready for
-## CampaignManager.set_deployment verbatim.
-signal deployment_changed(deployed_ids: Array[String])
+## A pip was pressed, and the unit deployed or benched.
+signal deployment_changed()
 
 
 const RAIL_WIDTH: int = 132
@@ -51,13 +47,8 @@ const PORTRAIT_SIZE: int = 16
 const CARD_HEIGHT: int = 20
 const BENCHED_ALPHA: float = 0.52
 
-const REASON_SQUAD_FULL: String = "squad is full"
-
 
 var _roster: Array[CharacterData] = []
-# character_id -> true. A set — order is derived from _roster at emit time.
-var _deployed: Dictionary = {}
-var _cap: int = 0
 var _sort_key: String = "ord"
 var _sort_ascending: bool = true
 var _query: String = ""
@@ -146,72 +137,12 @@ static func matches_search(character: CharacterData, query: String) -> bool:
 	return haystack.contains(needle)
 
 
-## §4d serialization: whatever order pips were clicked in, the emitted list is
-## roster order. This is the invariant that keeps spawn positions stable
-## under rail sorting.
-static func deployment_in_roster_order(roster: Array[CharacterData],
-		deployed_set: Dictionary) -> Array[String]:
-	var ids: Array[String] = []
-	for character: CharacterData in roster:
-		if deployed_set.has(character.character_id):
-			ids.append(character.character_id)
-	return ids
-
-
-## Turns a saved/carried selection into a valid one for THIS roster and THIS
-## map: prunes ids the roster no longer has (permadeath), truncates over the
-## cap in roster order (a selection carried from a 6-spawn map onto a 4-spawn
-## map keeps the first 4), and — when nothing survives — seeds the first
-## `cap` units in roster order, the same set the hub sub-line advertises.
-## Cap 0 means the mission is unknown/unloadable: seed nobody, so a broken
-## map path can't write "deploy everyone onto no spawn tiles".
-##
-## `chosen` = the selection was written by the player (CampaignManager.
-## has_deployment). A chosen EMPTY selection is "bench everyone" and stays
-## empty — seeding it would silently undo the choice on the next hub arrival.
-## An unset one (empty because nobody wrote it) seeds as before, and so does
-## a chosen non-empty one that permadeath pruned to nothing: the player never
-## asked for zero there.
-static func resolved_deployment(roster: Array[CharacterData],
-		selection: Array[String], cap: int, chosen: bool = false) -> Array[String]:
-	if chosen and selection.is_empty():
-		return []
-	var picked: Array[String] = []
-	for character: CharacterData in roster:
-		if cap > 0 and picked.size() >= cap:
-			break
-		if selection.has(character.character_id):
-			picked.append(character.character_id)
-	if not picked.is_empty():
-		return picked
-	for character: CharacterData in roster:
-		if cap <= 0 or picked.size() >= cap:
-			break
-		picked.append(character.character_id)
-	return picked
-
-
-## Why this pip can't be pressed, or "" when it can. At cap, bench→deploy
-## pips go inert (never silently ignored). Benching is always free — down to
-## zero; the hub, not the pip, is where an empty squad is refused.
-static func pip_inert_reason(is_deployed: bool, deployed_count: int, cap: int) -> String:
-	if not is_deployed and cap > 0 and deployed_count >= cap:
-		return REASON_SQUAD_FULL
-	return ""
-
-
 # =============================================================================
 # PUBLIC API
 # =============================================================================
 
-## Hands the rail its world. `deployed_ids` is the resolved selection (see
-## resolved_deployment); the rail treats it as a set from here on.
-func set_state(roster: Array[CharacterData], deployed_ids: Array[String], cap: int) -> void:
+func set_roster(roster: Array[CharacterData]) -> void:
 	_roster = roster
-	_deployed.clear()
-	for id: String in deployed_ids:
-		_deployed[id] = true
-	_cap = cap
 	# A stale selection (permadeath between missions) falls back to the first
 	# card in display order, same as no selection at all.
 	if _find_roster_index(_selected_id) == -1:
@@ -239,14 +170,6 @@ func set_sort(key: String, ascending: bool) -> void:
 	_sort_ascending = ascending
 	_refresh_sort_label()
 	_rebuild_cards()
-
-
-func deployed_count() -> int:
-	return _deployed.size()
-
-
-func is_deployed(character_id: String) -> bool:
-	return _deployed.has(character_id)
 
 
 ## Rebuild the cards against current character state — the ★N badges and sort
@@ -417,13 +340,15 @@ func _rebuild_cards() -> void:
 	var squad_indices: Array[int] = []
 	var bench_indices: Array[int] = []
 	for index: int in shown:
-		if _deployed.has(_roster[index].character_id):
+		if CampaignManager.is_deployed(_roster[index].character_id):
 			squad_indices.append(index)
 		else:
 			bench_indices.append(index)
 
-	var full: bool = _cap > 0 and _deployed.size() >= _cap
-	_card_list.add_child(_make_group_header("SQUAD", _cap_text(), full))
+	var cap := CampaignManager.get_squad_cap()
+	var deployed_count := CampaignManager.get_deployed_roster().size()
+	_card_list.add_child(_make_group_header("SQUAD", ManageUnitsScreen.squad_readout(deployed_count, cap),
+			cap > 0 and deployed_count >= cap))
 	for index: int in squad_indices:
 		_card_list.add_child(_make_card(index))
 	_card_list.add_child(_make_group_header("BENCH", "", false))
@@ -431,12 +356,6 @@ func _rebuild_cards() -> void:
 		_card_list.add_child(_make_empty_hint())
 	for index: int in bench_indices:
 		_card_list.add_child(_make_card(index))
-
-
-func _cap_text() -> String:
-	if _cap > 0:
-		return "%d/%d" % [_deployed.size(), _cap]
-	return str(_deployed.size())
 
 
 func _make_group_header(title: String, cap_text: String, full: bool) -> Control:
@@ -477,7 +396,7 @@ func _make_empty_hint() -> Control:
 
 func _make_card(roster_index: int) -> Button:
 	var character: CharacterData = _roster[roster_index]
-	var is_deployed: bool = _deployed.has(character.character_id)
+	var is_deployed := CampaignManager.is_deployed(character.character_id)
 	var is_selected: bool = character.character_id == _selected_id
 
 	var card := Button.new()
@@ -515,7 +434,7 @@ func _make_card(roster_index: int) -> Button:
 
 	# The pip is its own Button INSIDE the card button — its clicks are
 	# consumed at that node and never bubble up into card selection.
-	row.add_child(_make_pip(character.character_id, is_deployed))
+	row.add_child(_make_pip(character))
 
 	var portrait_texture: Texture2D = CharacterPortrait.get_sprite_crop_for(character)
 	if portrait_texture != null:
@@ -566,21 +485,21 @@ func _make_card(roster_index: int) -> Button:
 	return card
 
 
-func _make_pip(character_id: String, is_deployed: bool) -> Button:
+func _make_pip(character: CharacterData) -> Button:
+	var seating := Actions.seating_of(character)
 	var pip := Button.new()
 	pip.custom_minimum_size = Vector2(PIP_SIZE, PIP_SIZE)
 	pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pip.focus_mode = Control.FOCUS_NONE
 
-	var reason: String = pip_inert_reason(is_deployed, _deployed.size(), _cap)
 	var style := StyleBoxFlat.new()
 	style.set_border_width_all(1)
-	if reason != "":
+	if not seating.blocked.is_empty():
 		pip.disabled = true
-		pip.tooltip_text = reason
+		pip.tooltip_text = seating.blocked
 		style.bg_color = Color.TRANSPARENT
 		style.border_color = GameColors.INTERACTIVE_BORDER_DISABLED
-	elif is_deployed:
+	elif seating.kind == GameAction.Kind.BENCH:
 		pip.tooltip_text = "bench this unit"
 		style.bg_color = GameColors.INTERACTIVE_BORDER_IDLE
 		style.border_color = GameColors.INTERACTIVE_BORDER_IDLE
@@ -590,7 +509,7 @@ func _make_pip(character_id: String, is_deployed: bool) -> Button:
 		style.border_color = GameColors.INTERACTIVE_BORDER_IDLE
 	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 		pip.add_theme_stylebox_override(state, style)
-	pip.pressed.connect(_on_pip_pressed.bind(character_id))
+	pip.pressed.connect(_on_pip_pressed.bind(character))
 	return pip
 
 
@@ -604,18 +523,10 @@ func _on_card_pressed(character_id: String) -> void:
 	unit_selected.emit(character_id)
 
 
-func _on_pip_pressed(character_id: String) -> void:
-	var is_deployed: bool = _deployed.has(character_id)
-	# The disabled state already blocks this; guard anyway so a stale click
-	# can't slip a unit past the cap.
-	if pip_inert_reason(is_deployed, _deployed.size(), _cap) != "":
-		return
-	if is_deployed:
-		_deployed.erase(character_id)
-	else:
-		_deployed[character_id] = true
+func _on_pip_pressed(character: CharacterData) -> void:
+	Actions.perform(Actions.seating_of(character))
 	_rebuild_cards()
-	deployment_changed.emit(deployment_in_roster_order(_roster, _deployed))
+	deployment_changed.emit()
 
 
 func _on_search_changed(new_text: String) -> void:

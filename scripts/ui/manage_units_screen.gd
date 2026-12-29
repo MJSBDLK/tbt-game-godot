@@ -14,11 +14,10 @@
 ## only the wiring between the three: selection flows right, mutations flow
 ## back left as refreshes.
 ##
-## DEPLOYMENT flows through CampaignManager (already saved + read by
-## BattleScene). On open, the carried selection is resolved against THIS
-## roster and THIS map's cap (permadeath pruning, cap clamping, first-arrival
-## seeding — RosterRail.resolved_deployment); every pip toggle writes straight
-## back. No Begin Mission here: leaving for the mission is the hub's job.
+## DEPLOYMENT lives in CampaignManager, settled before the hub opened; the
+## rail's pips change it there. What each control does is an action (Actions):
+## this screen only asks for it. No Begin Mission here: leaving for the mission
+## is the hub's job.
 class_name ManageUnitsScreen
 extends Control
 
@@ -46,14 +45,13 @@ var _workbench: UnitWorkbench = null
 var _pool_value_label: Label = null
 var _squad_value_label: Label = null
 
-var _squad_cap: int = 0
-
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_squad_cap = _read_squad_cap()
 	_build_content()
-	_seed_rail()
+	_rail.set_roster(SquadManager.get_active_roster())
+	_refresh_squad_label()
+	_show_unit(_rail.get_selected_id())
 	SquadManager.bonus_xp_changed.connect(_on_pool_changed)
 	UIManager.tutor.speaking_changed.connect(_on_tutor_speaking_changed)
 	if open_sorted_by_level:
@@ -107,52 +105,16 @@ static func squad_readout(deployed: int, cap: int) -> String:
 # STATE
 # =============================================================================
 
-func _read_squad_cap() -> int:
-	if not CampaignManager.is_active():
-		return 0
-	return TilemapGridBuilder.count_player_spawns(CampaignManager.get_current_mission_path())
-
-
-## Resolve the carried deployment for this roster + map, hand it to the rail,
-## and write the resolved form back so the hub and BattleScene see the same
-## truth the pips show. An UNSET selection that resolves empty (no campaign /
-## cap 0 unloadable map) shows everyone deployed WITHOUT writing — the legacy
-## "unset = deploy everyone" read for editor previews. A CHOSEN empty one is
-## the player's own 0/N and shows exactly that.
-func _seed_rail() -> void:
-	var roster: Array[CharacterData] = SquadManager.get_active_roster()
-	var chosen: bool = CampaignManager.is_active() and CampaignManager.has_deployment()
-	var deployed: Array[String] = RosterRail.resolved_deployment(
-			roster, CampaignManager.get_deployment(), _squad_cap, chosen)
-	if deployed.is_empty() and not chosen:
-		for character: CharacterData in roster:
-			deployed.append(character.character_id)
-	elif CampaignManager.is_active():
-		CampaignManager.set_deployment(deployed)
-	_rail.set_state(roster, deployed, _squad_cap)
-	_refresh_squad_label()
-	_show_unit(_rail.get_selected_id())
-
-
-func _on_deployment_changed(deployed_ids: Array[String]) -> void:
-	if CampaignManager.is_active():
-		CampaignManager.set_deployment(deployed_ids)
+func _on_deployment_changed() -> void:
 	_refresh_squad_label()
 	# The stat lane's ACROSS THE SQUAD list reads the deployed set.
-	_workbench.set_squad(_deployed_characters())
-
-
-func _deployed_characters() -> Array[CharacterData]:
-	var deployed: Array[CharacterData] = []
-	for character: CharacterData in SquadManager.get_active_roster():
-		if _rail.is_deployed(character.character_id):
-			deployed.append(character)
-	return deployed
+	_workbench.set_squad(CampaignManager.get_deployed_roster())
 
 
 func _refresh_squad_label() -> void:
 	if _squad_value_label != null:
-		_squad_value_label.text = squad_readout(_rail.deployed_count(), _squad_cap)
+		_squad_value_label.text = squad_readout(CampaignManager.get_deployed_roster().size(),
+				CampaignManager.get_squad_cap())
 
 
 func _on_pool_changed(new_pool: int) -> void:
@@ -172,7 +134,7 @@ func _show_unit(character_id: String) -> void:
 	_sheet.set_character(character)
 	if _bexp_panel.visible:
 		_bexp_panel.bind(character)
-	_workbench.set_squad(_deployed_characters())
+	_workbench.set_squad(CampaignManager.get_deployed_roster())
 	_workbench.show_lane(character, _sheet.get_selection_kind(), _sheet.get_selection_key())
 
 
@@ -207,7 +169,7 @@ func _toggle_bexp_mode() -> void:
 func _on_bexp_spent() -> void:
 	_rail.refresh()
 	_sheet.refresh()
-	_workbench.set_squad(_deployed_characters())
+	_workbench.set_squad(CampaignManager.get_deployed_roster())
 	_workbench.show_lane(SquadManager.get_character_by_id(_rail.get_selected_id()),
 			_sheet.get_selection_kind(), _sheet.get_selection_key())
 

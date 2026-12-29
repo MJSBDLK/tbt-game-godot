@@ -16,10 +16,6 @@ const SPARE_MARKS: String = "*+&$!?/|;<>"
 const CELL_WIDTH: int = 4
 const FIRST_PLAYER_LETTER: int = 65  # A
 const FIRST_ENEMY_LETTER: int = 97  # a
-## Menu entries that open a screen the CLI has its own commands for, or none.
-const SKIPPED_ENTRIES: Array[String] = [
-	"Manage Units", "Allocate Bonus EXP", "Load Game", "Save Game", "Options", "Quit", "Quit to Menu",
-]
 
 var _events: AgentEvents = null
 
@@ -34,13 +30,18 @@ func now(brief: bool = false) -> String:
 		AgentPrompt.Kind.BOARD:
 			return _units_text() if brief else _board_text()
 		AgentPrompt.Kind.LEVEL_UP:
-			return _level_up_text()
+			var celebration := UIManager._level_up_celebration
+			return level_text(celebration._before, celebration._character) + "\n\n> continue"
 		AgentPrompt.Kind.DIALOGUE:
 			return _dialogue_text()
 		AgentPrompt.Kind.RESULT:
 			return "%s\n\n> continue" % UIManager._battle_result_panel._result_label.get_parsed_text()
 		AgentPrompt.Kind.RECRUIT:
-			return "Choose a recruit:\n%s" % _choices_text()
+			var recruiting := Actions.recruit()
+			var asking: PackedStringArray = []
+			for choice: Dictionary in Actions.choices_for(recruiting):
+				asking.append(choice_text(recruiting, choice))
+			return which_text(recruiting, asking)
 		AgentPrompt.Kind.MENU:
 			return _menu_text()
 		AgentPrompt.Kind.CAMPAIGN_OVER:
@@ -219,9 +220,10 @@ static func character_lines(character: CharacterData, unit: Unit = null) -> Pack
 		var move: Move = character.equipped_moves[index]
 		if not UnitSheet.is_empty_move(move):
 			lines.append("Move %d: %s" % [index + 1, move_text(move, unit, index)])
-	for passive: Variant in character.equipped_passives:
+	for index: int in character.equipped_passives.size():
+		var passive: Variant = character.equipped_passives[index]
 		if passive != null:
-			lines.append("Passive: %s. %s" % [passive, PassiveData.get_description(str(passive))])
+			lines.append("Passive %d: %s. %s" % [index + 1, passive, PassiveData.get_description(str(passive))])
 	for injury: Injury in character.current_injuries:
 		var data := injury.get_data()
 		lines.append("Injury: %s, %d battles left" % [
@@ -378,28 +380,28 @@ func danger_at(tile: Tile) -> String:
 # EVERYTHING THAT ISN'T THE BOARD
 # =============================================================================
 
-static func _level_up_text() -> String:
-	var panel := UIManager._level_up_celebration
-	var character := panel._character
+## What `character` gained since `before` (LevelUpStatPanel.stat_snapshot).
+static func level_text(before: Dictionary, character: CharacterData) -> String:
 	var lines: PackedStringArray = ["%s reached level %d." % [character.character_name, character.level]]
 	var grown: PackedStringArray = []
-	for stat_name: String in LevelUpStatPanel.grown_stats(panel._before, character):
+	for stat_name: String in LevelUpStatPanel.grown_stats(before, character):
 		grown.append("%s +%d" % [UnitSheet.stat_label(stat_name),
-				character.get_base_plus_growth(stat_name) - int(panel._before.stats[stat_name])])
+				character.get_base_plus_growth(stat_name) - int(before.stats[stat_name])])
 	lines.append("Grew: %s." % ", ".join(grown))
-	for learned: String in LevelUpStatPanel.learned_names(panel._before, character):
+	for learned: String in LevelUpStatPanel.learned_names(before, character):
 		lines.append("Learned " + (move_text(MoveData.get_move(learned)) if MoveData.has_move(learned) \
 				else "%s (passive). %s" % [learned, PassiveData.get_description(learned)]))
-	var stat_ups := LevelUpStatPanel.stat_ups_gained(panel._before, character)
+	var stat_ups := LevelUpStatPanel.stat_ups_gained(before, character)
 	if stat_ups > 0:
 		lines.append("Earned %d StatUp (spend it between missions)." % stat_ups)
-	return "\n".join(lines) + "\n\n> continue"
+	return "\n".join(lines)
 
 
 func _dialogue_text() -> String:
 	var box := UIManager.tutor.panel()
 	if box.is_offering():
-		return "%s can answer:\n%s" % [box.speaker_on_screen().character_name, _choices_text()]
+		return "%s can answer:\n%s\n\n> choose <number>" % [box.speaker_on_screen().character_name,
+				numbered(PackedStringArray(box.options_on_screen().values()))]
 	return "%s\n\n> continue" % spoken_line()
 
 
@@ -409,19 +411,33 @@ static func spoken_line() -> String:
 
 
 func _menu_text() -> String:
-	var list := _choices_text() + _general_text()
-	if SceneRouter.get_current_scene() is IntermissionHub:
-		return "%s. Before it starts: roster, deploy, bench, statup, equip, bexp.\n%s" % [
-				IntermissionHub.eyebrow_text(CampaignManager.get_current_mission_index(),
-						CampaignManager.get_mission_count()), list]
-	return "Main menu:\n%s" % list
+	var hub := SceneRouter.get_current_scene() as IntermissionHub
+	if hub == null:
+		var saves := SaveManager.list_saves()
+		var newest := "" if saves.is_empty() else " The newest save, `load 1`: %s." % save_text(saves[0])
+		return "Main menu.%s\n\n> %s" % [newest, _general_text().trim_prefix("  |  ")]
+	var beginning := Actions.begin_mission().blocked
+	return "%s. %s. Bonus XP to give: %d.%s\n\n> roster [unit]  |  act <unit> <action>%s" % [
+			IntermissionHub.eyebrow_text(CampaignManager.get_current_mission_index(),
+					CampaignManager.get_mission_count()),
+			IntermissionHub.deploy_sub_line(CampaignManager.get_deployed_roster().size(),
+					CampaignManager.get_squad_cap(), hub.unspent_statups()),
+			SquadManager.bonus_xp_pool,
+			"" if beginning.is_empty() else " It can't begin: %s." % beginning, _general_text()]
 
 
-func _choices_text() -> String:
-	var labels: PackedStringArray = []
-	for choice: Dictionary in choices():
-		labels.append(choice.label)
-	return numbered(labels) + "\n\n> choose <number>"
+## `action` still needs one of `labels` picked (choice_text).
+static func which_text(action: GameAction, labels: PackedStringArray) -> String:
+	return "%s which?\n%s\n\n> %s <number>" % [action.label, numbered(labels), verb_of(action)]
+
+
+## One of Actions.choices_for(action).
+static func choice_text(action: GameAction, choice: Dictionary) -> String:
+	if action.kind != GameAction.Kind.RECRUIT:
+		return save_text(choice)
+	var character: CharacterData = CharacterDataLoader.load_character(choice.path)
+	return "%s\n     Joins at level %d." % ["\n     ".join(character_lines(character)),
+			CampaignManager.joining_level(character)]
 
 
 static func numbered(labels: PackedStringArray) -> String:
@@ -431,7 +447,7 @@ static func numbered(labels: PackedStringArray) -> String:
 	return "\n".join(lines)
 
 
-## The end of a prompt: what can be done now that belongs to no unit.
+## The end of a prompt: what can be done now that belongs to nobody.
 static func _general_text() -> String:
 	var text := ""
 	for action: GameAction in Actions.general():
@@ -440,7 +456,7 @@ static func _general_text() -> String:
 	return text
 
 
-## What an order calls an action that belongs to no unit.
+## What an order calls an action that belongs to nobody.
 static func verb_of(action: GameAction) -> String:
 	return action.label.get_slice(" ", 0).to_lower()
 
@@ -453,27 +469,3 @@ static func save_text(entry: Dictionary) -> String:
 		return "Slot %d (unreadable)" % (int(entry.slot_index) + 1)
 	return "%s, %s, %s" % [entry.label, SaveManager.kind_name(entry.kind).to_lower(),
 			SaveManager.local_time(entry.created_unix)]
-
-
-## What the list on screen offers: [{label, press}].
-func choices() -> Array[Dictionary]:
-	var offered: Array[Dictionary] = []
-	match AgentPrompt.kind():
-		AgentPrompt.Kind.DIALOGUE:
-			var box := UIManager.tutor.panel()
-			var answers := box.options_on_screen()
-			for option: String in answers:
-				offered.append({"label": answers[option], "press": box.choose.bind(option)})
-		AgentPrompt.Kind.RECRUIT:
-			var picker := UIManager._recruit_picker_panel as RecruitPickerPanel
-			for path: String in picker._candidates:
-				var character: CharacterData = CharacterDataLoader.load_character(path)
-				offered.append({"label": "%s\n     Joins at level %d." % ["\n     ".join(character_lines(character)),
-								CampaignManager.joining_level(character)],
-						"press": picker._on_card_pressed.bind(path)})
-		AgentPrompt.Kind.MENU:
-			for entry: MainMenuEntry in SceneRouter.get_current_scene()._menu_entries:
-				if not entry.inert and not SKIPPED_ENTRIES.has(entry.text):
-					var note := "" if entry.sub_text.is_empty() else " (%s)" % entry.sub_text
-					offered.append({"label": entry.text + note, "press": entry.pressed.emit})
-	return offered

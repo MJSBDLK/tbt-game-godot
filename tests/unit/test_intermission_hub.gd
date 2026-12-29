@@ -104,14 +104,6 @@ func test_the_implicit_objective_stays_out_of_the_award_path() -> void:
 				"even claiming 'rout' complete adds no line")
 
 
-func test_begin_mission_says_why_it_cannot_launch() -> void:
-	# The rail lets the squad reach 0/N (RQD 2026-08-16); Begin Mission goes
-	# inert there and the sub-line is the tap-for-why. Otherwise it's silent —
-	# the entry already says what it does.
-	assert_eq(IntermissionHub.begin_sub_line(false), "deploy at least one unit")
-	assert_eq(IntermissionHub.begin_sub_line(true), "")
-
-
 func test_the_eyebrow_counts_from_one() -> void:
 	# mission_index is 0-based internally; players count from 1.
 	assert_eq(IntermissionHub.eyebrow_text(0, 3), "Mission 1 of 3")
@@ -122,12 +114,6 @@ func test_the_eyebrow_survives_having_no_campaign() -> void:
 	# The hub scene can be opened directly from the editor with no campaign
 	# running; "Mission 1 of 0" would be nonsense on screen.
 	assert_eq(IntermissionHub.eyebrow_text(-1, 0), "Between missions")
-
-
-# The Begin Mission fallback moved: deployment is now materialized at hub
-# ARRIVAL (_seed_deployment) from RosterRail.resolved_deployment — prune,
-# clamp, seed — so the sub-line and the actual spawn read the same list. The
-# seeding rules are pinned in test_roster_rail.gd.
 
 
 # =============================================================================
@@ -159,6 +145,7 @@ func test_the_hub_builds_every_entry_in_task_order() -> void:
 
 
 func test_the_menu_steps_aside_while_the_tutor_has_the_floor() -> void:
+	var saved := _with_campaign(["spaceman"], true)
 	var hub := _built_hub()
 	var kind_before: InputSource.Kind = InputSource.last_kind
 	InputSource.last_kind = InputSource.Kind.CURSOR
@@ -171,6 +158,7 @@ func test_the_menu_steps_aside_while_the_tutor_has_the_floor() -> void:
 	assert_true(hub._menu.visible)
 	assert_true(hub._default_entry.has_focus(), "the cursor lands as on a fresh visit")
 	InputSource.last_kind = kind_before
+	CampaignManager.restore_save_state(saved)
 
 
 func test_begin_mission_wears_the_lit_border() -> void:
@@ -219,7 +207,10 @@ func test_spending_bexp_re_arms_the_save_entry() -> void:
 	hub._refresh_save_entry()
 	assert_true(hub._save_entry.inert, "latched")
 
-	SquadManager.bonus_xp_changed.emit(SquadManager.bonus_xp_pool)
+	var pool_before := SquadManager.bonus_xp_pool
+	SquadManager.bonus_xp_pool = 1
+	Actions.perform(Actions.give_bonus_xp(CharacterData.new(), 1))
+	SquadManager.bonus_xp_pool = pool_before
 	assert_false(hub._save_entry.inert, "a pool change re-arms Save Game")
 	assert_eq(hub._save_entry.text, "Save Game")
 
@@ -384,9 +375,8 @@ func test_manage_units_still_opens_something_real() -> void:
 # =============================================================================
 # 0/N DEPLOYED — the squad can empty; the hub refuses to launch it
 # =============================================================================
-# A live campaign on a placeholder map path: cap resolves 0 (unloadable), so
-# resolved_deployment keeps whatever was chosen verbatim — enough to drive
-# the count without standing up a real map.
+# A live campaign on a placeholder map path: cap resolves 0 (unloadable),
+# which is enough to drive the count without standing up a real map.
 
 func _with_campaign(deployment: Array[String], chosen: bool) -> Dictionary:
 	var saved: Dictionary = CampaignManager.capture_save_state()
@@ -468,15 +458,11 @@ func test_a_deployed_unit_arms_begin_mission() -> void:
 	CampaignManager.restore_save_state(saved)
 
 
-func test_arrival_does_not_reseed_a_chosen_empty_squad() -> void:
-	# The bug this guards: _seed_deployment used to treat empty as "unset"
-	# and quietly re-deploy the first `cap` — benching everyone would undo
-	# itself on the walk back from Manage Units.
+func test_the_hub_leaves_the_deployment_alone() -> void:
 	var saved := _with_campaign([], true)
 	_built_hub()
 	assert_true(CampaignManager.has_deployment())
-	assert_eq(CampaignManager.get_deployment().size(), 0,
-			"a chosen empty selection survives hub arrival as 0/N")
+	assert_eq(CampaignManager.get_deployment().size(), 0, "benching everyone survives the walk back")
 	CampaignManager.restore_save_state(saved)
 
 
@@ -492,17 +478,33 @@ func test_the_summoned_cursor_skips_an_inert_begin_mission() -> void:
 	CampaignManager.restore_save_state(saved)
 
 
-func test_the_launch_gate_is_the_players_own_empty_choice() -> void:
-	# _on_begin_pressed consults this before deploy_to_current_mission, so a
-	# programmatic press at 0/N is a no-op too (the entry is inert in the UI).
+func test_begin_mission_follows_the_squad() -> void:
 	var saved := _with_campaign([], true)
 	var hub := _built_hub()
-	assert_false(hub._can_begin(), "chosen nobody: gated")
-	CampaignManager.set_deployment(["spaceman"])
-	assert_true(hub._can_begin(), "someone deployed: open")
+	assert_true(hub._default_entry.inert, "chosen nobody: gated")
+	Actions.perform(Actions.seating_of(SquadManager.get_active_roster()[0]))
+	assert_false(hub._default_entry.inert, "someone deployed: open")
 	CampaignManager.clear_deployment()
-	assert_true(hub._can_begin(),
-			"unset stays launchable — the legacy everyone-fallback, never a dead end")
+	assert_eq(Actions.begin_mission().blocked, "", "unset stays launchable: everyone goes")
+	CampaignManager.restore_save_state(saved)
+
+
+## Screens the CLI has its own words for, and the way out.
+const HUB_NAVIGATION: Array[String] = ["Manage Units", "Allocate Bonus EXP", "Mission Briefing", "Options",
+	"Quit to Menu"]
+
+func test_the_hub_offers_what_can_be_done_there() -> void:
+	var saved := _with_campaign(["spaceman"], true)
+	var hub := _built_hub()
+	var offered: Array[String] = []
+	for text: String in _entry_texts(hub):
+		if not HUB_NAVIGATION.has(text):
+			offered.append(text.trim_suffix(" Game"))
+	var listed: Array[String] = []
+	for action: GameAction in Actions.general(hub):
+		if action.kind != GameAction.Kind.LOAD:  # reached through the main menu
+			listed.append(action.label)
+	assert_eq(offered, listed)
 	CampaignManager.restore_save_state(saved)
 
 

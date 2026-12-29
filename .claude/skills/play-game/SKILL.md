@@ -40,7 +40,8 @@ changes nothing and says what would work.
 - Not every enemy comes to you. Some hold until you're in reach.
 - Attacking arms the move you used, so it decides your own next counter.
   `act <unit> arm <move>` changes it, free, before the unit takes its turn.
-- Between missions, spend StatUps and bonus XP, and seat the new recruit.
+- Between missions, `roster <unit>` lists what each member can do. Spend StatUps
+  and bonus XP, equip what they learned, and seat the new recruit, then `begin`.
 
 ## Reporting a playtest
 
@@ -59,8 +60,10 @@ screen: say nothing about looks, timing or feel.
 
 ## Changing the CLI
 
-A new thing the player can do is an action in `scripts/managers/actions.gd`, and
-then `act` (or its own word, like `save`) already takes it. For the rest,
+A new thing the player can do, in battle or between missions, is an action in
+`scripts/managers/actions.gd`, and then `act` (or its own word, like `save`)
+already takes it. For the rest,
 `scripts/agent/agent_link.gd`'s header is the map. After a change, run
 `node --test tools/play/tests/play_test.js` and GUT `test_agent_commands`,
-`test_actions` and `test_action_drift`, then play a turn.
+`test_agent_roster`, `test_actions`, `test_between_missions` and
+`test_action_drift`, then play a turn.

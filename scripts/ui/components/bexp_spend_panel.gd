@@ -50,7 +50,7 @@
 ## fact. The pulse is motion-gated emphasis; the hue split alone carries the
 ## meaning for reduced-motion players (the two-marks rule).
 ##
-## CONFIRM commits through SquadManager.commit_bexp_pour: 1:1 into REAL
+## CONFIRM is Actions.give_bonus_xp, once per staged unit: 1:1 into REAL
 ## experience, a crossed 100 rolls one bEXP-mechanics level (revealed via
 ## the block, modifiers stripped then restored), and sub-level XP persists —
 ## the 99 brink's whole reason to exist: the next combat action takes the
@@ -294,14 +294,15 @@ func _on_confirm_pressed() -> void:
 			continue
 		var other: CharacterData = SquadManager.get_character_by_id(character_id)
 		if other != null:
-			SquadManager.commit_bexp_pour(other, int(_staged[character_id]))
+			Actions.perform(Actions.give_bonus_xp(other, int(_staged[character_id])))
 	var amount: int = _staged_for_bound()
 	_staged.clear()
 	changed.emit()
 	if amount > 0:
 		var before: Dictionary = LevelUpStatBlock.stat_snapshot(_character)
-		var leveled: int = SquadManager.commit_bexp_pour(_character, amount)
-		if leveled > 0:
+		var level_before: int = _character.level
+		Actions.perform(Actions.give_bonus_xp(_character, amount))
+		if _character.level > level_before:
 			changed.emit()
 			_level_value_label.text = "Lv %d" % _character.level
 			_pool_value_label.text = str(SquadManager.bonus_xp_pool)

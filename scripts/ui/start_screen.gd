@@ -37,12 +37,12 @@ const RECRUIT_POOL: Array[String] = [
 	"res://data/characters/elf_pirate.json",
 	"res://data/characters/healer_goblin.json",
 ]
+const START_LEVEL: int = 5
 const GAME_TITLE: String = "ATTITUDE CONTROL"
 const COLUMN_LEFT_MARGIN: int = 28
 const TITLE_GAP: int = 18
 const ENTRY_GAP: int = 4
 
-var _selected_level: int = 5
 var _save_browser: SaveBrowserPanel = null
 
 var _menu_entries: Array[MainMenuEntry] = []
@@ -154,7 +154,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # =============================================================================
-# HANDLERS (campaign wiring unchanged from the pre-redesign screen)
+# HANDLERS
 # =============================================================================
 
 func _on_continue_pressed(save_path: String) -> void:
@@ -186,8 +186,4 @@ func _on_quit_pressed() -> void:
 
 
 func _on_begin_pressed() -> void:
-	var campaign_manager: Node = get_node_or_null("/root/CampaignManager")
-	if campaign_manager == null:
-		push_error("StartScreen: CampaignManager autoload missing")
-		return
-	campaign_manager.start_campaign(_selected_level, CAMPAIGN_MISSIONS, RECRUIT_POOL)
+	Actions.perform(Actions.new_campaign())

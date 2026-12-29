@@ -18,7 +18,7 @@ func before_all() -> void:
 	_banner = UIManager._phase_transition_overlay
 	UIManager._phase_transition_overlay = null
 	# A battle ends here: its result screen would wait for a Continue into later tests.
-	SquadManager.post_mission_report_ready.disconnect(UIManager._battle_result_panel.play_post_mission)
+	SquadManager.post_mission_report_ready.disconnect(CampaignManager._on_mission_report)
 
 
 func before_each() -> void:
@@ -39,7 +39,7 @@ func after_each() -> void:
 
 func after_all() -> void:
 	UIManager._phase_transition_overlay = _banner
-	SquadManager.post_mission_report_ready.connect(UIManager._battle_result_panel.play_post_mission)
+	SquadManager.post_mission_report_ready.connect(CampaignManager._on_mission_report)
 	CampaignManager.restore_save_state(_pristine_campaign)
 	SaveManager.save_root = SaveManager.DEFAULT_SAVE_ROOT
 

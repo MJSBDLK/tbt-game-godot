@@ -147,8 +147,8 @@ enemy AI attacks through it too. So:
 
 - **A new feature starts as an action**: add it to `Actions`, play it from the
   CLI, and only then build its screen. The screen gets no rules of its own.
-- `test_action_drift` fails when a screen changes the game by itself. Its
-  `NOT_MOVED_YET` list is the screens still to move; never add to it.
+- `test_action_drift` fails when a screen changes the game by itself. Settings
+  (Options) aren't actions; everything else is.
 - What the screen tells the player, the CLI must too: a new number or
   description goes in `AgentView` with its panel.
 - A new screen or panel that waits on the player needs a `Kind` in

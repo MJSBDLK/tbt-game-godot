@@ -180,6 +180,41 @@ func test_a_draw_always_keeps_something_that_hits() -> void:
 
 
 # =============================================================================
+# WHAT'S SPARE, AND EQUIPPING IT
+# =============================================================================
+
+func _packer() -> CharacterData:
+	var character := CharacterData.new()
+	character.base_pool_moves.assign(["Laser", "Bonk", "Fortify", "Not A Move"])
+	character.base_pool_passives.assign(["Glib", "Extendo", "Anti-Gravity"])
+	character.equipped_moves.append(MoveData.get_move("Bonk"))
+	character.equipped_passives.append("Glib")
+	return character
+
+
+func test_what_is_spare_is_the_pool_less_what_is_equipped_by_name() -> void:
+	assert_eq(Learnset.unequipped_moves(_packer()), _strings(["Fortify", "Laser"]))
+	assert_eq(Learnset.unequipped_passives(_packer()), _strings(["Anti-Gravity", "Extendo"]))
+
+
+func test_equipping_frees_what_was_in_the_slot() -> void:
+	var character := _packer()
+	Learnset.equip_move(character, 0, "Laser")
+	assert_eq(_names(character.equipped_moves), _strings(["Laser"]))
+	assert_has(Learnset.unequipped_moves(character), "Bonk")
+	Learnset.equip_passive(character, 0, "Extendo")
+	assert_eq(character.equipped_passives, ["Extendo"])
+	assert_has(Learnset.unequipped_passives(character), "Glib")
+
+
+func test_equipping_past_the_end_leaves_the_slots_between_empty() -> void:
+	var character := _packer()
+	Learnset.equip_move(character, 2, "Laser")
+	assert_eq(character.equipped_moves[2].move_name, "Laser")
+	assert_true(UnitSheet.is_empty_move(character.equipped_moves[1]))
+
+
+# =============================================================================
 # WHERE THE PLAYER SEES IT
 # =============================================================================
 

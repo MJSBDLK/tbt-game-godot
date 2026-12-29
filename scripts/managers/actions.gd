@@ -1,15 +1,16 @@
 ## Everything that can be done in the game, and the only way to do it. Whoever
 ## plays asks for the list, picks a GameAction and performs it:
 ##
-##   ActionMenuPanel, SystemMenuPanel   draw the list as buttons
-##   AgentCommands (tools/play)         reads it out and takes orders
-##   EnemyAI                            acts through it
+##   for_unit     a unit's turn        ActionMenuPanel
+##   for_member   between missions     Manage Units (rail, sheet, workbench, bEXP)
+##   general      the rest             SystemMenuPanel, the hub, the main menu
 ##
-## A new action starts here: give it a Kind, list it (for_unit or general) with
-## what blocks it, and do it in `perform`. The menus and the CLI then have it.
-## Screens may change the game no other way (tests/unit/test_action_drift.gd,
-## which also lists what hasn't moved here yet: most of what happens between
-## missions).
+## The agent CLI (AgentCommands, tools/play) reads out all three and takes
+## orders; EnemyAI acts through `perform` too.
+##
+## A new action starts here: give it a Kind, list it with what blocks it, and do
+## it in `perform`. The CLI then has it, and its screen draws it from the list.
+## Screens may change the game no other way (tests/unit/test_action_drift.gd).
 ##
 ## A player's walk isn't an action. It can be planned and taken back freely
 ## (Unit.add_waypoint to cancel_movement) and turns final with the action it
@@ -23,6 +24,8 @@ extends Node
 signal unit_acting(action: GameAction)
 ## It has. `action.unit` is done, or its kill lets it walk again (striding).
 signal unit_acted(action: GameAction)
+## Something was done to a squad member between missions.
+signal squad_changed()
 
 
 # =============================================================================
@@ -50,13 +53,33 @@ func for_unit(unit: Unit, stand: Tile = null) -> Array[GameAction]:
 	return actions
 
 
-## What the player can do that belongs to no unit.
-func general() -> Array[GameAction]:
-	var scene: Node = SceneRouter.get_current_scene()
+## What can be done with a member of the squad between missions.
+func for_member(member: CharacterData) -> Array[GameAction]:
+	var actions: Array[GameAction] = [seating_of(member)]
+	for row: Array in UnitSheet.STAT_ROWS:
+		actions.append(stat_up(member, row[0]))
+	for row: Array in UnitSheet.STAT_ROWS:
+		actions.append(take_back_stat_up(member, row[0]))
+	for move_name: String in Learnset.unequipped_moves(member):
+		actions.append(equip(member, move_name))
+	for passive_name: String in Learnset.unequipped_passives(member):
+		actions.append(equip(member, passive_name))
+	actions.append(give_bonus_xp(member))
+	return actions
+
+
+## What the player can do in `scene` that belongs to nobody in particular.
+func general(scene: Node = SceneRouter.get_current_scene()) -> Array[GameAction]:
+	if not CampaignManager.get_recruit_offer().is_empty():
+		return [recruit()]
 	var actions: Array[GameAction] = []
 	if scene == null or scene is BattleScene:  # null: a test's bare board
 		actions.append(end_turn())
-	if not scene is StartScreen:
+	if scene is IntermissionHub:
+		actions.append(begin_mission())
+	if scene is StartScreen:
+		actions.append(new_campaign())
+	else:
 		actions.append(save())
 	actions.append(load_from())
 	return actions
@@ -95,17 +118,100 @@ func end_turn() -> GameAction:
 	return action
 
 
+## Deploy or Bench, whichever would change something.
+func seating_of(member: CharacterData) -> GameAction:
+	if CampaignManager.is_deployed(member.character_id):
+		return _about(member, GameAction.Kind.BENCH, "Bench")
+	var action := _about(member, GameAction.Kind.DEPLOY, "Deploy")
+	var cap := CampaignManager.get_squad_cap()
+	if cap > 0 and CampaignManager.get_deployed_roster().size() >= cap:
+		action.blocked = "the squad is full"
+	return action
+
+
+## `stat_name` is CharacterData's ("strength"). A StatUp may pass the class cap.
+func stat_up(member: CharacterData, stat_name: String) -> GameAction:
+	var action := _about(member, GameAction.Kind.STAT_UP, "StatUp " + UnitSheet.stat_label(stat_name), stat_name)
+	if member.get_allocated_points(stat_name) >= StatAllocation.PER_STAT_CAP:
+		action.blocked = "%d points is the per-stat cap" % StatAllocation.PER_STAT_CAP
+	elif member.unspent_stat_ups() <= 0:
+		action.blocked = "no StatUp to spend"
+	return action
+
+
+func take_back_stat_up(member: CharacterData, stat_name: String) -> GameAction:
+	var action := _about(member, GameAction.Kind.TAKE_BACK_STAT_UP,
+			"Take back " + UnitSheet.stat_label(stat_name), stat_name)
+	if member.get_allocated_points(stat_name) <= 0:
+		action.blocked = "nothing allocated here"
+	return action
+
+
+## A move or a passive; no two share a name. Slots count from 1.
+func equip(member: CharacterData, equipment: String, slot: int = 0) -> GameAction:
+	var action := _about(member, GameAction.Kind.EQUIP, "Equip " + equipment, equipment)
+	action.counts = "slot"
+	action.number = slot
+	if Learnset.unequipped_moves(member).has(equipment):
+		action.move = MoveData.get_move(equipment)
+		action.most = Learnset.MOVE_SLOTS
+	elif Learnset.unequipped_passives(member).has(equipment):
+		action.most = Learnset.passive_slots(member.level)
+	else:
+		action.blocked = "it isn't one %s has spare" % member.character_name
+	return action
+
+
+## Never more than fills the level at hand: each level is its own decision.
+func give_bonus_xp(member: CharacterData, amount: int = 0) -> GameAction:
+	var action := _about(member, GameAction.Kind.GIVE_BONUS_XP, "Give bonus XP")
+	action.counts = "amount"
+	action.number = amount
+	action.most = mini(SquadManager.bonus_xp_pool, CharacterData.XP_PER_LEVEL - member.experience)
+	if SquadManager.bonus_xp_pool <= 0:
+		action.blocked = "there's no bonus XP to give"
+	return action
+
+
+func _about(member: CharacterData, kind: GameAction.Kind, label: String, subject: String = "") -> GameAction:
+	var action := GameAction.new(kind, label)
+	action.member = member
+	action.subject = subject
+	return action
+
+
+func new_campaign() -> GameAction:
+	return GameAction.new(GameAction.Kind.NEW_CAMPAIGN, "New Campaign")
+
+
+func begin_mission() -> GameAction:
+	var action := GameAction.new(GameAction.Kind.BEGIN_MISSION, "Begin Mission")
+	if not CampaignManager.is_active():
+		action.blocked = "there's no campaign"
+	elif CampaignManager.get_deployed_roster().is_empty():
+		action.blocked = "deploy at least one unit"
+	return action
+
+
+func recruit(json_path: String = "") -> GameAction:
+	var action := GameAction.new(GameAction.Kind.RECRUIT, "Recruit")
+	action.path = json_path
+	if CampaignManager.get_recruit_offer().is_empty():
+		action.blocked = "nobody is asking to join"
+	return action
+
+
 ## `path`: the slot to overwrite, once choices_for asks for one.
 func save(path: String = "") -> GameAction:
 	var action := GameAction.new(GameAction.Kind.SAVE, "Save")
-	action.save_path = path
+	action.path = path
 	action.blocked = "only a campaign can be saved" if not CampaignManager.is_active() else _mid_stride()
 	return action
 
 
 func load_from(path: String = "") -> GameAction:
 	var action := GameAction.new(GameAction.Kind.LOAD, "Load")
-	action.save_path = path
+	action.path = path
 	action.blocked = _mid_stride()
 	return action
 
@@ -126,8 +232,9 @@ func _striding_units() -> Array[Unit]:
 	return striding
 
 
-## The saves or slots `action` still needs one picked from, as SaveManager
-## lists them. Reads the disk, so only when it's about to be asked.
+## What `action` still needs one picked from, each with its `path`: saves and
+## slots as SaveManager lists them, or recruits. Saves are read off the disk, so
+## only when it's about to be asked.
 func choices_for(action: GameAction) -> Array[Dictionary]:
 	match action.kind:
 		GameAction.Kind.SAVE:
@@ -135,6 +242,11 @@ func choices_for(action: GameAction) -> Array[Dictionary]:
 				return SaveManager.list_manual_slots()
 		GameAction.Kind.LOAD:
 			return SaveManager.list_saves()
+		GameAction.Kind.RECRUIT:
+			var offered: Array[Dictionary] = []
+			for json_path: String in CampaignManager.get_recruit_offer():
+				offered.append({"path": json_path})
+			return offered
 	return []
 
 
@@ -183,11 +295,15 @@ func why_not(action: GameAction) -> String:
 		if action.unit.faction == Enums.UnitFaction.PLAYER and action.landings.has(action.target) \
 				and not action.landings[action.target].has(action.side):
 			return "it needs a side to push to"
-	if action.save_path.is_empty():
+	if action.most > 0 and (action.number < 1 or action.number > action.most):
+		return "it needs a number: %s 1 to %d" % [action.counts, action.most]
+	if action.path.is_empty():
 		if action.kind == GameAction.Kind.LOAD:
 			return "there is no save to load" if choices_for(action).is_empty() else "it needs a save"
 		if action.kind == GameAction.Kind.SAVE and not choices_for(action).is_empty():
 			return "every slot is taken, so it needs one to overwrite"
+	if action.kind == GameAction.Kind.RECRUIT and not CampaignManager.get_recruit_offer().has(action.path):
+		return "it needs one of those who ask to join"
 	return ""
 
 
@@ -207,12 +323,40 @@ func perform(action: GameAction) -> bool:
 		GameAction.Kind.END_TURN:
 			TurnManager.force_end_player_turn()
 		GameAction.Kind.SAVE:
-			var written := SaveManager.write_manual_save() if action.save_path.is_empty() \
-					else SaveManager.write_manual_save_to(action.save_path)
+			var written := SaveManager.write_manual_save() if action.path.is_empty() \
+					else SaveManager.write_manual_save_to(action.path)
 			return not written.is_empty()
 		GameAction.Kind.LOAD:
-			return SaveManager.load_save_and_continue(action.save_path)
+			return SaveManager.load_save_and_continue(action.path)
+		GameAction.Kind.NEW_CAMPAIGN:
+			CampaignManager.start_campaign(StartScreen.START_LEVEL, StartScreen.CAMPAIGN_MISSIONS,
+					StartScreen.RECRUIT_POOL)
+		GameAction.Kind.BEGIN_MISSION:
+			CampaignManager.deploy_to_current_mission()
+		GameAction.Kind.RECRUIT:
+			CampaignManager.take_recruit(action.path)
+		_:
+			_change_squad(action)
 	return true
+
+
+func _change_squad(action: GameAction) -> void:
+	var member := action.member
+	match action.kind:
+		GameAction.Kind.DEPLOY, GameAction.Kind.BENCH:
+			CampaignManager.seat(member.character_id, action.kind == GameAction.Kind.DEPLOY)
+		GameAction.Kind.STAT_UP:
+			member.set_allocated_points(action.subject, member.get_allocated_points(action.subject) + 1)
+		GameAction.Kind.TAKE_BACK_STAT_UP:
+			member.set_allocated_points(action.subject, member.get_allocated_points(action.subject) - 1)
+		GameAction.Kind.EQUIP:
+			if action.move != null:
+				Learnset.equip_move(member, action.number - 1, action.subject)
+			else:
+				Learnset.equip_passive(member, action.number - 1, action.subject)
+		GameAction.Kind.GIVE_BONUS_XP:
+			SquadManager.commit_bexp_pour(member, action.number)
+	squad_changed.emit()
 
 
 ## Using a move arms it. Vigil watches with the move already armed, and a foe

@@ -4,7 +4,11 @@ class_name GameAction
 extends RefCounted
 
 
-enum Kind { USE_MOVE, ARM_MOVE, WAIT, END_TURN, SAVE, LOAD }
+enum Kind {
+	USE_MOVE, ARM_MOVE, WAIT,  # a unit's
+	DEPLOY, BENCH, STAT_UP, TAKE_BACK_STAT_UP, EQUIP, GIVE_BONUS_XP,  # a squad member's, between missions
+	END_TURN, SAVE, LOAD, NEW_CAMPAIGN, BEGIN_MISSION, RECRUIT,
+}
 
 ## Why a move can't be used. The action menu hides a move that reaches nobody
 ## and greys out the other two.
@@ -17,13 +21,21 @@ var kind: Kind
 var label: String = ""
 ## Why it can't be done now; empty when it can.
 var blocked: String = ""
-## Who does it; null when it belongs to no unit (End Turn, Save, Load).
+## Who does it on the board, or null.
 var unit: Unit = null
+## Whom it's about between missions, where nobody is a Unit, or null.
+var member: CharacterData = null
 var move: Move = null
 ## Whom it can be aimed at from `stand`.
 var targets: Array[Unit] = []
 ## For a push that asks which way (Gust): {target: {side: Tile}}.
 var landings: Dictionary = {}
+## The stat a StatUp goes into, or the name of what's equipped.
+var subject: String = ""
+## What its number is ("slot", "amount") and how high it goes, from 1. Most
+## actions take none.
+var counts: String = ""
+var most: int = 0
 
 # Filled in by whoever takes the action.
 
@@ -32,8 +44,10 @@ var stand: Tile = null
 var target: Unit = null
 ## A key of the target's `landings`.
 var side: int = 0
-## The slot a save overwrites, or the save to load (Actions.choices_for).
-var save_path: String = ""
+## The slot to equip, or the bonus XP to give.
+var number: int = 0
+## The file picked: a save to load or overwrite, a recruit (Actions.choices_for).
+var path: String = ""
 
 
 func _init(action_kind: Kind, words: String, actor: Unit = null, with_move: Move = null) -> void:

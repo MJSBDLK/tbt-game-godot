@@ -1,156 +1,134 @@
-## The agent CLI between missions: what Manage Units offers, as commands.
-## The rules are that screen's own (RosterRail, UnitWorkbench, StatAllocation).
+## The agent CLI between missions: the squad in words, and orders for a member
+## of it. What each can do, and doing it, is Actions' (for_member).
 class_name AgentRoster
 extends RefCounted
 
-
-const VERBS: Array[String] = ["roster", "deploy", "bench", "statup", "equip", "bexp"]
 
 ## Why the last command was refused; empty when it went through.
 var problem: String = ""
 
 
-func run(verb: String, words: PackedStringArray) -> String:
+## The squad, or the member `words` name and what can be done with them.
+func text(words: PackedStringArray) -> String:
 	problem = ""
-	if verb == "roster" and words.is_empty():
-		return _roster_text()
-	var character := _find(words[0] if not words.is_empty() else "")
-	if character == null:
-		return ""
-	match verb:
-		"deploy", "bench":
-			_seat(character, verb == "deploy")
-		"statup":
-			_spend_stat_up(character, words.slice(1))
-		"equip":
-			_equip(character, words.slice(1))
-		"bexp":
-			_pour_bonus_xp(character, words.slice(1))
-	if not problem.is_empty():
-		return ""
-	# The hub's own lines count the squad and its StatUps.
-	(SceneRouter.get_current_scene() as IntermissionHub)._on_squad_state_changed(SquadManager.bonus_xp_pool)
-	return _roster_text() if verb == "deploy" or verb == "bench" else _character_text(character)
+	if words.is_empty():
+		return _squad_text()
+	var member := _find(words[0])
+	return "" if member == null else "%s\n%s" % [_member_text(member), _options_text(member)]
 
 
-func _roster_text() -> String:
-	var deployed := CampaignManager.get_deployment()
-	var lines: PackedStringArray = ["%d of %d places filled. Bonus XP to give: %d." % [
-			deployed.size(), _cap(), SquadManager.bonus_xp_pool]]
-	for character: CharacterData in SquadManager.get_active_roster():
-		var line := "  %s  L%d  %s" % [AgentEvents.handle_for_name(character.character_name), character.level,
-				"deployed" if deployed.has(character.character_id) else "benched"]
-		if character.unspent_stat_ups() > 0:
-			line += "  %d StatUp to spend" % character.unspent_stat_ups()
+## <member> <action> [<slot or amount>]. Answers with the member as they are now.
+func act(words: PackedStringArray) -> String:
+	problem = ""
+	var member := _find("" if words.is_empty() else words[0])
+	if member == null:
+		return ""
+	var action := plan(member, words.slice(1))
+	if action == null:
+		return ""
+	var before := LevelUpStatPanel.stat_snapshot(member)
+	Actions.perform(action)
+	var now := _member_text(member)
+	return now if member.level == before.level else "%s\n\n%s" % [AgentView.level_text(before, member), now]
+
+
+## The action `words` order, ready to perform; null, with the problem set, when
+## it can't be done. No action's name ends in a number, so one there is its slot
+## or amount.
+func plan(member: CharacterData, words: PackedStringArray) -> GameAction:
+	problem = ""
+	var number := 0
+	if not words.is_empty() and words[words.size() - 1].is_valid_int():
+		number = int(words[words.size() - 1])
+		words = words.slice(0, words.size() - 1)
+	var wanted := AgentEvents.handle_for_name(" ".join(words))
+	var can: PackedStringArray = []
+	for action: GameAction in Actions.for_member(member):
+		if AgentEvents.handle_for_name(action.label) == wanted:
+			action.number = number
+			var reason := Actions.why_not(action)
+			if reason.is_empty() and number != 0 and action.most == 0:
+				reason = "it takes no number"
+			if reason.is_empty():
+				return action
+			problem = "Not %s: %s." % [action.label, reason]
+			return null
+		if action.blocked.is_empty():
+			can.append(_order_text(action))
+	problem = "%s %s can: %s." % ["Then what?" if wanted.is_empty() else "There's no '%s' to do." % " ".join(words),
+			AgentEvents.handle_for_name(member.character_name), ", ".join(can)]
+	return null
+
+
+func _squad_text() -> String:
+	var lines: PackedStringArray = ["%s Bonus XP to give: %d." % [_places_text(), SquadManager.bonus_xp_pool]]
+	for member: CharacterData in SquadManager.get_active_roster():
+		var line := "  %s  L%d  %s" % [AgentEvents.handle_for_name(member.character_name), member.level,
+				_seat_text(member)]
+		if member.unspent_stat_ups() > 0:
+			line += "  %d StatUp to spend" % member.unspent_stat_ups()
 		lines.append(line)
-	lines.append("> roster <unit>  |  deploy|bench <unit>  |  statup <unit> <stat>  |  equip <unit> <slot> <move or passive>  |  bexp <unit> <amount>")
+	lines.append("> roster <unit>  |  act <unit> <action>")
 	return "\n".join(lines)
 
 
-func _character_text(character: CharacterData) -> String:
-	var lines := AgentView.character_lines(character)
+func _member_text(member: CharacterData) -> String:
+	var lines: PackedStringArray = ["%s is %s. %s Bonus XP to give: %d." % [
+			AgentEvents.handle_for_name(member.character_name), _seat_text(member), _places_text(),
+			SquadManager.bonus_xp_pool]]
+	lines.append_array(AgentView.character_lines(member))
 	var spent: PackedStringArray = []
 	for row: Array in UnitSheet.STAT_ROWS:
-		if character.get_allocated_points(row[0]) > 0:
-			spent.append("%s +%d" % [row[1], character.get_allocated_points(row[0])])
-	lines.append("StatUps: %d to spend%s" % [character.unspent_stat_ups(),
+		if member.get_allocated_points(row[0]) > 0:
+			spent.append("%s +%d" % [row[1], member.get_allocated_points(row[0])])
+	lines.append("StatUps: %d to spend%s" % [member.unspent_stat_ups(),
 			"" if spent.is_empty() else "; spent on " + ", ".join(spent)])
-	for move_name: String in UnitWorkbench.move_bank(character, {}, {}):
-		lines.append("Not equipped: %s" % AgentView.move_text(MoveData.get_move(move_name)))
-	for passive_name: String in UnitWorkbench.passive_bank(character):
-		lines.append("Not equipped: %s (passive). %s" % [passive_name, PassiveData.get_description(passive_name)])
 	return "\n".join(lines)
+
+
+func _options_text(member: CharacterData) -> String:
+	var lines: PackedStringArray = ["> act %s ..." % AgentEvents.handle_for_name(member.character_name)]
+	for action: GameAction in Actions.for_member(member):
+		if action.blocked.is_empty():
+			var about := _about(action)
+			lines.append("  " + _order_text(action) + ("" if about.is_empty() else ": " + about))
+	return "\n".join(lines)
+
+
+## An action as it's ordered: its button's words, and the number it takes.
+static func _order_text(action: GameAction) -> String:
+	if action.most == 0:
+		return action.label
+	return "%s <%s 1-%d>" % [action.label, action.counts, action.most]
+
+
+## What the screen says beside the button.
+static func _about(action: GameAction) -> String:
+	match action.kind:
+		GameAction.Kind.STAT_UP, GameAction.Kind.TAKE_BACK_STAT_UP:
+			return UnitSheet.alloc_tooltip(action.member, action.subject, UnitSheet.stat_label(action.subject),
+					1 if action.kind == GameAction.Kind.STAT_UP else -1)
+		GameAction.Kind.EQUIP:
+			return AgentView.move_text(action.move) if action.move != null \
+					else "passive. " + PassiveData.get_description(action.subject)
+	return ""
+
+
+static func _places_text() -> String:
+	return "%d of %d places filled." % [CampaignManager.get_deployed_roster().size(), CampaignManager.get_squad_cap()]
+
+
+static func _seat_text(member: CharacterData) -> String:
+	return "deployed" if CampaignManager.is_deployed(member.character_id) else "benched"
 
 
 func _find(word: String) -> CharacterData:
 	var wanted := AgentEvents.handle_for_name(word)
 	var names: PackedStringArray = []
-	for character: CharacterData in SquadManager.get_active_roster():
-		var handle := AgentEvents.handle_for_name(character.character_name)
+	for member: CharacterData in SquadManager.get_active_roster():
+		var handle := AgentEvents.handle_for_name(member.character_name)
 		if not wanted.is_empty() and handle.begins_with(wanted):
-			return character
+			return member
 		names.append(handle)
 	problem = "Nobody in the squad is '%s'. There's %s." % [word, ", ".join(names)]
 	return null
-
-
-static func _cap() -> int:
-	return TilemapGridBuilder.count_player_spawns(CampaignManager.get_current_mission_path())
-
-
-func _seat(character: CharacterData, wants_in: bool) -> void:
-	var deployed: Dictionary = {}
-	for character_id: String in CampaignManager.get_deployment():
-		deployed[character_id] = true
-	if deployed.has(character.character_id) == wants_in:
-		problem = "%s is already %s." % [character.character_name, "deployed" if wants_in else "benched"]
-		return
-	problem = RosterRail.pip_inert_reason(not wants_in, deployed.size(), _cap())
-	if not problem.is_empty():
-		return
-	if wants_in:
-		deployed[character.character_id] = true
-	else:
-		deployed.erase(character.character_id)
-	CampaignManager.set_deployment(RosterRail.deployment_in_roster_order(
-			SquadManager.get_active_roster(), deployed))
-
-
-## A stat's name or its short label; "-strength" takes one back.
-func _spend_stat_up(character: CharacterData, words: PackedStringArray) -> void:
-	var wanted := words[0].to_lower() if not words.is_empty() else ""
-	var change := -1 if wanted.begins_with("-") else 1
-	wanted = wanted.trim_prefix("-")
-	var labels: PackedStringArray = []
-	for row: Array in UnitSheet.STAT_ROWS:
-		labels.append(row[1])
-		if wanted != str(row[0]).to_lower() and wanted != str(row[1]).to_lower():
-			continue
-		var points := character.get_allocated_points(row[0]) + change
-		if points < 0:
-			problem = "No StatUp in %s to take back." % row[1]
-		elif points > StatAllocation.PER_STAT_CAP:
-			problem = "%s can't take more than %d StatUps." % [row[1], StatAllocation.PER_STAT_CAP]
-		elif change > 0 and character.unspent_stat_ups() <= 0:
-			problem = "%s has no StatUp to spend." % character.character_name
-		else:
-			character.set_allocated_points(row[0], points)
-		return
-	problem = "Which stat? One of %s." % ", ".join(labels)
-
-
-func _equip(character: CharacterData, words: PackedStringArray) -> void:
-	var slot := int(words[0]) - 1 if not words.is_empty() and words[0].is_valid_int() else -1
-	var wanted := AgentEvents.handle_for_name(" ".join(words.slice(1)))
-	var equipped: Array = character.equipped_passives.duplicate()
-	for move: Move in character.equipped_moves:
-		equipped.append(move.move_name)
-	for equipped_name: Variant in equipped:
-		if equipped_name != null and AgentEvents.handle_for_name(str(equipped_name)) == wanted:
-			problem = "%s has %s equipped already." % [character.character_name, equipped_name]
-			return
-	for move_name: String in UnitWorkbench.move_bank(character, {}, {}):
-		if AgentEvents.handle_for_name(move_name) == wanted:
-			if slot < 0 or slot >= Learnset.MOVE_SLOTS:
-				problem = "Move slots are 1 to %d." % Learnset.MOVE_SLOTS
-			else:
-				UnitWorkbench.equip_move(character, slot, move_name)
-			return
-	for passive_name: String in UnitWorkbench.passive_bank(character):
-		if AgentEvents.handle_for_name(passive_name) == wanted:
-			if slot < 0 or slot >= Learnset.passive_slots(character.level):
-				problem = "%s has %d passive slots." % [character.character_name, Learnset.passive_slots(character.level)]
-			else:
-				UnitWorkbench.equip_passive(character, slot, passive_name)
-			return
-	var handle := AgentEvents.handle_for_name(character.character_name)
-	problem = "%s doesn't know that one. `roster %s` lists what they do; then: equip %s <slot> <name>" % [
-			character.character_name, handle, handle]
-
-
-func _pour_bonus_xp(character: CharacterData, words: PackedStringArray) -> void:
-	var amount := int(words[0]) if not words.is_empty() and words[0].is_valid_int() else 0
-	if amount <= 0 or amount > SquadManager.bonus_xp_pool:
-		problem = "Give an amount from 1 to %d." % SquadManager.bonus_xp_pool
-		return
-	SquadManager.commit_bexp_pour(character, amount)

@@ -297,7 +297,7 @@ func _capture_mission_preview(path: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var preview: SubViewport = MissionPreview.build(CampaignManager.get_current_mission_path(),
-			MissionPreview.REFERENCE_SIZE, BattleScene.deployed_roster())
+			MissionPreview.REFERENCE_SIZE, CampaignManager.get_deployed_roster())
 	if preview == null:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
@@ -462,7 +462,7 @@ func load_save_and_continue(path: String) -> bool:
 		return true
 
 	if CampaignManager.is_active():
-		SceneRouter.change_scene_to(CampaignManager.INTERMISSION_PATH)
+		CampaignManager.go_to_intermission()
 	else:
 		SceneRouter.change_scene_to(CampaignManager.START_SCREEN_PATH)
 	return true

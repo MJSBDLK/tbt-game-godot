@@ -3,8 +3,8 @@
 ## without a line of code. An order is checked whole first: a refused one
 ## changes nothing.
 ##
-## Whatever else waits on the player (a level-up, a result, a recruit) is still
-## answered by pressing its panel, and the squad by AgentRoster.
+## A unit's turn is ordered here and a squad member's in AgentRoster. Talk, a
+## level-up and a result change nothing, so those are answered by pressing on.
 ##
 ## The words are listed in tools/play/play.js (HELP).
 class_name AgentCommands
@@ -50,6 +50,10 @@ func run(args: PackedStringArray) -> Dictionary:
 			answer = _forecast(words)
 		"danger":
 			answer = _danger(words)
+		"roster":
+			answer = _between_missions(verb, _roster.text, words)
+		"act" when SceneRouter.get_current_scene() is IntermissionHub:
+			answer = _between_missions(verb, _roster.act, words)
 		"act":
 			_act(words)
 		"continue":
@@ -60,13 +64,8 @@ func run(args: PackedStringArray) -> Dictionary:
 			var action := _general_action(verb)
 			if action != null:
 				await _take(action, " ".join(words))
-			elif not AgentRoster.VERBS.has(verb):
-				_problem = "No command '%s' here. `help` lists them." % verb
-			elif not SceneRouter.get_current_scene() is IntermissionHub:
-				_problem = "%s works between missions, from the hub." % verb
 			else:
-				answer = _roster.run(verb, words)
-				_problem = _roster.problem
+				_problem = "No command '%s' here. `help` lists them." % verb
 	if not _problem.is_empty():
 		return {"ok": false, "text": _problem}
 	if not answer.is_empty():
@@ -92,8 +91,26 @@ func _stuck() -> Dictionary:
 func _is_at(verb: String, kind: AgentPrompt.Kind) -> bool:
 	if AgentPrompt.kind() == kind:
 		return true
-	_problem = "Can't %s now. The game is waiting on this:\n\n%s" % [verb, _view.now(true)]
+	_problem = _not_now(verb)
 	return false
+
+
+func _not_now(verb: String) -> String:
+	return "Can't %s now. The game is waiting on this:\n\n%s" % [verb, _view.now(true)]
+
+
+func _between_missions(verb: String, answer: Callable, words: PackedStringArray) -> String:
+	if AgentPrompt.kind() != AgentPrompt.Kind.MENU or not SceneRouter.get_current_scene() is IntermissionHub:
+		_problem = _not_now(verb)
+		return ""
+	var text: String = answer.call(words)
+	_problem = _roster.problem
+	if not _problem.is_empty():
+		return ""
+	# This is Manage Units, in words: the tutor explains StatUps when it opens.
+	if (SceneRouter.get_current_scene() as IntermissionHub).unspent_statups() > 0:
+		UIManager.tutor.raise("statups_waiting")
+	return text if not UIManager.tutor.is_speaking() else "%s\n\n%s" % [text, _view.now()]
 
 
 # =============================================================================
@@ -330,10 +347,10 @@ func _hear_the_steps(action: GameAction) -> void:
 
 
 # =============================================================================
-# WHAT BELONGS TO NO UNIT
+# WHAT BELONGS TO NOBODY
 # =============================================================================
 
-## End Turn, Save, Load: called by the first word on their button.
+## End Turn, Begin Mission, Save: called by the first word on their button.
 func _general_action(verb: String) -> GameAction:
 	for action: GameAction in Actions.general():
 		if AgentView.verb_of(action) == verb:
@@ -341,25 +358,26 @@ func _general_action(verb: String) -> GameAction:
 	return null
 
 
-## `wanted`: which save or slot, when it asks.
+## `wanted`: which save, slot or recruit, when it asks.
 func _take(action: GameAction, wanted: String) -> void:
-	if AgentPrompt.kind() != AgentPrompt.Kind.BOARD and AgentPrompt.kind() != AgentPrompt.Kind.MENU:
-		_problem = "Can't %s now. The game is waiting on this:\n\n%s" % [AgentView.verb_of(action), _view.now(true)]
+	if not AgentPrompt.kind() in [AgentPrompt.Kind.BOARD, AgentPrompt.Kind.MENU, AgentPrompt.Kind.RECRUIT]:
+		_problem = _not_now(AgentView.verb_of(action))
 		return
 	var choices := Actions.choices_for(action) if action.blocked.is_empty() else ([] as Array[Dictionary])
 	if not choices.is_empty():
 		var labels: PackedStringArray = []
 		for choice: Dictionary in choices:
-			labels.append(AgentView.save_text(choice))
+			labels.append(AgentView.choice_text(action, choice))
 		var picked := _pick(labels, wanted)
 		if picked < 0:
-			_problem = "%s which?\n%s\n\n> %s <number>" % [action.label, AgentView.numbered(labels),
-					AgentView.verb_of(action)]
+			_problem = AgentView.which_text(action, labels)
 			return
-		action.save_path = choices[picked].path
+		action.path = choices[picked].path
 	var reason := Actions.why_not(action)
 	if not reason.is_empty():
 		_problem = "Can't %s: %s." % [AgentView.verb_of(action), reason]
+	elif choices.is_empty() and not wanted.is_empty():
+		_problem = "%s takes nothing after it. Nothing was done." % action.label
 	elif not await Actions.perform(action):
 		_problem = "%s failed." % action.label
 
@@ -401,26 +419,25 @@ func _hear_out() -> void:
 		await _tree.process_frame
 
 
+## An answer to the tutor.
 func _choose(wanted: String) -> void:
-	var choices := _view.choices()
-	if choices.is_empty():
+	if AgentPrompt.kind() != AgentPrompt.Kind.DIALOGUE or not UIManager.tutor.panel().is_offering():
 		_problem = "Nothing to choose. The game is waiting on this:\n\n%s" % _view.now(true)
 		return
-	var labels: PackedStringArray = []
-	for choice: Dictionary in choices:
-		labels.append(choice.label)
-	var picked := _pick(labels, wanted)
+	var answers := UIManager.tutor.panel().options_on_screen()
+	var picked := _pick(PackedStringArray(answers.values()), wanted)
 	if picked < 0:
 		_problem = "'%s' isn't on the list.\n\n%s" % [wanted, _view.now()]
 		return
-	(choices[picked].press as Callable).call()
+	UIManager.tutor.panel().choose(answers.keys()[picked])
 
 
 ## The place in `labels` of a number, or of how one begins; -1 for neither.
 static func _pick(labels: PackedStringArray, wanted: String) -> int:
-	if wanted.is_valid_int() and int(wanted) >= 1 and int(wanted) <= labels.size():
-		return int(wanted) - 1
+	if wanted.is_valid_int():
+		return int(wanted) - 1 if int(wanted) >= 1 and int(wanted) <= labels.size() else -1
+	var beginning := AgentEvents.handle_for_name(wanted)
 	for index: int in labels.size():
-		if not wanted.is_empty() and labels[index].to_lower().begins_with(wanted.to_lower()):
+		if not beginning.is_empty() and AgentEvents.handle_for_name(labels[index]).begins_with(beginning):
 			return index
 	return -1
