@@ -14,9 +14,10 @@
 ## waiting units beside the panel; Cancel glides it back to the view it had —
 ## the press asked the question, backing out undoes what it moved.
 ##
-## Options, Save and Load run here, with the save browser UIManager hands
-## over (attach_save_browser). End Turn, Main Menu and Quit signal UIManager:
-## End Turn shares the E key's path, the other two leave the battle.
+## Save, Load and End Turn are Actions.general; one added there gets its button
+## here. Save and Load first ask which, in the save browser UIManager hands over
+## (attach_save_browser). End Turn, Main Menu and Quit signal UIManager: End
+## Turn shares the E key's path, the other two leave the battle.
 class_name SystemMenuPanel
 extends PanelContainer
 
@@ -210,11 +211,19 @@ func _populate_menu() -> void:
 
 	_create_end_turn_button()
 	_create_spacer()
-	# Close leads the list (RQD 2026-08-21) — see the header for why.
+	# Close leads the list: see the header for why.
 	_close_button = _create_button("Close", func() -> void: hide_menu())
 	_create_button("Options", _open_options)
-	_save_button = _create_button("Save", _save)
-	_create_button("Load", _open_load)
+	for action: GameAction in Actions.general():
+		match action.kind:
+			GameAction.Kind.END_TURN:
+				pass  # leads the menu, above
+			GameAction.Kind.SAVE:
+				_save_button = _create_button(action.label, _save)
+			GameAction.Kind.LOAD:
+				_create_button(action.label, _open_load)
+			_:
+				_create_button(action.label, func() -> void: Actions.perform(action))
 	_create_button("Main Menu", func() -> void: main_menu_selected.emit())
 	_create_button("Quit", func() -> void: quit_selected.emit())
 
@@ -275,12 +284,13 @@ func _open_options() -> void:
 ## Ring full: the press would destroy a save the player asked to keep, so the
 ## overwrite picker takes over and the write lands in _on_overwrite_slot_chosen.
 func _save() -> void:
-	if SaveManager.find_free_manual_slot().is_empty():
+	var saving := Actions.save()
+	if not Actions.choices_for(saving).is_empty():
 		assert(_save_browser != null, "SystemMenuPanel: Save on a full ring needs the save browser")
 		visible = false
 		_save_browser.show_overwrite_picker()
 		return
-	flash_save_result(not SaveManager.write_manual_save().is_empty())
+	flash_save_result(saving.blocked.is_empty() and await Actions.perform(saving))
 
 
 func _open_load() -> void:
@@ -290,12 +300,12 @@ func _open_load() -> void:
 
 
 func _on_overwrite_slot_chosen(path: String) -> void:
-	var written: String = SaveManager.write_manual_save_to(path)
+	var is_saved: bool = await Actions.perform(Actions.save(path))
 	# hide_panel emits closed, which brings this menu back (still PAUSED) —
 	# then the Save row flashes on the rebuilt menu.
 	_save_browser.hide_panel()
 	if visible:
-		flash_save_result(not written.is_empty())
+		flash_save_result(is_saved)
 
 
 ## Back to this menu — only while still PAUSED: a chosen save changes scene
@@ -307,9 +317,9 @@ func _on_save_browser_closed() -> void:
 
 func _on_save_chosen(path: String) -> void:
 	# Hidden WITHOUT closed (hide_panel would bring this menu back over the
-	# scene change); load_save_and_continue routes from here.
+	# scene change); the load routes from here.
 	_save_browser.visible = false
-	if not SaveManager.load_save_and_continue(path):
+	if not await Actions.perform(Actions.load_from(path)):
 		push_warning("SystemMenuPanel: failed to load save '%s'" % path)
 		_save_browser.show_panel()
 

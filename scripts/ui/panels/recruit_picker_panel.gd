@@ -1,11 +1,8 @@
 ## Between-missions screen: shows N recruit candidates as cards, player clicks
-## one. Emits `recruit_chosen(path)` with the chosen JSON path. Built
+## one and they join (Actions.recruit). UIManager closes it. Built
 ## programmatically — Lawrence will design the proper card art later.
 class_name RecruitPickerPanel
 extends Control
-
-
-signal recruit_chosen(json_path: String)
 
 
 var _cards_row: HBoxContainer = null
@@ -97,7 +94,7 @@ func _build_chrome() -> void:
 func _build_card(character: CharacterData, path: String) -> Control:
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(150, 210)
-	button.pressed.connect(_on_card_pressed.bind(path))
+	button.pressed.connect(func() -> void: Actions.perform(Actions.recruit(path)))
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -164,12 +161,3 @@ func _add_line(content: VBoxContainer, text: String, font: Font, font_size: int)
 func _clear_cards() -> void:
 	for child: Node in _cards_row.get_children():
 		child.queue_free()
-
-
-# =============================================================================
-# INPUT
-# =============================================================================
-
-func _on_card_pressed(json_path: String) -> void:
-	visible = false
-	recruit_chosen.emit(json_path)

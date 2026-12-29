@@ -211,9 +211,9 @@ func test_pressing_wait_still_signals_the_manager() -> void:
 	watch_signals(panel)
 	# BaseButton's release path is hover-gated, and injected events can't set
 	# hover headless — so emit pressed directly: the contract under test is
-	# the panel's wiring (pressed -> wait_selected), not engine click physics.
+	# the panel's wiring (pressed -> action_selected), not engine click physics.
 	(panel._content_container.get_child(2) as BaseButton).pressed.emit()
-	assert_signal_emitted(panel, "wait_selected",
+	assert_signal_emitted(panel, "action_selected",
 			"adoption must not break the manager contract")
 
 

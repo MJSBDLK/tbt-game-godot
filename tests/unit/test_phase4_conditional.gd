@@ -81,10 +81,10 @@ func test_self_move_targets_only_its_caster() -> void:
 	var ally := _unit("ally", Enums.UnitFaction.PLAYER)
 	_place(caster, 0, 0)
 	_place(ally, 1, 0)
-	var focus: Move = MoveData.get_move("Focus")
-	assert_true(MoveTargeting.is_valid_target(caster, caster, focus),
-		"a SELF move's caster is a legal recipient — this was the dead-buff bug")
-	assert_false(MoveTargeting.is_valid_target(ally, caster, focus),
+	var exhale: Move = MoveData.get_move("Exhale")
+	assert_true(MoveTargeting.is_valid_target(caster, caster, exhale),
+		"a SELF move's caster is a legal recipient")
+	assert_false(MoveTargeting.is_valid_target(ally, caster, exhale),
 		"a SELF move can't be aimed at anyone else, ally included")
 
 

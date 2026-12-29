@@ -1,13 +1,14 @@
 ## Resolves crit for a hit. Crit is a one-time damage doubling, NOT a status.
 ##
 ## Two behaviors, distinguished by the move's crit_self_target flag:
-##   - Self-target (Focus, Uppercut): on_hit BANKS a crit on the caster
+##   - Self-target (Exhale, Uppercut): on_hit BANKS a crit on the caster
 ##     (pending_crit) for their next attack. Doesn't affect this hit.
 ##   - Otherwise: modify_damage crits THIS hit, either by consuming a banked
 ##     pending_crit or by rolling the move's secondary crit_chance.
 ##
-## Gathered for damage hits (not heals) when the move has crit_chance > 0 or the
-## attacker is carrying a banked pending_crit. See CombatEffectPipeline.gather.
+## Gathered for a move that banks, and for damage hits when the move has
+## crit_chance > 0 or the attacker is carrying a banked pending_crit. See
+## CombatEffectPipeline.gather.
 class_name CritEffect
 extends CombatEffect
 
@@ -76,6 +77,8 @@ func on_hit(ctx: CombatHitContext) -> void:
 		return
 	if ctx.attacker != null and _roll_crit(ctx.attacker, ctx.move.crit_chance):
 		ctx.attacker.set("pending_crit", true)
+		if ctx.presenter != null:
+			ctx.presenter.callout(ctx.attacker, "CRIT READY", GameColors.TEXT_SUCCESS)
 
 
 static func _defender_prevents_crits(defender: Node2D) -> bool:

@@ -49,9 +49,8 @@ static func get_default_configs() -> Dictionary:
 	bellows.icon_path = "res://art/sprites/ui/status_effect_icons_6x6_v2/bellows_0000.png"
 	configs["BELLOWS"] = bellows
 
-	# CRITICAL removed — crit is now a one-time damage event resolved in the combat
-	# pipeline (CritEffect), not a status/boost. Setup moves (Focus, Uppercut) bank
-	# it via Unit.pending_crit instead of applying a status.
+	# Crit has no status here: it's a one-time doubling (CritEffect), and Exhale
+	# and Uppercut bank it in Unit.pending_crit.
 
 	var rallied := StatusEffectData.new()
 	rallied.effect_type = "RALLIED"

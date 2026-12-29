@@ -144,14 +144,12 @@ func test_gather_no_crit_on_heal() -> void:
 # Parser: "Crit"/"Critical" → crit fields, not a status
 # =============================================================================
 
-func test_focus_parses_as_self_target_crit() -> void:
-	# Focus uses statusEffect {effect:"Critical", chance:1.0, target:"self"} —
-	# now interpreted as a banked crit, not a CRITICAL status.
-	var focus: Move = MoveData.get_move("Focus")
-	assert_not_null(focus, "Focus exists in the bank")
-	assert_almost_eq(focus.crit_chance, 1.0, 0.001, "crit_chance parsed from the secondary")
-	assert_true(focus.crit_self_target, "target:self → banking")
-	assert_eq(focus.status_effect_type, Enums.StatusEffectType.NONE,
+func test_exhale_parses_as_self_target_crit() -> void:
+	var exhale: Move = MoveData.get_move("Exhale")
+	assert_not_null(exhale, "Exhale exists in the bank")
+	assert_almost_eq(exhale.crit_chance, 1.0, 0.001, "crit_chance parsed from the secondary")
+	assert_true(exhale.crit_self_target, "target:self → banking")
+	assert_eq(exhale.status_effect_type, Enums.StatusEffectType.NONE,
 			"Crit does NOT populate the status slot")
 
 

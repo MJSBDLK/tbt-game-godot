@@ -72,33 +72,10 @@ var _dirty: bool = true
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_seed_deployment()
 	_build_content()
-	# The pool moves from inside Manage Units, so the hub can't assume its
-	# sub-lines are still true when it regains focus.
-	SquadManager.bonus_xp_changed.connect(_on_squad_state_changed)
+	# Nothing on this screen changes the squad, but the agent CLI does from here.
+	Actions.squad_changed.connect(_on_squad_changed)
 	UIManager.tutor.speaking_changed.connect(_on_tutor_speaking_changed)
-
-
-## Materialize the deployment the sub-line advertises. On first arrival the
-## selection is empty; after a permadeath or on a smaller map the carried
-## selection may be stale. Resolving it HERE — not lazily at Begin Mission —
-## means the sub-line, Manage Units' pips, and the actual spawn all read the
-## same list. Resolution rules (prune, clamp, seed) live on RosterRail, which
-## owns deployment semantics.
-func _seed_deployment() -> void:
-	if not CampaignManager.is_active():
-		return
-	var chosen: bool = CampaignManager.has_deployment()
-	var resolved: Array[String] = RosterRail.resolved_deployment(
-			SquadManager.get_active_roster(), CampaignManager.get_deployment(),
-			_squad_cap(), chosen)
-	# Write the resolved form back — including a chosen EMPTY one (the player
-	# benched everyone; pruning is still a write). Only an unset selection
-	# that resolved to nobody (cap 0: unloadable map) stays unset, so a broken
-	# map path can't pin "nobody" onto a mission that loads later.
-	if not resolved.is_empty() or chosen:
-		CampaignManager.set_deployment(resolved)
 
 
 # =============================================================================
@@ -115,15 +92,6 @@ static func deploy_sub_line(deployed: int, cap: int, unspent_statups: int) -> St
 	return line
 
 
-## Begin Mission's sub-line: empty when the squad can launch, the reason when
-## it can't. The entry goes inert alongside (§14: an entry whose press would
-## do nothing must not look pressable) — the sub-line is the tap-for-why.
-static func begin_sub_line(can_launch: bool) -> String:
-	if not can_launch:
-		return "deploy at least one unit"
-	return ""
-
-
 ## `Mission 2 of 3`. Index is 0-based coming in; players count from one.
 static func eyebrow_text(mission_index: int, mission_count: int) -> String:
 	if mission_count <= 0:
@@ -135,38 +103,7 @@ static func eyebrow_text(mission_index: int, mission_count: int) -> String:
 # LIVE STATE READS
 # =============================================================================
 
-## Squad cap is MAP-DERIVED — the number of player spawn tiles on the mission
-## about to be played, not a config value. Two maps can want different squad
-## sizes and neither needs a setting.
-func _squad_cap() -> int:
-	if not CampaignManager.is_active():
-		return 0
-	return TilemapGridBuilder.count_player_spawns(CampaignManager.get_current_mission_path())
-
-
-## _seed_deployment() ran before the entries were built, so on a live campaign
-## the selection is always materialized by the time this reads it. The
-## fallback covers the no-campaign editor-open case only.
-func _deployed_count() -> int:
-	if CampaignManager.has_deployment():
-		return CampaignManager.get_deployment().size()  # 0 is a real answer
-	return mini(SquadManager.get_active_roster().size(), _squad_cap())
-
-
-## Whether Begin Mission may launch. The one thing that blocks it is the
-## player's own choice of NOBODY — a chosen, empty deployment. Unset stays
-## launchable (it's the legacy "everyone rides along" read: no campaign, or
-## a cap-0 map the seeder wouldn't write for), and Begin routes home or
-## errors on its own there as before.
-func _can_begin() -> bool:
-	if not CampaignManager.is_active():
-		return true
-	if not CampaignManager.has_deployment():
-		return true
-	return not CampaignManager.get_deployment().is_empty()
-
-
-func _unspent_statups() -> int:
+func unspent_statups() -> int:
 	var total: int = 0
 	for character: CharacterData in SquadManager.get_active_roster():
 		total += character.unspent_stat_ups()
@@ -291,14 +228,14 @@ func _wire_focus_chain() -> void:
 func _refresh_entries() -> void:
 	if _manage_entry != null:
 		_set_sub_text(_manage_entry, deploy_sub_line(
-				_deployed_count(), _squad_cap(), _unspent_statups()))
+				CampaignManager.get_deployed_roster().size(), CampaignManager.get_squad_cap(),
+				unspent_statups()))
 	if _default_entry != null:
-		# 0/N deployed (the rail lets the squad reach zero since 2026-08-16):
-		# Begin Mission goes inert and says why. It keeps is_default_action —
-		# the lit border already stays off while inert — so it re-arms as the
-		# default the moment someone is deployed.
-		_default_entry.inert = not _can_begin()
-		_set_sub_text(_default_entry, begin_sub_line(_can_begin()))
+		# With nobody deployed it goes inert and its sub-line says why. It keeps
+		# is_default_action, so it re-arms as the default with the first unit.
+		var beginning := Actions.begin_mission()
+		_default_entry.inert = not beginning.blocked.is_empty()
+		_set_sub_text(_default_entry, beginning.blocked)
 	if _bexp_entry != null:
 		var pool: int = SquadManager.bonus_xp_pool
 		# Inert at zero — there is nothing to allocate, and §14 says an entry
@@ -342,7 +279,7 @@ func _set_main_text(entry: MainMenuEntry, value: String) -> void:
 		entry._main_label.text = value
 
 
-func _on_squad_state_changed(_new_pool: int) -> void:
+func _on_squad_changed() -> void:
 	_dirty = true
 	_refresh_entries()
 
@@ -369,19 +306,19 @@ func _on_briefing_pressed() -> void:
 	pass
 
 
-## Only latches on an actual write. write_manual_save() returns "" when there
-## is no active campaign or the disk write fails — latching regardless would
-## put "Game saved!" on screen for a save that doesn't exist, which is the one
-## lie a save button must never tell. A full manual ring routes through the
+## Only latches on an actual write: with no campaign or a failed disk write,
+## "Game saved!" would name a save that doesn't exist, which is the one lie a
+## save button must never tell. A full manual ring routes through the
 ## overwrite picker instead (§2d): the write, and the latch, wait for the
 ## player to name a slot; a cancel leaves the entry armed.
 func _on_save_pressed() -> void:
 	if not _dirty:
 		return
-	if SaveManager.find_free_manual_slot().is_empty():
+	var saving := Actions.save()
+	if not Actions.choices_for(saving).is_empty():
 		_open_overwrite_picker()
 		return
-	if SaveManager.write_manual_save() != "":
+	if saving.blocked.is_empty() and await Actions.perform(saving):
 		_dirty = false
 	_refresh_save_entry()
 
@@ -399,7 +336,7 @@ func _open_overwrite_picker() -> void:
 
 
 func _on_overwrite_slot_chosen(path: String) -> void:
-	if SaveManager.write_manual_save_to(path) != "":
+	if await Actions.perform(Actions.save(path)):
 		_dirty = false
 	# Refresh BEFORE hiding: the closed handler reads the entry's inert flag
 	# to decide where the cursor lands.
@@ -419,19 +356,8 @@ func _on_overwrite_picker_closed() -> void:
 		target.grab_focus.call_deferred()
 
 
-## Deployment was materialized at _ready (_seed_deployment), so Begin just
-## goes. The old press-time seeding bridge is gone — seeding at arrival means
-## the sub-line and the actual spawn can never disagree.
 func _on_begin_pressed() -> void:
-	if not CampaignManager.is_active():
-		push_warning("IntermissionHub: no active campaign — returning to start screen")
-		SceneRouter.change_scene_to(START_SCREEN_PATH)
-		return
-	# The entry is inert at 0/N so this can't fire from the UI; the guard is
-	# for programmatic callers — an empty board is never a mission.
-	if not _can_begin():
-		return
-	CampaignManager.deploy_to_current_mission()
+	Actions.perform(Actions.begin_mission())
 
 
 func _on_quit_to_menu_pressed() -> void:

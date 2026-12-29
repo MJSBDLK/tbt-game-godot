@@ -3,7 +3,8 @@
 ## launched with --agent-port=, so a player's game never has it.
 ##
 ##   play.js → host.js (listens) ← TCP → AgentLink → AgentCommands
-##                                                     acts: presses what a player presses
+##                                                     acts: Actions, or a press on the panel that waits
+##                                                     AgentRoster: the squad between missions
 ##                                                     AgentPrompt: what the game waits on
 ##                                                     AgentEvents: what happened meanwhile
 ##                                                     AgentView: the board in words

@@ -1,9 +1,9 @@
 ## Battle result screen, and the post-mission chain it sits in:
 ##   TurnManager._end_battle → hold_outcome: map frozen, stats kept
-##   SquadManager.post_mission_report_ready → play_post_mission:
+##   CampaignManager, on SquadManager's report → play_post_mission:
 ##     the fight the last blow landed in plays out, its level-up pressed
-##     through → banner ("VICTORY"/"DEFEAT", no numbers) → THIS screen →
-##     conclude (CampaignManager: victory advances, defeat replays)
+##     through → banner ("VICTORY"/"DEFEAT", no numbers) → THIS screen
+##   CampaignManager.conclude_mission: victory advances, defeat replays
 ## Mission-scoped facts only: turns vs par, itemized bEXP income
 ## (MissionCatalog award lines rendered verbatim), kills/losses, and roster
 ## damage (injuries / recoveries / permadeath). Level-ups don't repeat here —
@@ -52,8 +52,9 @@ func release_outcome_hold() -> void:
 		GameStateManager.pop_state()
 
 
-## report: SquadManager's per-unit injuries / recoveries / permadeath.
-func play_post_mission(report: Array) -> void:
+## report: SquadManager's per-unit injuries / recoveries / permadeath. Returns
+## whether the battle was won, once the player has left the screen.
+func play_post_mission(report: Array) -> bool:
 	# Two chains awaiting one Continue would conclude the mission twice.
 	assert(not _is_playing, "BattleResultPanel: a post-mission chain is already running")
 	_is_playing = true
@@ -74,11 +75,7 @@ func play_post_mission(report: Array) -> void:
 	_is_playing = false
 	if GameStateManager.current_state == Enums.InputState.POST_MISSION_REPORT:
 		GameStateManager.pop_state()
-	if CampaignManager.is_active():
-		CampaignManager.conclude_mission(is_victory)
-	else:
-		# A map launched straight from the editor: no campaign to conclude.
-		SceneRouter.change_scene_to(CampaignManager.START_SCREEN_PATH)
+	return is_victory
 
 
 ## stats: hold_outcome's keys.

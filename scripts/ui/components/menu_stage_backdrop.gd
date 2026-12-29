@@ -108,7 +108,7 @@ func refresh() -> void:
 		_backdrop.texture = load(SHIP_INTERIOR_PATH) as Texture2D
 		return
 	if not mission_path.is_empty():
-		_preview = MissionPreview.build(mission_path, _canvas_size(), BattleScene.deployed_roster())
+		_preview = MissionPreview.build(mission_path, _canvas_size(), CampaignManager.get_deployed_roster())
 		if _preview != null:
 			add_child(_preview)
 			# Rendered at this canvas's size, so the map lands 1:1 — world

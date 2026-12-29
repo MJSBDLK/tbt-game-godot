@@ -1,69 +1,74 @@
-## The agent CLI between missions (AgentRoster): what it lets through and what
-## it refuses. The rules it leans on have their own tests.
-extends GutTest
+## The agent CLI between missions (AgentRoster): that orders in words reach the
+## right action, and what it tells back. What's allowed is test_between_missions.
+extends "res://tests/helpers/small_squad.gd"
 
 
 var _roster: AgentRoster = null
-var _character: CharacterData = null
-var _pool_before: int = 0
+var _max: CharacterData = null
 
 
 func before_each() -> void:
-	_pool_before = SquadManager.bonus_xp_pool
+	super()
 	_roster = AgentRoster.new()
-	_character = CharacterDataLoader.load_character("res://data/characters/spaceman.json")
-	_character.level = 1
-	_character.base_pool_moves = ["Bonk", "Klunk"] as Array[String]
-	_character.equipped_moves = [MoveData.get_move("Bonk")] as Array[Move]
-	_character.base_pool_passives = ["Ghost", "Stride"] as Array[String]
-	_character.equipped_passives = ["Ghost"]
+	_field(_squad(), ["maam", "max"], 3)
+	_max = _member("max")
+	_max.base_pool_moves.assign(["Bonk", "Compressed Air"])
+	_max.equipped_moves.assign([MoveData.get_move("Bonk")])
+	_max.base_pool_passives.assign(["Glib", "Anti-Gravity"])
+	_max.equipped_passives.assign(["Glib"])
+	SquadManager.bonus_xp_pool = 150
 
 
-func after_each() -> void:
-	SquadManager.bonus_xp_pool = _pool_before
+func _act(order: String) -> String:
+	return _roster.act(order.split(" ", false))
 
 
-func _refused(order: Callable, words: String) -> bool:
-	_roster.problem = ""
-	order.call(_character, words.split(" "))
-	return not _roster.problem.is_empty()
+func test_every_open_action_can_be_ordered_by_its_name() -> void:
+	_max.available_stat_ups = 9
+	_max.set_allocated_points("strength", 1)
+	for action: GameAction in Actions.for_member(_max):
+		if not action.blocked.is_empty():
+			continue
+		var order := action.label + (" 1" if action.most > 0 else "")
+		var plan := _roster.plan(_max, order.split(" "))
+		assert_eq(_roster.problem, "", order)
+		assert_eq(plan.label if plan != null else "", action.label)
 
 
-func test_equip_fills_the_slot_it_names() -> void:
-	assert_false(_refused(_roster._equip, "2 klunk"), _roster.problem)
-	assert_eq(_character.equipped_moves[1].move_name, "Klunk")
-	assert_false(_refused(_roster._equip, "1 Stride"), _roster.problem)
-	assert_eq(_character.equipped_passives, ["Stride"])
+func test_an_order_is_done_and_told_back() -> void:
+	assert_string_contains(_act("elf deploy"), "elf_pirate is deployed. 3 of 3 places filled.")
+	assert_string_contains(_act("max equip compressed air 2"), "Move 2: Compressed Air")
+	assert_string_contains(_act("max EQUIP anti-gravity 1"), "Passive 1: Anti-Gravity")
+	_max.available_stat_ups = 1
+	assert_string_contains(_act("max statup str"), "StatUps: 0 to spend; spent on STR +1")
+	assert_string_contains(_act("max take back str"), "StatUps: 1 to spend")
+	assert_eq(_roster.problem, "")
 
 
-func test_equip_refuses_what_the_screen_would_not_offer() -> void:
-	# No such slot, no slot, not learned, on already, a passive slot not open yet.
-	for words: String in ["5 Klunk", "0 Klunk", "Klunk", "2 Slash", "2 Bonk", "2 Stride"]:
-		assert_true(_refused(_roster._equip, words), words)
-	assert_eq(_character.equipped_moves.size(), 1)
-	assert_eq(_character.equipped_passives, ["Ghost"])
+func test_a_level_gained_is_told() -> void:
+	assert_false(_act("max give bonus xp 40").contains("reached level"))
+	assert_string_contains(_act("max give bonus xp 60"), "Max Stellar reached level 6.")
 
 
-func test_a_stat_up_is_spent_once_and_can_come_back() -> void:
-	_character.available_stat_ups = 1
-	assert_false(_refused(_roster._spend_stat_up, "str"), _roster.problem)
-	assert_eq(_character.get_allocated_points("strength"), 1)
-	assert_true(_refused(_roster._spend_stat_up, "def"), "none left")
-	assert_false(_refused(_roster._spend_stat_up, "-strength"), _roster.problem)
-	assert_eq(_character.unspent_stat_ups(), 1)
-	assert_true(_refused(_roster._spend_stat_up, "-str"), "none to take back")
-	assert_true(_refused(_roster._spend_stat_up, "luck"), "no such stat")
+func test_a_refused_order_changes_nothing_and_says_what_would_work() -> void:
+	for order: String in ["", "nobody deploy", "max", "max dance", "max deploy", "max statup str",
+			"max take back str", "max equip compressed air", "max equip compressed air 5",
+			"max equip bonk 2", "max equip anti-gravity 2", "max bench 1", "max give bonus xp",
+			"max give bonus xp 0", "max give bonus xp 151", "max give bonus xp -3"]:
+		assert_eq(_act(order), "", order)
+		assert_ne(_roster.problem, "", order)
+	assert_eq(SquadManager.bonus_xp_pool, 150)
+	assert_eq(_max.equipped_moves.size(), 1)
+	assert_true(CampaignManager.is_deployed("max"))
+	_act("max dance")
+	assert_string_contains(_roster.problem, "Bench, Equip Compressed Air <slot 1-4>")
 
 
-func test_a_stat_takes_no_more_than_its_cap() -> void:
-	_character.available_stat_ups = StatAllocation.PER_STAT_CAP + 1
-	_character.set_allocated_points("strength", StatAllocation.PER_STAT_CAP)
-	assert_true(_refused(_roster._spend_stat_up, "str"))
-	assert_eq(_character.get_allocated_points("strength"), StatAllocation.PER_STAT_CAP)
-
-
-func test_bonus_xp_has_to_be_there_to_give() -> void:
-	SquadManager.bonus_xp_pool = 10
-	for amount: String in ["11", "0", "-3", "lots"]:
-		assert_true(_refused(_roster._pour_bonus_xp, amount), amount)
-	assert_eq(SquadManager.bonus_xp_pool, 10)
+func test_the_roster_lists_the_squad_and_what_a_member_can_do() -> void:
+	var squad := _roster.text([])
+	assert_string_contains(squad, "2 of 3 places filled. Bonus XP to give: 150.")
+	assert_string_contains(squad, "elf_pirate  L3  benched")
+	var sheet := _roster.text(["max"])
+	assert_string_contains(sheet, "Equip Compressed Air <slot 1-4>: Compressed Air (")
+	assert_string_contains(sheet, "Give bonus XP <amount 1-100>")
+	assert_false(sheet.contains("StatUp STR"), "none to spend")

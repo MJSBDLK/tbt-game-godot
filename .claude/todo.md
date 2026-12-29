@@ -139,7 +139,7 @@ Observations with nothing to do go in "Claude FYI" below.
   (RQD / Lawrence / geometric middle) aren't built yet; values in Claude's memory.
 - [ ] Art board spec, the cast row (tools/art_dashboard/README.md): your old row
   said "nothing, use particles on map"; the code plays the melee clip
-  (Ernesto/Keener/Spaceman/Grasker swing for Focus today). Which is right?
+  (Ernesto/Keener/Spaceman/Grasker swing for Exhale today). Which is right?
 - [ ] Build agility's terrain cost. RQD decided agility owns it; it was never
   built in either repo. Movement today is terrain cost by unit type
   (`TerrainDataManager.get_movement_cost`) against a fixed `move_distance`

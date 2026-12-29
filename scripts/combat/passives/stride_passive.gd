@@ -2,9 +2,8 @@
 ## with what's left of its movement, and that's all it does. The kill that opens
 ## a way out. (Ma'am, Pica.)
 ##
-## No hook: the player's attack flow asks `earned` once the exchange resolves
-## (InputManager._stride_or_finish). Foes don't stride; the AI ends its turn on
-## the attack.
+## No hook: Actions asks `earned` once a player's exchange resolves
+## (Actions._settle). Foes don't stride: their turn ends on the attack.
 class_name StridePassive
 extends CombatEffect
 

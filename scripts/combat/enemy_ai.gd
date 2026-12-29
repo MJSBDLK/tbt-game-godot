@@ -65,7 +65,8 @@ func execute_turn(plan: EnemyPlan = null) -> void:
 	await _act(plan)
 
 	_camera_follow(false)
-	_unit.set_acted()
+	if _unit.can_act:  # it only walked, or its target got away
+		await Actions.perform(Actions.wait_of(_unit))
 	DebugConfig.log_ai("AI '%s' turn complete" % _unit.unit_name)
 
 
@@ -186,11 +187,6 @@ func _walk_to(tile: Tile) -> void:
 
 func _execute_action(target: Unit, move: Move) -> void:
 	DebugConfig.log_ai("AI '%s' uses '%s' on '%s'" % [_unit.unit_name, move.move_name, target.unit_name])
-	# A move that can answer a swing stays armed: it's what this unit counters
-	# with next phase, and what its preview panel marks. A support cast or a
-	# range-0 swing can't counter, so the current arming stays.
-	if move.damage_type != Enums.DamageType.SUPPORT and move.attack_range > 0:
-		_unit.assigned_move = move
 	# Record which move we're about to use so Capricious can avoid picking it again next turn.
 	var data: CharacterData = _unit.character_data
 	if data != null:
@@ -204,7 +200,7 @@ func _execute_action(target: Unit, move: Move) -> void:
 	# to read it. The attack_delay timer is what gives them the time.
 	_unit.spawn_text_callout(move.move_name.to_upper(), _move_callout_color(move))
 	await get_tree().create_timer(attack_delay).timeout
-	await _unit.execute_combat_sequence(target, move)
+	await Actions.perform(Actions.use(_unit, move, target))
 
 
 ## Color for the move-name callout: the move's elemental-type foreground, so
@@ -242,24 +238,15 @@ func _randomizes_move() -> bool:
 
 ## Capricious: a random usable move, excluding the last one used.
 func _roll_capricious_move() -> void:
-	var data: CharacterData = _unit.character_data
-	var usable_indices: Array[int] = []
-	for index: int in range(data.equipped_moves.size()):
-		var move: Move = data.equipped_moves[index]
-		if move.has_uses_remaining() and not _unit.is_move_index_locked(index):
-			usable_indices.append(index)
-
-	if usable_indices.is_empty():
+	var usable := _unit.get_usable_moves()
+	if usable.is_empty():
 		_unit.assigned_move = null
 		return
-
-	var filtered: Array[int] = []
-	for idx: int in usable_indices:
-		if idx != _unit.last_used_move_index:
-			filtered.append(idx)
-	var pool: Array[int] = filtered if not filtered.is_empty() else usable_indices
-	var chosen: int = pool[GameRng.randi() % pool.size()]
-	_unit.assigned_move = data.equipped_moves[chosen]
+	var moves: Array[Move] = _unit.character_data.equipped_moves
+	var others := usable.filter(func(move: Move) -> bool:
+		return moves.find(move) != _unit.last_used_move_index)
+	var pool: Array[Move] = usable if others.is_empty() else others
+	_unit.assigned_move = pool[GameRng.randi() % pool.size()]
 
 
 # =============================================================================

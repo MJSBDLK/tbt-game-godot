@@ -23,6 +23,8 @@ func _init() -> void:
 	TurnManager.enemy_phase_started.connect(note.bind("-- Enemy turn --"))
 	# Deferred: the battle ends inside the last unit's fall, before we hear of it.
 	TurnManager.battle_ended.connect(_on_battle_ended, CONNECT_DEFERRED)
+	SaveManager.save_written.connect(_on_save_written)
+	SaveManager.save_loaded.connect(note.bind("-- Loaded --").unbind(1))
 
 
 ## The lines so far, and a clean slate.
@@ -102,6 +104,11 @@ func _on_player_phase_started(turn_count: int) -> void:
 	if not _handles.has(TurnManager.get_player_units().front()):
 		_meet_everyone()  # a battle loaded from a save never "starts"
 	_lines.append("-- Your turn %d --" % turn_count)
+
+
+func _on_save_written(kind: String, _path: String) -> void:
+	if kind == SaveManager.KIND_MANUAL:
+		_lines.append("-- Saved --")
 
 
 func _on_battle_ended(is_victory: bool) -> void:

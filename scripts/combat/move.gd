@@ -98,7 +98,7 @@ var current_uses: int = 0
 # by CritEffect in the combat pipeline. A move's secondary slot holds EITHER a
 # status effect OR crit (mutually exclusive). crit_chance > 0 means the secondary
 # is crit. When crit_self_target is true (JSON target: "self"), a successful roll
-# BANKS a crit on the caster (pending_crit) for their next attack — e.g. Focus,
+# BANKS a crit on the caster (pending_crit) for their next attack — e.g. Exhale,
 # Uppercut. Otherwise a successful roll crits THIS hit.
 @export var crit_chance: float = 0.0
 @export var crit_self_target: bool = false
@@ -222,7 +222,7 @@ func is_ranged_style() -> bool:
 ## already handled upstream). Heals require the target to be below max HP.
 ## Cleanse-only moves require the target to actually carry one of the cleanse
 ## effects. Buff-only moves require the target not to be at max stacks of the
-## buff already.
+## buff already, nor holding the crit the move would bank (Exhale).
 func has_meaningful_effect_on(target: Unit) -> bool:
 	if target == null:
 		return false
@@ -257,6 +257,9 @@ func has_meaningful_effect_on(target: Unit) -> bool:
 				break
 		if not any_cleanse_applicable:
 			return false
+
+	if not has_primary_effect and crit_self_target and target.pending_crit:
+		return false
 
 	# Buff/debuff-only: skip targets already at max stacks of this effect.
 	# Self-targeted status (rider buffs on damage moves) is filtered by the

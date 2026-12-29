@@ -9,7 +9,7 @@
 ## painted, modifier and decoration layers through the same
 ## TerrainSpriteRenderer overlays the battle uses (full sprites, overhang,
 ## shadows), spawn markers hidden — and the deployed squad standing on the
-## player spawns in the battle's own order (BattleScene.deployed_roster ↔
+## player spawns in the battle's own order (CampaignManager.get_deployed_roster ↔
 ## the spawn layer's cell order), each unit a sprite and its cast shadow with
 ## its battle chrome hidden. Enemies aren't rolled until the battle starts,
 ## so their spawns stay empty. The builder's script is dropped before it

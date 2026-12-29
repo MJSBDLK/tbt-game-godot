@@ -23,7 +23,7 @@ extends RefCounted
 const KILL_BONUS_SHARE: float = 0.6
 ## A friend lost (Decimate, friendly fire) costs this share of its max HP.
 const FRIEND_LOSS_SHARE: float = 1.0
-## A crit banked for the next attack (Focus).
+## A crit banked for the next attack (Exhale).
 const BANKED_CRIT_VALUE: float = 4.0
 
 ## What each status is worth per stack, in HP, to the side it helps: a buff
@@ -141,7 +141,7 @@ static func _add_decimate(worth: Dictionary, move: Move, victims: Array) -> void
 
 
 ## What the move does to its own user: a status it takes (March's Rally, Arm
-## Twist's root) or a crit it banks (Focus).
+## Twist's root) or a crit it banks (Exhale).
 static func _add_self_riders(worth: Dictionary, unit: Unit, move: Move) -> void:
 	if move.status_effect_type != Enums.StatusEffectType.NONE and move.status_effect_self_target:
 		var effect_name: String = Enums.StatusEffectType.keys()[move.status_effect_type]

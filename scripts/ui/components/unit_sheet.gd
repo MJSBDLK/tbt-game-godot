@@ -358,7 +358,6 @@ func _make_stat_row(stat_name: String, abbrev: String) -> Button:
 	var points: int = _character.get_allocated_points(stat_name)
 	var level_value: int = _character.get_base_plus_growth(stat_name)
 	var capped: bool = level_value >= _character.get_stat_cap(stat_name)
-	var remaining: int = _character.unspent_stat_ups()
 	var current_value: int = int(_character.get(stat_name))
 	var after_spend: int = alloc_preview_value(_character, stat_name, points + 1)
 	var after_refund: int = alloc_preview_value(_character, stat_name, points - 1)
@@ -444,19 +443,16 @@ func _make_stat_row(stat_name: String, abbrev: String) -> Button:
 		if tally != null:
 			tally.visible = true
 
-	var minus := _make_alloc_button("−", points > 0,
-			alloc_tooltip(_character, stat_name, abbrev, -1) if points > 0 else "nothing allocated here",
+	var refund := Actions.take_back_stat_up(_character, stat_name)
+	var minus := _make_alloc_button("−", refund.blocked.is_empty(),
+			alloc_tooltip(_character, stat_name, abbrev, -1) if refund.blocked.is_empty() else refund.blocked,
 			_on_stat_decrement.bind(stat_name), show_preview.bind(after_refund), end_preview)
 	minus.name = "Minus"
 	Tutor.mark(minus, "stat_minus")
 	content.add_child(minus)
-	var can_add: bool = remaining > 0 and points < StatAllocation.PER_STAT_CAP
-	var plus_tip: String = alloc_tooltip(_character, stat_name, abbrev, 1)
-	if points >= StatAllocation.PER_STAT_CAP:
-		plus_tip = "%d points is the per-stat cap" % StatAllocation.PER_STAT_CAP
-	elif remaining <= 0:
-		plus_tip = "no StatUp to spend"
-	var plus := _make_alloc_button("+", can_add, plus_tip,
+	var spend := Actions.stat_up(_character, stat_name)
+	var plus := _make_alloc_button("+", spend.blocked.is_empty(),
+			alloc_tooltip(_character, stat_name, abbrev, 1) if spend.blocked.is_empty() else spend.blocked,
 			_on_stat_increment.bind(stat_name), show_preview.bind(after_spend), end_preview)
 	plus.name = "Plus"
 	Tutor.mark(plus, "stat_plus")
@@ -602,22 +598,13 @@ func _wire_touch_peek(button: Button, tip: String, on_hover: Callable, on_leave:
 
 
 func _on_stat_increment(stat_name: String) -> void:
-	var points: int = _character.get_allocated_points(stat_name)
-	if points >= StatAllocation.PER_STAT_CAP:
-		return
-	if _character.unspent_stat_ups() <= 0:
-		return
-	# No stat-cap gate, on purpose: StatUps may exceed the class ceiling.
-	_character.set_allocated_points(stat_name, points + 1)
+	Actions.perform(Actions.stat_up(_character, stat_name))
 	refresh()
 	changed.emit()
 
 
 func _on_stat_decrement(stat_name: String) -> void:
-	var points: int = _character.get_allocated_points(stat_name)
-	if points <= 0:
-		return
-	_character.set_allocated_points(stat_name, points - 1)
+	Actions.perform(Actions.take_back_stat_up(_character, stat_name))
 	refresh()
 	changed.emit()
 

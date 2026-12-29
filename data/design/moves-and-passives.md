@@ -228,7 +228,7 @@ Each needs parser + combat support before the moves that want it can ship.
 + Upheaval — [shipped — statusEffect target `area`: skips the caster] Support r0 aoe2 foes: Rooted 1 stack, 8 uses. The ground rises around the user. Choice: stand beyond 2 tiles or come all the way in.
 + Decimate — [shipped — `decimate` 0.25, Rallied target `area`] Support r0 aoe2 allies: one picked at random loses 25% of its max HP (it can fall), the rest are Rallied 3 stacks; the user isn't. 5 uses. The Roman punishment.
 + Retreat — [shipped — onHit `swap`] Support r3 ally (not self): the user and the ally swap tiles, 8 uses. Finish him in one turn or he puts a man in his spot.
-+ Focus — [shipped — Gentry/Support p0 r0, Critical 100% self] // A breath of concentration. Sharpens the user's next strike.
++ Exhale — [shipped — Gentry/Support p0 r0, Critical 100% self] // Only one crit waits at a time, so hanging back for more turns gains nothing.
 
 ### Heraldic/Physical
 + Advance
@@ -416,7 +416,6 @@ Each needs parser + combat support before the moves that want it can ship.
 
 ### Simple/Special
 + Covering Fire // enemies in AoE suffer accuracy penalty, chance for damage if they move
-+ Focus — [shipped — Gentry/Support p0 r0, Critical 100% self]
 + Fortify — [shipped — Chivalric/Support p0 r0, Fortified 100% self]
 + Klaxon
 + Sharpen // Buff Attack
@@ -705,7 +704,7 @@ Descriptions live in data/passives.json.
 + Thrill — with 2 or more foes next to the owner at the start of its turn, it
   moves 2 tiles farther. Choice: dive in on purpose for the big escape; for
   foes, kill her there or don't crowd her. → Pirate (Pica, 13)
-+ Salty — when the owner misses, it banks a crit, as Focus does: its next
++ Salty — when the owner misses, it banks a crit, as Exhale does: its next
   damaging hit does double. Temper's miss flag (Unit.missed_last_swing).
   Temper is the small, immediate version; Salty waits for the hit. Choice, for
   foes: his miss is a warning, so get clear before his next swing.
@@ -845,7 +844,7 @@ Descriptions live in data/passives.json.
 ### Wanted — Skulk (Ma'am)
 
 + Prepared — the owner starts each battle with a crit banked, as if it had
-  used Focus. Choice: who takes the opener. A candidate for Ma'am's tier 3
+  used Exhale. Choice: who takes the opener. A candidate for Ma'am's tier 3
   (Hitman, shared with the Thief's tree).
 
 ### Wanted — Plant Healer tree (Lawrence's list)

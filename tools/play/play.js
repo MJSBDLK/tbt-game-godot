@@ -41,28 +41,33 @@ const HELP = `Play the game from a terminal. Cells are x,y: x east, y north.
   danger [x,y]             how many enemies could strike each cell next turn
 
   act <unit> [to x,y] <move> on <target> [side x,y]
-  act <unit> [to x,y] [arm <move>] wait
-                           a unit's whole turn. The armed move is the one it
-                           counters with; attacking arms the move you used.
-                           side: which way a sideways push goes, if it asks.
+  act <unit> [to x,y] wait
+                           a unit's whole turn. side: which way a sideways
+                           push goes, if it asks.
+  act <unit> arm <move>    pick the move it counters with. Free: it still has
+                           its turn. Attacking arms the move you used.
   end                      end your turn early; it ends by itself once
                            everyone has acted
+  save [slot]              save the campaign, in battle or between missions.
+                           With every slot taken it asks which to overwrite.
+  load [number]            list the saves, or go back to one
 
   continue                 press on through a level-up, a result or dialogue
-  choose <number or name>  pick from the list the game is showing
+  choose <number or name>  answer the tutor
 
 Between missions:
-  roster [unit]            the squad, or one member and what they could equip
-  deploy | bench <unit>    who goes on the next mission
-  statup <unit> <stat>     spend a StatUp: hp, str, spc, skl, agl, ath, def or
-                           res (-str takes one back)
-  equip <unit> <slot> <move or passive>
-                           slot 1 is the first of its moves, or its passives
-  bexp <unit> <amount>     give out bonus XP
+  roster [unit]            the squad, or one member and everything they can do
+  act <unit> <action> [<slot or amount>]
+                           deploy, bench, statup str, take back str,
+                           equip <move or passive> <slot>, give bonus xp <amount>
+  recruit [number]         who asks to join, or take one
+  begin                    begin the mission
+  new                      a new campaign, from the main menu
 
 Units go by the short names \`look\` shows (grunt2), or by their cell.
 Examples: act ernesto to 3,-2 Cut on grunt2
-          act maam Pull Back on ernesto`;
+          act maam Pull Back on ernesto
+          act maam equip Stride 1`;
 
 function parseStart(args) {
 	const options = { headless: true, speed: null, campaign: true, gameArguments: [] };
@@ -135,7 +140,7 @@ async function start(args) {
 	if (readSession()) return { ok: false, text: "A game is already running. `look` to see it, `stop` to quit it.", errors: [] };
 	const reply = await launch(options);
 	if (!reply.ok || !options.campaign) return reply;
-	const begun = await send(readSession(), ["choose", "New Campaign"]);
+	const begun = await send(readSession(), ["new"]);
 	return { ...begun, errors: [...reply.errors, ...begun.errors] };
 }
 

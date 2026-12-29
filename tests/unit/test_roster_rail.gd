@@ -1,34 +1,9 @@
-## RosterRail + ManageUnitsScreen — slice 2 of the intermission port
-## (2026-08-10). Design: [.claude/intermission.md] §3–§4.
+## RosterRail + ManageUnitsScreen. Design: [.claude/intermission.md] §3–§4.
 ##
-## The rail's rules are pure statics so they pin without a viewport. The one
-## that matters most is §4d: DEPLOYMENT SERIALIZES IN ROSTER ORDER, whatever
-## the rail is sorted by — spawn position must never move because the player
-## re-sorted to compare AGL. That is a real behavior change from the old
-## prep screen (whose squad-strip order WAS the deployment order) and the
-## design doc explicitly demands a test for it.
-extends GutTest
-
-
-func _unit(id: String, unit_name: String, level: int, base: Dictionary = {}) -> CharacterData:
-	var data := CharacterData.new()
-	data.character_id = id
-	data.character_name = unit_name
-	data.level = level
-	for key: String in base:
-		data.set(key, base[key])
-	return data
-
-
-## Ma'am 11 / Ernesto 5 / Max 5 / Elf 3 — levels chosen so a level sort has
-## both a clear winner and a tie.
-func _squad() -> Array[CharacterData]:
-	return [
-		_unit("maam", "Ma'am", 11, {"base_strength": 12, "base_skill": 9}),
-		_unit("ernesto", "Ernesto", 5, {"base_strength": 8, "base_skill": 11}),
-		_unit("max", "Max Stellar", 5, {"base_strength": 10, "base_skill": 7}),
-		_unit("elf", "Elf Pirate", 3, {"base_strength": 6, "base_skill": 8}),
-	]
+## The rail's rules are pure statics so they pin without a viewport. Who may be
+## deployed, and in what order they're written down (§4d), is CampaignManager's
+## and Actions' (test_campaign_manager, test_between_missions).
+extends "res://tests/helpers/small_squad.gd"
 
 
 # =============================================================================
@@ -108,135 +83,6 @@ func test_empty_and_whitespace_queries_match_everyone() -> void:
 
 
 # =============================================================================
-# DEPLOYMENT ORDER — §4d, the behavior change the doc demands a test for
-# =============================================================================
-
-func test_deployment_serializes_in_roster_order() -> void:
-	# The set was built in click order d → a → c. The wire format must be
-	# roster order regardless, because BattleScene spawns in roster order and
-	# the save records what BattleScene will do.
-	var deployed: Dictionary = {}
-	for id: String in ["elf", "maam", "max"]:
-		deployed[id] = true
-	assert_eq(RosterRail.deployment_in_roster_order(_squad(), deployed),
-			["maam", "max", "elf"] as Array[String])
-
-
-func test_bench_and_redeploy_does_not_move_the_unit_to_the_back() -> void:
-	# The old prep screen appended a redeployed card at the END of the squad
-	# strip — which silently moved that unit's spawn tile. Benching Ernesto
-	# and bringing him back must land him exactly where he was.
-	var deployed: Dictionary = {"maam": true, "ernesto": true, "max": true}
-	deployed.erase("ernesto")
-	deployed["ernesto"] = true
-	assert_eq(RosterRail.deployment_in_roster_order(_squad(), deployed),
-			["maam", "ernesto", "max"] as Array[String])
-
-
-# =============================================================================
-# RESOLVING A CARRIED SELECTION — prune, clamp, seed
-# =============================================================================
-
-func test_a_carried_selection_survives_intact() -> void:
-	var selection: Array[String] = ["ernesto", "elf"]
-	assert_eq(RosterRail.resolved_deployment(_squad(), selection, 5),
-			["ernesto", "elf"] as Array[String])
-
-
-func test_permadead_ids_are_pruned() -> void:
-	# A selection saved before a permadeath can name a ghost; the resolved
-	# form must only contain people who can actually stand on a tile.
-	var selection: Array[String] = ["maam", "ghost", "max"]
-	assert_eq(RosterRail.resolved_deployment(_squad(), selection, 5),
-			["maam", "max"] as Array[String])
-
-
-func test_a_selection_from_a_bigger_map_clamps_to_this_cap() -> void:
-	# Mission 1 had 4 spawn tiles, mission 2 has 2 — the first 2 in roster
-	# order keep their seats, matching what the spawn loop would do anyway.
-	var selection: Array[String] = ["maam", "ernesto", "max", "elf"]
-	assert_eq(RosterRail.resolved_deployment(_squad(), selection, 2),
-			["maam", "ernesto"] as Array[String])
-
-
-func test_first_arrival_seeds_the_cap_in_roster_order() -> void:
-	# Nothing has written deployment yet — the resolved form is the same set
-	# the hub sub-line has been advertising: the first `cap` of the roster.
-	var chosen: Array[String] = RosterRail.resolved_deployment(_squad(), [], 3)
-	assert_eq(chosen, ["maam", "ernesto", "max"] as Array[String])
-
-
-func test_a_roster_smaller_than_the_cap_seeds_everyone() -> void:
-	var two: Array[CharacterData] = [_unit("a", "A", 1), _unit("b", "B", 1)]
-	assert_eq(RosterRail.resolved_deployment(two, [], 5).size(), 2,
-			"a 5-spawn map with 2 units deploys 2, not 5 with blanks")
-
-
-func test_a_zero_cap_seeds_nobody() -> void:
-	# count_player_spawns returns 0 for an unloadable mission path; seeding
-	# the whole roster onto a map with no spawn tiles would be worse.
-	assert_eq(RosterRail.resolved_deployment(_squad(), [], 0).size(), 0)
-
-
-func test_a_zero_cap_still_keeps_a_carried_selection() -> void:
-	# No cap doesn't mean no choice — a preview open must not erase what the
-	# player picked on a real map.
-	var selection: Array[String] = ["max"]
-	assert_eq(RosterRail.resolved_deployment(_squad(), selection, 0),
-			["max"] as Array[String])
-
-
-func test_a_chosen_empty_selection_stays_empty() -> void:
-	# RQD 2026-08-16: benching everyone is a real 0/N. Seeding it back to the
-	# first `cap` on the next hub arrival would silently undo the choice.
-	assert_eq(RosterRail.resolved_deployment(_squad(), [], 3, true).size(), 0,
-			"chosen + empty = nobody, not 'seed three'")
-	assert_eq(RosterRail.resolved_deployment(_squad(), [], 3, false).size(), 3,
-			"unset + empty still seeds — nobody asked for zero there")
-
-
-func test_a_recruit_on_a_full_squad_waits_on_the_bench() -> void:
-	# CampaignManager seats every recruit into a chosen deployment; this trim
-	# is what keeps a full lineup intact. Recruits register last in the roster.
-	var selection: Array[String] = ["maam", "ernesto", "elf"]
-	assert_eq(RosterRail.resolved_deployment(_squad(), selection, 2, true),
-			["maam", "ernesto"] as Array[String], "no room: the recruit stays benched")
-	assert_eq(RosterRail.resolved_deployment(_squad(), selection, 3, true),
-			["maam", "ernesto", "elf"] as Array[String], "an open seat: the recruit deploys")
-
-
-func test_a_chosen_selection_pruned_to_nothing_reseeds() -> void:
-	# The player picked people; permadeath took them all. They never asked
-	# for zero, so the fallback seeds rather than hands them an empty hub.
-	var selection: Array[String] = ["ghost", "phantom"]
-	assert_eq(RosterRail.resolved_deployment(_squad(), selection, 2, true),
-			["maam", "ernesto"] as Array[String])
-
-
-# =============================================================================
-# PIPS — inert, never silent (§4c)
-# =============================================================================
-
-func test_the_last_deployed_pip_stays_pressable() -> void:
-	# It used to go inert — and disabled pips draw hollow, so the one unit
-	# still deployed LOOKED benched (RQD 2026-08-16). Now that an empty
-	# selection is a real 0/N (CampaignManager.has_deployment), benching the
-	# last unit is free; the hub's Begin Mission is what refuses the launch.
-	assert_eq(RosterRail.pip_inert_reason(true, 1, 5), "")
-
-
-func test_bench_pips_go_inert_at_cap() -> void:
-	assert_eq(RosterRail.pip_inert_reason(false, 4, 4), RosterRail.REASON_SQUAD_FULL)
-
-
-func test_pips_are_pressable_everywhere_else() -> void:
-	assert_eq(RosterRail.pip_inert_reason(true, 3, 4), "", "benching under cap is free")
-	assert_eq(RosterRail.pip_inert_reason(false, 2, 4), "", "deploying under cap is free")
-	assert_eq(RosterRail.pip_inert_reason(false, 9, 0), "",
-			"cap 0 = unknown mission = no cap to hit")
-
-
-# =============================================================================
 # IT ACTUALLY BUILDS
 # =============================================================================
 # The statics can't notice a construction crash — a missing autoload, a font
@@ -245,7 +91,8 @@ func test_pips_are_pressable_everywhere_else() -> void:
 func _built_rail(roster: Array[CharacterData], deployed: Array[String],
 		cap: int) -> RosterRail:
 	var rail := RosterRail.new()
-	rail.set_state(roster, deployed, cap)
+	_field(roster, deployed, cap)
+	rail.set_roster(roster)
 	add_child_autofree(rail)
 	return rail
 
@@ -269,30 +116,32 @@ func test_the_rail_defaults_to_selecting_the_first_card() -> void:
 	assert_eq(rail.get_selected_id(), "maam")
 
 
-func test_pip_toggles_emit_roster_order() -> void:
+func _pip(rail: RosterRail, id: String) -> Button:
+	var place: int = rail._roster.find(_member(id))
+	var row := _card_buttons(rail).filter(func(card: Button) -> bool:
+		return card.find_children("*", "Label", true, false).any(func(label: Node) -> bool:
+			return (label as Label).text == rail._roster[place].character_name))
+	for child: Node in (row[0] as Node).find_children("*", "Button", true, false):
+		if not (child as Button).tooltip_text.is_empty():
+			return child
+	return null
+
+
+func test_a_pip_seats_its_unit_and_benches_it_again() -> void:
 	var rail := _built_rail(_squad(), ["maam", "ernesto"], 4)
 	watch_signals(rail)
-	rail._on_pip_pressed("elf")
-	var parameters: Array = get_signal_parameters(rail, "deployment_changed")
-	assert_eq(parameters[0], ["maam", "ernesto", "elf"] as Array[String],
-			"elf joins in roster position, not at the end of the click history")
+	rail._on_pip_pressed(_member("elf"))
+	assert_true(CampaignManager.is_deployed("elf"))
+	rail._on_pip_pressed(_member("elf"))
+	assert_false(CampaignManager.is_deployed("elf"))
+	assert_signal_emit_count(rail, "deployment_changed", 2)
 
 
-func test_a_full_squad_refuses_one_more() -> void:
+func test_a_full_squad_darkens_the_bench_pips_and_says_why() -> void:
 	var rail := _built_rail(_squad(), ["maam", "ernesto"], 2)
-	watch_signals(rail)
-	rail._on_pip_pressed("elf")
-	assert_signal_not_emitted(rail, "deployment_changed",
-			"at cap the deploy pip is inert, and even a stale press is a no-op")
-	assert_eq(rail.deployed_count(), 2)
-
-
-func test_the_squad_can_reach_zero_and_says_so() -> void:
-	var rail := _built_rail(_squad(), ["maam"], 4)
-	watch_signals(rail)
-	rail._on_pip_pressed("maam")
-	assert_signal_emitted_with_parameters(rail, "deployment_changed", [[] as Array[String]])
-	assert_eq(rail.deployed_count(), 0, "the last deployed unit can be benched")
+	assert_true(_pip(rail, "elf").disabled)
+	assert_eq(_pip(rail, "elf").tooltip_text, "the squad is full")
+	assert_false(_pip(rail, "maam").disabled, "benching is always open")
 
 
 func test_the_last_deployed_pip_is_drawn_filled_not_hollow() -> void:
@@ -442,33 +291,3 @@ func test_a_unit_on_the_sheet_with_a_statup_keeps_the_sheet() -> void:
 	UIManager.tutor.speaking_changed.emit(false)
 	roster[shown_index].available_stat_ups = before_shown
 	roster[other].available_stat_ups = before_other
-
-
-# =============================================================================
-# THE SPAWN FILTER — BattleScene reads the same unset/empty split
-# =============================================================================
-
-func _with_campaign(deployment: Array[String], chosen: bool) -> Dictionary:
-	var saved: Dictionary = CampaignManager.capture_save_state()
-	CampaignManager.restore_save_state({
-		"mission_paths": ["res://scenes/maps/map_a.tscn"],
-		"recruit_pool": [], "recruited_paths": [],
-		"current_mission_index": 0, "start_level": 5,
-		"deployment_selection": deployment, "deployment_chosen": chosen,
-	})
-	return saved
-
-
-func test_an_unset_deployment_spawns_everyone_a_chosen_one_is_verbatim() -> void:
-	var saved := _with_campaign([], false)
-	var scene := BattleScene.new()
-	add_child_autofree(scene)
-	var roster_size: int = SquadManager.get_active_roster().size()
-	assert_eq(BattleScene.deployed_roster().size(), roster_size,
-			"unset = the legacy everyone fallback (F6 on a map)")
-	CampaignManager.set_deployment(["spaceman"])
-	assert_eq(BattleScene.deployed_roster().size(), 1, "chosen: exactly who was picked")
-	CampaignManager.set_deployment([])
-	assert_eq(BattleScene.deployed_roster().size(), 0,
-			"chosen + empty = nobody, NOT everyone — the hub gates this before spawn")
-	CampaignManager.restore_save_state(saved)

@@ -1,7 +1,7 @@
 ## Stride: after the player's unit drops a foe, it moves again with what's left
-## of its movement, and nothing else. Drives the real InputManager flow from the
-## moment the attack resolves (_stride_or_finish); the exchange itself is
-## stood in for by a fallen foe, so no kill XP can open a level-up panel.
+## of its movement, and nothing else. Drives the real flow from the moment the
+## attack resolves (Actions._settle); the exchange itself is stood in for by a
+## fallen foe, so no kill XP can open a level-up panel.
 extends GutTest
 
 
@@ -68,10 +68,17 @@ func _walk_two_and_kill(passives: Array) -> Array[Unit]:
 	return [unit, foe] as Array[Unit]
 
 
+## The attack that dropped (or didn't) the foe has just played out.
+func _resolve(pair: Array[Unit]) -> void:
+	var attack := GameAction.new(GameAction.Kind.USE_MOVE, "", pair[0])
+	attack.target = pair[1]
+	Actions._settle(attack)
+
+
 func test_a_kill_reopens_planning_with_the_movement_left() -> void:
 	var pair := await _walk_two_and_kill(["Stride"])
 	var unit := pair[0]
-	InputManager._stride_or_finish(pair[1])
+	_resolve(pair)
 	assert_true(unit.striding)
 	assert_true(unit.can_act, "the turn waits on the second walk")
 	assert_eq(InputManager.get_selected_unit(), unit)
@@ -82,7 +89,7 @@ func test_a_kill_reopens_planning_with_the_movement_left() -> void:
 func test_the_second_walk_ends_the_turn() -> void:
 	var pair := await _walk_two_and_kill(["Stride"])
 	var unit := pair[0]
-	InputManager._stride_or_finish(pair[1])
+	_resolve(pair)
 	InputManager._handle_movement_planning_press(_tile(4))
 	await InputManager._execute_movement()
 	assert_eq(unit.current_tile, _tile(4))
@@ -93,7 +100,7 @@ func test_the_second_walk_ends_the_turn() -> void:
 func test_leaving_the_stride_ends_the_turn_where_it_stands() -> void:
 	var pair := await _walk_two_and_kill(["Stride"])
 	var unit := pair[0]
-	InputManager._stride_or_finish(pair[1])
+	_resolve(pair)
 	InputManager._handle_escape()
 	assert_false(unit.can_act)
 	assert_eq(unit.current_tile, _tile(2), "the walk to the kill is final, no snap back")
@@ -102,7 +109,7 @@ func test_leaving_the_stride_ends_the_turn_where_it_stands() -> void:
 func test_pressing_itself_stays_put() -> void:
 	var pair := await _walk_two_and_kill(["Stride"])
 	var unit := pair[0]
-	InputManager._stride_or_finish(pair[1])
+	_resolve(pair)
 	InputManager._handle_movement_planning_press(_tile(2))
 	assert_false(unit.can_act)
 	assert_false(ActionMenuManager._is_visible, "no second action")
@@ -110,14 +117,14 @@ func test_pressing_itself_stays_put() -> void:
 
 func test_without_stride_a_kill_ends_the_turn() -> void:
 	var pair := await _walk_two_and_kill([])
-	InputManager._stride_or_finish(pair[1])
+	_resolve(pair)
 	assert_false(pair[0].can_act)
 
 
 func test_no_kill_no_stride() -> void:
 	var pair := await _walk_two_and_kill(["Stride"])
 	pair[1].current_hp = 10
-	InputManager._stride_or_finish(pair[1])
+	_resolve(pair)
 	assert_false(pair[0].can_act)
 	assert_false(pair[0].striding)
 

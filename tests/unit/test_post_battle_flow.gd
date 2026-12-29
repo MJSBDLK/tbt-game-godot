@@ -34,7 +34,7 @@ func test_the_retired_post_battle_screens_stay_deleted() -> void:
 func test_the_chain_starts_off_the_squad_report() -> void:
 	var panel: BattleResultPanel = UIManager._battle_result_panel
 	assert_not_null(panel, "the one post-battle screen is instantiated")
-	assert_true(SquadManager.post_mission_report_ready.is_connected(panel.play_post_mission),
+	assert_true(SquadManager.post_mission_report_ready.is_connected(CampaignManager._on_mission_report),
 			"the banner waits for SquadManager's report, not battle_ended")
 
 

@@ -5,6 +5,8 @@
 ## display name and the default moveId. Every field has a default, so an entry
 ## can be a name plus a few fields. Wishlist and design notes live in
 ## data/design/moves-and-passives.md; everything in the bank is castable.
+## tests/unit/test_move_sweep.gd uses every entry once and fails when it doesn't
+## do what it says: a new onHit key needs a line in its _promises.
 ##
 ##   abbrevName    short chip label, ≲9 chars        default: the name
 ##   moveId        stable id                          default: name lowercased
@@ -256,7 +258,7 @@ static func _parse_move_entry(move_name: String, data: Dictionary) -> Move:
 		var status_target: String = String(status_data.get("target", "target")).to_lower()
 		if effect_upper == "CRIT" or effect_upper == "CRITICAL":
 			# Crit is resolved as a damage event in the pipeline, not a status.
-			# target: "self" banks a crit for the next attack (Focus, Uppercut);
+			# target: "self" banks a crit for the next attack (Exhale, Uppercut);
 			# otherwise the roll crits this hit.
 			move.crit_chance = float(status_data.get("chance", 0.0))
 			move.crit_self_target = status_target == "self"

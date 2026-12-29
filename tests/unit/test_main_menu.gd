@@ -113,6 +113,20 @@ func test_saves_put_continue_on_top_as_the_default_with_its_label() -> void:
 			"the save label rides line 2 in the INFO voice")
 
 
+func test_the_menu_offers_what_can_be_done_there() -> void:
+	_write_fake_save("Mission 1, Turn 2")
+	var screen := _spawn_menu()
+	# Continue is Load with the newest save.
+	var offered: Array[String] = []
+	for text: String in _entry_texts(screen):
+		if not text in ["Continue", "Options", "Quit"]:
+			offered.append(text.trim_suffix(" Game"))
+	var listed: Array[String] = []
+	for action: GameAction in Actions.general(screen):
+		listed.append(action.label)
+	assert_eq(offered, listed)
+
+
 func test_one_aim_one_model_hover_only_counts_under_the_pointer_model() -> void:
 	_write_fake_save("Mission 1, Turn 2")
 	var screen := _spawn_menu()

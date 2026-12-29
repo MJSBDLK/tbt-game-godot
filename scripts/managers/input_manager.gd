@@ -1,7 +1,7 @@
 ## Central input dispatcher. Routes clicks/keys based on GameStateManager state.
-## Handles unit selection, waypoint placement, movement execution, attack targeting,
-## and which board cursor each state owns (BoardCursor does the stepping; the
-## dev cheat keys are BattleCheats).
+## Handles unit selection, planning a walk, attack targeting, and which board
+## cursor each state owns (BoardCursor does the stepping; the dev cheat keys are
+## BattleCheats). What a unit then does goes through Actions.
 ## Registered as Autoload "InputManager".
 extends Node
 
@@ -45,6 +45,8 @@ func _connect_cursor_signals() -> void:
 	var turn_manager: Node = get_node_or_null("/root/TurnManager")
 	if turn_manager != null:
 		turn_manager.player_phase_started.connect(_on_player_phase_started)
+	Actions.unit_acting.connect(_on_unit_acting)
+	Actions.unit_acted.connect(_on_unit_acted)
 
 
 # =============================================================================
@@ -96,11 +98,15 @@ func select_unit(unit: Unit) -> void:
 func deselect_unit() -> void:
 	if _selected_unit == null:
 		return
+	var unit := _selected_unit
+	_clear_selection()
 	# Every way out of a Stride but the walk itself (Escape, a press outside the
 	# range, another unit) passes here, and stays put.
-	if _selected_unit.striding:
-		_selected_unit.set_acted()
-		TurnManager.check_end_player_turn.call_deferred()
+	if unit.striding:
+		Actions.perform(Actions.wait_of(unit))
+
+
+func _clear_selection() -> void:
 	_selected_unit.set_selected(false)
 	_selected_unit.clear_waypoints()
 	GridManager.clear_movement_range()
@@ -543,15 +549,17 @@ func _handle_movement_planning_press(clicked_tile: Tile) -> void:
 		# and attacks go through the action menu's explicit target step.
 		if Settings.click_to_attack_enabled and _selected_unit != null \
 				and not _selected_unit.striding and clicked_unit.faction != _selected_unit.faction:
-			if not clicked_unit.is_defeated() and _selected_unit.assigned_move != null:
-				if MoveTargeting.can_target(_selected_unit, clicked_unit, _selected_unit.assigned_move):
-					_execute_direct_combat(clicked_unit)
-					return
+			var armed := _selected_unit.assigned_move
+			if armed != null and _selected_unit.why_move_blocked(armed).is_empty() \
+					and MoveTargeting.can_target(_selected_unit, clicked_unit, armed):
+				start_attack_targeting(_selected_unit, armed)
+				_try_attack_tile(clicked_tile)
+				return
 
 		# Click own selected unit → action menu (act in place); mid-Stride, stay put.
 		if clicked_unit == _selected_unit:
 			if _selected_unit.striding:
-				_finish_unit_action()
+				Actions.perform(Actions.wait_of(_selected_unit))
 			else:
 				_show_action_menu_for_unit(_selected_unit)
 			return
@@ -844,8 +852,7 @@ func _execute_movement() -> void:
 	GridManager.clear_movement_range()
 	await _selected_unit.execute_planned_movement()
 	if _selected_unit.striding:
-		await _selected_unit.play_deferred_walk()
-		_finish_unit_action()
+		await Actions.perform(Actions.wait_of(_selected_unit))
 		return
 	_unit_has_moved = true
 	var cam := _get_camera()
@@ -869,23 +876,11 @@ func _cancel_and_deselect() -> void:
 # COMBAT
 # =============================================================================
 
-func _execute_direct_combat(target: Unit) -> void:
-	if _selected_unit == null or _selected_unit.assigned_move == null:
-		return
-	GridManager.clear_movement_range()
-	var cam := _get_camera()
-	if cam:
-		cam.center_on((_selected_unit.global_position + target.global_position) / 2.0)
-	await _selected_unit.execute_combat_sequence(target, _selected_unit.assigned_move)
-	_stride_or_finish(target)
-
-
 func _execute_attack(target: Unit) -> void:
 	if not _targeting.is_active():
 		return
 
-	var attacker := _targeting.attacker
-	var move := _targeting.move
+	var attack := Actions.use(_targeting.attacker, _targeting.move, target, _targeting.move.displace_side)
 
 	_targeting.end()
 	_set_target_armed(false)
@@ -898,63 +893,40 @@ func _execute_attack(target: Unit) -> void:
 	if ui_manager != null:
 		ui_manager.hide_combat_preview()
 
-	var action_menu_manager: Node = get_node_or_null("/root/ActionMenuManager")
-	if action_menu_manager != null:
-		action_menu_manager.clear_selected_move()
-
-	if not _camera_precentered:
-		var cam := _get_camera()
-		if cam:
-			cam.center_on((attacker.global_position + target.global_position) / 2.0)
-
-	# The staged walk plays now, then the swing. No-op when nothing is staged
-	# (the unit acted in place).
-	await attacker.play_deferred_walk()
-	await attacker.execute_combat_sequence(target, move)
-	move.displace_side = 0
-
-	if ui_manager != null:
-		ui_manager.refresh()
-
-	_stride_or_finish(target)
+	Actions.perform(attack)
 
 
-## After the player's attack: a Stride kill reopens movement planning with what's
-## left (the walk that led here is final now); otherwise the unit is done.
-func _stride_or_finish(target: Unit) -> void:
-	var unit := _selected_unit
-	if not StridePassive.earned(unit, target):
-		_finish_unit_action()
+# =============================================================================
+# FOLLOWING A TURN — ordered here or in the agent CLI. A foe's is TurnManager's.
+# =============================================================================
+
+## The board takes no presses while the turn plays out.
+func _on_unit_acting(action: GameAction) -> void:
+	if action.unit.faction != Enums.UnitFaction.PLAYER:
 		return
-	_unit_has_moved = false
-	deselect_unit()
-	unit.commit_walk()
-	unit.striding = true
-	unit.spawn_text_callout("STRIDE", GameColors.TEXT_SECONDARY)
-	GameStateManager.clear_state_stack()
-	select_unit(unit)
+	disable_input()
+	var camera := _get_camera()
+	if camera == null or _camera_precentered:
+		return
+	if action.target != null:
+		camera.center_on((action.stand.global_position + action.target.global_position) / 2.0)
+	elif action.stand != action.unit.current_tile:
+		camera.center_on(action.stand.global_position)
 
 
-func _finish_unit_action() -> void:
+## The board comes back: open, or with a striding unit's second walk to plan.
+func _on_unit_acted(action: GameAction) -> void:
+	if action.unit.faction != Enums.UnitFaction.PLAYER:
+		return
+	UIManager.refresh()
 	if _selected_unit != null:
-		_selected_unit.set_acted()
-		_selected_unit.set_selected(false)
-	_selected_unit = null
-	_unit_has_moved = false
+		_clear_selection()
 	_camera_precentered = false
-	GridManager.clear_selected_tile()
-
-	var ui_manager: Node = _get_ui_manager()
-	if ui_manager != null:
-		ui_manager.hide_unit_info()
-
-	var state_manager: Node = get_node("/root/GameStateManager")
-	state_manager.clear_state_stack()
-	state_manager.change_state(Enums.InputState.DEFAULT)
-
-	var turn_manager: Node = get_node_or_null("/root/TurnManager")
-	if turn_manager != null:
-		turn_manager.check_end_player_turn()
+	GameStateManager.clear_state_stack()
+	if action.unit.striding:
+		select_unit(action.unit)
+	else:
+		GameStateManager.change_state(Enums.InputState.DEFAULT)
 
 
 # =============================================================================

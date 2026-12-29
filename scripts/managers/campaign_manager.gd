@@ -4,12 +4,14 @@
 ## lifetime of the process — quit the game to clear state.
 ##
 ## Flow:
-##   start_screen.gd           -> CampaignManager.start_campaign(level, missions, pool)
-##   BattleResultPanel (end of post-mission chain) -> CampaignManager.conclude_mission(is_victory)
-##   conclude_mission(true)    -> advance_mission() -> recruit picker -> next scene
+##   Actions.new_campaign      -> start_campaign(level, missions, pool)
+##   SquadManager's report     -> the result screen, until the player leaves it
+##                             -> conclude_mission(is_victory)
+##   conclude_mission(true)    -> advance_mission() -> a recruit joins -> the hub
 ##                              | end_campaign() if no missions remain
 ##   conclude_mission(false)   -> _restart_current_mission() — replay the same
 ##                                mission when RESTART_MISSION_ON_LOSS (else advance)
+##   Actions.begin_mission     -> deploy_to_current_mission()
 ##
 ## Stub-first scope (alpha item #1): mission_index increment + scene routing.
 ## Auto-leveling (item #2) reads start_level when it lands. Squad roster mutation
@@ -23,6 +25,8 @@ signal campaign_started(start_level: int, mission_paths: Array)
 signal mission_advanced(new_index: int)
 signal mission_restarted(index: int)
 signal recruit_added(character_data: CharacterData)
+## The recruit on offer was picked, and has joined.
+signal recruit_taken()
 signal campaign_ended()
 
 
@@ -66,21 +70,20 @@ var _mission_paths: Array[String] = []
 # someone already in the active roster this campaign).
 var _recruit_pool: Array[String] = []
 var _recruited_paths: Array[String] = []
+# Who is asking to join right now; the campaign waits until one is taken.
+var _recruit_offer: Array[String] = []
 var _current_mission_index: int = -1
 var _start_level: int = 5
 
 # Player's deployment choice for the upcoming mission. Subset of character_ids
 # from SquadManager's active roster, ALWAYS in roster order (spawn order is
-# roster order — intermission.md §4d). Seeded by the intermission hub on
-# arrival, rewritten by the Manage Units rail on every pip toggle.
+# roster order — intermission.md §4d). Settled on the way to the hub
+# (go_to_intermission), changed by Actions' Deploy and Bench (seat).
 #
-# UNSET vs. EMPTY (RQD 2026-08-16): `_deployment_chosen` says whether anyone
-# has written a selection yet. Unset → "deploy everyone" (the legacy fallback
-# for ad-hoc battles that never passed through the hub — F6 on a map). Chosen
-# and EMPTY → the player benched everyone; that's a real 0/N the hub shows and
-# refuses to launch, not a request to deploy the whole roster. Before this
-# split, an empty list WAS the everyone-sentinel, which is why the rail had
-# to forbid benching the last unit.
+# UNSET vs. EMPTY: `_deployment_chosen` says whether anyone has written a
+# selection yet. Unset → "deploy everyone" (a map launched by itself, F6).
+# Chosen and EMPTY → the player benched everyone: a real 0/N the hub shows and
+# refuses to launch.
 var _deployment_selection: Array[String] = []
 var _deployment_chosen: bool = false
 
@@ -90,6 +93,14 @@ var _lessons_heard: Array[String] = []
 ## Max powered the tutor off in this campaign. It is this campaign's answer,
 ## not the player's setting: saved with it, and a new campaign has her back.
 var _tutor_powered_off: bool = false
+
+
+# Mission path -> its map's player spawns: counting them builds the whole map.
+var _player_spawns: Dictionary = {}
+
+
+func _ready() -> void:
+	SquadManager.post_mission_report_ready.connect(_on_mission_report)
 
 
 # =============================================================================
@@ -109,7 +120,7 @@ func start_campaign(start_level: int, mission_paths: Array[String],
 	_tutor_powered_off = false
 	_current_mission_index = 0
 	# A selection carried from a previous campaign in this session names a
-	# different roster's people — the hub re-seeds a fresh one on arrival.
+	# different roster's people.
 	clear_deployment()
 
 	# Auto-level the player's bootstrapped roster up to the campaign start level.
@@ -121,18 +132,36 @@ func start_campaign(start_level: int, mission_paths: Array[String],
 	campaign_started.emit(_start_level, _mission_paths)
 	DebugConfig.log_unit_init("CampaignManager: Started campaign — level %d, %d missions, %d in recruit pool" % [
 		_start_level, _mission_paths.size(), _recruit_pool.size()])
+	go_to_intermission()
+
+
+## Between missions, with the deployment settled on the way: whoever died is off
+## it, and it fits the next map. The hub, Manage Units and the spawns all read
+## that one list.
+func go_to_intermission() -> void:
+	_settle_deployment()
 	SceneRouter.change_scene_to(INTERMISSION_PATH)
 
 
-## Entry point called by BattleResultPanel at the end of the post-mission
-## chain. Routes on the battle outcome: a victory advances to the next
-## mission; a defeat replays the current one (RESTART_MISSION_ON_LOSS) so the
-## player retries with the roster — levels and injuries — they finished the loss
-## holding. With the toggle off, a defeat advances like a victory (the old
-## placeholder behavior).
+func _settle_deployment() -> void:
+	var settled := resolved_deployment(SquadManager.get_active_roster(), _deployment_selection,
+			get_squad_cap(), _deployment_chosen)
+	# Nobody settled from no choice is a map that couldn't be read: writing it
+	# down would bench everyone on a mission that loads later.
+	if _deployment_chosen or not settled.is_empty():
+		set_deployment(settled)
+
+
+func _on_mission_report(report: Array) -> void:
+	conclude_mission(await UIManager.show_battle_result_and_wait(report))
+
+
+## The player has left the result screen. A victory advances to the next
+## mission; a defeat replays the current one (RESTART_MISSION_ON_LOSS) with the
+## levels and injuries they finished it holding. With the toggle off, a defeat
+## advances like a victory.
 func conclude_mission(is_victory: bool) -> void:
-	if not is_active():
-		push_warning("CampaignManager: conclude_mission() called with no active campaign")
+	if not is_active():  # a map launched by itself
 		_return_to_start_screen()
 		return
 	if _should_advance_after(is_victory, RESTART_MISSION_ON_LOSS):
@@ -149,10 +178,9 @@ static func _should_advance_after(is_victory: bool, restart_on_loss: bool) -> bo
 
 
 ## The victory branch of conclude_mission (also the no-restart defeat branch).
-## At each mission boundary, offers the player a choice of N candidates from
-## the recruit pool (defaults to RECRUIT_OFFER_COUNT = 3). Awaits the picker;
-## once chosen, registers the recruit and loads the next mission. Skips the
-## picker silently if the pool has nothing left to offer.
+## At each mission boundary, up to RECRUIT_OFFER_COUNT from the recruit pool ask
+## to join, and the campaign waits until one is taken. Skipped once the pool has
+## nobody left.
 func advance_mission() -> void:
 	if not is_active():
 		push_warning("CampaignManager: advance_mission() called with no active campaign")
@@ -164,19 +192,25 @@ func advance_mission() -> void:
 		end_campaign()
 		return
 
-	var candidates: Array[String] = _pick_recruit_candidates(RECRUIT_OFFER_COUNT)
-	if not candidates.is_empty():
-		var ui_manager: Node = UIManager
-		if ui_manager != null and ui_manager.has_method("show_recruit_picker_and_wait"):
-			var chosen_path: String = await ui_manager.show_recruit_picker_and_wait(candidates)
-			_register_recruit(chosen_path)
-		else:
-			push_warning("CampaignManager: UIManager missing show_recruit_picker_and_wait — skipping recruit step")
+	_recruit_offer = _pick_recruit_candidates(RECRUIT_OFFER_COUNT)
+	if not _recruit_offer.is_empty():
+		await UIManager.show_recruit_picker_and_wait(_recruit_offer)
 
 	mission_advanced.emit(_current_mission_index)
 	DebugConfig.log_unit_init("CampaignManager: Advancing to mission %d/%d (via prep screen)" % [
 		_current_mission_index + 1, _mission_paths.size()])
-	SceneRouter.change_scene_to(INTERMISSION_PATH)
+	go_to_intermission()
+
+
+func get_recruit_offer() -> Array[String]:
+	return _recruit_offer
+
+
+## One of get_recruit_offer() joins, and the campaign goes on.
+func take_recruit(json_path: String) -> void:
+	_recruit_offer = []
+	_register_recruit(json_path)
+	recruit_taken.emit()
 
 
 ## The defeat branch of conclude_mission. Replays the current mission without
@@ -190,13 +224,11 @@ func _restart_current_mission() -> void:
 	mission_restarted.emit(_current_mission_index)
 	DebugConfig.log_unit_init("CampaignManager: Replaying mission %d/%d after defeat" % [
 		_current_mission_index + 1, _mission_paths.size()])
-	SceneRouter.change_scene_to(INTERMISSION_PATH)
+	go_to_intermission()
 
 
-## Records which roster members the player has chosen to deploy in the next
-## mission. Called by the intermission hub (arrival seeding) and the Manage
-## Units rail (pip toggles), both of which pass ids in roster order. An empty
-## array is a real choice — nobody — and marks the selection chosen; see
+## Records who goes on the next mission, ids in roster order. An empty array is
+## a real choice — nobody — and marks the selection chosen; see
 ## has_deployment().
 func set_deployment(character_ids: Array[String]) -> void:
 	_deployment_selection = character_ids.duplicate()
@@ -210,8 +242,8 @@ func clear_deployment() -> void:
 
 
 ## Whether a deployment has been written at all. False = unset = "deploy
-## everyone" (BattleScene) / "seed the first cap" (hub arrival). True with an
-## empty get_deployment() = the player benched everyone.
+## everyone" (get_deployed_roster) / "seed the first cap" (go_to_intermission).
+## True with an empty get_deployment() = the player benched everyone.
 func has_deployment() -> bool:
 	return _deployment_chosen
 
@@ -222,8 +254,73 @@ func get_deployment() -> Array[String]:
 	return _deployment_selection.duplicate()
 
 
-## Loads the actual mission scene for the current mission_index. Called by
-## the intermission hub's Begin Mission entry.
+func is_deployed(character_id: String) -> bool:
+	return not _deployment_chosen or _deployment_selection.has(character_id)
+
+
+## Who spawns on the next mission, in roster order whatever order they were
+## seated in: that is also who stands where.
+func get_deployed_roster() -> Array[CharacterData]:
+	var deployed: Array[CharacterData] = []
+	for character: CharacterData in SquadManager.get_active_roster():
+		if is_deployed(character.character_id):
+			deployed.append(character)
+	return deployed
+
+
+## Puts a member on the next mission, or on the bench. Room for them is Actions'
+## question (seating_of).
+func seat(character_id: String, on_the_mission: bool) -> void:
+	var seated: Array[String] = []
+	for character: CharacterData in SquadManager.get_active_roster():
+		var goes := on_the_mission if character.character_id == character_id \
+				else is_deployed(character.character_id)
+		if goes:
+			seated.append(character.character_id)
+	set_deployment(seated)
+
+
+## How many the next mission has room for: its map's player spawns. 0 when
+## there's no map to count them on.
+func get_squad_cap() -> int:
+	var mission_path := get_current_mission_path()
+	if not _player_spawns.has(mission_path):
+		_player_spawns[mission_path] = TilemapGridBuilder.count_player_spawns(mission_path)
+	return _player_spawns[mission_path]
+
+
+## Turns a saved/carried selection into a valid one for THIS roster and THIS
+## map: prunes ids the roster no longer has (permadeath), truncates over the
+## cap in roster order (a selection carried from a 6-spawn map onto a 4-spawn
+## map keeps the first 4), and — when nothing survives — seeds the first
+## `cap` units in roster order, the same set the hub sub-line advertises.
+## Cap 0 means the mission is unknown/unloadable: seed nobody, so a broken
+## map path can't write "deploy everyone onto no spawn tiles".
+##
+## `chosen` = the selection was written by the player (has_deployment). A chosen
+## EMPTY one is "bench everyone" and stays empty: seeding it would silently undo
+## the choice on the next hub arrival. An unset one seeds, and so does a chosen
+## one that permadeath pruned to nothing: the player never asked for zero there.
+static func resolved_deployment(roster: Array[CharacterData],
+		selection: Array[String], cap: int, chosen: bool = false) -> Array[String]:
+	if chosen and selection.is_empty():
+		return []
+	var picked: Array[String] = []
+	for character: CharacterData in roster:
+		if cap > 0 and picked.size() >= cap:
+			break
+		if selection.has(character.character_id):
+			picked.append(character.character_id)
+	if not picked.is_empty():
+		return picked
+	for character: CharacterData in roster:
+		if cap <= 0 or picked.size() >= cap:
+			break
+		picked.append(character.character_id)
+	return picked
+
+
+## Loads the actual mission scene for the current mission_index.
 func deploy_to_current_mission() -> void:
 	if not is_active():
 		push_warning("CampaignManager: deploy_to_current_mission() called with no active campaign")
@@ -250,13 +347,9 @@ func _pick_recruit_candidates(count: int) -> Array[String]:
 
 
 ## Adds a character to SquadManager's active roster and tracks the path so we
-## don't re-offer them. Silently no-ops on empty path (caller may pass "" if
-## the pool was exhausted or the picker was skipped). New recruits are
-## auto-leveled to the campaign start level so they don't drag down the
-## already-leveled team.
+## don't re-offer them. New recruits are auto-leveled to the campaign start level
+## so they don't drag down the already-leveled team.
 func _register_recruit(json_path: String) -> void:
-	if json_path.is_empty():
-		return
 	var character: CharacterData = SquadManager.get_character_by_path(json_path)
 	if character == null:
 		push_warning("CampaignManager: Failed to recruit '%s' (load failed or permadead)" % json_path)
@@ -269,10 +362,10 @@ func _register_recruit(json_path: String) -> void:
 	DebugConfig.log_unit_init("CampaignManager: Recruited %s (level %d)" % [character.character_name, character.level])
 
 
-## A recruit joins the chosen deployment. The hub trims the selection to the
-## map's spawn count in roster order on arrival and recruits register last, so
-## a full squad keeps its lineup and the recruit waits on the bench. An unset
-## deployment needs nothing: the hub seeds the first `cap` units anyway.
+## A recruit joins the chosen deployment. go_to_intermission trims it to the
+## map's spawn count in roster order and recruits register last, so a full squad
+## keeps its lineup and the recruit waits on the bench. An unset deployment needs
+## nothing: the first `cap` units are seeded anyway.
 func _seat_recruit(character_id: String) -> void:
 	if not has_deployment():
 		return

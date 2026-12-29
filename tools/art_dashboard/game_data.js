@@ -19754,9 +19754,9 @@ window.ART_DASHBOARD_DATA = {
 					{
 						"built": true,
 						"clip": "cast",
-						"description": "A breath of concentration. Sharpens the user's next strike.",
+						"description": "One slow breath under pressure. The next hit is a crit.",
 						"kit": false,
-						"name": "Focus",
+						"name": "Exhale",
 						"special": false
 					},
 					{
