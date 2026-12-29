@@ -26,10 +26,7 @@ static func is_valid_target(target: Unit, attacker: Unit, move: Move) -> bool:
 	if target.is_defeated():
 		return false
 	if move.target_type == Enums.TargetType.SELF:
-		# Self-cast: the caster is the ONLY legal recipient. This branch was
-		# missing until Phase 4 — SELF moves fell into the "enemies only" else
-		# below and failed the same-faction check against their own caster, so
-		# Focus/Fortify/Bloom/Battle Cry never lit up a single tile.
+		# Self-cast: the caster is the ONLY legal recipient.
 		if target != attacker:
 			return false
 	elif move.targets_allies():

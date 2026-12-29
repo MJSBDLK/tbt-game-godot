@@ -65,5 +65,5 @@ A new thing the player can do, in battle or between missions, is an action in
 already takes it. For the rest,
 `scripts/agent/agent_link.gd`'s header is the map. After a change, run
 `node --test tools/play/tests/play_test.js` and GUT `test_agent_commands`,
-`test_agent_roster`, `test_actions`, `test_between_missions` and
-`test_action_drift`, then play a turn.
+`test_agent_roster`, `test_actions`, `test_between_missions`,
+`test_action_drift` and `test_action_sweep`, then play a turn.

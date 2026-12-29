@@ -1,4 +1,4 @@
-## Salty passive: when the owner misses, it banks a crit, as Focus does: its
+## Salty passive: when the owner misses, it banks a crit, as Exhale does: its
 ## next damaging hit does double. Temper is the small, immediate version; Salty
 ## waits for the hit. For foes, his miss is a warning. (Bandit.)
 ##

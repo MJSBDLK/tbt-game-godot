@@ -149,6 +149,9 @@ enemy AI attacks through it too. So:
   CLI, and only then build its screen. The screen gets no rules of its own.
 - `test_action_drift` fails when a screen changes the game by itself. Settings
   (Options) aren't actions; everything else is.
+- The sweeps take everything through the CLI: `test_action_sweep` every kind of
+  action (a new one must be added there), `test_move_sweep` every move in the
+  bank, which must do what its entry says.
 - What the screen tells the player, the CLI must too: a new number or
   description goes in `AgentView` with its panel.
 - A new screen or panel that waits on the player needs a `Kind` in

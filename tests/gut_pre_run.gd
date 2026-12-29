@@ -13,11 +13,11 @@ func run() -> void:
 	# 0.8 s; the suite asserts beat order and the FAST timings. Pacing tests
 	# flip it on for themselves.
 	Settings.battle_pacing = Settings.BattlePacing.FAST
-	# Dev flags that would STALL a headless run must be off no matter what the
-	# working tree says: with combat_scene_step_pauses flipped on locally (RQD,
-	# 2026-09-08, examining the stage) every scene test parked forever waiting
-	# for a press and the pre-commit hook hung. The step-pause test flips it on
-	# for itself and restores it.
+	# Off whatever the working tree says: with step pauses on, every scene test
+	# waits forever for a press. The step-pause test flips it on for itself.
 	DebugConfig.combat_scene_step_pauses = false
+	# Headless, Godot sleeps 6.9 ms after every frame it can't draw. The sweeps
+	# wait out thousands of frames.
+	OS.low_processor_usage_mode_sleep_usec = 1
 	# The tutor stops the game to speak. Her own tests turn her on.
 	Settings.tutor_enabled = false

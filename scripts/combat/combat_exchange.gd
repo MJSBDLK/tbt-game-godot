@@ -687,13 +687,14 @@ static func _stray_hit(striker: Unit, target: Unit, move: Move, apply_status: bo
 
 
 ## Does a SELF-cast of this move do anything to the caster themselves? Heals,
-## flat statuses, cleanses, and displacement are self-directed on a self-cast;
+## flat statuses, a banked crit, cleanses, and displacement are self-directed;
 ## conditional statuses and scheduled effects on a self-cast AoE are for the
 ## VICTIMS (skipping the primary self application keeps Roar from shocking
 ## its own caster).
 static func self_cast_has_self_payload(move: Move) -> bool:
 	return move.heals \
 			or (move.status_effect_type != Enums.StatusEffectType.NONE and not move.status_effect_area_only) \
+			or move.crit_self_target \
 			or not move.cleanse_effects.is_empty() \
 			or not move.random_payloads.is_empty() \
 			or move.displace_distance > 0

@@ -63,6 +63,13 @@ func test_a_blocked_move_says_why() -> void:
 	assert_eq(_find_action(_hero, "Bonk").blocked, GameAction.LOCKED, "a lock shows even with nobody near")
 
 
+func test_a_second_exhale_isnt_offered_while_a_crit_is_banked() -> void:
+	_give(_hero, ["Exhale"])
+	assert_eq(_find_action(_hero, "Exhale").blocked, "")
+	_hero.pending_crit = true
+	assert_eq(_find_action(_hero, "Exhale").blocked, GameAction.REACHES_NOBODY)
+
+
 func test_a_striding_unit_can_only_stop() -> void:
 	_give(_hero, ["Bonk"])
 	_hero.striding = true

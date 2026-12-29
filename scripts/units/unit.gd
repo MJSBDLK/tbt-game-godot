@@ -97,7 +97,7 @@ var current_hp: int = 0
 var assigned_move: Move = null
 var last_used_move_index: int = -1  # Index into equipped_moves of the most recently executed move (for Capricious passive)
 var active_status_effects: Array = []  # Array of StatusEffect
-# Banked crit (from a setup move like Focus/Uppercut). The unit's next damaging
+# Banked crit (from a setup move like Exhale/Uppercut). The unit's next damaging
 # hit crits, then this clears (CritEffect consumes it). Persists across turns —
 # a setup move spends the turn, so the crit must survive to the next attack. Not
 # an affliction/boost; lives purely in the combat pipeline. Reset at battle init.
@@ -1626,7 +1626,7 @@ const DEBUG_PHASE4_KIT: Array[String] = [
 	"Shriek of the Damned",  # self AoE 5 — delayed chain-lightning marks
 	"Steady",                # ally cleanse — defuses marks, settles SHOCKED
 	"First Aid",             # ally heal (splash damage patch-up)
-	"Focus",                 # self: banks a crit
+	"Exhale",                # self: banks a crit
 	"Fortify",               # self: Fortified
 	"Battle Cry",            # self: Rallied
 	"Bloom",                 # self: Regen

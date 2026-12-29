@@ -937,9 +937,9 @@
 			"target": "self"
 		}
 	},
-	"Focus": {
-		"description": "A breath of concentration. Sharpens the user's next strike.",
-		"abbrevName": "Focus",
+	"Exhale": {
+		"description": "One slow breath under pressure. The next hit is a crit.",
+		"abbrevName": "Exhale",
 		"range": 0,
 		"basePower": 0,
 		"accuracy": 100,
